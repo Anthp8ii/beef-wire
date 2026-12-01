@@ -12,10 +12,25 @@ app.use(express.static(path.join(__dirname, "public")));
 
 const parser = new Parser({
   timeout: 8000,
+  customFields: {
+    item: [
+      ["media:content", "mediaContent"],
+      ["media:thumbnail", "mediaThumbnail"]
+    ]
+  },
   headers: {
     "User-Agent": "BeefWireRSS/1.0 (+https://beefwire.local)"
   }
 });
+
+function extractRssImage(item) {
+  if (item.enclosure && item.enclosure.url) return item.enclosure.url;
+  if (item.mediaContent && item.mediaContent.$ && item.mediaContent.$.url) return item.mediaContent.$.url;
+  if (item.mediaThumbnail && item.mediaThumbnail.$ && item.mediaThumbnail.$.url) return item.mediaThumbnail.$.url;
+  const html = item["content:encoded"] || item.content || "";
+  const match = html.match(/<img[^>]+src=["']([^"']+)["']/i);
+  return match ? match[1] : null;
+}
 
 // ==================== RSS SOURCES ====================
 const RSS_SOURCES = [
@@ -92,6 +107,7 @@ async function fetchLiveFeeds(force = false) {
             source: src.name,
             title: item.title || "Untitled",
             link: item.link || "#",
+            image: extractRssImage(item),
             pubDate: item.isoDate || item.pubDate || new Date().toISOString(),
             snippet,
             ...classification

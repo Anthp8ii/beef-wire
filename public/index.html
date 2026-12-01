@@ -221,6 +221,25 @@
       transform: translateY(-3px);
     }
 
+    .hero-cover {
+      width: 100%;
+      height: 280px;
+      object-fit: cover;
+      border-radius: var(--radius-md);
+      margin-bottom: 18px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+    .card-cover {
+      width: 100%;
+      height: 170px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+
     /* Issue Links Grid inside Hero */
     .issue-links-grid {
       display: grid;
@@ -619,6 +638,14 @@
         `<span>${(liveFeed.items || []).length} LIVE RSS STORIES</span>`;
     }
 
+    function getBeefImage(b) {
+      if (b.image) return b.image;
+      if (b.id === "vlad-boosie") return "/images/vlad_boosie.jpg";
+      if (b.id === "kendrick-drake") return "/images/kendrick_drake.jpg";
+      if (["jayz-nas", "tupac-biggie", "50cent-jarule"].includes(b.id)) return "/images/classic_hiphop.jpg";
+      return "/images/modern_studio.jpg";
+    }
+
     function renderHero() {
       const hero = beefs.find(b => b.featured) || beefs[0];
       if (!hero) return;
@@ -641,6 +668,7 @@
 
       document.getElementById("hero-story").innerHTML = `
         <div>
+          <img src="${getBeefImage(hero)}" alt="${hero.artistA} vs. ${hero.artistB}" class="hero-cover" />
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
             <div style="display:flex; gap:8px; align-items:center;">
               <span class="stamp" style="background:var(--red-dark); color:#fff;">TOP STORY</span>
@@ -678,6 +706,7 @@
       return `
         <article class="card clickable" onclick="openDossier('${b.id}')">
           <div>
+            <img src="${getBeefImage(b)}" alt="${b.artistA} vs. ${b.artistB}" class="card-cover" loading="lazy" />
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
               ${statusBadge(b.status)}
               <span class="font-mono text-muted" style="font-size:11px;">${b.startDate} → ${b.endDate}</span>
@@ -711,6 +740,7 @@
       grid.innerHTML = items.map(item => `
         <article class="card">
           <div>
+            ${item.image ? `<img src="${item.image}" alt="" class="card-cover" loading="lazy" onerror="this.style.display='none'" />` : ""}
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
               ${feedBadge(item.category)}
               <span class="font-mono text-muted" style="font-size:11px;">${item.source}</span>
