@@ -1,8 +1,53 @@
 {
   "beefs": [
     {
-      "id": "kendrick-drake",
+      "id": "vlad-boosie",
       "featured": true,
+      "artistA": "DJ Vlad",
+      "artistB": "Boosie Badazz",
+      "region": "VladTV vs. Baton Rouge",
+      "status": "ACTIVE",
+      "startDate": "Apr 2026",
+      "endDate": "Ongoing",
+      "startYear": 2026,
+      "endYear": 2026,
+      "headline": "From Longtime Interview Partners to All-Out Fallout Over Pay, Charleston White & Prison Allegations",
+      "summary": "After years of viral VladTV sit-downs, a denied $5K raise sparked a bitter 2026 war of words involving Charleston White, snitching accusations, and Yella Beezy's trial.",
+      "backstory": "For years, Boosie Badazz was one of VladTV's most frequent and lucrative guests. The partnership fractured in April 2026 when Boosie asked for a $5,000 raise and walked away after DJ Vlad declined. What began as a business dispute escalated into personal attacks—Boosie accused Vlad of exploiting Black artists and profiting off street beefs, while Vlad fired back with snitching allegations and a scathing November 2026 response over the Yella Beezy / Mo3 verdict.",
+      "tracks": ["$5K Interview Pay Dispute (Apr 2026)", "Charleston White & Tax Fallout (Sep 2026)", "Yella Beezy / Mo3 Response (Nov 2026)"],
+      "issueLinks": [
+        {
+          "side": "Boosie's Issue",
+          "label": "Boosie Quits VladTV Over $5K Pay Snub (HotNewHipHop)",
+          "url": "https://www.hotnewhiphop.com/989621-boosie-badazz-done-with-vladtv"
+        },
+        {
+          "side": "Vlad's Issue",
+          "label": "DJ Vlad Responds to Boosie Quitting VladTV (YouTube)",
+          "url": "https://www.youtube.com/watch?v=h91ycVyUFMA"
+        },
+        {
+          "side": "Vlad's Escalation",
+          "label": "DJ Vlad Accuses Boosie of Snitching (HotNewHipHop)",
+          "url": "https://www.hotnewhiphop.com/1010830-dj-vlad-boosie-badazz-snitch-hop-hop-news"
+        },
+        {
+          "side": "Latest Clapback",
+          "label": "DJ Vlad Fires Back Over Yella Beezy & Mo3 (ITSBIZKIT)",
+          "url": "https://www.itsbizkit.com/dj-vlad-fires-back-at-boosie-my-interviews-dont-send-people-to-prison-peoples-crimes-do/"
+        }
+      ],
+      "timeline": [
+        { "date": "Apr 15, 2026", "tag": "ORIGIN", "title": "Boosie quits VladTV over $5K raise", "detail": "Boosie announces he is done doing VladTV interviews after DJ Vlad refuses his request for a $5,000 pay increase." },
+        { "date": "Apr 16, 2026", "tag": "RESPONSE", "title": "DJ Vlad addresses the fallout", "detail": "Vlad explains on YouTube that he stood by Boosie through past controversies but refused to cut into his own profit margins." },
+        { "date": "Sep 7, 2026", "tag": "ESCALATION", "title": "Charleston White & IRS/Cash remarks", "detail": "Boosie calls out Vlad over platforming Charleston White; Vlad responds on VladTV addressing Boosie's tweets about cash payments and taxes." },
+        { "date": "Sep 28, 2026", "tag": "ACCUSATION", "title": "Snitching allegations fly", "detail": "The feud turns personal as DJ Vlad publicly accuses Boosie of snitching amid their escalating war of words." },
+        { "date": "Nov 16, 2026", "tag": "LATEST", "title": "Vlad fires back over Yella Beezy verdict", "detail": "After Boosie blames VladTV interviews for artists ending up in prison, Vlad fires back: 'My interviews don't send people to prison. People's crimes do.'" }
+      ]
+    },
+    {
+      "id": "kendrick-drake",
+      "featured": false,
       "artistA": "Kendrick Lamar",
       "artistB": "Drake",
       "region": "Compton vs. Toronto",
