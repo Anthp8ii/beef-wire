@@ -3,7 +3,6 @@
     {
       "id": "vlad-boosie",
       "featured": true,
-      "image": "/images/vlad_boosie.jpg",
       "artistA": "DJ Vlad",
       "artistB": "Boosie Badazz",
       "region": "VladTV vs. Baton Rouge",
@@ -15,7 +14,11 @@
       "headline": "From Longtime Interview Partners to All-Out Fallout Over Pay, Charleston White & Prison Allegations",
       "summary": "After years of viral VladTV sit-downs, a denied $5K raise sparked a bitter 2026 war of words involving Charleston White, snitching accusations, and Yella Beezy's trial.",
       "backstory": "For years, Boosie Badazz was one of VladTV's most frequent and lucrative guests. The partnership fractured in April 2026 when Boosie asked for a $5,000 raise and walked away after DJ Vlad declined. What began as a business dispute escalated into personal attacks—Boosie accused Vlad of exploiting Black artists and profiting off street beefs, while Vlad fired back with snitching allegations and a scathing November 2026 response over the Yella Beezy / Mo3 verdict.",
-      "tracks": ["$5K Interview Pay Dispute (Apr 2026)", "Charleston White & Tax Fallout (Sep 2026)", "Yella Beezy / Mo3 Response (Nov 2026)"],
+      "tracks": [
+        "$5K Interview Pay Dispute (Apr 2026)",
+        "Charleston White & Tax Fallout (Sep 2026)",
+        "Yella Beezy / Mo3 Response (Nov 2026)"
+      ],
       "issueLinks": [
         {
           "side": "Boosie's Issue",
@@ -39,12 +42,40 @@
         }
       ],
       "timeline": [
-        { "date": "Apr 15, 2026", "tag": "ORIGIN", "title": "Boosie quits VladTV over $5K raise", "detail": "Boosie announces he is done doing VladTV interviews after DJ Vlad refuses his request for a $5,000 pay increase." },
-        { "date": "Apr 16, 2026", "tag": "RESPONSE", "title": "DJ Vlad addresses the fallout", "detail": "Vlad explains on YouTube that he stood by Boosie through past controversies but refused to cut into his own profit margins." },
-        { "date": "Sep 7, 2026", "tag": "ESCALATION", "title": "Charleston White & IRS/Cash remarks", "detail": "Boosie calls out Vlad over platforming Charleston White; Vlad responds on VladTV addressing Boosie's tweets about cash payments and taxes." },
-        { "date": "Sep 28, 2026", "tag": "ACCUSATION", "title": "Snitching allegations fly", "detail": "The feud turns personal as DJ Vlad publicly accuses Boosie of snitching amid their escalating war of words." },
-        { "date": "Nov 16, 2026", "tag": "LATEST", "title": "Vlad fires back over Yella Beezy verdict", "detail": "After Boosie blames VladTV interviews for artists ending up in prison, Vlad fires back: 'My interviews don't send people to prison. People's crimes do.'" }
-      ]
+        {
+          "date": "Apr 15, 2026",
+          "tag": "ORIGIN",
+          "title": "Boosie quits VladTV over $5K raise",
+          "detail": "Boosie announces he is done doing VladTV interviews after DJ Vlad refuses his request for a $5,000 pay increase."
+        },
+        {
+          "date": "Apr 16, 2026",
+          "tag": "RESPONSE",
+          "title": "DJ Vlad addresses the fallout",
+          "detail": "Vlad explains on YouTube that he stood by Boosie through past controversies but refused to cut into his own profit margins."
+        },
+        {
+          "date": "Sep 7, 2026",
+          "tag": "ESCALATION",
+          "title": "Charleston White & IRS/Cash remarks",
+          "detail": "Boosie calls out Vlad over platforming Charleston White; Vlad responds on VladTV addressing Boosie's tweets about cash payments and taxes."
+        },
+        {
+          "date": "Sep 28, 2026",
+          "tag": "ACCUSATION",
+          "title": "Snitching allegations fly",
+          "detail": "The feud turns personal as DJ Vlad publicly accuses Boosie of snitching amid their escalating war of words."
+        },
+        {
+          "date": "Nov 16, 2026",
+          "tag": "LATEST",
+          "title": "Vlad fires back over Yella Beezy verdict",
+          "detail": "After Boosie blames VladTV interviews for artists ending up in prison, Vlad fires back: 'My interviews don't send people to prison. People's crimes do.'"
+        }
+      ],
+      "image": "https://i.ytimg.com/vi/h91ycVyUFMA/hqdefault.jpg",
+      "imageA": "https://i.ytimg.com/vi/h91ycVyUFMA/hqdefault.jpg",
+      "imageB": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Boosie_2024_%28cropped%29.jpg/330px-Boosie_2024_%28cropped%29.jpg"
     },
     {
       "id": "kendrick-drake",
@@ -60,15 +91,55 @@
       "headline": "The Decade-Long Cold War That Exploded Into Hip-Hop's Biggest Modern Civil War",
       "summary": "From 'Control' subliminals to a historic 2024 diss-track blitz ('Euphoria', 'Family Matters', 'Meet the Grahams', 'Not Like Us') and legal fallout.",
       "backstory": "What started as early tour camaraderie on Drake's 2012 Club Paradise Tour fractured in August 2013 when Kendrick Lamar namedropped Drake on Big Sean's 'Control'. For over a decade, both traded sharp subliminals across albums until March 2024, when Kendrick's 'Like That' verse rejected J. Cole's 'Big Three' peace treaty and triggered an all-out lyrical war.",
-      "tracks": ["Control (2013)", "Like That (2024)", "Push Ups (2024)", "Euphoria (2024)", "Family Matters (2024)", "Meet the Grahams (2024)", "Not Like Us (2024)"],
+      "tracks": [
+        "Control (2013)",
+        "Like That (2024)",
+        "Push Ups (2024)",
+        "Euphoria (2024)",
+        "Family Matters (2024)",
+        "Meet the Grahams (2024)",
+        "Not Like Us (2024)"
+      ],
       "timeline": [
-        { "date": "Aug 14, 2013", "tag": "ORIGIN", "title": "Kendrick drops 'Control' verse", "detail": "Kendrick calls out Drake and peers by name, claiming he wants to 'murder' them lyrically. Drake responds coolly in interviews, sparking years of subliminals." },
-        { "date": "Mar 22, 2024", "tag": "ESCALATION", "title": "'Like That' detonates the truce", "detail": "On Future & Metro Boomin's track, Kendrick declares 'Motherf*** the big three, it's just big me.'" },
-        { "date": "Apr 19, 2024", "tag": "DISS TRACK", "title": "Drake releases 'Push Ups' & 'Taylor Made Freestyle'", "detail": "Drake mocks Kendrick's contract splits and height, then uses AI vocals to bait a faster reply." },
-        { "date": "May 3-4, 2024", "tag": "CLIMAX", "title": "48-Hour Diss Track Blitz", "detail": "Drake drops 'Family Matters'; Kendrick immediately steps on it with 'Meet the Grahams' and follows up with the cultural anthem 'Not Like Us'." },
-        { "date": "Jun 19, 2024", "tag": "MOMENT", "title": "The Pop Out: Ken & Friends", "detail": "Kendrick performs 'Not Like Us' five times straight at the Kia Forum in Inglewood alongside West Coast legends." },
-        { "date": "2025 - Present", "tag": "ONGOING", "title": "Super Bowl LIX & Legal Aftermath", "detail": "Kendrick headlines the Super Bowl Halftime Show while legal filings and industry tension keep the feud officially unresolved." }
-      ]
+        {
+          "date": "Aug 14, 2013",
+          "tag": "ORIGIN",
+          "title": "Kendrick drops 'Control' verse",
+          "detail": "Kendrick calls out Drake and peers by name, claiming he wants to 'murder' them lyrically. Drake responds coolly in interviews, sparking years of subliminals."
+        },
+        {
+          "date": "Mar 22, 2024",
+          "tag": "ESCALATION",
+          "title": "'Like That' detonates the truce",
+          "detail": "On Future & Metro Boomin's track, Kendrick declares 'Motherf*** the big three, it's just big me.'"
+        },
+        {
+          "date": "Apr 19, 2024",
+          "tag": "DISS TRACK",
+          "title": "Drake releases 'Push Ups' & 'Taylor Made Freestyle'",
+          "detail": "Drake mocks Kendrick's contract splits and height, then uses AI vocals to bait a faster reply."
+        },
+        {
+          "date": "May 3-4, 2024",
+          "tag": "CLIMAX",
+          "title": "48-Hour Diss Track Blitz",
+          "detail": "Drake drops 'Family Matters'; Kendrick immediately steps on it with 'Meet the Grahams' and follows up with the cultural anthem 'Not Like Us'."
+        },
+        {
+          "date": "Jun 19, 2024",
+          "tag": "MOMENT",
+          "title": "The Pop Out: Ken & Friends",
+          "detail": "Kendrick performs 'Not Like Us' five times straight at the Kia Forum in Inglewood alongside West Coast legends."
+        },
+        {
+          "date": "2025 - Present",
+          "tag": "ONGOING",
+          "title": "Super Bowl LIX & Legal Aftermath",
+          "detail": "Kendrick headlines the Super Bowl Halftime Show while legal filings and industry tension keep the feud officially unresolved."
+        }
+      ],
+      "imageA": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/KendrickSZASPurs230725-144_%28cropped%29_desaturated.jpg/330px-KendrickSZASPurs230725-144_%28cropped%29_desaturated.jpg",
+      "imageB": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Drake_at_The_Carter_Effect_2017_%2836818935200%29_%28cropped%29.jpg/330px-Drake_at_The_Carter_Effect_2017_%2836818935200%29_%28cropped%29.jpg"
     },
     {
       "id": "jayz-nas",
@@ -84,13 +155,40 @@
       "headline": "The Battle for the Crown of New York",
       "summary": "A classic East Coast heavyweight bout that produced two of the greatest diss tracks in hip-hop history: 'Takeover' and 'Ether'.",
       "backstory": "Tensions began when Nas skipped a recording session for Jay-Z's 'Bring It On' in 1996, though Jay still sampled Nas's voice on 'Dead Presidents II'. After Biggie's passing left the NYC throne open, subtle jabs escalated into full-scale war in 2001.",
-      "tracks": ["Takeover (2001)", "Ether (2001)", "Supa Ugly (2001)", "Black Republican (2006 - Truce)"],
+      "tracks": [
+        "Takeover (2001)",
+        "Ether (2001)",
+        "Supa Ugly (2001)",
+        "Black Republican (2006 - Truce)"
+      ],
       "timeline": [
-        { "date": "Jun 1996", "tag": "ORIGIN", "title": "Missed studio session & throne tension", "detail": "Nas misses Jay-Z's 'Reasonable Doubt' session; simmering rivalry grows over who runs New York." },
-        { "date": "Sep 11, 2001", "tag": "DISS TRACK", "title": "Jay-Z drops 'Takeover' on The Blueprint", "detail": "Jay-Z dissects Nas's discography line by line over a Kanye West beat." },
-        { "date": "Dec 4, 2001", "tag": "DISS TRACK", "title": "Nas fires back with 'Ether'", "detail": "Nas releases 'Ether' on Stillmatic, turning the song title into a permanent hip-hop verb." },
-        { "date": "Oct 27, 2005", "tag": "SQUASHED", "title": "'I Declare War' Concert Truce", "detail": "Jay-Z brings Nas onstage in New Jersey to perform 'Dead Presidents' together, officially ending the beef and signing Nas to Def Jam." }
-      ]
+        {
+          "date": "Jun 1996",
+          "tag": "ORIGIN",
+          "title": "Missed studio session & throne tension",
+          "detail": "Nas misses Jay-Z's 'Reasonable Doubt' session; simmering rivalry grows over who runs New York."
+        },
+        {
+          "date": "Sep 11, 2001",
+          "tag": "DISS TRACK",
+          "title": "Jay-Z drops 'Takeover' on The Blueprint",
+          "detail": "Jay-Z dissects Nas's discography line by line over a Kanye West beat."
+        },
+        {
+          "date": "Dec 4, 2001",
+          "tag": "DISS TRACK",
+          "title": "Nas fires back with 'Ether'",
+          "detail": "Nas releases 'Ether' on Stillmatic, turning the song title into a permanent hip-hop verb."
+        },
+        {
+          "date": "Oct 27, 2005",
+          "tag": "SQUASHED",
+          "title": "'I Declare War' Concert Truce",
+          "detail": "Jay-Z brings Nas onstage in New Jersey to perform 'Dead Presidents' together, officially ending the beef and signing Nas to Def Jam."
+        }
+      ],
+      "imageA": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Jay-Z_meets_with_New_York_Senate_Majority_Leader_in_Albany_%28cropped%29.webp/330px-Jay-Z_meets_with_New_York_Senate_Majority_Leader_in_Albany_%28cropped%29.webp",
+      "imageB": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Nas_%2852380600682%29_%28cropped%29.jpg/330px-Nas_%2852380600682%29_%28cropped%29.jpg"
     },
     {
       "id": "tupac-biggie",
@@ -106,13 +204,39 @@
       "headline": "The Rivalry That Defined and Shook Hip-Hop Forever",
       "summary": "Once close friends, the Quad Studios shooting turned two icons into the center of the East Coast-West Coast divide.",
       "backstory": "2Pac and Biggie were originally close friends who freestyled together and shared stages. Everything changed on November 30, 1994, when Pac was robbed and shot at Quad Recording Studios in NYC and suspected Bad Boy Records had prior knowledge.",
-      "tracks": ["Who Shot Ya? (1995)", "Hit 'Em Up (1996)", "Long Kiss Goodnight (1997)"],
+      "tracks": [
+        "Who Shot Ya? (1995)",
+        "Hit 'Em Up (1996)",
+        "Long Kiss Goodnight (1997)"
+      ],
       "timeline": [
-        { "date": "Nov 30, 1994", "tag": "ORIGIN", "title": "Quad Recording Studios Shooting", "detail": "2Pac is shot five times in the lobby of Quad Studios while Biggie and Puff Daddy are recording upstairs." },
-        { "date": "Feb 1995", "tag": "DISS TRACK", "title": "Biggie releases 'Who Shot Ya?'", "detail": "Though Biggie maintained it was recorded earlier, Pac interpreted the release as a direct taunt." },
-        { "date": "Jun 4, 1996", "tag": "DISS TRACK", "title": "2Pac unleashes 'Hit 'Em Up'", "detail": "Pac and the Outlawz deliver one of the most ferocious diss tracks ever recorded." },
-        { "date": "Sep 1996 - Mar 1997", "tag": "TRAGEDY", "title": "Both icons lost", "detail": "2Pac is killed in Las Vegas (Sep 1996) and Biggie in Los Angeles (Mar 1997), leaving a permanent scar on hip-hop." }
-      ]
+        {
+          "date": "Nov 30, 1994",
+          "tag": "ORIGIN",
+          "title": "Quad Recording Studios Shooting",
+          "detail": "2Pac is shot five times in the lobby of Quad Studios while Biggie and Puff Daddy are recording upstairs."
+        },
+        {
+          "date": "Feb 1995",
+          "tag": "DISS TRACK",
+          "title": "Biggie releases 'Who Shot Ya?'",
+          "detail": "Though Biggie maintained it was recorded earlier, Pac interpreted the release as a direct taunt."
+        },
+        {
+          "date": "Jun 4, 1996",
+          "tag": "DISS TRACK",
+          "title": "2Pac unleashes 'Hit 'Em Up'",
+          "detail": "Pac and the Outlawz deliver one of the most ferocious diss tracks ever recorded."
+        },
+        {
+          "date": "Sep 1996 - Mar 1997",
+          "tag": "TRAGEDY",
+          "title": "Both icons lost",
+          "detail": "2Pac is killed in Las Vegas (Sep 1996) and Biggie in Los Angeles (Mar 1997), leaving a permanent scar on hip-hop."
+        }
+      ],
+      "imageA": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Tupac_Shakur_in_1995.jpg/330px-Tupac_Shakur_in_1995.jpg",
+      "imageB": "https://upload.wikimedia.org/wikipedia/en/8/8c/Biggie_Smalls_1997.jpg"
     },
     {
       "id": "50cent-jarule",
@@ -128,13 +252,40 @@
       "headline": "Queens' Most Relentless 25-Year Grudge",
       "summary": "From street politics and studio brawls to buying out 200 front-row concert seats just to keep them empty.",
       "backstory": "The feud began in 1999 in Queens over a chain robbery involving associates, followed by a studio altercation at The Hit Factory. Once 50 Cent signed with Shady/Aftermath, he used mixtapes and trolling to dismantle Murder Inc.'s dominance.",
-      "tracks": ["Life's on the Line (1999)", "Wanksta (2002)", "Back Down (2003)", "Loose Change (2003)"],
+      "tracks": [
+        "Life's on the Line (1999)",
+        "Wanksta (2002)",
+        "Back Down (2003)",
+        "Loose Change (2003)"
+      ],
       "timeline": [
-        { "date": "Mar 1999", "tag": "ORIGIN", "title": "Queens street dispute", "detail": "Tension erupts after Ja Rule's chain is allegedly taken by an associate of 50 Cent." },
-        { "date": "Feb 2003", "tag": "ESCALATION", "title": "Get Rich or Die Tryin' dominates", "detail": "50 Cent's debut album and 'Back Down' cement his victory on the charts." },
-        { "date": "Oct 2018", "tag": "TROLLING", "title": "The 200 Empty Seats", "detail": "50 Cent buys 200 front-row Groupon tickets to a Ja Rule concert so the front section stays empty." },
-        { "date": "Present", "tag": "ONGOING", "title": "Never squashed", "detail": "Over two decades later, 50 Cent still refuses any Verzuz or peace treaty." }
-      ]
+        {
+          "date": "Mar 1999",
+          "tag": "ORIGIN",
+          "title": "Queens street dispute",
+          "detail": "Tension erupts after Ja Rule's chain is allegedly taken by an associate of 50 Cent."
+        },
+        {
+          "date": "Feb 2003",
+          "tag": "ESCALATION",
+          "title": "Get Rich or Die Tryin' dominates",
+          "detail": "50 Cent's debut album and 'Back Down' cement his victory on the charts."
+        },
+        {
+          "date": "Oct 2018",
+          "tag": "TROLLING",
+          "title": "The 200 Empty Seats",
+          "detail": "50 Cent buys 200 front-row Groupon tickets to a Ja Rule concert so the front section stays empty."
+        },
+        {
+          "date": "Present",
+          "tag": "ONGOING",
+          "title": "Never squashed",
+          "detail": "Over two decades later, 50 Cent still refuses any Verzuz or peace treaty."
+        }
+      ],
+      "imageA": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Curtis_%2250_Cent%22_Jackson_visits_Barksdale_AFB_%285%29_%28cropped%29.jpg/330px-Curtis_%2250_Cent%22_Jackson_visits_Barksdale_AFB_%285%29_%28cropped%29.jpg",
+      "imageB": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Ja_Rule_in_2016.jpg/330px-Ja_Rule_in_2016.jpg"
     },
     {
       "id": "pusha-drake",
@@ -150,12 +301,34 @@
       "headline": "Surgical Summer: The Blueprint for Modern Rap Warfare",
       "summary": "Inherited from Cash Money vs. Clipse, this feud peaked in May 2018 when Pusha T dropped 'The Story of Adidon'.",
       "backstory": "Rooted in Pharrell/Clipse's old label tension with Birdman and Lil Wayne, the beef became personal between Pusha T and Drake across 'Exodus 23:1' (2012) and 'Two Birds, One Stone' (2016), before exploding in 2018.",
-      "tracks": ["Exodus 23:1 (2012)", "Infrared (2018)", "Duppy Freestyle (2018)", "The Story of Adidon (2018)"],
+      "tracks": [
+        "Exodus 23:1 (2012)",
+        "Infrared (2018)",
+        "Duppy Freestyle (2018)",
+        "The Story of Adidon (2018)"
+      ],
       "timeline": [
-        { "date": "May 2012", "tag": "ORIGIN", "title": "Pusha T drops 'Exodus 23:1'", "detail": "Pusha targets Young Money's contract structure; Drake responds on 'Tuscan Leather'." },
-        { "date": "May 25, 2018", "tag": "DISS TRACK", "title": "'Infrared' & 'Duppy Freestyle'", "detail": "Pusha questions Drake's ghostwriters on Daytona; Drake replies within hours with 'Duppy Freestyle'." },
-        { "date": "May 29, 2018", "tag": "CLIMAX", "title": "'The Story of Adidon'", "detail": "Pusha T reveals Drake's hidden son and uses an archival photo as cover art. J. Prince steps in to halt Drake's reply." }
-      ]
+        {
+          "date": "May 2012",
+          "tag": "ORIGIN",
+          "title": "Pusha T drops 'Exodus 23:1'",
+          "detail": "Pusha targets Young Money's contract structure; Drake responds on 'Tuscan Leather'."
+        },
+        {
+          "date": "May 25, 2018",
+          "tag": "DISS TRACK",
+          "title": "'Infrared' & 'Duppy Freestyle'",
+          "detail": "Pusha questions Drake's ghostwriters on Daytona; Drake replies within hours with 'Duppy Freestyle'."
+        },
+        {
+          "date": "May 29, 2018",
+          "tag": "CLIMAX",
+          "title": "'The Story of Adidon'",
+          "detail": "Pusha T reveals Drake's hidden son and uses an archival photo as cover art. J. Prince steps in to halt Drake's reply."
+        }
+      ],
+      "imageA": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Pusha_T_2022.jpg/330px-Pusha_T_2022.jpg",
+      "imageB": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Drake_at_The_Carter_Effect_2017_%2836818935200%29_%28cropped%29.jpg/330px-Drake_at_The_Carter_Effect_2017_%2836818935200%29_%28cropped%29.jpg"
     },
     {
       "id": "nicki-megan",
@@ -171,12 +344,32 @@
       "headline": "From 'Hot Girl Summer' Collaborators to 'Hiss' vs. 'Big Foot'",
       "summary": "After collaborating in 2019, alliances shifted when Megan teamed up with Cardi B on 'WAP', erupting into a 2024 diss war.",
       "backstory": "Nicki Minaj and Megan Thee Stallion teamed up for 2019's 'Hot Girl Summer', but their relationship cooled after Megan collaborated with Cardi B on 'WAP' in 2020. Years of subtle jabs boiled over in January 2024.",
-      "tracks": ["Hiss (2024)", "Big Foot (2024)"],
+      "tracks": [
+        "Hiss (2024)",
+        "Big Foot (2024)"
+      ],
       "timeline": [
-        { "date": "Aug 2020", "tag": "ORIGIN", "title": "The 'WAP' fallout", "detail": "Following Megan's collab with Cardi B, fans notice Nicki and Megan unfollow each other." },
-        { "date": "Jan 26, 2024", "tag": "DISS TRACK", "title": "Megan drops 'Hiss'", "detail": "A single bar referencing Megan's Law triggers a massive social media response from Nicki." },
-        { "date": "Jan 29, 2024", "tag": "DISS TRACK", "title": "Nicki fires back with 'Big Foot'", "detail": "Nicki releases a direct diss track targeting Megan, cementing an active feud with no truce in sight." }
-      ]
+        {
+          "date": "Aug 2020",
+          "tag": "ORIGIN",
+          "title": "The 'WAP' fallout",
+          "detail": "Following Megan's collab with Cardi B, fans notice Nicki and Megan unfollow each other."
+        },
+        {
+          "date": "Jan 26, 2024",
+          "tag": "DISS TRACK",
+          "title": "Megan drops 'Hiss'",
+          "detail": "A single bar referencing Megan's Law triggers a massive social media response from Nicki."
+        },
+        {
+          "date": "Jan 29, 2024",
+          "tag": "DISS TRACK",
+          "title": "Nicki fires back with 'Big Foot'",
+          "detail": "Nicki releases a direct diss track targeting Megan, cementing an active feud with no truce in sight."
+        }
+      ],
+      "imageA": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Nicki_Minaj_2025_%283x4_cropped%29.jpg/330px-Nicki_Minaj_2025_%283x4_cropped%29.jpg",
+      "imageB": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Megan_Thee_Stallion_Adweek_pose.jpg/330px-Megan_Thee_Stallion_Adweek_pose.jpg"
     }
   ],
   "rumors": [

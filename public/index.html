@@ -239,6 +239,45 @@
       border: 1px solid var(--border);
       display: block;
     }
+    .vs-banner {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+      width: 100%;
+      height: 180px;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      background: #000;
+    }
+    .vs-banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      display: block;
+    }
+    .vs-badge {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: var(--red-dark);
+      color: #fff;
+      font-family: Impact, "Arial Narrow", sans-serif;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--surface);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+    }
 
     /* Issue Links Grid inside Hero */
     .issue-links-grid {
@@ -638,12 +677,23 @@
         `<span>${(liveFeed.items || []).length} LIVE RSS STORIES</span>`;
     }
 
-    function getBeefImage(b) {
-      if (b.image) return b.image;
-      if (b.id === "vlad-boosie") return "/images/vlad_boosie.jpg";
-      if (b.id === "kendrick-drake") return "/images/kendrick_drake.jpg";
-      if (["jayz-nas", "tupac-biggie", "50cent-jarule"].includes(b.id)) return "/images/classic_hiphop.jpg";
-      return "/images/modern_studio.jpg";
+    function renderBeefMedia(b, isHero = false) {
+      if (isHero && b.image) {
+        return `<img src="${b.image}" alt="${b.artistA} vs. ${b.artistB}" class="hero-cover" />`;
+      }
+      if (b.imageA && b.imageB) {
+        return `
+          <div class="vs-banner" style="${isHero ? 'height: 280px; border-radius: 14px; margin-bottom: 18px;' : ''}">
+            <img src="${b.imageA}" alt="${b.artistA}" loading="lazy" />
+            <img src="${b.imageB}" alt="${b.artistB}" loading="lazy" />
+            <span class="vs-badge">VS</span>
+          </div>
+        `;
+      }
+      if (b.image) {
+        return `<img src="${b.image}" alt="${b.artistA} vs. ${b.artistB}" class="${isHero ? 'hero-cover' : 'card-cover'}" loading="lazy" />`;
+      }
+      return "";
     }
 
     function renderHero() {
@@ -668,7 +718,7 @@
 
       document.getElementById("hero-story").innerHTML = `
         <div>
-          <img src="${getBeefImage(hero)}" alt="${hero.artistA} vs. ${hero.artistB}" class="hero-cover" />
+          ${renderBeefMedia(hero, true)}
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
             <div style="display:flex; gap:8px; align-items:center;">
               <span class="stamp" style="background:var(--red-dark); color:#fff;">TOP STORY</span>
@@ -706,7 +756,7 @@
       return `
         <article class="card clickable" onclick="openDossier('${b.id}')">
           <div>
-            <img src="${getBeefImage(b)}" alt="${b.artistA} vs. ${b.artistB}" class="card-cover" loading="lazy" />
+            ${renderBeefMedia(b, false)}
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
               ${statusBadge(b.status)}
               <span class="font-mono text-muted" style="font-size:11px;">${b.startDate} → ${b.endDate}</span>
