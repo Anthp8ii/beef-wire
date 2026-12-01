@@ -1,0 +1,14 @@
+{
+  "name": "beef-wire",
+  "version": "1.0.0",
+  "description": "Hip-Hop Beef & Hater Radar — Live News Aggregator & Timeline Tracker",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "rss-parser": "^3.13.0"
+  }
+}
