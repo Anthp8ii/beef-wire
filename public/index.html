@@ -13,6 +13,7 @@
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MZNF4VRL"></script>
   <!-- End Google Tag Manager -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="https://www.youtube.com/iframe_api" async></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
@@ -979,26 +980,31 @@
         <div class="card">Loading breaking wire...</div>
       </div>
 
-      <!-- AUDIO RADIO BRIEFING PLAYER -->
-      <div class="card" style="margin-bottom: 34px; gap: 14px; background: linear-gradient(135deg, rgba(220,38,38,0.16) 0%, rgba(16,16,22,0.9) 65%);">
+      <!-- 24/7 BEEF WIRE LIVE RADIO STATION -->
+      <div class="card" style="margin-bottom: 34px; gap: 14px; background: linear-gradient(135deg, rgba(220,38,38,0.18) 0%, rgba(16,16,22,0.92) 65%);">
         <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px;">
-          <div style="display:flex; align-items:center; gap:14px;">
-            <span class="stamp" style="background:var(--red-dark); color:#fff; font-size:11px; padding:6px 12px; display:inline-flex; align-items:center; gap:8px;">
-              🎙️ BEEF WIRE RADIO
+          <div style="display:flex; align-items:center; gap:14px; min-width:0; flex:1;">
+            <span id="radio-mode-badge" class="stamp" style="background:var(--red-dark); color:#fff; font-size:11px; padding:6px 12px; flex-shrink:0;">
+              🎙️ 24/7 LIVE FM
             </span>
-            <div id="radio-eq" class="eq-bars" aria-hidden="true">
+            <div id="radio-eq" class="eq-bars" aria-hidden="true" style="flex-shrink:0;">
               <span></span><span></span><span></span><span></span>
             </div>
-            <div>
-              <div class="font-editorial" style="font-size:17px;">Drex &amp; Maya — BEEF WIRE Radio Talk Show</div>
-              <div id="audio-status" class="font-mono text-muted" style="font-size:11px;">DJ Vlad vs. Boosie • Lil Durk Bond • Yella Beezy Verdict • Drake Appeal</div>
+            <div style="min-width:0;">
+              <div id="radio-now-title" class="font-editorial" style="font-size:17px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                Drex &amp; Maya — BEEF WIRE 24/7 Radio Station
+              </div>
+              <div id="audio-status" class="font-mono text-muted" style="font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                Nonstop AI Talk Breaks + Real Hip-Hop Rotation (Kendrick, Lil Durk, Future, 50 Cent, Pop Smoke, Central Cee)
+              </div>
             </div>
           </div>
 
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <button id="audio-play-btn" onclick="toggleAudioBriefing()" class="btn btn-red font-mono">▶ Play Radio Show</button>
+            <button id="audio-play-btn" onclick="toggleAudioBriefing()" class="btn btn-red font-mono">▶ Tune In 24/7</button>
+            <button onclick="nextRadioItem()" class="btn font-mono" style="padding:9px 12px;" title="Next Track / Break">⏭ Next</button>
             <button id="audio-mute-btn" onclick="toggleRadioMute()" class="btn font-mono" style="padding:9px 12px;" title="Mute / Unmute">🔊</button>
-            <a href="/audio/briefing.mp3" download="beefwire-radio-briefing.mp3" class="btn font-mono" style="padding:9px 12px;" title="Download MP3">⬇ MP3</a>
+            <a href="/audio/briefing.mp3" download="beefwire-radio-briefing.mp3" class="btn font-mono" style="padding:9px 12px;" title="Download Talk Show MP3">⬇ MP3</a>
           </div>
         </div>
 
@@ -1008,6 +1014,13 @@
             <div id="radio-scrubber-fill" class="radio-scrubber-fill"></div>
           </div>
           <span id="audio-dur-time" class="font-mono text-muted" style="font-size:11px; min-width:34px;">1:21</span>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding-top:8px; border-top:1px solid var(--border);">
+          <span id="radio-up-next" class="font-mono text-muted" style="font-size:11px;">UP NEXT: Loading 24/7 rotation...</span>
+          <div id="radio-yt-deck" class="hidden" style="width:220px; height:124px; border-radius:10px; overflow:hidden; border:1px solid var(--border); background:#000;">
+            <div id="radio-yt-player"></div>
+          </div>
         </div>
 
         <audio id="radio-audio-el" preload="metadata">
@@ -2341,9 +2354,19 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    let isSpeaking = false;
-    let hasStudioAudio = false;
+    // ==================== 24/7 BEEF WIRE LIVE RADIO STATION ENGINE ====================
+    let radioQueue = [];
+    let radioIdx = 0;
+    let radioActive = false;
+    let radioMuted = false;
+    let ytRadioPlayer = null;
+    let ytApiReady = false;
+    let ytProgressTimer = null;
     const radioEl = document.getElementById("radio-audio-el");
+
+    window.onYouTubeIframeAPIReady = function() {
+      ytApiReady = true;
+    };
 
     function fmtAudioTime(sec) {
       if (!Number.isFinite(sec) || sec < 0) return "0:00";
@@ -2352,103 +2375,171 @@
       return `${m}:${s < 10 ? "0" : ""}${s}`;
     }
 
+    async function loadRadioPlaylist() {
+      try {
+        const res = await fetch("/api/radio/playlist");
+        if (!res.ok) return;
+        const data = await res.json();
+        radioQueue = data.queue || [];
+        updateRadioUpNext();
+      } catch {}
+    }
+
+    function updateRadioUpNext() {
+      if (!radioQueue.length) return;
+      const next = radioQueue[(radioIdx + 1) % radioQueue.length];
+      document.getElementById("radio-up-next").textContent = `UP NEXT: ${next.badge} — ${next.title}`;
+    }
+
+    function stopAllRadioSources() {
+      if (radioEl && !radioEl.paused) radioEl.pause();
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      if (ytRadioPlayer && typeof ytRadioPlayer.pauseVideo === "function") {
+        try { ytRadioPlayer.pauseVideo(); } catch {}
+      }
+      if (ytProgressTimer) { clearInterval(ytProgressTimer); ytProgressTimer = null; }
+      document.getElementById("radio-yt-deck").classList.add("hidden");
+    }
+
+    function playRadioIndex(idx) {
+      if (!radioQueue.length) return;
+      stopAllRadioSources();
+      radioIdx = idx % radioQueue.length;
+      const item = radioQueue[radioIdx];
+      radioActive = true;
+
+      document.getElementById("radio-mode-badge").textContent = item.badge;
+      document.getElementById("radio-now-title").textContent = item.title;
+      document.getElementById("audio-status").textContent = item.subtitle;
+      document.getElementById("audio-play-btn").textContent = "⏸ Pause 24/7";
+      document.getElementById("radio-eq").classList.add("playing");
+      document.getElementById("radio-scrubber-fill").style.width = "0%";
+      document.getElementById("audio-cur-time").textContent = "0:00";
+      updateRadioUpNext();
+
+      if (item.type === "audio") {
+        radioEl.currentTime = 0;
+        radioEl.muted = radioMuted;
+        radioEl.play().catch(() => nextRadioItem());
+      } else if (item.type === "youtube") {
+        const deck = document.getElementById("radio-yt-deck");
+        deck.classList.remove("hidden");
+        if (ytRadioPlayer && typeof ytRadioPlayer.loadVideoById === "function") {
+          ytRadioPlayer.loadVideoById(item.ytId);
+          if (radioMuted) ytRadioPlayer.mute(); else ytRadioPlayer.unMute();
+        } else if (window.YT && YT.Player) {
+          ytRadioPlayer = new YT.Player("radio-yt-player", {
+            width: "220",
+            height: "124",
+            videoId: item.ytId,
+            playerVars: { autoplay: 1, controls: 1, modestbranding: 1, rel: 0 },
+            events: {
+              onReady: (ev) => {
+                if (radioMuted) ev.target.mute();
+                ev.target.playVideo();
+              },
+              onStateChange: (ev) => {
+                if (ev.data === YT.PlayerState.ENDED && radioActive) {
+                  nextRadioItem();
+                }
+              },
+              onError: () => {
+                if (radioActive) nextRadioItem();
+              }
+            }
+          });
+        } else {
+          // If YT API hasn't loaded yet, skip gracefully to next item
+          setTimeout(() => { if (radioActive) nextRadioItem(); }, 1500);
+        }
+
+        ytProgressTimer = setInterval(() => {
+          if (!ytRadioPlayer || typeof ytRadioPlayer.getDuration !== "function") return;
+          const dur = ytRadioPlayer.getDuration() || 0;
+          const cur = ytRadioPlayer.getCurrentTime() || 0;
+          if (dur > 0) {
+            document.getElementById("audio-dur-time").textContent = fmtAudioTime(dur);
+            document.getElementById("audio-cur-time").textContent = fmtAudioTime(cur);
+            document.getElementById("radio-scrubber-fill").style.width = `${(cur / dur) * 100}%`;
+          }
+        }, 500);
+      } else if (item.type === "newsbreak") {
+        document.getElementById("audio-dur-time").textContent = "LIVE";
+        if ("speechSynthesis" in window && !radioMuted) {
+          const utter = new SpeechSynthesisUtterance(item.script);
+          utter.rate = 1.04;
+          utter.onend = () => { if (radioActive) nextRadioItem(); };
+          utter.onerror = () => { if (radioActive) nextRadioItem(); };
+          window.speechSynthesis.speak(utter);
+        } else {
+          setTimeout(() => { if (radioActive) nextRadioItem(); }, 4000);
+        }
+      }
+    }
+
+    function nextRadioItem() {
+      if (!radioQueue.length) return;
+      // Refresh live playlist every full rotation so brand-new headlines enter 24/7
+      if ((radioIdx + 1) % radioQueue.length === 0) {
+        loadRadioPlaylist().then(() => playRadioIndex(0));
+      } else {
+        playRadioIndex(radioIdx + 1);
+      }
+    }
+
     if (radioEl) {
       radioEl.addEventListener("loadedmetadata", () => {
-        hasStudioAudio = true;
-        document.getElementById("audio-dur-time").textContent = fmtAudioTime(radioEl.duration);
-        document.getElementById("audio-status").textContent = "Studio radio mix loaded — press Play to tune in.";
+        if (radioQueue[radioIdx]?.type === "audio") {
+          document.getElementById("audio-dur-time").textContent = fmtAudioTime(radioEl.duration);
+        }
       });
       radioEl.addEventListener("timeupdate", () => {
-        if (!radioEl.duration) return;
+        if (!radioEl.duration || radioQueue[radioIdx]?.type !== "audio") return;
         const pct = (radioEl.currentTime / radioEl.duration) * 100;
         document.getElementById("radio-scrubber-fill").style.width = `${pct}%`;
         document.getElementById("audio-cur-time").textContent = fmtAudioTime(radioEl.currentTime);
       });
       radioEl.addEventListener("ended", () => {
-        document.getElementById("audio-play-btn").textContent = "▶ Play Radio Show";
-        document.getElementById("radio-eq").classList.remove("playing");
-        document.getElementById("audio-status").textContent = "Broadcast complete — click to replay.";
+        if (radioActive) nextRadioItem();
       });
     }
 
     function seekRadioAudio(e) {
-      if (!hasStudioAudio || !radioEl.duration) return;
+      const item = radioQueue[radioIdx];
+      if (!item) return;
       const rect = e.currentTarget.getBoundingClientRect();
       const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-      radioEl.currentTime = ratio * radioEl.duration;
+      if (item.type === "audio" && radioEl.duration) {
+        radioEl.currentTime = ratio * radioEl.duration;
+      } else if (item.type === "youtube" && ytRadioPlayer && typeof ytRadioPlayer.getDuration === "function") {
+        const dur = ytRadioPlayer.getDuration();
+        if (dur) ytRadioPlayer.seekTo(ratio * dur, true);
+      }
     }
 
     function toggleRadioMute() {
-      if (!radioEl) return;
-      radioEl.muted = !radioEl.muted;
-      document.getElementById("audio-mute-btn").textContent = radioEl.muted ? "🔇" : "🔊";
+      radioMuted = !radioMuted;
+      if (radioEl) radioEl.muted = radioMuted;
+      if (ytRadioPlayer && typeof ytRadioPlayer.mute === "function") {
+        if (radioMuted) ytRadioPlayer.mute(); else ytRadioPlayer.unMute();
+      }
+      document.getElementById("audio-mute-btn").textContent = radioMuted ? "🔇" : "🔊";
     }
 
     async function toggleAudioBriefing() {
-      const btn = document.getElementById("audio-play-btn");
-      const status = document.getElementById("audio-status");
-      const eq = document.getElementById("radio-eq");
-
-      // Prefer real studio radio file (/audio/briefing.mp3 or .wav)
-      if (hasStudioAudio || (radioEl && radioEl.readyState >= 1)) {
-        if (!radioEl.paused) {
-          radioEl.pause();
-          btn.textContent = "▶ Play Radio Show";
-          eq.classList.remove("playing");
-          status.textContent = "Radio broadcast paused.";
-        } else {
-          try {
-            await radioEl.play();
-            hasStudioAudio = true;
-            btn.textContent = "⏸ Pause Radio";
-            eq.classList.add("playing");
-            status.textContent = "● ON AIR — Playing BEEF WIRE 60-Second Radio Show...";
-            return;
-          } catch {}
-        }
+      if (radioActive) {
+        radioActive = false;
+        stopAllRadioSources();
+        document.getElementById("audio-play-btn").textContent = "▶ Tune In 24/7";
+        document.getElementById("radio-eq").classList.remove("playing");
+        document.getElementById("audio-status").textContent = "Station paused — press Tune In 24/7 to resume.";
         return;
       }
-
-      // Try loading real file once before falling back
-      try {
-        await radioEl.play();
-        hasStudioAudio = true;
-        btn.textContent = "⏸ Pause Radio";
-        eq.classList.add("playing");
-        status.textContent = "● ON AIR — Playing BEEF WIRE 60-Second Radio Show...";
-        return;
-      } catch {}
-
-      // Fallback to speech synthesis only if no studio audio file is uploaded yet
-      if (!("speechSynthesis" in window)) {
-        status.textContent = "Upload your 60s mix to public/audio/briefing.mp3 to play.";
-        return;
-      }
-      if (isSpeaking) {
-        window.speechSynthesis.cancel();
-        isSpeaking = false;
-        btn.textContent = "▶ Play Radio Show";
-        eq.classList.remove("playing");
-        status.textContent = "Broadcast paused.";
-        return;
-      }
-      const topNews = (liveFeed.items || []).slice(0, 3).map(i => i.title).join(". Next headline: ");
-      const script = `Welcome to Beef Wire, your hip-hop beef and court docket briefing. Top story: DJ Vlad versus Boosie Badazz fallout continues over pay disputes and the Yella Beezy verdict. Court Watch: Lil Durk has been conditionally granted bond ahead of his 2027 racketeering trial, and Drake's UMG appeal heads to federal court December 4th. Live from the wire: ${topNews || "Check the Live News Wire tab for breaking stories."}`;
-      const utter = new SpeechSynthesisUtterance(script);
-      utter.rate = 1.02;
-      utter.onend = () => {
-        isSpeaking = false;
-        btn.textContent = "▶ Play Radio Show";
-        eq.classList.remove("playing");
-        status.textContent = "Briefing complete.";
-      };
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(utter);
-      isSpeaking = true;
-      btn.textContent = "■ Stop Briefing";
-      eq.classList.add("playing");
-      status.textContent = "Fallback voice active — drop your Flow audio at public/audio/briefing.mp3 to replace it.";
+      if (!radioQueue.length) await loadRadioPlaylist();
+      playRadioIndex(radioIdx);
     }
+
+    loadRadioPlaylist();
 
     function copyFeedUrl() {
       const url = `${window.location.origin}/api/feed`;

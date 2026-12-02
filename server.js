@@ -272,6 +272,71 @@ app.get("/api/videos", async (req, res) => {
   }
 });
 
+// ==================== 24/7 LIVE RADIO STATION ENGINE ====================
+const RADIO_MUSIC_ROTATION = [
+  { ytId: "T6eK-2OQtew", artist: "Kendrick Lamar", title: "Not Like Us", tag: "WEST COAST" },
+  { ytId: "Z4N8lzKNfy4", artist: "Lil Durk ft. J. Cole", title: "All My Life", tag: "CHICAGO" },
+  { ytId: "N9bKBAA22Go", artist: "Future, Metro Boomin & Kendrick", title: "Like That", tag: "ATLANTA" },
+  { ytId: "5D3crqpClPY", artist: "50 Cent", title: "Many Men (Wish Death)", tag: "NEW YORK" },
+  { ytId: "oorVWW9ywG0", artist: "Pop Smoke", title: "Dior", tag: "NY DRILL" },
+  { ytId: "_VuJA-VQRcY", artist: "Central Cee", title: "Doja", tag: "UK DRILL" },
+  { ytId: "B9synWjqBn8", artist: "Travis Scott ft. Playboi Carti", title: "FE!N", tag: "HOUSTON" },
+  { ytId: "YWyHZNBz6FE", artist: "Chief Keef", title: "Love Sosa", tag: "CHICAGO DRILL" },
+  { ytId: "ZkXG3ZrXlbc", artist: "Drake", title: "Family Matters", tag: "TORONTO" },
+  { ytId: "H5v3kku4y6Q", artist: "GloRilla", title: "Yeah Glo!", tag: "MEMPHIS" }
+];
+
+app.get("/api/radio/playlist", async (req, res) => {
+  try {
+    if (!feedCache.items.length) await fetchLiveFeeds(false);
+    const liveHeadlines = (feedCache.items || []).slice(0, 8);
+    const queue = [];
+
+    // 1. Always lead with the mastered Drex & Maya Studio Radio Show
+    queue.push({
+      id: "studio-briefing",
+      type: "audio",
+      src: "/audio/briefing.mp3",
+      badge: "🎙️ TALK SHOW",
+      title: "Drex & Maya — BEEF WIRE Radio Talk Show",
+      subtitle: "DJ Vlad vs. Boosie • Lil Durk Bond • Yella Beezy Verdict • Drake Appeal"
+    });
+
+    // 2. Alternate official artist tracks with real-time live news breaks
+    RADIO_MUSIC_ROTATION.forEach((track, idx) => {
+      queue.push({
+        id: `track-${idx}`,
+        type: "youtube",
+        ytId: track.ytId,
+        badge: `🎵 ${track.tag}`,
+        title: `${track.artist} — ${track.title}`,
+        subtitle: "Now Spinning on BEEF WIRE 24/7 FM"
+      });
+
+      const news = liveHeadlines[idx % Math.max(1, liveHeadlines.length)];
+      if (news) {
+        queue.push({
+          id: `break-${news.id || idx}`,
+          type: "newsbreak",
+          storyId: news.id,
+          badge: `⚡ LIVE BREAK // ${news.category || "WIRE"}`,
+          title: news.title,
+          subtitle: `Breaking from ${news.source} — Drex & Maya Live Update`,
+          script: `Beef Wire Live Update! Breaking from ${news.source}: ${news.title}. ${news.snippet ? news.snippet.slice(0, 140) : ""} Stay locked to Beef Wire 24/7, next track coming right up!`
+        });
+      }
+    });
+
+    res.json({
+      station: "BEEF WIRE 24/7 LIVE FM",
+      updatedAt: new Date().toISOString(),
+      queue
+    });
+  } catch (err) {
+    res.status(500).json({ error: "Failed to build radio playlist", details: err.message });
+  }
+});
+
 // ==================== REAL-TIME YOUTUBE WEBSUB WEBHOOKS ====================
 const PUBLIC_URL = (process.env.PUBLIC_URL || "").replace(/\/+$/, "");
 let websubStatus = { enabled: Boolean(PUBLIC_URL), publicUrl: PUBLIC_URL || null, lastSubscribedAt: null, channels: [] };
