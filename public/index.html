@@ -1055,6 +1055,11 @@
       <div id="history-map" style="display:flex; flex-direction:column; gap:12px;"></div>
     </section>
 
+    <!-- DEDICATED STORY DEEP-DIVE PAGE -->
+    <section id="tab-story" class="tab-panel hidden">
+      <div id="story-page-content" style="max-width: 880px; margin: 0 auto;"></div>
+    </section>
+
   </main>
 
   <footer>
@@ -1241,7 +1246,7 @@
       const rest = items.slice(1, 6);
 
       desk.innerHTML = `
-        <article class="card">
+        <article class="card clickable" onclick="openStoryPage('${lead.id}')">
           <div>
             ${lead.image ? `<img src="${lead.image}" alt="" class="card-cover" style="height:220px;" onerror="this.style.display='none'" />` : ""}
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
@@ -1249,23 +1254,23 @@
               <span class="font-mono text-muted" style="font-size:11px;">${lead.source} • ${new Date(lead.pubDate).toLocaleDateString()}</span>
             </div>
             <h3 class="font-editorial" style="font-size:22px; line-height:1.3; margin-bottom:10px;">
-              <a href="${lead.link}" target="_blank" rel="noopener noreferrer" style="color:var(--fg); text-decoration:none;">${lead.title}</a>
+              ${lead.title}
             </h3>
             <p style="font-size:14px; color:var(--muted);">${lead.snippet || ""}</p>
           </div>
           <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
             <span class="font-mono text-red" style="font-size:11px; font-weight:700;">LEAD HEADLINE</span>
-            <a href="${lead.link}" target="_blank" rel="noopener noreferrer" class="btn font-mono" style="padding:7px 12px;">Read Full Story ↗</a>
+            <span class="btn font-mono" style="padding:7px 12px;">Read Deep Dive →</span>
           </div>
         </article>
 
         <div class="card" style="justify-content:flex-start;">
           <div class="font-mono text-red" style="font-size:11px; font-weight:800; letter-spacing:0.1em; padding-bottom:10px; border-bottom:1px solid var(--border);">
-            BREAKING HEADLINES // LIVE WIRE
+            BREAKING HEADLINES // CLICK FOR DEEP DIVE
           </div>
           <div>
             ${rest.map(item => `
-              <a href="${item.link}" target="_blank" rel="noopener noreferrer" class="headline-row">
+              <button type="button" onclick="openStoryPage('${item.id}')" class="headline-row" style="width:100%; background:none; border-left:none; border-right:none; border-top:none; cursor:pointer; text-align:left;">
                 ${item.image ? `<img src="${item.image}" alt="" class="headline-thumb" loading="lazy" onerror="this.style.display='none'" />` : ""}
                 <div style="min-width:0;">
                   <div style="display:flex; align-items:center; gap:6px; margin-bottom:3px;">
@@ -1274,7 +1279,7 @@
                   </div>
                   <div style="font-size:13px; font-weight:600; line-height:1.35;">${item.title}</div>
                 </div>
-              </a>
+              </button>
             `).join("")}
           </div>
         </div>
@@ -1510,7 +1515,7 @@
       }
 
       grid.innerHTML = items.map(item => `
-        <article class="card">
+        <article class="card clickable" onclick="openStoryPage('${item.id}')">
           <div>
             ${item.image ? `<img src="${item.image}" alt="" class="card-cover" loading="lazy" onerror="this.style.display='none'" />` : ""}
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
@@ -1518,13 +1523,13 @@
               <span class="font-mono text-muted" style="font-size:11px;">${item.source}</span>
             </div>
             <h3 class="font-editorial" style="font-size:18px; margin-bottom:8px;">
-              <a href="${item.link}" target="_blank" rel="noopener noreferrer" style="color:var(--fg); text-decoration:none;">${item.title}</a>
+              ${item.title}
             </h3>
             <p style="font-size:13px; color:var(--muted);">${item.snippet || ""}</p>
           </div>
           <div class="font-mono" style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border); padding-top:12px; margin-top:14px; font-size:11px;">
             <span class="text-muted">${new Date(item.pubDate).toLocaleDateString()}</span>
-            <a href="${item.link}" target="_blank" rel="noopener noreferrer" style="color:var(--red); font-weight:700; text-decoration:none;">READ SOURCE ↗</a>
+            <strong class="text-red">READ DEEP DIVE →</strong>
           </div>
         </article>
       `).join("");
@@ -2090,10 +2095,10 @@
       if (newsHits.length) {
         sections.push(`<div class="font-mono text-muted" style="font-size:10px; font-weight:800; padding:6px 10px;">LIVE NEWS WIRE (${newsHits.length})</div>` +
           newsHits.map(n => `
-            <a href="${n.link}" target="_blank" rel="noopener noreferrer" class="search-hit">
-              <strong style="font-size:13px;">${n.title} ↗</strong>
-              <span class="font-mono text-muted" style="font-size:11px;">${n.source} • ${n.category}</span>
-            </a>
+            <button class="search-hit" onclick="selectSearchStory('${n.id}')">
+              <strong style="font-size:13px;">📰 ${n.title}</strong>
+              <span class="font-mono text-muted" style="font-size:11px;">${n.source} • ${n.category} • Deep Dive</span>
+            </button>
           `).join(""));
       }
 
@@ -2101,6 +2106,11 @@
         ? sections.join("")
         : `<div style="padding:14px; font-size:13px; color:var(--muted); text-align:center;">No beefs, videos, or headlines matched "${raw}".</div>`;
       globalDropdown.classList.remove("hidden");
+    }
+
+    function selectSearchStory(id) {
+      globalDropdown.classList.add("hidden");
+      openStoryPage(id);
     }
 
     function selectSearchBeef(id) {
@@ -2302,9 +2312,291 @@
       } catch {}
     }
 
+    // ==================== DEDICATED STORY DEEP-DIVE PAGE ====================
+    let activeStoryId = null;
+    let previousTabBeforeStory = "frontpage";
+
+    async function openStoryPage(storyId, pushUrl = true) {
+      const currentActive = document.querySelector(".nav-tab.active");
+      if (currentActive) previousTabBeforeStory = currentActive.dataset.tab;
+      activeStoryId = storyId;
+
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+      document.getElementById("tab-story").classList.remove("hidden");
+      document.querySelectorAll(".nav-tab").forEach(b => b.classList.remove("active"));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      if (pushUrl) {
+        const url = new URL(window.location.href);
+        url.searchParams.set("story", storyId);
+        history.pushState({ storyId }, "", url);
+      }
+
+      const container = document.getElementById("story-page-content");
+      container.innerHTML = `
+        <div class="card" style="text-align:center; padding:48px 24px;">
+          <div class="font-mono text-red" style="font-size:12px; font-weight:800; letter-spacing:0.1em; margin-bottom:8px;">LOADING DEEP DIVE...</div>
+          <p style="font-size:13px; color:var(--muted);">Pulling full story breakdown, related beef timelines, and matched artists.</p>
+        </div>
+      `;
+
+      try {
+        const res = await fetch(`/api/stories/${encodeURIComponent(storyId)}`);
+        if (!res.ok) throw new Error("Story no longer in current live wire.");
+        const story = await res.json();
+
+        const keywords = (story.matchedKeywords || []).map(k => `<span class="pill font-mono">#${escapeHTML(k)}</span>`).join("");
+
+        container.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:18px;">
+            <button onclick="closeStoryPage()" class="btn font-mono">← Back to BEEF WIRE</button>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button onclick="copyStoryLink('${story.id}')" class="btn font-mono">🔗 Copy Deep-Dive Link</button>
+              <a href="${story.link}" target="_blank" rel="noopener noreferrer" class="btn btn-red font-mono">Original Source ↗</a>
+            </div>
+          </div>
+
+          <article class="card" style="padding:28px; margin-bottom:24px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                ${feedBadge(story.category)}
+                <span class="stamp badge-muted">${escapeHTML(story.source)}</span>
+                <span class="font-mono text-muted" style="font-size:11px;">${story.readMinutes || 1} MIN DEEP DIVE</span>
+              </div>
+              <span class="font-mono text-muted" style="font-size:11px;">${new Date(story.pubDate).toLocaleString()}</span>
+            </div>
+
+            <h1 class="font-editorial" style="font-size:32px; line-height:1.2; margin-bottom:14px;">
+              ${escapeHTML(story.title)}
+            </h1>
+
+            <div class="font-mono text-muted" style="font-size:11px; margin-bottom:18px;">
+              REPORTED BY <strong style="color:var(--fg);">${escapeHTML(story.author || story.source)}</strong>
+            </div>
+
+            ${story.image ? `<img src="${story.image}" alt="${escapeHTML(story.title)}" class="hero-cover" style="height:360px; margin-bottom:22px;" onerror="this.style.display='none'" />` : ""}
+
+            ${keywords ? `<div style="margin-bottom:18px;">${keywords}</div>` : ""}
+
+            <div style="border-left:3px solid var(--red); padding-left:16px; margin-bottom:22px;">
+              <div class="font-mono text-red" style="font-size:11px; font-weight:800; letter-spacing:0.1em; margin-bottom:8px;">
+                BEEF WIRE DEEP DIVE // STORY BREAKDOWN
+              </div>
+              <div style="display:flex; flex-direction:column; gap:14px; font-size:15px; line-height:1.75; color:var(--fg);">
+                ${(story.paragraphs || []).map(p => `<p>${escapeHTML(p)}</p>`).join("")}
+              </div>
+            </div>
+
+            ${(story.relatedBeefs && story.relatedBeefs.length) ? `
+              <div style="margin-top:26px; padding-top:20px; border-top:1px solid var(--border);">
+                <div class="font-mono text-red" style="font-size:11px; font-weight:800; letter-spacing:0.1em; margin-bottom:12px;">
+                  RELATED BEEF DOSSIERS &amp; TIMELINES
+                </div>
+                <div class="radar-grid">
+                  ${story.relatedBeefs.map(rb => `
+                    <div class="card clickable" onclick="openDossier('${rb.id}')" style="padding:16px;">
+                      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+                        ${statusBadge(rb.status)}
+                        <span class="font-mono text-muted" style="font-size:10px;">${rb.startDate} → ${rb.endDate}</span>
+                      </div>
+                      <h4 class="font-display" style="font-size:20px; margin-bottom:4px;">${rb.artistA} <span class="text-red">VS.</span> ${rb.artistB}</h4>
+                      <p style="font-size:12px; color:var(--muted);">${rb.summary || ""}</p>
+                      ${rb.courtStatus ? `<div class="font-mono text-amber" style="font-size:10px; margin-top:8px;">⚖️ ${rb.courtStatus.badge}</div>` : ""}
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+            ` : ""}
+
+            ${(story.relatedProfiles && story.relatedProfiles.length) ? `
+              <div style="margin-top:24px; padding-top:20px; border-top:1px solid var(--border);">
+                <div class="font-mono text-red" style="font-size:11px; font-weight:800; letter-spacing:0.1em; margin-bottom:10px;">
+                  MENTIONED ARTISTS, STREAMERS &amp; MEDIA
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                  ${story.relatedProfiles.map(p => `
+                    <button class="chip font-mono" onclick="searchFromRoster('${p.name.split("(")[0].split("&")[0].trim().replace(/'/g, "\\'")}')">
+                      ${escapeHTML(p.name)} • ${escapeHTML(p.sub)}
+                    </button>
+                  `).join("")}
+                </div>
+              </div>
+            ` : ""}
+
+            <!-- OUTBOUND SOURCE CALLOUT (AFTER DEEP DIVE) -->
+            <div style="margin-top:28px; padding:20px; border-radius:16px; background:linear-gradient(135deg, rgba(220,38,38,0.16) 0%, rgba(255,255,255,0.03) 100%); border:1px solid rgba(239,68,68,0.4); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px;">
+              <div>
+                <div class="font-mono text-red" style="font-size:11px; font-weight:800; letter-spacing:0.08em;">CONTINUE TO PUBLISHER</div>
+                <div style="font-size:14px; font-weight:600; margin-top:2px;">Want the full external coverage on ${escapeHTML(story.source)}?</div>
+              </div>
+              <a href="${story.link}" target="_blank" rel="noopener noreferrer" class="btn btn-red font-mono">
+                Navigate to ${escapeHTML(story.source)} ↗
+              </a>
+            </div>
+          </article>
+
+          <!-- MEMBERS-ONLY STORY DISCUSSION -->
+          <div id="story-comments-section" class="card" style="padding:24px;"></div>
+        `;
+
+        loadStoryComments(story.id);
+      } catch (err) {
+        container.innerHTML = `
+          <div class="card" style="padding:28px;">
+            <h2 class="font-display" style="font-size:28px; margin-bottom:8px;">STORY NOT FOUND</h2>
+            <p style="font-size:13px; color:var(--muted); margin-bottom:16px;">${err.message}</p>
+            <button onclick="closeStoryPage()" class="btn btn-red font-mono">← Return to BEEF WIRE</button>
+          </div>
+        `;
+      }
+    }
+
+    function closeStoryPage() {
+      activeStoryId = null;
+      const url = new URL(window.location.href);
+      url.searchParams.delete("story");
+      history.pushState({}, "", url);
+      switchTab(previousTabBeforeStory || "frontpage");
+    }
+
+    function copyStoryLink(storyId) {
+      const url = `${window.location.origin}/?story=${encodeURIComponent(storyId)}`;
+      navigator.clipboard?.writeText(url);
+      alert("Copied shareable story deep-dive link!");
+    }
+
+    async function loadStoryComments(storyId) {
+      const box = document.getElementById("story-comments-section");
+      if (!box) return;
+
+      if (!currentUser) {
+        box.innerHTML = `
+          <div style="text-align:center; padding:12px;">
+            <div class="font-mono text-red" style="font-size:11px; font-weight:800; letter-spacing:0.1em; margin-bottom:6px;">MEMBERS-ONLY STORY DISCUSSION</div>
+            <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">Sign in with Google to view comments on this story, post your take, and reply to subcomments.</p>
+            <button onclick="openAuthModal()" class="btn btn-light font-mono">Sign in with Google</button>
+          </div>
+        `;
+        return;
+      }
+
+      const res = await fetch(`/api/stories/${encodeURIComponent(storyId)}/comments`, { headers: authHeaders() });
+      if (res.status === 401) {
+        currentUser = null;
+        renderAuthControls();
+        loadStoryComments(storyId);
+        return;
+      }
+      const { comments } = await res.json();
+
+      box.innerHTML = `
+        <div class="font-mono text-red" style="font-size:11px; font-weight:800; letter-spacing:0.1em; margin-bottom:10px;">
+          STORY DISCUSSION (${comments.length} ${comments.length === 1 ? "THREAD" : "THREADS"})
+        </div>
+        <form onsubmit="submitStoryComment(event, '${storyId}')" style="display:flex; gap:8px; margin-bottom:18px;">
+          <input id="story-comment-input" required placeholder="Drop your reaction to this story..." style="flex:1;" />
+          <button type="submit" class="btn btn-red font-mono">Post</button>
+        </form>
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          ${comments.length ? comments.map(c => `
+            <div style="padding:14px; border-radius:14px; background:rgba(255,255,255,0.03); border:1px solid var(--border);">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <img src="${c.user.picture}" alt="" style="width:24px; height:24px; border-radius:999px;" />
+                  <strong style="font-size:13px;">${escapeHTML(c.user.name)}</strong>
+                  <span class="font-mono text-muted" style="font-size:10px;">${new Date(c.createdAt).toLocaleDateString()}</span>
+                </div>
+                <button onclick="toggleStoryReplyForm('${c.id}', '${escapeHTML(c.user.name)}')" class="font-mono text-red" style="background:none; border:none; font-size:11px; font-weight:700; cursor:pointer;">↩ Reply</button>
+              </div>
+              <p style="font-size:13px; color:var(--fg);">${escapeHTML(c.text)}</p>
+
+              ${(c.replies && c.replies.length) ? `
+                <div style="margin-top:10px; margin-left:18px; padding-left:12px; border-left:2px solid var(--border); display:flex; flex-direction:column; gap:10px;">
+                  ${c.replies.map(r => `
+                    <div style="padding:10px 12px; border-radius:10px; background:rgba(255,255,255,0.025);">
+                      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px;">
+                        <div style="display:flex; align-items:center; gap:6px;">
+                          <img src="${r.user.picture}" alt="" style="width:20px; height:20px; border-radius:999px;" />
+                          <strong style="font-size:12px;">${escapeHTML(r.user.name)}</strong>
+                          <span class="font-mono text-muted" style="font-size:10px;">→ @${escapeHTML(r.replyTo)}</span>
+                        </div>
+                        <button onclick="toggleStoryReplyForm('${c.id}', '${escapeHTML(r.user.name)}')" class="font-mono text-amber" style="background:none; border:none; font-size:10px; font-weight:700; cursor:pointer;">↩ Reply</button>
+                      </div>
+                      <p style="font-size:12px; color:var(--muted);">${escapeHTML(r.text)}</p>
+                    </div>
+                  `).join("")}
+                </div>
+              ` : ""}
+
+              <form id="story-reply-form-${c.id}" class="hidden" onsubmit="submitStoryReply(event, '${storyId}', '${c.id}')" style="display:flex; gap:8px; margin-top:10px; margin-left:18px;">
+                <input id="story-reply-to-${c.id}" type="hidden" value="${escapeHTML(c.user.name)}" />
+                <input id="story-reply-input-${c.id}" required placeholder="Write a reply..." style="flex:1; padding:8px 10px; font-size:12px;" />
+                <button type="submit" class="btn font-mono" style="padding:8px 12px;">Reply</button>
+              </form>
+            </div>
+          `).join("") : `<div style="font-size:13px; color:var(--muted);">No comments on this story yet. Start the thread!</div>`}
+        </div>
+      `;
+    }
+
+    function toggleStoryReplyForm(commentId, targetName) {
+      const form = document.getElementById(`story-reply-form-${commentId}`);
+      const toInput = document.getElementById(`story-reply-to-${commentId}`);
+      const textInput = document.getElementById(`story-reply-input-${commentId}`);
+      form.classList.remove("hidden");
+      toInput.value = targetName;
+      textInput.placeholder = `Replying to @${targetName}...`;
+      textInput.focus();
+    }
+
+    async function submitStoryComment(e, storyId) {
+      e.preventDefault();
+      const text = document.getElementById("story-comment-input").value.trim();
+      if (!text) return;
+      await fetch(`/api/stories/${encodeURIComponent(storyId)}/comments`, {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify({ text })
+      });
+      await loadStoryComments(storyId);
+    }
+
+    async function submitStoryReply(e, storyId, commentId) {
+      e.preventDefault();
+      const text = document.getElementById(`story-reply-input-${commentId}`).value.trim();
+      const replyTo = document.getElementById(`story-reply-to-${commentId}`).value;
+      if (!text) return;
+      await fetch(`/api/stories/${encodeURIComponent(storyId)}/comments/${commentId}/replies`, {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify({ text, replyTo })
+      });
+      await loadStoryComments(storyId);
+    }
+
+    // Refresh story comments automatically when auth state changes
+    const _origRenderAuth = renderAuthControls;
+    renderAuthControls = function() {
+      _origRenderAuth();
+      if (activeStoryId) loadStoryComments(activeStoryId);
+    };
+
+    window.addEventListener("popstate", () => {
+      const params = new URLSearchParams(window.location.search);
+      const storyId = params.get("story");
+      if (storyId) openStoryPage(storyId, false);
+      else if (activeStoryId) {
+        activeStoryId = null;
+        switchTab(previousTabBeforeStory || "frontpage");
+      }
+    });
+
     initAuth();
     loadStore();
-    loadFeed();
+    loadFeed().then(() => {
+      const initialStory = new URLSearchParams(window.location.search).get("story");
+      if (initialStory) openStoryPage(initialStory, false);
+    });
     loadPodcastVideos();
   </script>
 </body>

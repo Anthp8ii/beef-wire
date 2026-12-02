@@ -2,6 +2,7 @@ const express = require("express");
 const Parser = require("rss-parser");
 const fs = require("fs");
 const path = require("path");
+const crypto = require("crypto");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -109,16 +110,36 @@ async function fetchLiveFeeds(force = false) {
       return {
         source: src.name,
         items: (parsed.items || []).slice(0, 15).map((item) => {
-          const snippet = (item.contentSnippet || item.content || "").replace(/<[^>]+>/g, "").slice(0, 220);
-          const classification = classifyArticle(item.title, snippet);
+          const rawHtml = item["content:encoded"] || item.content || item.contentSnippet || "";
+          const fullText = rawHtml
+            .replace(/<script[\s\S]*?<\/script>/gi, " ")
+            .replace(/<style[\s\S]*?<\/style>/gi, " ")
+            .replace(/<\/p>/gi, "\n\n")
+            .replace(/<br\s*\/?>/gi, "\n")
+            .replace(/<[^>]+>/g, " ")
+            .replace(/&nbsp;/g, " ")
+            .replace(/&amp;/g, "&")
+            .replace(/&quot;/g, '"')
+            .replace(/&#39;|&#8217;/g, "'")
+            .replace(/&#8220;|&#8221;/g, '"')
+            .replace(/[ \t]+/g, " ")
+            .replace(/\n{3,}/g, "\n\n")
+            .trim()
+            .slice(0, 3000);
+          const snippet = (item.contentSnippet || fullText).replace(/\s+/g, " ").trim().slice(0, 220);
+          const classification = classifyArticle(item.title, fullText || snippet);
+          const rawId = item.guid || item.link || `${src.name}-${item.title}`;
+          const slugId = crypto.createHash("md5").update(rawId).digest("hex").slice(0, 12);
           return {
-            id: item.guid || item.link || `${src.name}-${item.title}`,
+            id: slugId,
             source: src.name,
+            author: item.creator || item.author || src.name,
             title: item.title || "Untitled",
             link: item.link || "#",
             image: extractRssImage(item),
             pubDate: item.isoDate || item.pubDate || new Date().toISOString(),
             snippet,
+            fullText,
             ...classification
           };
         })
@@ -340,9 +361,106 @@ if (PUBLIC_URL) {
   setInterval(subscribeYouTubeWebSub, 4 * 24 * 60 * 60 * 1000); // Renew lease every 4 days
 }
 
-const crypto = require("crypto");
 const sessions = new Map(); // token -> { id, name, email, picture }
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || "";
+
+// ==================== STORY DEEP-DIVE ENRICHMENT ====================
+const deepDiveCache = new Map(); // storyId -> enriched object
+
+async function enrichStoryDeepDive(story) {
+  if (deepDiveCache.has(story.id)) return deepDiveCache.get(story.id);
+
+  let paragraphs = (story.fullText || "")
+    .split(/\n{2,}/)
+    .map(p => p.trim())
+    .filter(p => p.length > 40);
+  let heroImage = story.image || null;
+  let metaDescription = "";
+
+  // If RSS snippet is short, try a quick 3.5s fetch for OG tags + lead paragraphs
+  if (paragraphs.length < 2 && story.link && story.link.startsWith("http")) {
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 3500);
+      const res = await fetch(story.link, {
+        signal: ctrl.signal,
+        headers: { "User-Agent": "Mozilla/5.0 (compatible; BeefWireBot/1.0)" }
+      });
+      clearTimeout(timer);
+      if (res.ok) {
+        const html = await res.text();
+        const ogImg = html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)
+          || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
+        if (!heroImage && ogImg) heroImage = ogImg[1];
+
+        const ogDesc = html.match(/<meta[^>]+(?:property=["']og:description["']|name=["']description["'])[^>]+content=["']([^"']+)["']/i);
+        if (ogDesc) metaDescription = ogDesc[1].replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
+
+        const pMatches = [...html.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)]
+          .map(m => m[1].replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&#39;|&#8217;/g, "'").replace(/&quot;|&#8220;|&#8221;/g, '"').replace(/\s+/g, " ").trim())
+          .filter(t => t.length > 75 && !/cookie|subscribe|privacy policy|all rights reserved|sign up/i.test(t))
+          .slice(0, 5);
+        if (pMatches.length > paragraphs.length) paragraphs = pMatches;
+      }
+    } catch {}
+  }
+
+  if (paragraphs.length === 0) {
+    paragraphs = [metaDescription || story.snippet || story.title];
+  }
+
+  // Match related beef dossiers & roster profiles
+  const store = readStore();
+  const hay = `${story.title} ${paragraphs.join(" ")}`.toLowerCase();
+
+  const relatedBeefs = (store.beefs || []).filter(b => {
+    const names = [b.artistA, b.artistB]
+      .flatMap(n => n.split(/&|,|\(|\)|vs\.?/i))
+      .map(s => s.trim().toLowerCase())
+      .filter(s => s.length >= 3 && !["the", "and", "camp", "rivals", "otf", "300"].includes(s));
+    return names.some(n => hay.includes(n));
+  }).slice(0, 4).map(b => ({
+    id: b.id,
+    artistA: b.artistA,
+    artistB: b.artistB,
+    status: b.status,
+    era: b.era,
+    startDate: b.startDate,
+    endDate: b.endDate,
+    summary: b.summary,
+    courtStatus: b.courtStatus || null
+  }));
+
+  const relatedProfiles = (store.profiles || []).filter(p => {
+    const clean = p.name.split("(")[0].split("&")[0].trim().toLowerCase();
+    return clean.length >= 3 && hay.includes(clean);
+  }).slice(0, 6);
+
+  const enriched = {
+    ...story,
+    image: heroImage,
+    metaDescription,
+    paragraphs,
+    readMinutes: Math.max(1, Math.ceil(paragraphs.join(" ").split(/\s+/).length / 180)),
+    relatedBeefs,
+    relatedProfiles
+  };
+
+  deepDiveCache.set(story.id, enriched);
+  return enriched;
+}
+
+app.get("/api/stories/:storyId", async (req, res) => {
+  try {
+    if (!feedCache.items.length) await fetchLiveFeeds(false);
+    const story = feedCache.items.find(i => i.id === req.params.storyId);
+    if (!story) return res.status(404).json({ error: "Story not found in current wire" });
+    const enriched = await enrichStoryDeepDive(story);
+    res.json(enriched);
+  } catch (err) {
+    res.status(500).json({ error: "Failed to load story deep dive", details: err.message });
+  }
+});
 
 function getAuthUser(req) {
   const hdr = req.headers.authorization || "";
@@ -520,6 +638,51 @@ app.post("/api/beefs/:id/comments/:commentId/replies", requireAuth, (req, res) =
   if (!comment.replies) comment.replies = [];
   const reply = {
     id: "r-" + Date.now(),
+    user: { id: req.user.id, name: req.user.name, picture: req.user.picture },
+    replyTo: req.body.replyTo || comment.user.name,
+    text: text.slice(0, 600),
+    createdAt: new Date().toISOString()
+  };
+  comment.replies.push(reply);
+  writeStore(store);
+  res.status(201).json(reply);
+});
+
+// ==================== STORY DEEP-DIVE COMMENTS (SIGNED-IN ONLY) ====================
+app.get("/api/stories/:storyId/comments", requireAuth, (req, res) => {
+  const store = readStore();
+  const list = (store.storyComments && store.storyComments[req.params.storyId]) || [];
+  res.json({ comments: list });
+});
+
+app.post("/api/stories/:storyId/comments", requireAuth, (req, res) => {
+  const store = readStore();
+  const text = (req.body.text || "").trim();
+  if (!text) return res.status(400).json({ error: "Comment text is required" });
+  if (!store.storyComments) store.storyComments = {};
+  if (!store.storyComments[req.params.storyId]) store.storyComments[req.params.storyId] = [];
+  const comment = {
+    id: "sc-" + Date.now(),
+    user: { id: req.user.id, name: req.user.name, picture: req.user.picture },
+    text: text.slice(0, 800),
+    createdAt: new Date().toISOString(),
+    replies: []
+  };
+  store.storyComments[req.params.storyId].unshift(comment);
+  writeStore(store);
+  res.status(201).json(comment);
+});
+
+app.post("/api/stories/:storyId/comments/:commentId/replies", requireAuth, (req, res) => {
+  const store = readStore();
+  const list = (store.storyComments && store.storyComments[req.params.storyId]) || [];
+  const comment = list.find(c => c.id === req.params.commentId);
+  if (!comment) return res.status(404).json({ error: "Comment not found" });
+  const text = (req.body.text || "").trim();
+  if (!text) return res.status(400).json({ error: "Reply text is required" });
+  if (!comment.replies) comment.replies = [];
+  const reply = {
+    id: "sr-" + Date.now(),
     user: { id: req.user.id, name: req.user.name, picture: req.user.picture },
     replyTo: req.body.replyTo || comment.user.name,
     text: text.slice(0, 600),
