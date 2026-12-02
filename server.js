@@ -1139,6 +1139,79 @@ app.get("/contact", (req, res) => {
   `));
 });
 
+// ==================== FACEBOOK GRAPH API AUTO-POSTER ====================
+const FB_PAGE_ID = (process.env.FB_PAGE_ID || "").trim();
+const FB_PAGE_ACCESS_TOKEN = (process.env.FB_PAGE_ACCESS_TOKEN || "").trim();
+const PUBLIC_SITE_URL = (process.env.PUBLIC_SITE_URL || "https://beef-wire.onrender.com").replace(/\/$/, "");
+
+async function postArticleToFacebook(item) {
+  if (!FB_PAGE_ID || !FB_PAGE_ACCESS_TOKEN) {
+    return { posted: false, reason: "Set FB_PAGE_ID and FB_PAGE_ACCESS_TOKEN in Render to enable auto-posting." };
+  }
+  const storyLink = item.storyId
+    ? `${PUBLIC_SITE_URL}/?story=${encodeURIComponent(item.storyId)}`
+    : PUBLIC_SITE_URL;
+  const tag = item.category || "HIP-HOP WIRE";
+  const message = `🚨 ${tag}: ${item.title}\n\nRead the full breakdown & vote live on BEEF WIRE 👇\n#HipHopNews #BeefWire #HipHop`;
+
+  const resp = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(FB_PAGE_ID)}/feed`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      message,
+      link: storyLink,
+      access_token: FB_PAGE_ACCESS_TOKEN
+    })
+  });
+  const data = await resp.json();
+  if (!resp.ok) {
+    console.error("Facebook Graph API error:", data);
+    return { posted: false, error: data.error?.message || "Facebook API error" };
+  }
+  return { posted: true, postId: data.id };
+}
+
+async function syncLatestArticlesToFacebook(maxPerRun = 1) {
+  if (!FB_PAGE_ID || !FB_PAGE_ACCESS_TOKEN) return { skipped: true };
+  try {
+    const feed = await fetchLiveFeeds(true);
+    const store = readStore();
+    if (!store.postedToFacebook) store.postedToFacebook = [];
+    const postedSet = new Set(store.postedToFacebook);
+    let postedCount = 0;
+
+    for (const item of (feed.items || [])) {
+      if (postedCount >= maxPerRun) break;
+      const key = item.storyId || item.link;
+      if (!key || postedSet.has(key)) continue;
+
+      const result = await postArticleToFacebook(item);
+      if (result.posted) {
+        store.postedToFacebook.unshift(key);
+        store.postedToFacebook = store.postedToFacebook.slice(0, 200);
+        writeStore(store);
+        postedSet.add(key);
+        postedCount++;
+        console.log(`[FB Auto-Post] Published to Page ${FB_PAGE_ID}: ${item.title}`);
+      }
+    }
+    return { postedCount };
+  } catch (err) {
+    console.error("FB auto-post sync error:", err.message);
+    return { error: err.message };
+  }
+}
+
+app.post("/api/facebook/post-latest", async (req, res) => {
+  const result = await syncLatestArticlesToFacebook(1);
+  res.json(result);
+});
+
+// Auto-post new breaking articles to Facebook Page every 15 minutes
+setInterval(() => {
+  syncLatestArticlesToFacebook(1);
+}, 15 * 60 * 1000);
+
 app.listen(PORT, () => {
   console.log(`BEEF WIRE server running on http://localhost:${PORT}`);
 });
