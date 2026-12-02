@@ -180,6 +180,59 @@ app.get("/api/feed", async (req, res) => {
   }
 });
 
+// ==================== YOUTUBE PODCAST AUTO-FEED ====================
+const PODCAST_CHANNELS = [
+  { name: "VladTV", channelId: "UCg7lal8IC-xPyKfgH4rdUcA" },
+  { name: "Joe Budden TV", channelId: "UCuS96jkLKpTaGB_OWiefKVQ" },
+  { name: "No Jumper", channelId: "UCc5lGEPe2KCLt8_24vG9m_g" }
+];
+
+let videoCache = { updatedAt: 0, videos: [] };
+
+async function fetchPodcastVideos(force = false) {
+  const now = Date.now();
+  if (!force && videoCache.videos.length > 0 && now - videoCache.updatedAt < CACHE_TTL_MS) {
+    return videoCache;
+  }
+
+  const results = await Promise.allSettled(
+    PODCAST_CHANNELS.map(async (ch) => {
+      const feed = await parser.parseURL(`https://www.youtube.com/feeds/videos.xml?channel_id=${ch.channelId}`);
+      return (feed.items || []).slice(0, 6).map((item) => {
+        const videoId = (item.id || "").replace("yt:video:", "") || (item.link || "").split("v=")[1] || "";
+        const cls = classifyArticle(item.title, "");
+        return {
+          id: videoId,
+          tag: cls.category === "HIP-HOP WIRE" ? "PODCAST DROP" : cls.category,
+          source: ch.name,
+          title: item.title || "New Podcast Upload",
+          summary: `Auto-pulled from ${ch.name} YouTube feed (${new Date(item.isoDate || item.pubDate || Date.now()).toLocaleDateString()}).`,
+          pubDate: item.isoDate || item.pubDate || new Date().toISOString()
+        };
+      }).filter(v => v.id);
+    })
+  );
+
+  const videos = results
+    .filter(r => r.status === "fulfilled")
+    .flatMap(r => r.value)
+    .sort((a, b) => new Date(b.pubDate).getTime() - new Date(a.pubDate).getTime())
+    .slice(0, 15);
+
+  videoCache = { updatedAt: now, videos };
+  return videoCache;
+}
+
+app.get("/api/videos", async (req, res) => {
+  try {
+    const force = req.query.refresh === "1";
+    const data = await fetchPodcastVideos(force);
+    res.json(data);
+  } catch (err) {
+    res.status(500).json({ error: "Failed to fetch podcast videos", details: err.message });
+  }
+});
+
 const crypto = require("crypto");
 const sessions = new Map(); // token -> { id, name, email, picture }
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || "";

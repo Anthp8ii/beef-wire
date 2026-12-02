@@ -2183,9 +2183,24 @@
       renderRoster();
     };
 
+    async function loadPodcastVideos() {
+      try {
+        const res = await fetch("/api/videos");
+        if (!res.ok) return;
+        const data = await res.json();
+        const existing = new Set(VIDEO_WALL_ITEMS.map(v => v.id));
+        const fresh = (data.videos || []).filter(v => v.id && !existing.has(v.id));
+        if (fresh.length) {
+          VIDEO_WALL_ITEMS.push(...fresh);
+          renderVideoWall();
+        }
+      } catch {}
+    }
+
     initAuth();
     loadStore();
     loadFeed();
+    loadPodcastVideos();
   </script>
 </body>
 </html>
