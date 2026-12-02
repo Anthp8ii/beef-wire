@@ -819,7 +819,44 @@ app.post("/api/beefs/:id/vote", (req, res) => {
   res.json(beef);
 });
 
-app.post("/api/subscribe", (req, res) => {
+// ==================== OUTBOUND EMAIL FORWARDING (anthonypatejr@gmail.com) ====================
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL || "anthonypatejr@gmail.com";
+
+async function sendAdminEmail(subject, html, replyTo) {
+  const apiKey = (process.env.RESEND_API_KEY || "").trim();
+  if (!apiKey) {
+    console.log(`[Email queued locally — set RESEND_API_KEY to deliver to ${ADMIN_EMAIL}] ${subject}`);
+    return { sent: false, reason: "RESEND_API_KEY not configured" };
+  }
+  try {
+    const payload = {
+      from: process.env.EMAIL_FROM || "BEEF WIRE <onboarding@resend.dev>",
+      to: [ADMIN_EMAIL],
+      subject,
+      html
+    };
+    if (replyTo) payload.reply_to = replyTo;
+    const resp = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${apiKey}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(payload)
+    });
+    if (!resp.ok) {
+      const errText = await resp.text();
+      console.error("Resend email error:", resp.status, errText);
+      return { sent: false, reason: errText };
+    }
+    return { sent: true };
+  } catch (err) {
+    console.error("Email send failed:", err.message);
+    return { sent: false, reason: err.message };
+  }
+}
+
+app.post("/api/subscribe", async (req, res) => {
   const email = (req.body.email || "").trim().toLowerCase();
   const channel = (req.body.channel || "Daily Digest").trim();
   if (!email || !email.includes("@")) {
@@ -830,6 +867,11 @@ app.post("/api/subscribe", (req, res) => {
   if (!store.subscribers.find(s => s.email === email)) {
     store.subscribers.push({ email, channel, createdAt: new Date().toISOString() });
     writeStore(store);
+    sendAdminEmail(
+      `[BEEF WIRE] New Subscriber: ${email}`,
+      `<h3>New BEEF WIRE Subscriber</h3><p><strong>Email:</strong> ${email}</p><p><strong>Channel:</strong> ${channel}</p><p><strong>Total Subscribers:</strong> ${store.subscribers.length}</p>`,
+      email
+    );
   }
   res.status(201).json({ ok: true, count: store.subscribers.length });
 });
@@ -870,7 +912,7 @@ app.get("/api/ads/config", (req, res) => {
   });
 });
 
-app.post("/api/sponsors/inquiry", (req, res) => {
+app.post("/api/sponsors/inquiry", async (req, res) => {
   const brand = (req.body.brand || "").trim();
   const email = (req.body.email || "").trim().toLowerCase();
   const website = (req.body.website || "").trim();
@@ -894,6 +936,11 @@ app.post("/api/sponsors/inquiry", (req, res) => {
   };
   store.sponsorInquiries.unshift(inquiry);
   writeStore(store);
+  sendAdminEmail(
+    `[BEEF WIRE Sponsor Lead] ${brand} — ${pkg}`,
+    `<h3>New Sponsorship Inquiry</h3><p><strong>Brand:</strong> ${brand}</p><p><strong>Email:</strong> ${email}</p><p><strong>Package:</strong> ${pkg}</p><p><strong>Website:</strong> ${website || "N/A"}</p><p><strong>Notes:</strong> ${notes || "None"}</p>`,
+    email
+  );
   res.status(201).json({ ok: true, inquiry });
 });
 
@@ -907,7 +954,7 @@ app.get("/ads.txt", (req, res) => {
   res.send(`google.com, ${pubId}, DIRECT, f08c47fec0942fa0\n`);
 });
 
-app.post("/api/contact", (req, res) => {
+app.post("/api/contact", async (req, res) => {
   const name = (req.body.name || "").trim();
   const email = (req.body.email || "").trim().toLowerCase();
   const subject = (req.body.subject || "General Inquiry").trim();
@@ -926,6 +973,11 @@ app.post("/api/contact", (req, res) => {
     createdAt: new Date().toISOString()
   });
   writeStore(store);
+  sendAdminEmail(
+    `[BEEF WIRE Contact] ${subject} — from ${name}`,
+    `<h3>New Contact Message</h3><p><strong>From:</strong> ${name} (${email})</p><p><strong>Subject:</strong> ${subject}</p><p><strong>Message:</strong><br/>${message.replace(/\n/g, "<br/>")}</p>`,
+    email
+  );
   res.status(201).json({ ok: true });
 });
 
