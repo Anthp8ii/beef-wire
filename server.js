@@ -233,6 +233,113 @@ app.get("/api/videos", async (req, res) => {
   }
 });
 
+// ==================== REAL-TIME YOUTUBE WEBSUB WEBHOOKS ====================
+const PUBLIC_URL = (process.env.PUBLIC_URL || "").replace(/\/+$/, "");
+let websubStatus = { enabled: Boolean(PUBLIC_URL), publicUrl: PUBLIC_URL || null, lastSubscribedAt: null, channels: [] };
+
+// 1. Verification challenge from YouTube PubSubHubbub hub
+app.get("/api/webhooks/youtube", (req, res) => {
+  const challenge = req.query["hub.challenge"];
+  if (challenge) {
+    console.log(`[WebSub] Verified YouTube subscription for topic: ${req.query["hub.topic"]}`);
+    return res.status(200).type("text/plain").send(challenge);
+  }
+  res.status(400).send("Missing hub.challenge");
+});
+
+// 2. Instant push notification when a podcaster publishes a new video
+app.post(
+  "/api/webhooks/youtube",
+  express.text({ type: ["application/atom+xml", "application/xml", "text/xml", "*/*"], limit: "1mb" }),
+  async (req, res) => {
+    res.status(204).end(); // Acknowledge YouTube immediately
+    try {
+      const xml = typeof req.body === "string" ? req.body : "";
+      if (!xml.includes("<entry>")) return;
+      const parsed = await parser.parseString(xml);
+      for (const item of parsed.items || []) {
+        const videoId = (item.id || "").replace("yt:video:", "") || (item.link || "").split("v=")[1] || "";
+        if (!videoId) continue;
+        const source = item.author || parsed.title || "Podcast Upload";
+        const title = item.title || "New Podcast Upload";
+        const cls = classifyArticle(title, "");
+        const pubDate = item.isoDate || item.pubDate || new Date().toISOString();
+
+        const newVideo = {
+          id: videoId,
+          tag: cls.category === "HIP-HOP WIRE" ? "LIVE DROP" : cls.category,
+          source,
+          title,
+          summary: `Instant WebSub push from ${source} (${new Date(pubDate).toLocaleTimeString()}).`,
+          pubDate
+        };
+
+        // Prepend to Video Wall cache (deduplicated)
+        videoCache.videos = [newVideo, ...videoCache.videos.filter(v => v.id !== videoId)].slice(0, 20);
+        videoCache.updatedAt = Date.now();
+
+        // Also prepend to Live News Wire cache
+        const wireItem = {
+          id: `yt-${videoId}`,
+          source: `${source} (YouTube Live)`,
+          title,
+          link: `https://www.youtube.com/watch?v=${videoId}`,
+          image: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
+          pubDate,
+          snippet: newVideo.summary,
+          ...cls
+        };
+        feedCache.items = [wireItem, ...feedCache.items.filter(i => i.id !== wireItem.id)].slice(0, 45);
+        console.log(`[WebSub] Instant new video ingested: ${source} — ${title}`);
+      }
+    } catch (err) {
+      console.error("[WebSub] Failed to parse push XML:", err.message);
+    }
+  }
+);
+
+app.get("/api/webhooks/status", (req, res) => {
+  res.json(websubStatus);
+});
+
+async function subscribeYouTubeWebSub() {
+  if (!PUBLIC_URL) return;
+  const callbackUrl = `${PUBLIC_URL}/api/webhooks/youtube`;
+  const results = [];
+  for (const ch of PODCAST_CHANNELS) {
+    const topicUrl = `https://www.youtube.com/xml/feeds/videos.xml?channel_id=${ch.channelId}`;
+    try {
+      const body = new URLSearchParams({
+        "hub.callback": callbackUrl,
+        "hub.topic": topicUrl,
+        "hub.verify": "async",
+        "hub.mode": "subscribe"
+      });
+      const r = await fetch("https://pubsubhubbub.appspot.com/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: body.toString()
+      });
+      results.push({ name: ch.name, channelId: ch.channelId, status: r.status, ok: r.ok });
+    } catch (err) {
+      results.push({ name: ch.name, channelId: ch.channelId, ok: false, error: err.message });
+    }
+  }
+  websubStatus = {
+    enabled: true,
+    publicUrl: PUBLIC_URL,
+    callbackUrl,
+    lastSubscribedAt: new Date().toISOString(),
+    channels: results
+  };
+  console.log("[WebSub] Subscription request complete:", JSON.stringify(results));
+}
+
+if (PUBLIC_URL) {
+  setTimeout(subscribeYouTubeWebSub, 4000);
+  setInterval(subscribeYouTubeWebSub, 4 * 24 * 60 * 60 * 1000); // Renew lease every 4 days
+}
+
 const crypto = require("crypto");
 const sessions = new Map(); // token -> { id, name, email, picture }
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || "";
