@@ -898,13 +898,12 @@ app.post("/api/sponsors/inquiry", (req, res) => {
 });
 
 // ==================== ADSENSE COMPLIANCE: /ads.txt & TRUST PAGES ====================
+const DEFAULT_ADSENSE_CLIENT = "ca-pub-1001411236749017";
+
 app.get("/ads.txt", (req, res) => {
-  const raw = (process.env.ADSENSE_CLIENT_ID || "").trim();
+  const raw = (process.env.ADSENSE_CLIENT_ID || DEFAULT_ADSENSE_CLIENT).trim();
   const pubId = raw.replace(/^ca-/, "");
   res.type("text/plain");
-  if (!pubId) {
-    return res.send("# Set ADSENSE_CLIENT_ID (e.g. ca-pub-XXXXXXXXXXXXXXXX) in your environment to populate ads.txt\n");
-  }
   res.send(`google.com, ${pubId}, DIRECT, f08c47fec0942fa0\n`);
 });
 
@@ -936,6 +935,7 @@ function renderLegalPage(title, kicker, bodyHtml) {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${DEFAULT_ADSENSE_CLIENT}" crossorigin="anonymous"></script>
   <title>${title} — BEEF WIRE</title>
   <style>
     :root { --bg:#08080c; --card:#111118; --fg:#f4f4f6; --muted:#9ca3af; --red:#dc2626; --border:rgba(255,255,255,0.1); }
