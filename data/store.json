@@ -3,8 +3,13 @@
     {
       "id": "vlad-boosie",
       "featured": true,
+      "era": "2020s",
+      "city": "Baton Rouge / NYC",
       "artistA": "DJ Vlad",
       "artistB": "Boosie Badazz",
+      "image": "https://i.ytimg.com/vi/h91ycVyUFMA/hqdefault.jpg",
+      "imageA": "https://i.ytimg.com/vi/h91ycVyUFMA/hqdefault.jpg",
+      "imageB": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Boosie_2024_%28cropped%29.jpg/330px-Boosie_2024_%28cropped%29.jpg",
       "region": "VladTV vs. Baton Rouge",
       "status": "ACTIVE",
       "startDate": "Apr 2026",
@@ -72,16 +77,17 @@
           "title": "Vlad fires back over Yella Beezy verdict",
           "detail": "After Boosie blames VladTV interviews for artists ending up in prison, Vlad fires back: 'My interviews don't send people to prison. People's crimes do.'"
         }
-      ],
-      "image": "https://i.ytimg.com/vi/h91ycVyUFMA/hqdefault.jpg",
-      "imageA": "https://i.ytimg.com/vi/h91ycVyUFMA/hqdefault.jpg",
-      "imageB": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Boosie_2024_%28cropped%29.jpg/330px-Boosie_2024_%28cropped%29.jpg"
+      ]
     },
     {
       "id": "kendrick-drake",
       "featured": false,
+      "era": "2020s",
+      "city": "Los Angeles / Toronto",
       "artistA": "Kendrick Lamar",
       "artistB": "Drake",
+      "imageA": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/KendrickSZASPurs230725-144_%28cropped%29_desaturated.jpg/330px-KendrickSZASPurs230725-144_%28cropped%29_desaturated.jpg",
+      "imageB": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Drake_at_The_Carter_Effect_2017_%2836818935200%29_%28cropped%29.jpg/330px-Drake_at_The_Carter_Effect_2017_%2836818935200%29_%28cropped%29.jpg",
       "region": "Compton vs. Toronto",
       "status": "ACTIVE",
       "startDate": "Aug 2013",
@@ -89,15 +95,15 @@
       "startYear": 2013,
       "endYear": 2026,
       "headline": "The Decade-Long Cold War That Exploded Into Hip-Hop's Biggest Modern Civil War",
-      "summary": "From 'Control' subliminals to a historic 2024 diss-track blitz ('Euphoria', 'Family Matters', 'Meet the Grahams', 'Not Like Us') and legal fallout.",
-      "backstory": "What started as early tour camaraderie on Drake's 2012 Club Paradise Tour fractured in August 2013 when Kendrick Lamar namedropped Drake on Big Sean's 'Control'. For over a decade, both traded sharp subliminals across albums until March 2024, when Kendrick's 'Like That' verse rejected J. Cole's 'Big Three' peace treaty and triggered an all-out lyrical war.",
+      "summary": "Stemmed from years of subliminals over the 'Big Three' crown, exploding in 2024 with 'Like That', 'Family Matters', 'meet the grahams', and 'Not Like Us'.",
+      "backstory": "What started as early tour camaraderie fractured in August 2013 when Kendrick namedropped Drake on 'Control'. After a decade of subliminals, Kendrick's March 2024 verse on 'Like That' rejected the Big Three peace treaty and triggered an all-out diss track war culminating in 'Not Like Us' and Super Bowl LIX.",
       "tracks": [
         "Control (2013)",
         "Like That (2024)",
         "Push Ups (2024)",
         "Euphoria (2024)",
         "Family Matters (2024)",
-        "Meet the Grahams (2024)",
+        "meet the grahams (2024)",
         "Not Like Us (2024)"
       ],
       "timeline": [
@@ -105,202 +111,380 @@
           "date": "Aug 14, 2013",
           "tag": "ORIGIN",
           "title": "Kendrick drops 'Control' verse",
-          "detail": "Kendrick calls out Drake and peers by name, claiming he wants to 'murder' them lyrically. Drake responds coolly in interviews, sparking years of subliminals."
+          "detail": "Kendrick calls out Drake and peers by name, kicking off a decade of subliminals."
         },
         {
           "date": "Mar 22, 2024",
           "tag": "ESCALATION",
           "title": "'Like That' detonates the truce",
-          "detail": "On Future & Metro Boomin's track, Kendrick declares 'Motherf*** the big three, it's just big me.'"
-        },
-        {
-          "date": "Apr 19, 2024",
-          "tag": "DISS TRACK",
-          "title": "Drake releases 'Push Ups' & 'Taylor Made Freestyle'",
-          "detail": "Drake mocks Kendrick's contract splits and height, then uses AI vocals to bait a faster reply."
+          "detail": "Kendrick declares 'Motherf*** the big three, it's just big me.'"
         },
         {
           "date": "May 3-4, 2024",
           "tag": "CLIMAX",
           "title": "48-Hour Diss Track Blitz",
-          "detail": "Drake drops 'Family Matters'; Kendrick immediately steps on it with 'Meet the Grahams' and follows up with the cultural anthem 'Not Like Us'."
+          "detail": "Drake drops 'Family Matters'; Kendrick immediately steps on it with 'meet the grahams' and 'Not Like Us'."
         },
         {
-          "date": "Jun 19, 2024",
-          "tag": "MOMENT",
-          "title": "The Pop Out: Ken & Friends",
-          "detail": "Kendrick performs 'Not Like Us' five times straight at the Kia Forum in Inglewood alongside West Coast legends."
-        },
-        {
-          "date": "2025 - Present",
+          "date": "2025 - 2026",
           "tag": "ONGOING",
-          "title": "Super Bowl LIX & Legal Aftermath",
-          "detail": "Kendrick headlines the Super Bowl Halftime Show while legal filings and industry tension keep the feud officially unresolved."
+          "title": "Super Bowl LIX & Legal Fallout",
+          "detail": "Industry tension and legal filings keep the rivalry officially unresolved."
         }
-      ],
-      "imageA": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/KendrickSZASPurs230725-144_%28cropped%29_desaturated.jpg/330px-KendrickSZASPurs230725-144_%28cropped%29_desaturated.jpg",
-      "imageB": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Drake_at_The_Carter_Effect_2017_%2836818935200%29_%28cropped%29.jpg/330px-Drake_at_The_Carter_Effect_2017_%2836818935200%29_%28cropped%29.jpg"
+      ]
     },
     {
-      "id": "jayz-nas",
-      "featured": false,
-      "artistA": "Jay-Z",
-      "artistB": "Nas",
-      "region": "Brooklyn vs. Queensbridge",
-      "status": "SQUASHED",
-      "startDate": "Jun 1996",
-      "endDate": "Oct 2005",
-      "startYear": 1996,
-      "endYear": 2005,
-      "headline": "The Battle for the Crown of New York",
-      "summary": "A classic East Coast heavyweight bout that produced two of the greatest diss tracks in hip-hop history: 'Takeover' and 'Ether'.",
-      "backstory": "Tensions began when Nas skipped a recording session for Jay-Z's 'Bring It On' in 1996, though Jay still sampled Nas's voice on 'Dead Presidents II'. After Biggie's passing left the NYC throne open, subtle jabs escalated into full-scale war in 2001.",
-      "tracks": [
-        "Takeover (2001)",
-        "Ether (2001)",
-        "Supa Ugly (2001)",
-        "Black Republican (2006 - Truce)"
-      ],
-      "timeline": [
-        {
-          "date": "Jun 1996",
-          "tag": "ORIGIN",
-          "title": "Missed studio session & throne tension",
-          "detail": "Nas misses Jay-Z's 'Reasonable Doubt' session; simmering rivalry grows over who runs New York."
-        },
-        {
-          "date": "Sep 11, 2001",
-          "tag": "DISS TRACK",
-          "title": "Jay-Z drops 'Takeover' on The Blueprint",
-          "detail": "Jay-Z dissects Nas's discography line by line over a Kanye West beat."
-        },
-        {
-          "date": "Dec 4, 2001",
-          "tag": "DISS TRACK",
-          "title": "Nas fires back with 'Ether'",
-          "detail": "Nas releases 'Ether' on Stillmatic, turning the song title into a permanent hip-hop verb."
-        },
-        {
-          "date": "Oct 27, 2005",
-          "tag": "SQUASHED",
-          "title": "'I Declare War' Concert Truce",
-          "detail": "Jay-Z brings Nas onstage in New Jersey to perform 'Dead Presidents' together, officially ending the beef and signing Nas to Def Jam."
-        }
-      ],
-      "imageA": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Jay-Z_meets_with_New_York_Senate_Majority_Leader_in_Albany_%28cropped%29.webp/330px-Jay-Z_meets_with_New_York_Senate_Majority_Leader_in_Albany_%28cropped%29.webp",
-      "imageB": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Nas_%2852380600682%29_%28cropped%29.jpg/330px-Nas_%2852380600682%29_%28cropped%29.jpg"
-    },
-    {
-      "id": "tupac-biggie",
-      "featured": false,
-      "artistA": "2Pac",
-      "artistB": "The Notorious B.I.G.",
-      "region": "West Coast vs. East Coast",
-      "status": "COLD WAR",
-      "startDate": "Nov 1994",
-      "endDate": "Mar 1997 (Tragic End)",
-      "startYear": 1994,
-      "endYear": 1997,
-      "headline": "The Rivalry That Defined and Shook Hip-Hop Forever",
-      "summary": "Once close friends, the Quad Studios shooting turned two icons into the center of the East Coast-West Coast divide.",
-      "backstory": "2Pac and Biggie were originally close friends who freestyled together and shared stages. Everything changed on November 30, 1994, when Pac was robbed and shot at Quad Recording Studios in NYC and suspected Bad Boy Records had prior knowledge.",
-      "tracks": [
-        "Who Shot Ya? (1995)",
-        "Hit 'Em Up (1996)",
-        "Long Kiss Goodnight (1997)"
-      ],
-      "timeline": [
-        {
-          "date": "Nov 30, 1994",
-          "tag": "ORIGIN",
-          "title": "Quad Recording Studios Shooting",
-          "detail": "2Pac is shot five times in the lobby of Quad Studios while Biggie and Puff Daddy are recording upstairs."
-        },
-        {
-          "date": "Feb 1995",
-          "tag": "DISS TRACK",
-          "title": "Biggie releases 'Who Shot Ya?'",
-          "detail": "Though Biggie maintained it was recorded earlier, Pac interpreted the release as a direct taunt."
-        },
-        {
-          "date": "Jun 4, 1996",
-          "tag": "DISS TRACK",
-          "title": "2Pac unleashes 'Hit 'Em Up'",
-          "detail": "Pac and the Outlawz deliver one of the most ferocious diss tracks ever recorded."
-        },
-        {
-          "date": "Sep 1996 - Mar 1997",
-          "tag": "TRAGEDY",
-          "title": "Both icons lost",
-          "detail": "2Pac is killed in Las Vegas (Sep 1996) and Biggie in Los Angeles (Mar 1997), leaving a permanent scar on hip-hop."
-        }
-      ],
-      "imageA": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Tupac_Shakur_in_1995.jpg/330px-Tupac_Shakur_in_1995.jpg",
-      "imageB": "https://upload.wikimedia.org/wikipedia/en/8/8c/Biggie_Smalls_1997.jpg"
-    },
-    {
-      "id": "50cent-jarule",
-      "featured": false,
-      "artistA": "50 Cent",
-      "artistB": "Ja Rule",
-      "region": "South Jamaica, Queens",
+      "id": "cardi-nicki",
+      "era": "2020s",
+      "city": "New York",
+      "artistA": "Cardi B",
+      "artistB": "Nicki Minaj",
+      "imageA": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Cardi_B_at_2026_Essence_Festival_of_Culture_02_%28cropped%29_%28cropped%29.jpg/330px-Cardi_B_at_2026_Essence_Festival_of_Culture_02_%28cropped%29_%28cropped%29.jpg",
+      "imageB": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Nicki_Minaj_2025_%283x4_cropped%29.jpg/330px-Nicki_Minaj_2025_%283x4_cropped%29.jpg",
+      "region": "Bronx vs. Queens",
       "status": "ACTIVE",
-      "startDate": "Mar 1999",
+      "startDate": "Oct 2017",
       "endDate": "Ongoing",
-      "startYear": 1999,
+      "startYear": 2017,
       "endYear": 2026,
-      "headline": "Queens' Most Relentless 25-Year Grudge",
-      "summary": "From street politics and studio brawls to buying out 200 front-row concert seats just to keep them empty.",
-      "backstory": "The feud began in 1999 in Queens over a chain robbery involving associates, followed by a studio altercation at The Hit Factory. Once 50 Cent signed with Shady/Aftermath, he used mixtapes and trolling to dismantle Murder Inc.'s dominance.",
+      "headline": "Queens vs. The Bronx: From NYFW Shoe Toss to 2025 Diss Tracks",
+      "summary": "Rooted in competition for the top spot among female rappers, industry politics, and a 2018 NYFW altercation—reigniting in late 2025 with 'Pretty & Petty' and 'Magnet'.",
+      "backstory": "Tension simmered during Migos' 'MotorSport' rollout in 2017 before exploding physically at Harper's Bazaar's 2018 New York Fashion Week party. Years of intermittent jabs flared right back up in late 2025 with viral online clashes and pointed diss records.",
       "tracks": [
-        "Life's on the Line (1999)",
-        "Wanksta (2002)",
-        "Back Down (2003)",
-        "Loose Change (2003)"
+        "MotorSport (2017)",
+        "Pretty & Petty (2025)",
+        "Magnet (2025)"
       ],
       "timeline": [
         {
-          "date": "Mar 1999",
+          "date": "Oct 2017",
           "tag": "ORIGIN",
-          "title": "Queens street dispute",
-          "detail": "Tension erupts after Ja Rule's chain is allegedly taken by an associate of 50 Cent."
+          "title": "'MotorSport' verse friction",
+          "detail": "Behind-the-scenes disputes over verse changes and interviews spark mutual resentment."
         },
         {
-          "date": "Feb 2003",
-          "tag": "ESCALATION",
-          "title": "Get Rich or Die Tryin' dominates",
-          "detail": "50 Cent's debut album and 'Back Down' cement his victory on the charts."
+          "date": "Sep 7, 2018",
+          "tag": "ALTERCATION",
+          "title": "NYFW Harper's Bazaar clash",
+          "detail": "Cardi B throws a shoe during a heated confrontation with Nicki's entourage at New York Fashion Week."
         },
         {
-          "date": "Oct 2018",
-          "tag": "TROLLING",
-          "title": "The 200 Empty Seats",
-          "detail": "50 Cent buys 200 front-row Groupon tickets to a Ja Rule concert so the front section stays empty."
-        },
-        {
-          "date": "Present",
-          "tag": "ONGOING",
-          "title": "Never squashed",
-          "detail": "Over two decades later, 50 Cent still refuses any Verzuz or peace treaty."
+          "date": "Late 2025",
+          "tag": "REIGNITED",
+          "title": "2025 Social & Wax War",
+          "detail": "Feud reignites across X/IG and diss cuts including 'Pretty & Petty' and 'Magnet'."
         }
+      ]
+    },
+    {
+      "id": "ti-50cent",
+      "era": "2020s",
+      "city": "Atlanta / New York",
+      "artistA": "T.I.",
+      "artistB": "50 Cent",
+      "imageA": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/T.I._February_2026.png/330px-T.I._February_2026.png",
+      "imageB": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Curtis_%2250_Cent%22_Jackson_visits_Barksdale_AFB_%285%29_%28cropped%29.jpg/330px-Curtis_%2250_Cent%22_Jackson_visits_Barksdale_AFB_%285%29_%28cropped%29.jpg",
+      "region": "Atlanta vs. Queens",
+      "status": "ACTIVE",
+      "startDate": "Feb 2026",
+      "endDate": "Ongoing",
+      "startYear": 2026,
+      "endYear": 2026,
+      "headline": "2026's First Major Rap Beef: Verzuz Callouts Turn Into Wax",
+      "summary": "Sparked in early 2026 after T.I. accused 50 Cent of ducking a Verzuz battle, triggering social media trolling and T.I.'s diss track 'The Right One'.",
+      "backstory": "After years of playful Verzuz chatter, T.I. publicly challenged 50 Cent in February 2026 and accused him of running from a hit-for-hit battle. 50 Cent fired back with signature social media memes and trolling, prompting T.I. to step into the booth with 'The Right One'.",
+      "tracks": [
+        "The Right One (2026)"
       ],
-      "imageA": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Curtis_%2250_Cent%22_Jackson_visits_Barksdale_AFB_%285%29_%28cropped%29.jpg/330px-Curtis_%2250_Cent%22_Jackson_visits_Barksdale_AFB_%285%29_%28cropped%29.jpg",
-      "imageB": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Ja_Rule_in_2016.jpg/330px-Ja_Rule_in_2016.jpg"
+      "timeline": [
+        {
+          "date": "Feb 2026",
+          "tag": "ORIGIN",
+          "title": "T.I. accuses 50 Cent of ducking Verzuz",
+          "detail": "T.I. escalates years of Verzuz talk into a direct public challenge."
+        },
+        {
+          "date": "Feb 24, 2026",
+          "tag": "DISS TRACK",
+          "title": "Diss records & IG trolling fly",
+          "detail": "T.I. drops 'The Right One' while 50 Cent wages war across social media."
+        }
+      ]
+    },
+    {
+      "id": "youngthug-gunna",
+      "era": "2020s",
+      "city": "Atlanta",
+      "artistA": "Young Thug",
+      "artistB": "Gunna",
+      "imageA": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Young_Thug_at_FIU_%28cropped%29.jpg/330px-Young_Thug_at_FIU_%28cropped%29.jpg",
+      "imageB": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Gunna_June_2025.png/330px-Gunna_June_2025.png",
+      "region": "Atlanta (YSL Fallout)",
+      "status": "ACTIVE",
+      "startDate": "Dec 2022",
+      "endDate": "Ongoing",
+      "startYear": 2022,
+      "endYear": 2026,
+      "headline": "The YSL RICO Trial Fracture Between Mentor and Protégé",
+      "summary": "Centered on loyalty and courtroom fallout after Gunna took an Alford plea deal in December 2022 while Young Thug remained fighting charges.",
+      "backstory": "Once inseparable as the face of Young Stoner Life (YSL), the bond cracked in December 2022 when Gunna entered an Alford plea admitting YSL was a gang to secure release. Despite Gunna denying snitching on 'Bread & Butter', Young Thug's camp and Atlanta peers distanced themselves permanently.",
+      "tracks": [
+        "Bread & Butter (2023)",
+        "Fukumean (2023)"
+      ],
+      "timeline": [
+        {
+          "date": "May 2022",
+          "tag": "ARREST",
+          "title": "YSL RICO Indictment",
+          "detail": "Young Thug, Gunna, and 26 others are indicted in Fulton County, Georgia."
+        },
+        {
+          "date": "Dec 14, 2022",
+          "tag": "ORIGIN",
+          "title": "Gunna takes Alford plea",
+          "detail": "Viral courtroom video of Gunna saying 'Yes, ma'am' sparks widespread snitching allegations."
+        },
+        {
+          "date": "Oct 2024 - 2026",
+          "tag": "FALLOUT",
+          "title": "Thug released; friendship fractured",
+          "detail": "Following Young Thug's release, probation terms and loyalty rifts keep the former duo estranged."
+        }
+      ]
+    },
+    {
+      "id": "pusha-travis",
+      "era": "2020s",
+      "city": "Houston / DMV",
+      "artistA": "Pusha T",
+      "artistB": "Travis Scott",
+      "imageA": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Pusha_T_2022.jpg/330px-Pusha_T_2022.jpg",
+      "imageB": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/TravisScott-byPhilipRomano_%28cropped%29.jpg/330px-TravisScott-byPhilipRomano_%28cropped%29.jpg",
+      "region": "Virginia Beach vs. Houston",
+      "status": "ACTIVE",
+      "startDate": "Jun 2025",
+      "endDate": "Ongoing",
+      "startYear": 2025,
+      "endYear": 2026,
+      "headline": "Clipse's 'So Be It' Targets Travis Scott Over Industry Loyalty",
+      "summary": "Erupted in 2025 when Pusha T dissed Travis Scott on Clipse's 'So Be It' over perceived disloyalty, studio politics, and allegiance to Drake.",
+      "backstory": "Once linked through GOOD Music and Pharrell sessions, Pusha T grew frustrated by Travis Scott playing both sides—specifically letting Drake diss Pharrell on 'Meltdown' during Utopia's rollout. Pusha unloaded directly on Clipse's 2025 comeback track 'So Be It'.",
+      "tracks": [
+        "Meltdown (2023 - Trigger)",
+        "So Be It (2025)"
+      ],
+      "timeline": [
+        {
+          "date": "Jul 2023",
+          "tag": "ORIGIN",
+          "title": "Drake's 'Meltdown' verse on Utopia",
+          "detail": "Pusha T views Travis Scott allowing Drake's Pharrell disses on Utopia as a betrayal of Pharrell's camp."
+        },
+        {
+          "date": "Jun 2025",
+          "tag": "DISS TRACK",
+          "title": "Pusha T drops Clipse's 'So Be It'",
+          "detail": "Pusha calls out Travis directly by name, questioning his authenticity and loyalty."
+        }
+      ]
+    },
+    {
+      "id": "nicki-megan",
+      "era": "2020s",
+      "city": "Houston / New York",
+      "artistA": "Megan Thee Stallion",
+      "artistB": "Nicki Minaj",
+      "imageA": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Megan_Thee_Stallion_Adweek_pose.jpg/330px-Megan_Thee_Stallion_Adweek_pose.jpg",
+      "imageB": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Nicki_Minaj_2025_%283x4_cropped%29.jpg/330px-Nicki_Minaj_2025_%283x4_cropped%29.jpg",
+      "region": "Houston vs. Queens",
+      "status": "ACTIVE",
+      "startDate": "Aug 2020",
+      "endDate": "Ongoing",
+      "startYear": 2020,
+      "endYear": 2026,
+      "headline": "From 'Hot Girl Summer' Collaborators to 'HISS' vs. 'Big Foot'",
+      "summary": "After collaborating in 2019, alliances shifted after 'WAP' and erupted in early 2024 when Megan's 'HISS' triggered Nicki's 'Big Foot'.",
+      "backstory": "Former collaborators on 2019's 'Hot Girl Summer', their relationship cooled after Megan teamed up with Cardi B on 'WAP'. In January 2024, a sharp 'Megan's Law' bar on 'HISS' ignited a weekend-long online firestorm and Nicki's response track 'Big Foot'.",
+      "tracks": [
+        "HISS (2024)",
+        "Big Foot (2024)"
+      ],
+      "timeline": [
+        {
+          "date": "Aug 2020",
+          "tag": "ORIGIN",
+          "title": "The 'WAP' fallout",
+          "detail": "Following Megan's collab with Cardi B, fans notice unfollows and subtle jabs."
+        },
+        {
+          "date": "Jan 26, 2024",
+          "tag": "DISS TRACK",
+          "title": "Megan drops 'HISS'",
+          "detail": "A single bar referencing Megan's Law hits #1 on Billboard and triggers Nicki's immediate response."
+        },
+        {
+          "date": "Jan 29, 2024",
+          "tag": "DISS TRACK",
+          "title": "Nicki fires back with 'Big Foot'",
+          "detail": "Nicki releases a direct diss targeting Megan, cementing an ongoing feud."
+        }
+      ]
+    },
+    {
+      "id": "jpegmafia-earl",
+      "era": "2020s",
+      "city": "Los Angeles / DMV",
+      "artistA": "JPEGMAFIA",
+      "artistB": "Earl Sweatshirt",
+      "imageA": "https://upload.wikimedia.org/wikipedia/commons/7/72/JPEGMafia_202I_%28cropped%3B_portrait%29.jpg",
+      "imageB": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Earl_Sweatshirt_Day_N_Night_Festival.png/330px-Earl_Sweatshirt_Day_N_Night_Festival.png",
+      "region": "Baltimore vs. Los Angeles",
+      "status": "ACTIVE",
+      "startDate": "2026",
+      "endDate": "Ongoing",
+      "startYear": 2026,
+      "endYear": 2026,
+      "headline": "Underground Titans Clash Over the Experimental Rap Lane",
+      "summary": "Flared up in 2026 after JPEGMAFIA claimed ownership of experimental rap and dismissed Earl Sweatshirt's sound as a 'midlife crisis'.",
+      "backstory": "Two of the underground's most acclaimed and fiercely guarded sonic innovators collided online in 2026 when JPEGMAFIA took aim at Earl Sweatshirt's drumless/lo-fi aesthetic, triggering a sharp back-and-forth across fanbases and social media.",
+      "tracks": [
+        "2026 Online Shots"
+      ],
+      "timeline": [
+        {
+          "date": "2026",
+          "tag": "ORIGIN",
+          "title": "Experimental rap throne debate",
+          "detail": "JPEGMAFIA dismisses Earl's lane as a 'midlife crisis', igniting an underground war of words."
+        }
+      ]
+    },
+    {
+      "id": "freddie-benny-jim",
+      "era": "2020s",
+      "city": "New York / Chicago",
+      "artistA": "Freddie Gibbs",
+      "artistB": "Benny the Butcher & Jim Jones",
+      "imageA": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Freddie_Gibbs_close-up_from_Well_Being_Trust.png/330px-Freddie_Gibbs_close-up_from_Well_Being_Trust.png",
+      "imageB": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Benny_the_Butcher_November_2023.png/330px-Benny_the_Butcher_November_2023.png",
+      "region": "Gary, IN vs. Buffalo & Harlem",
+      "status": "ACTIVE",
+      "startDate": "Nov 2021",
+      "endDate": "Ongoing",
+      "startYear": 2021,
+      "endYear": 2026,
+      "headline": "Street Credibility, Entourage Brawls & Buffalo Fallout",
+      "summary": "Driven by street credibility disputes, broken collaborations, and physical altercations in Miami and Buffalo.",
+      "backstory": "After collaborating on classic tracks like 'Frank Lucas', Freddie Gibbs fell out with Jim Jones in Miami (Dec 2021) and Benny the Butcher in Buffalo (May 2022), turning former Griselda allies into bitter rivals.",
+      "tracks": [
+        "Frank Lucas (2020 - Pre-Beef)",
+        "Rabbit Vision (2022)"
+      ],
+      "timeline": [
+        {
+          "date": "Dec 2021",
+          "tag": "ALTERCATION",
+          "title": "Miami restaurant clash with Jim Jones",
+          "detail": "Entourages clash at Prime 112 in Miami following online jabs."
+        },
+        {
+          "date": "May 2022",
+          "tag": "ALTERCATION",
+          "title": "Buffalo Dinosaur Bar-B-Que brawl",
+          "detail": "Freddie Gibbs is jumped by Benny the Butcher's associates while in Buffalo for a show."
+        }
+      ]
+    },
+    {
+      "id": "nle-youngboy",
+      "era": "2020s",
+      "city": "Memphis / Baton Rouge",
+      "artistA": "NLE Choppa",
+      "artistB": "NBA YoungBoy",
+      "imageA": "https://cdn-images.dzcdn.net/images/artist/d71038f6c1c2010102550e5fad6743a4/500x500-000000-80-0-0.jpg",
+      "imageB": "https://cdn-images.dzcdn.net/images/artist/d8d4dbdd6d5eb10491c8dc3b5370ae7e/500x500-000000-80-0-0.jpg",
+      "region": "Memphis vs. Baton Rouge",
+      "status": "ACTIVE",
+      "startDate": "Jan 2022",
+      "endDate": "Ongoing",
+      "startYear": 2022,
+      "endYear": 2026,
+      "headline": "Young Southern Stars Trade Shots Over OTF Allegiances & 2025 Sparks",
+      "summary": "Rooted in NLE Choppa defending King Von/Lil Durk, reigniting in 2025 with renewed social media shots.",
+      "backstory": "After NLE Choppa defended Lil Durk during the OTF vs. 4KT divide in 2022, NBA YoungBoy aimed directly at him on 'Know Like I Know'. Tension flared back up in 2025 as both Southern stars traded subliminals.",
+      "tracks": [
+        "Know Like I Know (2022)"
+      ],
+      "timeline": [
+        {
+          "date": "Jan 2022",
+          "tag": "ORIGIN",
+          "title": "NBA YoungBoy calls out NLE Choppa",
+          "detail": "YoungBoy blasts Choppa on 'Know Like I Know' after Choppa voices support for OTF."
+        },
+        {
+          "date": "2025",
+          "tag": "REIGNITED",
+          "title": "2025 Shots Resurface",
+          "detail": "Tension resurfaces across streaming drops and fan debates."
+        }
+      ]
+    },
+    {
+      "id": "cardi-bia-jt",
+      "era": "2020s",
+      "city": "New York / Miami",
+      "artistA": "Cardi B",
+      "artistB": "BIA & JT",
+      "imageA": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Cardi_B_at_2026_Essence_Festival_of_Culture_02_%28cropped%29_%28cropped%29.jpg/330px-Cardi_B_at_2026_Essence_Festival_of_Culture_02_%28cropped%29_%28cropped%29.jpg",
+      "imageB": "https://cdn-images.dzcdn.net/images/artist/a9a144def5bc5d77e96a79256a513932/500x500-000000-80-0-0.jpg",
+      "region": "Bronx vs. Boston & Miami",
+      "status": "ACTIVE",
+      "startDate": "May 2024",
+      "endDate": "Ongoing",
+      "startYear": 2024,
+      "endYear": 2026,
+      "headline": "Cadence Accusations & 2025 Diss Exchange",
+      "summary": "Triggered when BIA accused Cardi B of biting her flow on 'Like What', erupting across 'Wanna Be (Remix)', 'SUE MEEE?', and 2025 tracks.",
+      "backstory": "Following accusations that Cardi borrowed BIA's cadence from 'Whole Lotta Money', Cardi unleashed shots on GloRilla's 'Wanna Be (Remix)', prompting BIA's 'SUE MEEE?' and pulling JT into a multi-way 2025 rap rivalry.",
+      "tracks": [
+        "Wanna Be Remix (2024)",
+        "SUE MEEE? (2024)",
+        "Pretty & Petty (2025)"
+      ],
+      "timeline": [
+        {
+          "date": "May 2024",
+          "tag": "DISS TRACK",
+          "title": "Cardi fires on 'Wanna Be (Remix)'",
+          "detail": "Cardi addresses BIA's flow-stealing claims directly on wax."
+        },
+        {
+          "date": "Jun 2024 - 2025",
+          "tag": "ESCALATION",
+          "title": "BIA drops 'SUE MEEE?' & JT joins fray",
+          "detail": "Exchanges spill into 2025 with multiple pointed records and social jabs."
+        }
+      ]
     },
     {
       "id": "pusha-drake",
-      "featured": false,
+      "era": "2010s",
+      "city": "Toronto / DMV",
       "artistA": "Pusha T",
       "artistB": "Drake",
+      "imageA": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Pusha_T_2022.jpg/330px-Pusha_T_2022.jpg",
+      "imageB": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Drake_at_The_Carter_Effect_2017_%2836818935200%29_%28cropped%29.jpg/330px-Drake_at_The_Carter_Effect_2017_%2836818935200%29_%28cropped%29.jpg",
       "region": "Virginia Beach vs. Toronto",
       "status": "COLD WAR",
       "startDate": "May 2012",
       "endDate": "Ongoing (Cold War)",
       "startYear": 2012,
       "endYear": 2026,
-      "headline": "Surgical Summer: The Blueprint for Modern Rap Warfare",
-      "summary": "Inherited from Cash Money vs. Clipse, this feud peaked in May 2018 when Pusha T dropped 'The Story of Adidon'.",
-      "backstory": "Rooted in Pharrell/Clipse's old label tension with Birdman and Lil Wayne, the beef became personal between Pusha T and Drake across 'Exodus 23:1' (2012) and 'Two Birds, One Stone' (2016), before exploding in 2018.",
+      "headline": "Surgical Summer: 'Duppy Freestyle' vs. 'The Story of Adidon'",
+      "summary": "Evolved from Clipse vs. Cash Money and peaked in May 2018 when Pusha T exposed Drake's hidden son on 'The Story of Adidon'.",
+      "backstory": "Inherited from Pharrell/Clipse's old label dispute with Birdman and Lil Wayne, the beef went nuclear in May 2018 after Pusha questioned Drake's ghostwriters on 'Infrared'. Drake replied within hours with 'Duppy Freestyle', only for Pusha to drop 'The Story of Adidon'.",
       "tracks": [
         "Exodus 23:1 (2012)",
         "Infrared (2018)",
@@ -312,64 +496,1810 @@
           "date": "May 2012",
           "tag": "ORIGIN",
           "title": "Pusha T drops 'Exodus 23:1'",
-          "detail": "Pusha targets Young Money's contract structure; Drake responds on 'Tuscan Leather'."
+          "detail": "Pusha aims at Young Money's contract structure."
         },
         {
           "date": "May 25, 2018",
           "tag": "DISS TRACK",
           "title": "'Infrared' & 'Duppy Freestyle'",
-          "detail": "Pusha questions Drake's ghostwriters on Daytona; Drake replies within hours with 'Duppy Freestyle'."
+          "detail": "Pusha pokes at ghostwriters; Drake sends an invoice and fires back immediately."
         },
         {
           "date": "May 29, 2018",
           "tag": "CLIMAX",
           "title": "'The Story of Adidon'",
-          "detail": "Pusha T reveals Drake's hidden son and uses an archival photo as cover art. J. Prince steps in to halt Drake's reply."
+          "detail": "Pusha reveals Drake's son Adonis; J. Prince intervenes to stop Drake's reply."
         }
-      ],
-      "imageA": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Pusha_T_2022.jpg/330px-Pusha_T_2022.jpg",
-      "imageB": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Drake_at_The_Carter_Effect_2017_%2836818935200%29_%28cropped%29.jpg/330px-Drake_at_The_Carter_Effect_2017_%2836818935200%29_%28cropped%29.jpg"
+      ]
     },
     {
-      "id": "nicki-megan",
-      "featured": false,
-      "artistA": "Nicki Minaj",
-      "artistB": "Megan Thee Stallion",
-      "region": "Queens vs. Houston",
-      "status": "ACTIVE",
-      "startDate": "Aug 2020",
-      "endDate": "Ongoing",
-      "startYear": 2020,
-      "endYear": 2026,
-      "headline": "From 'Hot Girl Summer' Collaborators to 'Hiss' vs. 'Big Foot'",
-      "summary": "After collaborating in 2019, alliances shifted when Megan teamed up with Cardi B on 'WAP', erupting into a 2024 diss war.",
-      "backstory": "Nicki Minaj and Megan Thee Stallion teamed up for 2019's 'Hot Girl Summer', but their relationship cooled after Megan collaborated with Cardi B on 'WAP' in 2020. Years of subtle jabs boiled over in January 2024.",
+      "id": "drake-meek",
+      "era": "2010s",
+      "city": "Toronto / Philadelphia",
+      "artistA": "Drake",
+      "artistB": "Meek Mill",
+      "imageA": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Drake_at_The_Carter_Effect_2017_%2836818935200%29_%28cropped%29.jpg/330px-Drake_at_The_Carter_Effect_2017_%2836818935200%29_%28cropped%29.jpg",
+      "imageB": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Meek.jpg/330px-Meek.jpg",
+      "region": "Toronto vs. Philadelphia",
+      "status": "SQUASHED",
+      "startDate": "Jul 2015",
+      "endDate": "Sep 2018",
+      "startYear": 2015,
+      "endYear": 2018,
+      "headline": "Ghostwriting Tweets & The Grammy-Nominated 'Back to Back'",
+      "summary": "Began in 2015 when Meek Mill tweeted that Drake didn't write his own verses, prompting Drake's club-shaking diss 'Back to Back'.",
+      "backstory": "Frustrated that Drake didn't tweet a link to his album Dreams Worth More Than Money, Meek Mill went on Twitter accusing Drake of using ghostwriter Quentin Miller. Drake responded with 'Charged Up' and 'Back to Back' before the two eventually reconciled onstage in 2018.",
       "tracks": [
-        "Hiss (2024)",
-        "Big Foot (2024)"
+        "Charged Up (2015)",
+        "Back to Back (2015)",
+        "Wanna Know (2015)",
+        "Going Bad (2018 - Truce)"
       ],
       "timeline": [
         {
-          "date": "Aug 2020",
+          "date": "Jul 21, 2015",
           "tag": "ORIGIN",
-          "title": "The 'WAP' fallout",
-          "detail": "Following Megan's collab with Cardi B, fans notice Nicki and Megan unfollow each other."
+          "title": "Meek Mill's ghostwriting tweets",
+          "detail": "Meek publicly claims Drake didn't write his 'R.I.C.O.' verse."
         },
         {
-          "date": "Jan 26, 2024",
+          "date": "Jul 29, 2015",
           "tag": "DISS TRACK",
-          "title": "Megan drops 'Hiss'",
-          "detail": "A single bar referencing Megan's Law triggers a massive social media response from Nicki."
+          "title": "Drake releases 'Back to Back'",
+          "detail": "The diss track becomes a chart hit and earns a Grammy nomination."
         },
         {
-          "date": "Jan 29, 2024",
-          "tag": "DISS TRACK",
-          "title": "Nicki fires back with 'Big Foot'",
-          "detail": "Nicki releases a direct diss track targeting Megan, cementing an active feud with no truce in sight."
+          "date": "Sep 8, 2018",
+          "tag": "SQUASHED",
+          "title": "Boston onstage reunion",
+          "detail": "Drake brings Meek Mill onstage in Boston and later collaborates on 'Going Bad'."
         }
+      ]
+    },
+    {
+      "id": "eminem-mgk",
+      "era": "2010s",
+      "city": "Detroit",
+      "artistA": "Eminem",
+      "artistB": "Machine Gun Kelly (MGK)",
+      "imageA": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Eminem_2021_Color_Corrected.jpg/330px-Eminem_2021_Color_Corrected.jpg",
+      "imageB": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/MGK_Charity_Softball_Game_2024.jpg/330px-MGK_Charity_Softball_Game_2024.jpg",
+      "region": "Detroit vs. Cleveland",
+      "status": "COLD WAR",
+      "startDate": "May 2012",
+      "endDate": "2018 (Cold War)",
+      "startYear": 2012,
+      "endYear": 2018,
+      "headline": "'Rap Devil' vs. 'Killshot': The Feud That Shifted Genres",
+      "summary": "Rooted in a 2012 tweet MGK made about Eminem's daughter Hailie, boiling over in 2018 with 'Not Alike', 'Rap Devil', and 'Killshot'.",
+      "backstory": "After MGK tweeted inappropriately about Eminem's teenage daughter in 2012 and claimed Eminem blackballed him at Shade 45, Eminem fired back on Kamikaze's 'Not Alike'. MGK dropped 'Rap Devil', and Eminem responded days later with 'Killshot'.",
+      "tracks": [
+        "Not Alike (2018)",
+        "Rap Devil (2018)",
+        "Killshot (2018)"
       ],
-      "imageA": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Nicki_Minaj_2025_%283x4_cropped%29.jpg/330px-Nicki_Minaj_2025_%283x4_cropped%29.jpg",
-      "imageB": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Megan_Thee_Stallion_Adweek_pose.jpg/330px-Megan_Thee_Stallion_Adweek_pose.jpg"
+      "timeline": [
+        {
+          "date": "May 2012",
+          "tag": "ORIGIN",
+          "title": "MGK's Hailie tweet",
+          "detail": "A controversial tweet sparks permanent animosity from Eminem's camp."
+        },
+        {
+          "date": "Sep 3, 2018",
+          "tag": "DISS TRACK",
+          "title": "MGK releases 'Rap Devil'",
+          "detail": "MGK directly challenges Eminem after 'Not Alike'."
+        },
+        {
+          "date": "Sep 14, 2018",
+          "tag": "CLIMAX",
+          "title": "Eminem drops 'Killshot'",
+          "detail": "Breaks YouTube hip-hop debut records and ends the lyrical back-and-forth."
+        }
+      ]
+    },
+    {
+      "id": "wayne-birdman",
+      "era": "2010s",
+      "city": "New Orleans",
+      "artistA": "Lil Wayne",
+      "artistB": "Birdman",
+      "imageA": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Lil_Wayne_%2823513397583%29.jpg/330px-Lil_Wayne_%2823513397583%29.jpg",
+      "imageB": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Birdman_2024.jpg/330px-Birdman_2024.jpg",
+      "region": "New Orleans (Cash Money)",
+      "status": "SQUASHED",
+      "startDate": "Dec 2014",
+      "endDate": "Jun 2018",
+      "startYear": 2014,
+      "endYear": 2018,
+      "headline": "The $51 Million Battle Over Tha Carter V",
+      "summary": "A bitter legal and financial war between father-figure Birdman and Lil Wayne over unpaid royalties and album delays.",
+      "backstory": "In December 2014, Lil Wayne tweeted that Cash Money Records refused to release Tha Carter V and called himself a 'prisoner'. A $51M lawsuit followed alongside a 2015 tour bus shooting incident before the two settled in 2018.",
+      "tracks": [
+        "Sorry 4 the Wait 2 (2015)",
+        "Mona Lisa / Tha Carter V (2018 - Aftermath)"
+      ],
+      "timeline": [
+        {
+          "date": "Dec 4, 2014",
+          "tag": "ORIGIN",
+          "title": "Wayne calls himself a Cash Money 'prisoner'",
+          "detail": "Wayne publicly blasts Cash Money for shelving Tha Carter V."
+        },
+        {
+          "date": "Jan 2015",
+          "tag": "LAWSUIT",
+          "title": "$51 Million lawsuit filed",
+          "detail": "Wayne sues Birdman and Cash Money to sever ties and recover unpaid royalties."
+        },
+        {
+          "date": "Jun 2018",
+          "tag": "SQUASHED",
+          "title": "Settlement & Tha Carter V released",
+          "detail": "Wayne wins control of Young Money and releases Tha Carter V in September 2018."
+        }
+      ]
+    },
+    {
+      "id": "kanye-drake",
+      "era": "2010s",
+      "city": "Chicago / Toronto",
+      "artistA": "Kanye West",
+      "artistB": "Drake",
+      "imageA": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Kanye_West_at_the_2009_Tribeca_Film_Festival_%28crop_2%29.jpg/330px-Kanye_West_at_the_2009_Tribeca_Film_Festival_%28crop_2%29.jpg",
+      "imageB": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Drake_at_The_Carter_Effect_2017_%2836818935200%29_%28cropped%29.jpg/330px-Drake_at_The_Carter_Effect_2017_%2836818935200%29_%28cropped%29.jpg",
+      "region": "Chicago vs. Toronto",
+      "status": "COLD WAR",
+      "startDate": "May 2018",
+      "endDate": "Ongoing (On & Off)",
+      "startYear": 2018,
+      "endYear": 2026,
+      "headline": "Wyoming Sessions, Adidon Leaks & 'Donda' vs. 'CLB'",
+      "summary": "Fueled by creative rivalry, release-date clashes, and Drake's belief that Kanye leaked information about his son to Pusha T.",
+      "backstory": "Former neighbors and mutual admirers fell out spectacularly in 2018 after Drake visited Kanye in Wyoming, only for Pusha T to drop 'The Story of Adidon' weeks later. Though they shared a 2021 Free Larry Hoover benefit stage, tensions resurfaced again in 2024.",
+      "tracks": [
+        "Lift Yourself (2018)",
+        "Duppy Freestyle (2018)",
+        "7am on Bridle Path (2021)",
+        "Like That Remix (2024)"
+      ],
+      "timeline": [
+        {
+          "date": "May 2018",
+          "tag": "ORIGIN",
+          "title": "Wyoming Fallout & 'Lift Yourself'",
+          "detail": "Kanye trolls Drake with 'Lift Yourself' and faces accusations of leaking Adonis details."
+        },
+        {
+          "date": "Sep 2021",
+          "tag": "CLASH",
+          "title": "Donda vs. Certified Lover Boy",
+          "detail": "Kanye leaks Drake's Toronto address; Drake leaks 'Life of the Party'."
+        },
+        {
+          "date": "Dec 9, 2021",
+          "tag": "TRUCE",
+          "title": "Free Larry Hoover Concert",
+          "detail": "Temporary peace onstage in LA before reigniting during the 2024 Kendrick war."
+        }
+      ]
+    },
+    {
+      "id": "remy-nicki",
+      "era": "2010s",
+      "city": "New York",
+      "artistA": "Remy Ma",
+      "artistB": "Nicki Minaj",
+      "imageA": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/RemyMaJul05.jpg/330px-RemyMaJul05.jpg",
+      "imageB": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Nicki_Minaj_2025_%283x4_cropped%29.jpg/330px-Nicki_Minaj_2025_%283x4_cropped%29.jpg",
+      "region": "Bronx vs. Queens",
+      "status": "COLD WAR",
+      "startDate": "Feb 2017",
+      "endDate": "2017 (Unresolved)",
+      "startYear": 2017,
+      "endYear": 2017,
+      "headline": "Seven Minutes of Fury: Remy Ma Unleashes 'shETHER'",
+      "summary": "Years of subliminal jabs over NYC female rap dominance boiled over in February 2017 with Remy Ma's blistering 'shETHER'.",
+      "backstory": "After Nicki Minaj aimed pointed lines on Gucci Mane's 'Make Love', Remy Ma responded within 48 hours over Nas's classic 'Ether' instrumental with a seven-minute diss track that shocked hip-hop.",
+      "tracks": [
+        "Make Love (2017)",
+        "shETHER (2017)",
+        "Another One (2017)",
+        "No Frauds (2017)"
+      ],
+      "timeline": [
+        {
+          "date": "Feb 24, 2017",
+          "tag": "ORIGIN",
+          "title": "Nicki's 'Make Love' verse",
+          "detail": "Nicki takes shots at Remy's album sales and status."
+        },
+        {
+          "date": "Feb 25, 2017",
+          "tag": "DISS TRACK",
+          "title": "Remy Ma drops 'shETHER'",
+          "detail": "A seven-minute lyrical barrage over Nas's 'Ether' beat."
+        },
+        {
+          "date": "Mar 10, 2017",
+          "tag": "RESPONSE",
+          "title": "Nicki replies with 'No Frauds'",
+          "detail": "Nicki enlists Drake and Lil Wayne to fire back."
+        }
+      ]
+    },
+    {
+      "id": "50cent-jarule",
+      "era": "2000s",
+      "city": "New York",
+      "artistA": "50 Cent",
+      "artistB": "Ja Rule",
+      "imageA": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Curtis_%2250_Cent%22_Jackson_visits_Barksdale_AFB_%285%29_%28cropped%29.jpg/330px-Curtis_%2250_Cent%22_Jackson_visits_Barksdale_AFB_%285%29_%28cropped%29.jpg",
+      "imageB": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Ja_Rule_in_2016.jpg/330px-Ja_Rule_in_2016.jpg",
+      "region": "South Jamaica, Queens",
+      "status": "ACTIVE",
+      "startDate": "Mar 1999",
+      "endDate": "Ongoing",
+      "startYear": 1999,
+      "endYear": 2026,
+      "headline": "Queens' Most Relentless 25-Year Grudge",
+      "summary": "Began with a 1999 Queens street robbery and escalated into a Shady/G-Unit vs. Murder Inc. empire war.",
+      "backstory": "Started in 1999 in Queens over a chain robbery and a studio altercation at The Hit Factory. Once 50 Cent signed to Shady/Aftermath, his mixtapes and blockbuster debut dismantled Murder Inc.'s dominance—and 50 still trolls Ja Rule decades later.",
+      "tracks": [
+        "Life's on the Line (1999)",
+        "Wanksta (2002)",
+        "Back Down (2003)",
+        "Loose Change (2003)"
+      ],
+      "timeline": [
+        {
+          "date": "Mar 1999",
+          "tag": "ORIGIN",
+          "title": "Queens street dispute",
+          "detail": "Tension erupts after Ja Rule's chain is taken by a 50 Cent associate."
+        },
+        {
+          "date": "Feb 2003",
+          "tag": "ESCALATION",
+          "title": "Get Rich or Die Tryin' dominates",
+          "detail": "50 Cent's debut and 'Back Down' take over radio."
+        },
+        {
+          "date": "Oct 2018",
+          "tag": "TROLLING",
+          "title": "The 200 Empty Seats",
+          "detail": "50 buys 200 front-row Groupon tickets to a Ja Rule concert just to keep them empty."
+        }
+      ]
+    },
+    {
+      "id": "jayz-nas",
+      "era": "2000s",
+      "city": "New York",
+      "artistA": "Jay-Z",
+      "artistB": "Nas",
+      "imageA": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Jay-Z_meets_with_New_York_Senate_Majority_Leader_in_Albany_%28cropped%29.webp/330px-Jay-Z_meets_with_New_York_Senate_Majority_Leader_in_Albany_%28cropped%29.webp",
+      "imageB": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Nas_%2852380600682%29_%28cropped%29.jpg/330px-Nas_%2852380600682%29_%28cropped%29.jpg",
+      "region": "Brooklyn vs. Queensbridge",
+      "status": "SQUASHED",
+      "startDate": "Jun 1996",
+      "endDate": "Oct 2005",
+      "startYear": 1996,
+      "endYear": 2005,
+      "headline": "The Battle for the Crown of New York: 'Takeover' vs. 'Ether'",
+      "summary": "Classic East Coast heavyweight bout producing two of hip-hop's greatest diss tracks before a historic 2005 truce.",
+      "backstory": "After Nas skipped a 1996 'Reasonable Doubt' studio session and Biggie's passing left the NYC throne open, years of subliminals erupted in 2001 with Jay-Z's 'Takeover' and Nas's iconic reply 'Ether'.",
+      "tracks": [
+        "Takeover (2001)",
+        "Ether (2001)",
+        "Supa Ugly (2001)",
+        "Black Republican (2006 - Truce)"
+      ],
+      "timeline": [
+        {
+          "date": "Jun 1996",
+          "tag": "ORIGIN",
+          "title": "Missed studio session",
+          "detail": "Simmering rivalry grows over the New York crown."
+        },
+        {
+          "date": "Sep 11, 2001",
+          "tag": "DISS TRACK",
+          "title": "Jay-Z drops 'Takeover'",
+          "detail": "Jay dissects Nas's discography on The Blueprint."
+        },
+        {
+          "date": "Dec 4, 2001",
+          "tag": "DISS TRACK",
+          "title": "Nas fires back with 'Ether'",
+          "detail": "'Ether' becomes a permanent hip-hop verb."
+        },
+        {
+          "date": "Oct 27, 2005",
+          "tag": "SQUASHED",
+          "title": "'I Declare War' Concert Truce",
+          "detail": "Jay-Z brings Nas onstage and signs him to Def Jam."
+        }
+      ]
+    },
+    {
+      "id": "gucci-jeezy",
+      "era": "2000s",
+      "city": "Atlanta",
+      "artistA": "Gucci Mane",
+      "artistB": "Jeezy",
+      "imageA": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Gucci_Mane%2C_Clout_Festival_2024_%28cropped%29.jpg/330px-Gucci_Mane%2C_Clout_Festival_2024_%28cropped%29.jpg",
+      "imageB": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Jeezy.png/330px-Jeezy.png",
+      "region": "East Atlanta vs. Macon/ATL",
+      "status": "SQUASHED",
+      "startDate": "May 2005",
+      "endDate": "Nov 2020",
+      "startYear": 2005,
+      "endYear": 2020,
+      "headline": "From 'Icy' Royalties to a Deadly Night & Historic Verzuz Peace",
+      "summary": "Started in 2005 over publishing rights for 'Icy', turned deadly during a home invasion, and finally reached truce at Verzuz 2020.",
+      "backstory": "Disputes over who owned their breakout smash 'Icy' spiraled into Atlanta's darkest trap feud in May 2005 when Gucci Mane fatally shot a Jeezy associate in self-defense during a home invasion. Fifteen years later, they stunned the culture by squashing it live on Verzuz.",
+      "tracks": [
+        "Icy (2005)",
+        "Stay Strapped (2005)",
+        "Truth (2012)"
+      ],
+      "timeline": [
+        {
+          "date": "May 2005",
+          "tag": "ORIGIN",
+          "title": "'Icy' dispute & Decatur shooting",
+          "detail": "Royalties beef escalates into a fatal home invasion; Gucci Mane is cleared on self-defense."
+        },
+        {
+          "date": "Oct 2012",
+          "tag": "DISS TRACK",
+          "title": "Gucci drops 'Truth'",
+          "detail": "One of the most chillingly direct diss tracks in Southern rap history."
+        },
+        {
+          "date": "Nov 19, 2020",
+          "tag": "SQUASHED",
+          "title": "Verzuz Atlanta Truce",
+          "detail": "After tense moments, Gucci and Jeezy perform 'So Icy' together to end the 15-year feud."
+        }
+      ]
+    },
+    {
+      "id": "50cent-thegame",
+      "era": "2000s",
+      "city": "New York / Los Angeles",
+      "artistA": "50 Cent",
+      "artistB": "The Game",
+      "imageA": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Curtis_%2250_Cent%22_Jackson_visits_Barksdale_AFB_%285%29_%28cropped%29.jpg/330px-Curtis_%2250_Cent%22_Jackson_visits_Barksdale_AFB_%285%29_%28cropped%29.jpg",
+      "imageB": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/The_Game_2016.jpg/330px-The_Game_2016.jpg",
+      "region": "Queens vs. Compton",
+      "status": "COLD WAR",
+      "startDate": "Feb 2005",
+      "endDate": "Ongoing (On & Off)",
+      "startYear": 2005,
+      "endYear": 2026,
+      "headline": "G-Unit Civil War & The Hot 97 Shootout",
+      "summary": "Stemmed from internal G-Unit friction in 2005 when 50 Cent questioned The Game's loyalty, leading to '300 Bars' and a decade of tension.",
+      "backstory": "Just weeks after The Game's multi-platinum debut The Documentary (backed by 50 Cent's hooks), 50 booted Game from G-Unit live on Hot 97 for refusing to jump into his beefs with Nas, Jadakiss, and Fat Joe.",
+      "tracks": [
+        "Piggy Bank (2005)",
+        "300 Bars and Runnin' (2005)",
+        "Not Rich, Still Lyin' (2006)"
+      ],
+      "timeline": [
+        {
+          "date": "Feb 28, 2005",
+          "tag": "ORIGIN",
+          "title": "Hot 97 expulsion & shootout",
+          "detail": "50 Cent kicks The Game out of G-Unit on air; a shooting erupts outside Hot 97 minutes later."
+        },
+        {
+          "date": "Jun 2005",
+          "tag": "DISS TRACK",
+          "title": "The Game drops '300 Bars and Runnin''",
+          "detail": "A 15-minute mixtape marathon targeting the entire G-Unit roster."
+        }
+      ]
+    },
+    {
+      "id": "50cent-rickross",
+      "era": "2000s",
+      "city": "New York / Miami",
+      "artistA": "50 Cent",
+      "artistB": "Rick Ross",
+      "imageA": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Curtis_%2250_Cent%22_Jackson_visits_Barksdale_AFB_%285%29_%28cropped%29.jpg/330px-Curtis_%2250_Cent%22_Jackson_visits_Barksdale_AFB_%285%29_%28cropped%29.jpg",
+      "imageB": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Rick_Ross_in_the_trap%21_%28cropped%29.jpg/330px-Rick_Ross_in_the_trap%21_%28cropped%29.jpg",
+      "region": "Queens vs. Miami",
+      "status": "ACTIVE",
+      "startDate": "Jan 2009",
+      "endDate": "Ongoing",
+      "startYear": 2009,
+      "endYear": 2026,
+      "headline": "Officer Ricky: BET Awards Slight Turns Into Viral Warfare",
+      "summary": "Sparked at the 2009 BET Awards, leading 50 Cent to expose Rick Ross's past as a correctional officer through diss tracks and viral skits.",
+      "backstory": "After Ross dissed 50 on 'Mafia Music', 50 Cent dropped 'Officer Ricky' and turned the internet into a weapon—interviewing Ross's ex and releasing cartoon skits, while Ross rebuilt MMG into a powerhouse.",
+      "tracks": [
+        "Mafia Music (2009)",
+        "Officer Ricky (2009)",
+        "In Cold Blood (2009)"
+      ],
+      "timeline": [
+        {
+          "date": "Jan 2009",
+          "tag": "ORIGIN",
+          "title": "Ross drops 'Mafia Music'",
+          "detail": "Following tension at the BET Awards, Ross takes direct shots at 50 Cent."
+        },
+        {
+          "date": "Feb 2009",
+          "tag": "DISS TRACK",
+          "title": "50 Cent drops 'Officer Ricky'",
+          "detail": "50 exposes Ross's prior career as a Florida correctional officer."
+        }
+      ]
+    },
+    {
+      "id": "ti-lilflip",
+      "era": "2000s",
+      "city": "Atlanta / Houston",
+      "artistA": "T.I.",
+      "artistB": "Lil' Flip",
+      "imageA": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/T.I._February_2026.png/330px-T.I._February_2026.png",
+      "imageB": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Lil%27_Flip_%2852661700367%29_%28cropped%29.jpg/330px-Lil%27_Flip_%2852661700367%29_%28cropped%29.jpg",
+      "region": "Atlanta vs. Houston",
+      "status": "SQUASHED",
+      "startDate": "Aug 2004",
+      "endDate": "2006",
+      "startYear": 2004,
+      "endYear": 2006,
+      "headline": "Battle for the 'King of the South' Crown",
+      "summary": "A fiery mid-2000s Southern rap war involving Cloverland confrontations in Houston and classic mixtape disses.",
+      "backstory": "When T.I. dubbed himself 'King of the South', Houston's Lil' Flip took offense. T.I. drove straight to Flip's Cloverland neighborhood in Houston to hand out '99 Problemz' flyers, sparking a physical altercation before both later made peace.",
+      "tracks": [
+        "99 Problemz (2004)",
+        "Art of War (2005)",
+        "I'm a Balla (2005)"
+      ],
+      "timeline": [
+        {
+          "date": "Aug 2004",
+          "tag": "ORIGIN",
+          "title": "King of the South throne clash",
+          "detail": "T.I. calls out Lil' Flip on '99 Problemz' and pulls up to Cloverland in Houston."
+        },
+        {
+          "date": "2006",
+          "tag": "SQUASHED",
+          "title": "Southern truce reached",
+          "detail": "J. Prince helps broker peace between Atlanta and Houston."
+        }
+      ]
+    },
+    {
+      "id": "eminem-benzino",
+      "era": "2000s",
+      "city": "Detroit",
+      "artistA": "Eminem",
+      "artistB": "Benzino & The Source",
+      "imageA": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Eminem_2021_Color_Corrected.jpg/330px-Eminem_2021_Color_Corrected.jpg",
+      "imageB": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Benzino_Sister_Circle_2018.png/330px-Benzino_Sister_Circle_2018.png",
+      "region": "Detroit vs. Boston",
+      "status": "ACTIVE",
+      "startDate": "Nov 2002",
+      "endDate": "Ongoing",
+      "startYear": 2002,
+      "endYear": 2026,
+      "headline": "The Source Magazine War & 'Nail in the Coffin'",
+      "summary": "Ignited when The Source co-owner Benzino attacked Eminem's credibility and leaked old tapes, prompting 'The Sauce' and 'Nail in the Coffin'.",
+      "backstory": "Benzino labeled Eminem the 'hip-hop Vanilla Ice' in The Source and dug up an old teenage freestyle tape. Eminem responded with 'The Sauce' and 'Nail in the Coffin', wrecking The Source's credibility and reigniting shots as recently as 2024's 'Doomsday Pt. 2'.",
+      "tracks": [
+        "Pull Your Skirt Up (2002)",
+        "The Sauce (2002)",
+        "Nail in the Coffin (2002)",
+        "Doomsday Pt. 2 (2024)"
+      ],
+      "timeline": [
+        {
+          "date": "Nov 2002",
+          "tag": "ORIGIN",
+          "title": "The Source feud begins",
+          "detail": "Benzino blasts Eminem in print and releases 'Pull Your Skirt Up'."
+        },
+        {
+          "date": "Dec 2002",
+          "tag": "DISS TRACK",
+          "title": "Eminem drops 'Nail in the Coffin'",
+          "detail": "Widely considered one of Eminem's most ruthless diss tracks."
+        },
+        {
+          "date": "Jan 2024",
+          "tag": "REIGNITED",
+          "title": "Eminem targets Benzino on 'Doomsday Pt. 2'",
+          "detail": "Two decades later, the rivalry flares back up."
+        }
+      ]
+    },
+    {
+      "id": "camron-jayz",
+      "era": "2000s",
+      "city": "New York",
+      "artistA": "Cam'ron (Dipset)",
+      "artistB": "Jay-Z",
+      "imageA": "https://cdn-images.dzcdn.net/images/artist/eb6c3d3f8674330d759d35a8ce644864/500x500-000000-80-0-0.jpg",
+      "imageB": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Jay-Z_meets_with_New_York_Senate_Majority_Leader_in_Albany_%28cropped%29.webp/330px-Jay-Z_meets_with_New_York_Senate_Majority_Leader_in_Albany_%28cropped%29.webp",
+      "region": "Harlem vs. Brooklyn",
+      "status": "SQUASHED",
+      "startDate": "Jan 2006",
+      "endDate": "Apr 2019",
+      "startYear": 2006,
+      "endYear": 2019,
+      "headline": "The Roc-A-Fella Split: 'You Gotta Love It' vs. 'Dig a Hole'",
+      "summary": "Following Dame Dash and Jay-Z's Roc-A-Fella breakup, Harlem's Cam'ron traded sharp disses with Jay-Z until their 2019 B-Sides reunion.",
+      "backstory": "After Roc-A-Fella split and Jay-Z became Def Jam president, Cam'ron sided with Dame Dash and dropped 'You Gotta Love It' mocking Jay's sandals and age. The two finally squashed it onstage at Webster Hall in 2019.",
+      "tracks": [
+        "You Gotta Love It (2006)",
+        "Dig a Hole (2006)"
+      ],
+      "timeline": [
+        {
+          "date": "Jan 2006",
+          "tag": "ORIGIN",
+          "title": "Cam'ron drops 'You Gotta Love It'",
+          "detail": "Cam goes straight at Jay-Z following the Roc-A-Fella breakup."
+        },
+        {
+          "date": "Apr 2019",
+          "tag": "SQUASHED",
+          "title": "Webster Hall B-Sides 2 Reunion",
+          "detail": "Jay-Z brings Cam'ron and Jim Jones onstage to officially end the feud."
+        }
+      ]
+    },
+    {
+      "id": "tupac-biggie",
+      "era": "80s-90s",
+      "city": "Los Angeles / New York",
+      "artistA": "2Pac",
+      "artistB": "The Notorious B.I.G.",
+      "imageA": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Tupac_Shakur_in_1995.jpg/330px-Tupac_Shakur_in_1995.jpg",
+      "imageB": "https://upload.wikimedia.org/wikipedia/en/8/8c/Biggie_Smalls_1997.jpg",
+      "region": "West Coast vs. East Coast",
+      "status": "COLD WAR",
+      "startDate": "Nov 1994",
+      "endDate": "Mar 1997 (Tragic End)",
+      "startYear": 1994,
+      "endYear": 1997,
+      "headline": "The Rivalry That Defined and Shook Hip-Hop Forever",
+      "summary": "Once close friends, the 1994 Quad Studios shooting turned two icons into the center of the East Coast–West Coast divide.",
+      "backstory": "2Pac and Biggie freestyled together as close friends until November 30, 1994, when Pac was robbed and shot five times at Quad Studios in NYC and suspected Bad Boy had prior knowledge. The rivalry ended in tragedy with both icons' unsolved murders.",
+      "tracks": [
+        "Who Shot Ya? (1995)",
+        "Hit 'Em Up (1996)",
+        "Long Kiss Goodnight (1997)"
+      ],
+      "timeline": [
+        {
+          "date": "Nov 30, 1994",
+          "tag": "ORIGIN",
+          "title": "Quad Recording Studios Shooting",
+          "detail": "2Pac is shot five times in the lobby while Biggie and Puff Daddy record upstairs."
+        },
+        {
+          "date": "Jun 4, 1996",
+          "tag": "DISS TRACK",
+          "title": "2Pac unleashes 'Hit 'Em Up'",
+          "detail": "One of the most ferocious diss tracks in hip-hop history."
+        },
+        {
+          "date": "Sep 1996 - Mar 1997",
+          "tag": "TRAGEDY",
+          "title": "Both icons lost",
+          "detail": "2Pac is killed in Las Vegas and Biggie in Los Angeles."
+        }
+      ]
+    },
+    {
+      "id": "icecube-nwa",
+      "era": "80s-90s",
+      "city": "Los Angeles",
+      "artistA": "Ice Cube & Dr. Dre",
+      "artistB": "N.W.A. (Eazy-E)",
+      "imageA": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Ice_Cube_September_2025.png/330px-Ice_Cube_September_2025.png",
+      "imageB": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Eazy_E_headshot.jpg",
+      "region": "Compton, CA",
+      "status": "SQUASHED",
+      "startDate": "Dec 1989",
+      "endDate": "Mar 1995",
+      "startYear": 1989,
+      "endYear": 1995,
+      "headline": "Contract Disputes, 'No Vaseline' & 'Dre Day'",
+      "summary": "Financial disputes with manager Jerry Heller fractured N.W.A., spawning Ice Cube's legendary 'No Vaseline' and Dr. Dre's 'Dre Day'.",
+      "backstory": "After writing much of Straight Outta Compton without receiving fair royalties from Jerry Heller and Ruthless Records, Ice Cube left N.W.A. When the remaining members dissed him, Cube obliterated the whole group on 'No Vaseline'. Dr. Dre later left too, sparking 'Dre Day' vs. 'Real Muthaphuckkin G's' before reconciling with Eazy-E shortly before his 1995 passing.",
+      "tracks": [
+        "No Vaseline (1991)",
+        "Fuck wit Dre Day (1992)",
+        "Real Muthaphuckkin G's (1993)"
+      ],
+      "timeline": [
+        {
+          "date": "Dec 1989",
+          "tag": "ORIGIN",
+          "title": "Ice Cube leaves N.W.A.",
+          "detail": "Royalty disputes with Jerry Heller end Cube's run with Ruthless Records."
+        },
+        {
+          "date": "Oct 1991",
+          "tag": "DISS TRACK",
+          "title": "Ice Cube drops 'No Vaseline'",
+          "detail": "Single-handedly dismantles N.W.A. on Death Certificate."
+        },
+        {
+          "date": "1992 - 1993",
+          "tag": "ESCALATION",
+          "title": "'Dre Day' vs. 'Real Muthaphuckkin G's'",
+          "detail": "Dr. Dre and Eazy-E trade West Coast classics before reconciling in 1995."
+        }
+      ]
+    },
+    {
+      "id": "lilkim-foxybrown",
+      "era": "80s-90s",
+      "city": "New York",
+      "artistA": "Lil' Kim",
+      "artistB": "Foxy Brown",
+      "imageA": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/WEHO2022-6_%2852122368631%29_%28cropped%29.jpg/330px-WEHO2022-6_%2852122368631%29_%28cropped%29.jpg",
+      "imageB": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Foxy_Brown_backstage.png/330px-Foxy_Brown_backstage.png",
+      "region": "Brooklyn, NY",
+      "status": "COLD WAR",
+      "startDate": "1996",
+      "endDate": "Ongoing (Cold War)",
+      "startYear": 1996,
+      "endYear": 2026,
+      "headline": "Brooklyn Teenage Friends Turned Bitter Rivals",
+      "summary": "Soured over competitiveness, ghostwriting rumors, and a shelved joint album—culminating in a 2001 Hot 97 shootout.",
+      "backstory": "Growing up together in Brooklyn, Lil' Kim and Foxy Brown both broke through in 1996 with debut albums weeks apart. Label politics between Junior M.A.F.I.A. and The Firm turned friendship into open warfare, culminating in a 2001 shootout outside Hot 97.",
+      "tracks": [
+        "Bang Bang (2001)",
+        "My Life (2001)"
+      ],
+      "timeline": [
+        {
+          "date": "Nov 1996",
+          "tag": "ORIGIN",
+          "title": "Hard Core vs. Ill Na Na",
+          "detail": "Back-to-back debut albums spark intense media comparisons and camp tension."
+        },
+        {
+          "date": "Feb 25, 2001",
+          "tag": "ALTERCATION",
+          "title": "Hot 97 shootout",
+          "detail": "Entourages clash outside the NYC radio station, leading to federal charges."
+        }
+      ]
+    },
+    {
+      "id": "llcoolj-koolmoedee",
+      "era": "80s-90s",
+      "city": "New York",
+      "artistA": "LL Cool J",
+      "artistB": "Kool Moe Dee",
+      "imageA": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/LL_COOL_J_%28cropped_1%29.jpg/330px-LL_COOL_J_%28cropped_1%29.jpg",
+      "imageB": "https://cdn-images.dzcdn.net/images/artist/688628b98f6454917fa775f4e4081db2/500x500-000000-80-0-0.jpg",
+      "region": "Queens vs. Harlem",
+      "status": "SQUASHED",
+      "startDate": "1987",
+      "endDate": "1991",
+      "startYear": 1987,
+      "endYear": 1991,
+      "headline": "Generational Clash: Pioneer vs. Young Superstar",
+      "summary": "Veteran MC Kool Moe Dee accused LL Cool J of stealing his style and disrespecting pioneers, sparking 'How Ya Like Me Now' vs. 'Mama Said Knock You Out'.",
+      "backstory": "Kool Moe Dee felt Def Jam's teen phenom LL Cool J copied his cadence without paying homage, famously crushing a Kangol hat under a Jeep tire on his album cover. LL roared back with 'Jack the Ripper' and 'To da Break of Dawn'.",
+      "tracks": [
+        "How Ya Like Me Now (1987)",
+        "Jack the Ripper (1988)",
+        "To da Break of Dawn (1990)"
+      ],
+      "timeline": [
+        {
+          "date": "Nov 1987",
+          "tag": "ORIGIN",
+          "title": "Kool Moe Dee drops 'How Ya Like Me Now'",
+          "detail": "Album art features a Jeep crushing LL's signature red Kangol hat."
+        },
+        {
+          "date": "1990",
+          "tag": "CLIMAX",
+          "title": "LL Cool J responds on Mama Said Knock You Out",
+          "detail": "'To da Break of Dawn' seals LL's legendary comeback."
+        }
+      ]
+    },
+    {
+      "id": "bdp-juicecrew",
+      "era": "80s-90s",
+      "city": "New York",
+      "artistA": "Boogie Down Productions (KRS-One)",
+      "artistB": "Juice Crew (MC Shan)",
+      "imageA": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/1520_Sedgwick_KRS1_%2C_Sen_Schumer_%26_Cindy_Campbell_%28KRS_One_crop%29.jpg/330px-1520_Sedgwick_KRS1_%2C_Sen_Schumer_%26_Cindy_Campbell_%28KRS_One_crop%29.jpg",
+      "imageB": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/MC_Shan.jpeg/330px-MC_Shan.jpeg",
+      "region": "South Bronx vs. Queensbridge",
+      "status": "SQUASHED",
+      "startDate": "1986",
+      "endDate": "1987",
+      "startYear": 1986,
+      "endYear": 1987,
+      "headline": "The Bridge Wars: Where Was Hip-Hop Born?",
+      "summary": "One of hip-hop's earliest heavyweight lyrical wars, sparked by debate over whether hip-hop originated in the Bronx or Queensbridge.",
+      "backstory": "When Queensbridge's MC Shan released 'The Bridge', KRS-One and Scott La Rock misinterpreted it as claiming hip-hop started in Queens instead of the South Bronx. BDP dropped 'South Bronx' and the knockout classic 'The Bridge Is Over'.",
+      "tracks": [
+        "The Bridge (1986)",
+        "South Bronx (1986)",
+        "Kill That Noise (1987)",
+        "The Bridge Is Over (1987)"
+      ],
+      "timeline": [
+        {
+          "date": "1986",
+          "tag": "ORIGIN",
+          "title": "MC Shan releases 'The Bridge'",
+          "detail": "BDP hears it as Bronx erasure and replies with 'South Bronx'."
+        },
+        {
+          "date": "1987",
+          "tag": "CLIMAX",
+          "title": "KRS-One drops 'The Bridge Is Over'",
+          "detail": "BDP scores a decisive victory; KRS-One and MC Shan later reconcile as hip-hop icons."
+        }
+      ]
+    },
+    {
+      "id": "roxanne-utfo",
+      "era": "80s-90s",
+      "city": "New York",
+      "artistA": "Roxanne Shanté",
+      "artistB": "U.T.F.O.",
+      "imageA": "https://cdn-images.dzcdn.net/images/artist/d29ab1a44f63c504bd80ffbd07b885a2/500x500-000000-80-0-0.jpg",
+      "imageB": "https://cdn-images.dzcdn.net/images/artist/db7f2856876980925795fb0ea9ecbe3f/500x500-000000-80-0-0.jpg",
+      "region": "Queensbridge vs. Brooklyn",
+      "status": "SQUASHED",
+      "startDate": "1984",
+      "endDate": "1985",
+      "startYear": 1984,
+      "endYear": 1985,
+      "headline": "The Roxanne Wars: Hip-Hop's First Viral Diss Chain",
+      "summary": "Triggered when 14-year-old Roxanne Shanté recorded 'Roxanne's Revenge' after U.T.F.O. canceled a show, sparking over 100 answer records.",
+      "backstory": "When Brooklyn trio U.T.F.O. no-showed a concert promoted by Tyrone Williams and Marley Marl, 14-year-old Queensbridge prodigy Roxanne Shanté jumped on the instrumental of 'Roxanne, Roxanne' in one take and birthed the diss-track era.",
+      "tracks": [
+        "Roxanne, Roxanne (1984)",
+        "Roxanne's Revenge (1984)",
+        "The Real Roxanne (1985)"
+      ],
+      "timeline": [
+        {
+          "date": "1984",
+          "tag": "ORIGIN",
+          "title": "14-year-old Shanté drops 'Roxanne's Revenge'",
+          "detail": "Recorded in one take in Marley Marl's apartment, selling hundreds of thousands of copies."
+        },
+        {
+          "date": "1985",
+          "tag": "AFTERMATH",
+          "title": "Over 100 answer records released",
+          "detail": "Establishes the blueprint for modern rap beefs."
+        }
+      ]
+    },
+    {
+      "id": "common-icecube",
+      "era": "80s-90s",
+      "city": "Chicago / Los Angeles",
+      "artistA": "Common",
+      "artistB": "Ice Cube",
+      "imageA": "https://cdn-images.dzcdn.net/images/artist/f23001f5765fad4722a58a8dc3a22cb9/500x500-000000-80-0-0.jpg",
+      "imageB": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Ice_Cube_September_2025.png/330px-Ice_Cube_September_2025.png",
+      "region": "Chicago vs. Los Angeles",
+      "status": "SQUASHED",
+      "startDate": "Oct 1994",
+      "endDate": "1997",
+      "startYear": 1994,
+      "endYear": 1997,
+      "headline": "'I Used to Love H.E.R.' Sparks Midwest vs. West Coast Classic",
+      "summary": "Ice Cube took offense to Common's critique of gangsta rap, leading to Westside Connection's 'Westside Slaughterhouse' and Common's 'The Bitch in Yoo'.",
+      "backstory": "Common's allegorical classic 'I Used to Love H.E.R.' lamented hip-hop going West and turning gangsta. Ice Cube and Westside Connection fired back directly, prompting Common's surgical Pete Rock-produced reply 'The Bitch in Yoo' before Louis Farrakhan mediated peace in 1997.",
+      "tracks": [
+        "I Used to Love H.E.R. (1994)",
+        "Westside Slaughterhouse (1995)",
+        "The Bitch in Yoo (1996)"
+      ],
+      "timeline": [
+        {
+          "date": "Oct 1994",
+          "tag": "ORIGIN",
+          "title": "Common releases 'I Used to Love H.E.R.'",
+          "detail": "West Coast legends view the lyrics as a shot at gangsta rap."
+        },
+        {
+          "date": "1996",
+          "tag": "DISS TRACK",
+          "title": "Common drops 'The Bitch in Yoo'",
+          "detail": "Considered one of hip-hop's sharpest lyrical counterattacks."
+        },
+        {
+          "date": "1997",
+          "tag": "SQUASHED",
+          "title": "Peace summit truce",
+          "detail": "Both artists reconcile and later co-star in Barbershop."
+        }
+      ]
+    },
+    {
+      "id": "llcoolj-canibus",
+      "era": "80s-90s",
+      "city": "New York",
+      "artistA": "LL Cool J",
+      "artistB": "Canibus",
+      "imageA": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/LL_COOL_J_%28cropped_1%29.jpg/330px-LL_COOL_J_%28cropped_1%29.jpg",
+      "imageB": "https://cdn-images.dzcdn.net/images/artist/66db05a8280876ff8f1965c8431152ce/500x500-000000-80-0-0.jpg",
+      "region": "Queens vs. New Jersey",
+      "status": "SQUASHED",
+      "startDate": "Dec 1997",
+      "endDate": "2014",
+      "startYear": 1997,
+      "endYear": 2014,
+      "headline": "The '4, 3, 2, 1' Microphone Tattoo Misunderstanding",
+      "summary": "A guest verse line about LL Cool J's mic tattoo sparked '4, 3, 2, 1', 'Second Round K.O.', and 'The Ripper Strikes Back'.",
+      "backstory": "On LL Cool J's posse cut '4, 3, 2, 1', rising lyricist Canibus rapped 'L, is that a mic on your arm? Lemme borrow that.' LL took it as disrespect, rewrote his own verse to diss Canibus on the same song, and launched a classic 1998 lyrical duel.",
+      "tracks": [
+        "4, 3, 2, 1 (1997)",
+        "Second Round K.O. (1998)",
+        "The Ripper Strikes Back (1998)"
+      ],
+      "timeline": [
+        {
+          "date": "Dec 1997",
+          "tag": "ORIGIN",
+          "title": "'4, 3, 2, 1' verse dispute",
+          "detail": "LL disses Canibus on his own track after a perceived slight."
+        },
+        {
+          "date": "Mar 1998",
+          "tag": "DISS TRACK",
+          "title": "Canibus drops 'Second Round K.O.'",
+          "detail": "Mike Tyson appears in the video as Canibus goes straight at LL."
+        }
+      ]
+    },
+    {
+      "id": "keef-durk-jojo-duck",
+      "era": "Chicago Drill",
+      "city": "Chicago",
+      "artistA": "Chief Keef & Lil Durk (OTF / 300)",
+      "artistB": "Lil JoJo & FBG Duck (Tookaville / 63rd)",
+      "imageA": "https://cdn-images.dzcdn.net/images/artist/a29d10aa80b1b1caf5772bc258dfc563/500x500-000000-80-0-0.jpg",
+      "imageB": "https://cdn-images.dzcdn.net/images/artist/ffb867b6732ef6d46c65dade87789564/500x500-000000-80-0-0.jpg",
+      "region": "South Side Chicago (BD vs. GD)",
+      "status": "ACTIVE",
+      "startDate": "2012",
+      "endDate": "Ongoing",
+      "startYear": 2012,
+      "endYear": 2026,
+      "headline": "The Defining South Side Chicago Drill Conflict",
+      "summary": "Rooted in real-life territorial conflicts between rival South Side factions (300/O-Block vs. 63rd/Tookaville), escalating globally after 'BDK'.",
+      "backstory": "Born from real neighborhood rivalries between Black Disciples and Gangster Disciples on Chicago's South Side, the conflict went viral in 2012 when Lil JoJo released 'BDK' and was fatally shot hours later. Years of diss tracks followed, including FBG Duck's 'Dead Bitches' and King Von's 'Took Her to the O', with devastating real-world losses and federal convictions.",
+      "tracks": [
+        "3Hunna (2012)",
+        "BDK (2012)",
+        "Took Her to the O (2020)",
+        "Dead Bitches (2020)"
+      ],
+      "timeline": [
+        {
+          "date": "Sep 2012",
+          "tag": "ORIGIN",
+          "title": "Lil JoJo releases 'BDK' & is fatally shot",
+          "detail": "Social media taunts turn a local South Side rivalry into global drill headlines."
+        },
+        {
+          "date": "Aug 2020",
+          "tag": "TRAGEDY",
+          "title": "FBG Duck killed in Chicago's Gold Coast",
+          "detail": "Weeks after releasing 'Dead Bitches', Duck is fatally shot; O-Block members later receive federal life sentences."
+        }
+      ]
+    },
+    {
+      "id": "durk-von-quando-yb",
+      "era": "Chicago Drill",
+      "city": "Chicago / Baton Rouge",
+      "artistA": "Lil Durk & King Von (OTF)",
+      "artistB": "Quando Rondo & NBA YoungBoy (4KT)",
+      "imageA": "https://cdn-images.dzcdn.net/images/artist/a444b8a46557331b3bc96e49f1aa3d8f/500x500-000000-80-0-0.jpg",
+      "imageB": "https://cdn-images.dzcdn.net/images/artist/d8d4dbdd6d5eb10491c8dc3b5370ae7e/500x500-000000-80-0-0.jpg",
+      "region": "Chicago vs. Savannah & Baton Rouge",
+      "status": "ACTIVE",
+      "startDate": "Nov 2020",
+      "endDate": "Ongoing",
+      "startYear": 2020,
+      "endYear": 2026,
+      "headline": "OTF vs. 4KT: From Atlanta Altercation to Industry Split & Federal Charges",
+      "summary": "Escalated outside an Atlanta hookah lounge where King Von was fatally shot, splitting hip-hop into factions and triggering diss tracks and federal RICO charges.",
+      "backstory": "After personal tension and social media jabs in 2020, King Von confronted Quando Rondo outside an Atlanta lounge in November 2020 and was fatally shot by a Quando associate. The aftermath divided hip-hop across 'AHHH HA' vs. 'I Hate YoungBoy' and culminated in federal murder-for-hire charges against Lil Durk in October 2024.",
+      "tracks": [
+        "AHHH HA (2022)",
+        "I Hate YoungBoy (2022)",
+        "Bring the Hook (2022)"
+      ],
+      "timeline": [
+        {
+          "date": "Nov 6, 2020",
+          "tag": "TRAGEDY",
+          "title": "King Von fatally shot in Atlanta",
+          "detail": "An altercation with Quando Rondo's camp turns deadly."
+        },
+        {
+          "date": "Feb 2022",
+          "tag": "DISS TRACK",
+          "title": "'AHHH HA' vs. 'I Hate YoungBoy'",
+          "detail": "Lil Durk and NBA YoungBoy release explosive back-to-back diss tracks."
+        },
+        {
+          "date": "Oct 2024 - 2026",
+          "tag": "LEGAL",
+          "title": "Federal indictment hits OTF",
+          "detail": "Lil Durk is arrested on federal charges tied to an alleged 2022 Los Angeles retaliation shooting targeting Quando Rondo."
+        }
+      ]
+    },
+    {
+      "id": "keef-durk",
+      "era": "Chicago Drill",
+      "city": "Chicago",
+      "artistA": "Chief Keef",
+      "artistB": "Lil Durk",
+      "imageA": "https://cdn-images.dzcdn.net/images/artist/a29d10aa80b1b1caf5772bc258dfc563/500x500-000000-80-0-0.jpg",
+      "imageB": "https://cdn-images.dzcdn.net/images/artist/a444b8a46557331b3bc96e49f1aa3d8f/500x500-000000-80-0-0.jpg",
+      "region": "Chicago, IL",
+      "status": "SQUASHED",
+      "startDate": "2013",
+      "endDate": "2015",
+      "startYear": 2013,
+      "endYear": 2015,
+      "headline": "Internal 300 / OTF Friction Over Bond Money & Drill Credit",
+      "summary": "Started over bond money, management loyalty, and credit for putting Chicago drill on the map before the two squashed it and collaborated.",
+      "backstory": "Despite coming up together in Chicago's 300 movement, tensions flared in 2013 when Lil Durk felt Chief Keef didn't help post his bail after signing a major Interscope deal. They traded jabs before reuniting on tracks like 'Decline'.",
+      "tracks": [
+        "Decline (2015 - Truce)"
+      ],
+      "timeline": [
+        {
+          "date": "2013",
+          "tag": "ORIGIN",
+          "title": "Bond money & management rift",
+          "detail": "Internal tension splits Glo Gang and OTF temporarily."
+        },
+        {
+          "date": "2015",
+          "tag": "SQUASHED",
+          "title": "Reconciliation & collaborations",
+          "detail": "Keef and Durk squash the beef and drop 'Decline'."
+        }
+      ]
+    },
+    {
+      "id": "keef-6ix9ine",
+      "era": "Chicago Drill",
+      "city": "Chicago / New York",
+      "artistA": "Chief Keef",
+      "artistB": "6ix9ine",
+      "imageA": "https://cdn-images.dzcdn.net/images/artist/a29d10aa80b1b1caf5772bc258dfc563/500x500-000000-80-0-0.jpg",
+      "imageB": "https://cdn-images.dzcdn.net/images/artist/3f42e5e18d7a652069a9a512afa9c771/500x500-000000-80-0-0.jpg",
+      "region": "Chicago vs. Brooklyn",
+      "status": "COLD WAR",
+      "startDate": "May 2018",
+      "endDate": "2019 (RICO Fallout)",
+      "startYear": 2018,
+      "endYear": 2019,
+      "headline": "Internet Trolling, O-Block Stunts & Times Square Shooting",
+      "summary": "Began in 2018 when 6ix9ine trolled Chief Keef online, flew to O-Block to film a video, and was later linked to a shooting outside Keef's NYC hotel.",
+      "backstory": "6ix9ine provoked Chief Keef and Tadoe online, flew to Chicago's Parkway Gardens (O-Block) at dawn to film a viral video, and later admitted in federal court to paying a Nine Trey associate to shoot at Chief Keef outside the W Hotel in Times Square.",
+      "tracks": [
+        "Tati / Online Taunts (2018)"
+      ],
+      "timeline": [
+        {
+          "date": "Jun 2, 2018",
+          "tag": "SHOOTING",
+          "title": "Shots fired outside W Hotel NYC",
+          "detail": "Chief Keef escapes unharmed outside his Manhattan hotel."
+        },
+        {
+          "date": "Feb 2019",
+          "tag": "COURT",
+          "title": "6ix9ine admits plot in federal plea",
+          "detail": "Federal testimony confirms the bounty behind the Times Square incident."
+        }
+      ]
+    },
+    {
+      "id": "liljeff-trapcity",
+      "era": "Chicago Drill",
+      "city": "Chicago",
+      "artistA": "Lil Jeff (Bloodhound)",
+      "artistB": "Trap City",
+      "imageA": "https://cdn-images.dzcdn.net/images/artist/f53cd3adf2fc43eb5f451199d5ccb63e/500x500-000000-80-0-0.jpg",
+      "imageB": "https://cdn-images.dzcdn.net/images/artist/ffb867b6732ef6d46c65dade87789564/500x500-000000-80-0-0.jpg",
+      "region": "South Side Chicago (79th vs. 67th)",
+      "status": "ACTIVE",
+      "startDate": "2024",
+      "endDate": "Ongoing",
+      "startYear": 2024,
+      "endYear": 2026,
+      "headline": "Bloodhound vs. Trap City: Stolen Jewelry Sparks Viral Chicago Drill War",
+      "summary": "Ignited in 2024 over a stolen watch/chain dispute between former allies in Chicago, spiraling into IG Live taunts and fatal retaliation.",
+      "backstory": "Once closely aligned on Chicago's South Side, the Bloodhound collective (led by rising drill rapper Lil Jeff) fell out violently with Trap City in 2024 over stolen jewelry. Viral IG Lives escalated rapidly until Lil Jeff was fatally shot in June 2024 while confronting Trap City territory.",
+      "tracks": [
+        "Ahhhh (2024)",
+        "Lax (2024)"
+      ],
+      "timeline": [
+        {
+          "date": "Early 2024",
+          "tag": "ORIGIN",
+          "title": "Stolen watch & chain fallout",
+          "detail": "Former allies split and trade viral taunts across Instagram Live."
+        },
+        {
+          "date": "Jun 8, 2024",
+          "tag": "TRAGEDY",
+          "title": "Lil Jeff fatally shot in Chicago",
+          "detail": "The feud leaves a permanent mark on the 2024–2026 Chicago drill wave."
+        }
+      ]
+    },
+    {
+      "id": "woo-cho-bk",
+      "era": "NY Drill",
+      "city": "New York",
+      "artistA": "Pop Smoke & Fivio Foreign (Woo)",
+      "artistB": "22Gz & Brooklyn Rivals (Cho / Twirl)",
+      "imageA": "https://cdn-images.dzcdn.net/images/artist/ba0332d0d6755b6def09154da8d1736b/500x500-000000-80-0-0.jpg",
+      "imageB": "https://cdn-images.dzcdn.net/images/artist/7a44ef65e937af8bc2f4f385003ecb44/500x500-000000-80-0-0.jpg",
+      "region": "Brooklyn, NY (Canarsie / Flatbush)",
+      "status": "ACTIVE",
+      "startDate": "2017",
+      "endDate": "Ongoing",
+      "startYear": 2017,
+      "endYear": 2026,
+      "headline": "Brooklyn's Woo vs. Cho Divide Shapes NY Drill",
+      "summary": "Driven by Brooklyn's long-standing neighborhood rivalries between Woo/8 Trey camps (Pop Smoke, Fivio Foreign, Sheff G, Sleepy Hallow) and 22Gz's Cho/Twirl faction.",
+      "backstory": "As Brooklyn drill exploded onto mainstream radio, real-world neighborhood alliances between Woo/8 Trey (including Pop Smoke, Fivio Foreign, and aligned Winner's Circle stars Sheff G & Sleepy Hallow) and Cho/Twirl (spearheaded by 22Gz) divided bookings, Rolling Loud lineups, and street music across NYC.",
+      "tracks": [
+        "Welcome to the Party (2019)",
+        "Suburban Pt. 2 (2020)",
+        "Big Drip (2019)"
+      ],
+      "timeline": [
+        {
+          "date": "2017 - 2019",
+          "tag": "ORIGIN",
+          "title": "Brooklyn drill blows up globally",
+          "detail": "Rival Brooklyn factions break into the mainstream while maintaining strict neighborhood divides."
+        },
+        {
+          "date": "Oct 2019",
+          "tag": "INDUSTRY",
+          "title": "NYPD removes drill acts from Rolling Loud",
+          "detail": "Pop Smoke, 22Gz, Sheff G, and others are pulled from the NYC festival over rivalry concerns."
+        }
+      ]
+    },
+    {
+      "id": "22gz-sheffg",
+      "era": "NY Drill",
+      "city": "New York",
+      "artistA": "22Gz",
+      "artistB": "Sheff G",
+      "imageA": "https://cdn-images.dzcdn.net/images/artist/7a44ef65e937af8bc2f4f385003ecb44/500x500-000000-80-0-0.jpg",
+      "imageB": "https://cdn-images.dzcdn.net/images/artist/e1982acba7ccd13d20532c5181e7ea86/500x500-000000-80-0-0.jpg",
+      "region": "Flatbush, Brooklyn",
+      "status": "ACTIVE",
+      "startDate": "2017",
+      "endDate": "Ongoing",
+      "startYear": 2017,
+      "endYear": 2026,
+      "headline": "'Suburban' vs. 'No Suburban': Who Pioneered Brooklyn Drill?",
+      "summary": "Sparked in 2017 after 22Gz mocked Sheff G online, prompting Sheff G's breakout diss 'No Suburban' and a years-long Brooklyn drill rivalry.",
+      "backstory": "After 22Gz dropped the blueprint NY drill hit 'Suburban' and mocked Sheff G on social media, Sheff G responded with 'No Suburban', launching his own career and creating Brooklyn drill's foundational head-to-head feud.",
+      "tracks": [
+        "Suburban (2016)",
+        "No Suburban (2017)",
+        "Suburban Pt. 2 (2020)",
+        "No Suburban Pt. 2 (2020)"
+      ],
+      "timeline": [
+        {
+          "date": "2017",
+          "tag": "ORIGIN",
+          "title": "Sheff G drops 'No Suburban'",
+          "detail": "A direct response to 22Gz's 'Suburban' sparks a multi-year back-and-forth."
+        },
+        {
+          "date": "2020",
+          "tag": "ESCALATION",
+          "title": "'Suburban Pt. 2' vs. 'No Suburban Pt. 2'",
+          "detail": "Both pioneers drop sequels reigniting the debate over Brooklyn drill's throne."
+        }
+      ]
+    },
+    {
+      "id": "kayflock-dthang",
+      "era": "NY Drill",
+      "city": "New York",
+      "artistA": "Kay Flock & Dougie B (DOA / Sevside)",
+      "artistB": "DThang & Bando (RPT / YGz)",
+      "imageA": "https://cdn-images.dzcdn.net/images/artist/fd1047114cd93d56df5cf58c1306050c/500x500-000000-80-0-0.jpg",
+      "imageB": "https://cdn-images.dzcdn.net/images/artist/69a120fd6679efd2ecd2808b882a03e6/500x500-000000-80-0-0.jpg",
+      "region": "The Bronx, NY",
+      "status": "ACTIVE",
+      "startDate": "2021",
+      "endDate": "Ongoing (RICO Aftermath)",
+      "startYear": 2021,
+      "endYear": 2026,
+      "headline": "Sevside (DOA) vs. RPT (YGz): The Peak of Bronx Drill",
+      "summary": "Bitter Bronx neighborhood rivalries whose back-and-forth diss tracks dominated NYC drill in 2021–2022 before major RICO indictments hit both camps.",
+      "backstory": "The Bronx's explosive sample-drill era revolved around the clash between Kay Flock & Dougie B's Sevside/DOA camp and DThang's River Park Towers (RPT/YGz) crew—producing viral anthems like 'Is Ya Ready' and 'Talk Facts' before indictments sidelined both figureheads.",
+      "tracks": [
+        "Is Ya Ready (2021)",
+        "Talk Facts (2021)",
+        "Being Honest (2021)"
+      ],
+      "timeline": [
+        {
+          "date": "2021",
+          "tag": "ORIGIN",
+          "title": "Bronx drill takes over YouTube & TikTok",
+          "detail": "DOA and RPT trade viral sample-drill diss tracks every week."
+        },
+        {
+          "date": "2022 - 2025",
+          "tag": "LEGAL",
+          "title": "Major indictments hit both camps",
+          "detail": "RPT and Sevside face sweeping gang/RICO prosecutions; DThang is released in 2024 while Kay Flock faces federal trial."
+        }
+      ]
+    },
+    {
+      "id": "shaek-kayflock",
+      "era": "NY Drill",
+      "city": "New York",
+      "artistA": "Sha EK (OGz)",
+      "artistB": "Kay Flock & Edot Baby",
+      "imageA": "https://cdn-images.dzcdn.net/images/artist/8b5994325ec34ae230f86d046610fbf1/500x500-000000-80-0-0.jpg",
+      "imageB": "https://cdn-images.dzcdn.net/images/artist/fd1047114cd93d56df5cf58c1306050c/500x500-000000-80-0-0.jpg",
+      "region": "The Bronx, NY",
+      "status": "ACTIVE",
+      "startDate": "2020",
+      "endDate": "Ongoing",
+      "startYear": 2020,
+      "endYear": 2026,
+      "headline": "From Childhood Friends & Collaborators to Bitter Bronx Rivals",
+      "summary": "Close friends who recorded together early on before street politics, loyalty disputes, and rival Bronx alliances tore them apart.",
+      "backstory": "Sha EK and Kay Flock once shared booths and tracks like 'D&D', but shifting alliances between OGz, Sevside, and OY after a controversial party incident turned close friends into fierce rivals.",
+      "tracks": [
+        "D&D (2020 - Pre-Beef)",
+        "Face of the What (2022)"
+      ],
+      "timeline": [
+        {
+          "date": "2020",
+          "tag": "ORIGIN",
+          "title": "OGz & Sevside alliance breaks down",
+          "detail": "Street politics end the musical partnership between Sha EK and Kay Flock."
+        },
+        {
+          "date": "Nov 2022",
+          "tag": "TRAGEDY",
+          "title": "Passing of Edot Baby",
+          "detail": "Deepens the emotional toll of the Bronx drill era."
+        }
+      ]
+    },
+    {
+      "id": "ddosama-41",
+      "era": "NY Drill",
+      "city": "New York",
+      "artistA": "DD Osama & Sugarhill Ddot (OY)",
+      "artistB": "Kyle Richh, Jenn Carter & Tata (41)",
+      "imageA": "https://cdn-images.dzcdn.net/images/artist/b7f742c1836b05eecfb34d55e08fba88/500x500-000000-80-0-0.jpg",
+      "imageB": "https://cdn-images.dzcdn.net/images/artist//500x500-000000-80-0-0.jpg",
+      "region": "Harlem (Sugarhill) vs. Brooklyn (41)",
+      "status": "ACTIVE",
+      "startDate": "Jul 2022",
+      "endDate": "Ongoing",
+      "startYear": 2022,
+      "endYear": 2026,
+      "headline": "OY vs. 41: Viral Tracks & The 'Notti Bop' Controversy",
+      "summary": "Erupted in 2022–2023 after Brooklyn's 41 collective repeatedly referenced the fatal stabbing of DD Osama's brother, Notti Osama.",
+      "backstory": "Following the tragic July 2022 stabbing of 14-year-old Sugarhill rapper Notti Osama in a Manhattan subway station, Brooklyn's 41 collective (Kyle Richh, Jenn Carter, Tata) fueled a massive viral feud with tracks like 'Notti Bop', drawing fierce replies from DD Osama and Sugarhill Ddot.",
+      "tracks": [
+        "41 K (2022)",
+        "Notti Bop (2022)",
+        "Dead Opps (2022)"
+      ],
+      "timeline": [
+        {
+          "date": "Jul 2022",
+          "tag": "ORIGIN",
+          "title": "Tragedy sparks Harlem vs. Brooklyn clash",
+          "detail": "41 releases viral taunting tracks; DD Osama and Sugarhill Ddot fire back."
+        },
+        {
+          "date": "2023 - 2025",
+          "tag": "ONGOING",
+          "title": "Mainstream rise amid tension",
+          "detail": "Both camps score major-label deals and viral hits while tension remains unresolved."
+        }
+      ]
+    },
+    {
+      "id": "zone2-moscow17",
+      "era": "UK Drill",
+      "city": "London",
+      "artistA": "Zone 2 (Peckham)",
+      "artistB": "Moscow17 (Kennington)",
+      "imageA": "https://cdn-images.dzcdn.net/images/artist/2d31e554d6600467f1d9c56a68c1a0ea/500x500-000000-80-0-0.jpg",
+      "imageB": "https://cdn-images.dzcdn.net/images/artist/3e2cbadd1df9aca427ef9ae95097bd3c/500x500-000000-80-0-0.jpg",
+      "region": "South London (SE15 vs. SE17)",
+      "status": "ACTIVE",
+      "startDate": "2016",
+      "endDate": "Ongoing",
+      "startYear": 2016,
+      "endYear": 2026,
+      "headline": "South London Postcode War & The Infamous 'No Censor'",
+      "summary": "Rooted in South London postcode rivalries, gaining global notoriety for Zone 2's explicit diss 'No Censor' and Met Police takedowns.",
+      "backstory": "Peckham's Zone 2 (PS Hitsquad, Karma, Kwengface) and Kennington's Moscow17 clashed across years of brutal South London street tension. Zone 2's 2019 track 'No Censor' pushed boundaries so far that London's Metropolitan Police forced YouTube removals.",
+      "tracks": [
+        "Moscow March (2017)",
+        "No Censor (2019)"
+      ],
+      "timeline": [
+        {
+          "date": "2016 - 2018",
+          "tag": "ORIGIN",
+          "title": "South London postcode rivalry intensifies",
+          "detail": "Peckham and Kennington crews trade stark drill records."
+        },
+        {
+          "date": "Dec 2019",
+          "tag": "CONTROVERSY",
+          "title": "Zone 2 drops 'No Censor'",
+          "detail": "Triggers rapid Metropolitan Police intervention and platform bans."
+        }
+      ]
+    },
+    {
+      "id": "ofb-woodgreen",
+      "era": "UK Drill",
+      "city": "London",
+      "artistA": "OFB (Tottenham / Headie One, RV, SJ)",
+      "artistB": "Wood Green (N22 / Lampz)",
+      "imageA": "https://cdn-images.dzcdn.net/images/artist/ca5b97695d26045d952ea62a0243bf08/500x500-000000-80-0-0.jpg",
+      "imageB": "https://cdn-images.dzcdn.net/images/artist/25fe719f51af3ee2de27aa267e2a6ac9/500x500-000000-80-0-0.jpg",
+      "region": "North London (N17 vs. N22)",
+      "status": "ACTIVE",
+      "startDate": "2015",
+      "endDate": "Ongoing",
+      "startYear": 2015,
+      "endYear": 2026,
+      "headline": "North London's Longest-Running Drill Rivalry",
+      "summary": "Broadwater Farm's OFB (Headie One, RV, SJ, Bandokay) vs. Wood Green (N22), shaping the sound and history of North London drill.",
+      "backstory": "Deeply rooted in North London neighborhood history between Tottenham's Broadwater Farm Estate (OFB) and Wood Green (N22), the rivalry shaped classic UK drill releases like 'Know Better' and 'Ambush' while Headie One crossed over to UK #1 albums.",
+      "tracks": [
+        "Know Better (2018)",
+        "Ambush (2019)"
+      ],
+      "timeline": [
+        {
+          "date": "2015 - 2018",
+          "tag": "ORIGIN",
+          "title": "N17 vs. N22 rivalry defines North London drill",
+          "detail": "OFB's Headie One and RV break out with 'Know Better'."
+        },
+        {
+          "date": "2019 - Present",
+          "tag": "ONGOING",
+          "title": "Mainstream crossover meets street legacy",
+          "detail": "OFB becomes one of the UK's biggest drill collectives while local tensions linger."
+        }
+      ]
+    },
+    {
+      "id": "cgm-12world",
+      "era": "UK Drill",
+      "city": "London",
+      "artistA": "CGM / 1011 (Digga D)",
+      "artistB": "12World / 12Anti",
+      "imageA": "https://cdn-images.dzcdn.net/images/artist/3e2cbadd1df9aca427ef9ae95097bd3c/500x500-000000-80-0-0.jpg",
+      "imageB": "https://cdn-images.dzcdn.net/images/artist/25fe719f51af3ee2de27aa267e2a6ac9/500x500-000000-80-0-0.jpg",
+      "region": "West London (Ladbroke Grove vs. Shepherd's Bush)",
+      "status": "ACTIVE",
+      "startDate": "2017",
+      "endDate": "Ongoing",
+      "startYear": 2017,
+      "endYear": 2026,
+      "headline": "West London Feud That Triggered Historic UK Music Bans",
+      "summary": "A West London clash involving Digga D's CGM collective that led to unprecedented UK court injunctions requiring police approval for lyrics.",
+      "backstory": "After breakout tracks like 'Next Up?' put Ladbroke Grove's 1011 (now CGM) on the map, their feud with Shepherd's Bush rivals 12World/12Anti led UK courts to impose Criminal Behaviour Orders (CBOs) banning Digga D from releasing music without police sign-off.",
+      "tracks": [
+        "Next Up? (2017)",
+        "No Diet (2019)"
+      ],
+      "timeline": [
+        {
+          "date": "2017",
+          "tag": "ORIGIN",
+          "title": "1011 explodes onto West London drill",
+          "detail": "'Next Up?' goes viral amid escalating W10 vs. W12 tension."
+        },
+        {
+          "date": "Jun 2018",
+          "tag": "LEGAL",
+          "title": "Historic UK Drill CBO Injunction",
+          "detail": "First-of-its-kind court order forces police review of CGM lyrics and videos."
+        }
+      ]
+    },
+    {
+      "id": "centralcee-diggad",
+      "era": "UK Drill",
+      "city": "London",
+      "artistA": "Central Cee",
+      "artistB": "Digga D",
+      "imageA": "https://cdn-images.dzcdn.net/images/artist/25fe719f51af3ee2de27aa267e2a6ac9/500x500-000000-80-0-0.jpg",
+      "imageB": "https://cdn-images.dzcdn.net/images/artist/3e2cbadd1df9aca427ef9ae95097bd3c/500x500-000000-80-0-0.jpg",
+      "region": "West London (Shepherd's Bush vs. Ladbroke Grove)",
+      "status": "ACTIVE",
+      "startDate": "2021",
+      "endDate": "Ongoing",
+      "startYear": 2021,
+      "endYear": 2026,
+      "headline": "Global Stardom vs. West London Street Authenticity",
+      "summary": "Fueled by postcode proximity and authenticity debates, with Digga D accusing Central Cee of fabricating his street image while rising to global stardom.",
+      "backstory": "Hailing from neighboring West London areas (Shepherd's Bush vs. Ladbroke Grove), Digga D repeatedly questioned Central Cee's street credentials on tracks and interviews as Cench surged to global stardom with 'Doja' and 'Sprinter'.",
+      "tracks": [
+        "Pump 101 (2022)",
+        "Red Light Green Light (2021)"
+      ],
+      "timeline": [
+        {
+          "date": "2021",
+          "tag": "ORIGIN",
+          "title": "Digga D questions Central Cee's authenticity",
+          "detail": "Online jabs and subliminals fly as Central Cee rises out of Shepherd's Bush."
+        },
+        {
+          "date": "2022 - 2026",
+          "tag": "ONGOING",
+          "title": "Ongoing UK rap cold war",
+          "detail": "Both West London stars continue trading subtle bars."
+        }
+      ]
+    },
+    {
+      "id": "dolph-yogotti",
+      "era": "Regional / Local Cities",
+      "city": "Memphis",
+      "artistA": "Young Dolph (PRE)",
+      "artistB": "Yo Gotti (CMG)",
+      "imageA": "https://cdn-images.dzcdn.net/images/artist/47349f837edf60064944d96f519c9c29/500x500-000000-80-0-0.jpg",
+      "imageB": "https://cdn-images.dzcdn.net/images/artist/970b8e70f178cbdd9b22a8837be0e852/500x500-000000-80-0-0.jpg",
+      "region": "Memphis, TN (Castalia vs. North Memphis)",
+      "status": "ACTIVE",
+      "startDate": "2014",
+      "endDate": "Nov 2021 (Tragic Aftermath)",
+      "startYear": 2014,
+      "endYear": 2026,
+      "headline": "PRE vs. CMG: Memphis's Most Notorious Independent vs. Label War",
+      "summary": "Rooted in Young Dolph turning down Yo Gotti's CMG deal, spawning 'Play Wit Yo Bitch', '100 Shots', and years of Memphis street tension.",
+      "backstory": "When Memphis independent powerhouse Young Dolph declined to sign with hometown heavyweight Yo Gotti's Collective Music Group (CMG), rivalry turned personal. After Dolph survived 100 rounds fired at his bulletproof SUV in Charlotte (2017), he dropped 'Play Wit Yo Bitch' and '100 Shots'. Following Dolph's tragic 2021 murder in Memphis, federal trials kept the feud in headlines through 2025–2026.",
+      "tracks": [
+        "Play Wit Yo Bitch (2017)",
+        "100 Shots (2017)",
+        "Castro (2016)"
+      ],
+      "timeline": [
+        {
+          "date": "2014",
+          "tag": "ORIGIN",
+          "title": "Dolph declines CMG deal",
+          "detail": "Independent king Young Dolph charts his own Paper Route Empire lane in Memphis."
+        },
+        {
+          "date": "Feb 2017",
+          "tag": "ESCALATION",
+          "title": "Charlotte 100-Shot ambush & 'Play Wit Yo Bitch'",
+          "detail": "Dolph survives an ambush in his bulletproof SUV and drops a scathing diss at Yo Gotti."
+        },
+        {
+          "date": "Nov 2021 - 2026",
+          "tag": "TRAGEDY",
+          "title": "Dolph killed in Memphis; trials unfold",
+          "detail": "High-profile Memphis court cases unfold around the tragedy."
+        }
+      ]
+    },
+    {
+      "id": "yungeenace-foolio",
+      "era": "Regional / Local Cities",
+      "city": "Jacksonville",
+      "artistA": "Yungeen Ace (ATK)",
+      "artistB": "Foolio (6 Block)",
+      "imageA": "https://cdn-images.dzcdn.net/images/artist/e44a537a17f5bebf2143849e264da8a8/500x500-000000-80-0-0.jpg",
+      "imageB": "https://cdn-images.dzcdn.net/images/artist/bad1a9c1d259ac60ac9c25b5de5c7a0f/500x500-000000-80-0-0.jpg",
+      "region": "Jacksonville, FL",
+      "status": "ACTIVE",
+      "startDate": "Jun 2018",
+      "endDate": "Jun 2024 (Tragic Aftermath)",
+      "startYear": 2018,
+      "endYear": 2026,
+      "headline": "'Who I Smoke' vs. 'When I See You': Jacksonville's Deadliest Drill Feud",
+      "summary": "A devastating Jacksonville neighborhood conflict turned national phenomenon via viral pop-sample diss tracks and real-world tragedy.",
+      "backstory": "Sparked by deadly neighborhood violence in Jacksonville between ATK and 6 Block—including the June 2018 ambush that injured Yungeen Ace and killed three of his closest friends—the feud shocked the nation in 2021 when Ace's 'Who I Smoke' (sampling Vanessa Carlton) was answered by Foolio's 'When I See You'. In June 2024, Foolio was fatally ambushed in Tampa.",
+      "tracks": [
+        "Who I Smoke (2021)",
+        "When I See You (2021)",
+        "Game Over (2024)"
+      ],
+      "timeline": [
+        {
+          "date": "Jun 2018",
+          "tag": "ORIGIN",
+          "title": "Jacksonville ambush",
+          "detail": "Yungeen Ace survives being shot eight times in an ambush that claims three friends."
+        },
+        {
+          "date": "Mar 2021",
+          "tag": "DISS TRACK",
+          "title": "'Who I Smoke' vs. 'When I See You'",
+          "detail": "Viral pop-sample diss tracks make Jacksonville's local war national news."
+        },
+        {
+          "date": "Jun 23, 2024",
+          "tag": "TRAGEDY",
+          "title": "Foolio killed in Tampa",
+          "detail": "Foolio is fatally shot celebrating his 26th birthday; arrests follow."
+        }
+      ]
+    },
+    {
+      "id": "youngboy-fredobang",
+      "era": "Regional / Local Cities",
+      "city": "Baton Rouge",
+      "artistA": "NBA YoungBoy (4KT)",
+      "artistB": "Fredo Bang (TBG)",
+      "imageA": "https://cdn-images.dzcdn.net/images/artist/d8d4dbdd6d5eb10491c8dc3b5370ae7e/500x500-000000-80-0-0.jpg",
+      "imageB": "https://cdn-images.dzcdn.net/images/artist/0c0d28aa1ae3d617db4cb4d96ed8aa0f/500x500-000000-80-0-0.jpg",
+      "region": "Baton Rouge, LA",
+      "status": "ACTIVE",
+      "startDate": "2017",
+      "endDate": "Ongoing",
+      "startYear": 2017,
+      "endYear": 2026,
+      "headline": "4KT vs. TBG: Baton Rouge's Defining Modern Street Rivalry",
+      "summary": "Baton Rouge's fiercest local rap feud between NBA YoungBoy's Never Broke Again camp and Fredo Bang's Top Boy Gorilla collective.",
+      "backstory": "Rooted in Baton Rouge street conflicts following the 2017 death of TBG rapper Gee Money, the rivalry between NBA YoungBoy and Fredo Bang has driven years of Baton Rouge rap releases, diss tracks, and local alliances.",
+      "tracks": [
+        "Oouuh (2018)",
+        "Father (2019)",
+        "Top (2020)"
+      ],
+      "timeline": [
+        {
+          "date": "Sep 2017",
+          "tag": "ORIGIN",
+          "title": "Baton Rouge street rift erupts",
+          "detail": "Following Gee Money's death, TBG and 4KT lock into a long-running hometown feud."
+        },
+        {
+          "date": "2018 - 2026",
+          "tag": "ONGOING",
+          "title": "Years of Baton Rouge diss records",
+          "detail": "Fredo Bang and NBA YoungBoy trade sharp street anthems across Louisiana and nationwide."
+        }
+      ]
+    },
+    {
+      "id": "yellabeezy-mo3",
+      "era": "Regional / Local Cities",
+      "city": "Dallas",
+      "artistA": "Yella Beezy",
+      "artistB": "Mo3",
+      "imageA": "https://cdn-images.dzcdn.net/images/artist/1e7baec2e2c42695de3a1e431d50678e/500x500-000000-80-0-0.jpg",
+      "imageB": "https://cdn-images.dzcdn.net/images/artist/763ff59c0892050a0f37fd47bdcb9e7b/500x500-000000-80-0-0.jpg",
+      "region": "Dallas, TX (Oak Cliff vs. North Dallas)",
+      "status": "ACTIVE",
+      "startDate": "2018",
+      "endDate": "Nov 2026 (Verdict)",
+      "startYear": 2018,
+      "endYear": 2026,
+      "headline": "Dallas Rap Rivalry That Led to a Historic 2026 Trial & Vlad/Boosie Fallout",
+      "summary": "Two of Dallas's biggest local stars clashed over hometown supremacy, ending in Mo3's 2020 highway murder and Yella Beezy's 2026 conviction.",
+      "backstory": "Rising out of Dallas at the same time, Yella Beezy ('That's On Me') and Mo3 ('Errybody') developed fierce hometown animosity that turned violent in 2018–2020. Mo3 was fatally shot on I-35E in Dallas in November 2020, and a 2026 trial—featuring Yella Beezy's old VladTV clip—reignited the DJ Vlad vs. Boosie feud.",
+      "tracks": [
+        "That's On Me (2018)",
+        "Errybody (2018)"
+      ],
+      "timeline": [
+        {
+          "date": "2018 - 2019",
+          "tag": "ORIGIN",
+          "title": "Dallas hometown tension turns public",
+          "detail": "Rivalry intensifies across Dallas clubs, VladTV interviews, and social media."
+        },
+        {
+          "date": "Nov 11, 2020",
+          "tag": "TRAGEDY",
+          "title": "Mo3 fatally shot on I-35E",
+          "detail": "Mo3 is ambushed in broad daylight on a Dallas interstate."
+        },
+        {
+          "date": "Nov 2026",
+          "tag": "VERDICT",
+          "title": "Yella Beezy trial verdict",
+          "detail": "Yella Beezy's prior VladTV interview clip is played in court, fueling the Boosie vs. DJ Vlad clash."
+        }
+      ]
+    },
+    {
+      "id": "teegrizzley-sadababy",
+      "era": "Regional / Local Cities",
+      "city": "Detroit",
+      "artistA": "Tee Grizzley",
+      "artistB": "Sada Baby",
+      "imageA": "https://cdn-images.dzcdn.net/images/artist/a11d10cdbac3c8c19028ba1b4bd48c19/500x500-000000-80-0-0.jpg",
+      "imageB": "https://cdn-images.dzcdn.net/images/artist/d558b0d1bf2a524460b26b9cf0b708c1/500x500-000000-80-0-0.jpg",
+      "region": "Detroit, MI (Westside vs. Eastside)",
+      "status": "SQUASHED",
+      "startDate": "2019",
+      "endDate": "2020",
+      "startYear": 2019,
+      "endYear": 2020,
+      "headline": "Detroit's Breakout Stars Clash Over Hometown Loyalty",
+      "summary": "Former Detroit collaborators ('Next Up') fell out over street politics and Eastside/Westside tensions before quietly cooling things down.",
+      "backstory": "After teaming up to put the new Detroit wave on the national map, Tee Grizzley and Sada Baby traded tense social media remarks and subliminals over Detroit neighborhood allegiances before focusing back on their solo careers.",
+      "tracks": [
+        "Next Up (2018 - Pre-Beef)",
+        "Slide (2019)"
+      ],
+      "timeline": [
+        {
+          "date": "2019",
+          "tag": "ORIGIN",
+          "title": "Detroit hometown rift goes public",
+          "detail": "Social media jabs divide Eastside and Westside Detroit fans."
+        },
+        {
+          "date": "2020",
+          "tag": "SQUASHED",
+          "title": "Tension cools down",
+          "detail": "Both artists step away from public jabs to expand Detroit's national footprint."
+        }
+      ]
+    },
+    {
+      "id": "drakeo-yg",
+      "era": "Regional / Local Cities",
+      "city": "Los Angeles",
+      "artistA": "Drakeo the Ruler (Stinc Team)",
+      "artistB": "YG (4Hunnid)",
+      "imageA": "https://cdn-images.dzcdn.net/images/artist/f108bce287dcab5fa6346e61e35b2e96/500x500-000000-80-0-0.jpg",
+      "imageB": "https://cdn-images.dzcdn.net/images/artist/8a9371b0d2f6b389f8e15d077cd1a475/500x500-000000-80-0-0.jpg",
+      "region": "Los Angeles / Compton / Inglewood",
+      "status": "ACTIVE",
+      "startDate": "2017",
+      "endDate": "Dec 2021 (Tragic Aftermath)",
+      "startYear": 2017,
+      "endYear": 2026,
+      "headline": "Stinc Team vs. 4Hunnid: Modern LA Rap's Darkest Rift",
+      "summary": "Rooted in a 2016 Carson shooting tied to YG's associate RJmrLA and years of LA neighborhood friction, culminating at Once Upon a Time in LA.",
+      "backstory": "South LA innovator Drakeo the Ruler (Stinc Team) and Compton star YG became locked in one of modern Los Angeles hip-hop's tensest feuds following legal cases and 'Ingleweird' diss records. Tragedy struck in December 2021 when Drakeo was fatally stabbed backstage at an LA festival.",
+      "tracks": [
+        "Ingleweird (2021)",
+        "Talk to Me (2021)"
+      ],
+      "timeline": [
+        {
+          "date": "2017 - 2020",
+          "tag": "ORIGIN",
+          "title": "LA gang & legal fallout",
+          "detail": "Drakeo beats murder/conspiracy charges after nearly three years in Men's Central Jail."
+        },
+        {
+          "date": "2021",
+          "tag": "DISS TRACK",
+          "title": "Drakeo drops 'Ingleweird'",
+          "detail": "Direct shots escalate Inglewood/Compton vs. Stinc Team tensions."
+        },
+        {
+          "date": "Dec 18, 2021",
+          "tag": "TRAGEDY",
+          "title": "Once Upon a Time in LA Festival",
+          "detail": "Drakeo the Ruler is fatally attacked backstage, sending shockwaves across West Coast hip-hop."
+        }
+      ]
+    },
+    {
+      "id": "mozzy-philthyrich",
+      "era": "Regional / Local Cities",
+      "city": "Bay Area / Sacramento",
+      "artistA": "Mozzy",
+      "artistB": "Philthy Rich",
+      "imageA": "https://cdn-images.dzcdn.net/images/artist/6b1fe88e39d3f9042246a4663995a56f/500x500-000000-80-0-0.jpg",
+      "imageB": "https://cdn-images.dzcdn.net/images/artist/67014ec87ae04ebb165a7b02f9804969/500x500-000000-80-0-0.jpg",
+      "region": "Sacramento vs. Oakland (NorCal)",
+      "status": "COLD WAR",
+      "startDate": "Oct 2017",
+      "endDate": "Ongoing (Cold War)",
+      "startYear": 2017,
+      "endYear": 2026,
+      "headline": "Northern California Street Rap Kings Fall Out",
+      "summary": "Former Oakland/Sacramento hitmakers traded ferocious diss tracks ('Big Homie from the Hood' vs. 'Keep It 100') after business and street disputes.",
+      "backstory": "After releasing joint projects and dominating Northern California together, Oakland's Philthy Rich and Sacramento's Mozzy fell out in late 2017 over respect, street politics, and unpaid debts—dropping a rapid-fire series of NorCal diss tracks.",
+      "tracks": [
+        "Big Homie from the Hood (2018)",
+        "Keep It 100 (2018)",
+        "Don't Forget About Me (2018)"
+      ],
+      "timeline": [
+        {
+          "date": "Oct 2017",
+          "tag": "ORIGIN",
+          "title": "NorCal alliance breaks",
+          "detail": "Online tension between Oakland and Sacramento camps turns into full diss tracks."
+        },
+        {
+          "date": "2018",
+          "tag": "DISS TRACK",
+          "title": "Rapid-fire NorCal diss war",
+          "detail": "Philthy Rich and Mozzy drop multiple direct tracks aimed at each other's credibility."
+        }
+      ]
+    },
+    {
+      "id": "meek-cassidy",
+      "era": "Regional / Local Cities",
+      "city": "Philadelphia",
+      "artistA": "Meek Mill",
+      "artistB": "Cassidy",
+      "imageA": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Meek.jpg/330px-Meek.jpg",
+      "imageB": "https://cdn-images.dzcdn.net/images/artist/fccaf0f964651a3417ae520bc2a7c1af/500x500-000000-80-0-0.jpg",
+      "region": "Philadelphia, PA",
+      "status": "SQUASHED",
+      "startDate": "Dec 2012",
+      "endDate": "2014",
+      "startYear": 2012,
+      "endYear": 2014,
+      "headline": "Battle for Philadelphia: 'Repo' vs. 'R.A.I.D.'",
+      "summary": "Two of Philly's sharpest battle-tested MCs clashed over a $100K battle offer and lyrical supremacy in 2012–2013.",
+      "backstory": "When Meek Mill challenged fellow Philly legend Cassidy to a $100,000 rap battle, it sparked an intense hometown mixtape war featuring 'Repo', 'Me, Myself & iPhone', and 'R.A.I.D.' before both later respected each other's Philly legacy.",
+      "tracks": [
+        "Me, Myself & iPhone (2012)",
+        "Repo (2013)",
+        "R.A.I.D. (2013)"
+      ],
+      "timeline": [
+        {
+          "date": "Dec 2012",
+          "tag": "ORIGIN",
+          "title": "$100K Philly battle challenge",
+          "detail": "Meek Mill and Cassidy trade bars and interviews over who really runs Philadelphia."
+        },
+        {
+          "date": "Jan 2013",
+          "tag": "DISS TRACK",
+          "title": "'Repo' vs. 'R.A.I.D.'",
+          "detail": "Back-to-back lyrical disses dominate Philly radio and blogs."
+        }
+      ]
+    },
+    {
+      "id": "lilbaby-gunna",
+      "era": "Regional / Local Cities",
+      "city": "Atlanta",
+      "artistA": "Lil Baby (4PF)",
+      "artistB": "Gunna",
+      "imageA": "https://cdn-images.dzcdn.net/images/artist/40eb91eecca8f455b0ce06da80509775/500x500-000000-80-0-0.jpg",
+      "imageB": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Gunna_June_2025.png/330px-Gunna_June_2025.png",
+      "region": "Atlanta, GA",
+      "status": "ACTIVE",
+      "startDate": "Dec 2022",
+      "endDate": "Ongoing",
+      "startYear": 2022,
+      "endYear": 2026,
+      "headline": "From 'Drip Harder' Duo to Unfollows & Subliminals",
+      "summary": "Directly tied to the YSL RICO plea fallout—Lil Baby unfollowed Gunna and took pointed shots at 'rats' on stage and on wax.",
+      "backstory": "Once Atlanta's most unstoppable hit-making duo on Drip Harder ('Drip Too Hard'), Lil Baby cut ties with Gunna immediately after Gunna's December 2022 YSL Alford plea, walking off stage when Gunna's verse played and firing lines on '350' and 'Whatever Wham Say'.",
+      "tracks": [
+        "Drip Too Hard (2018 - Pre-Beef)",
+        "Bread & Butter (2023)",
+        "350 (2023)"
+      ],
+      "timeline": [
+        {
+          "date": "Dec 2022",
+          "tag": "ORIGIN",
+          "title": "Lil Baby unfollows Gunna",
+          "detail": "Following Gunna's YSL plea deal, Lil Baby publicly distances himself."
+        },
+        {
+          "date": "2023 - 2026",
+          "tag": "ONGOING",
+          "title": "Ongoing Atlanta cold shoulder",
+          "detail": "Lil Baby skips Gunna's verses live and affirms his loyalty to Young Thug."
+        }
+      ]
+    },
+    {
+      "id": "shyglizzy-chiefkeef",
+      "era": "Regional / Local Cities",
+      "city": "DMV",
+      "artistA": "Shy Glizzy (Glizzy Gang)",
+      "artistB": "Chief Keef (Glo Gang)",
+      "imageA": "https://cdn-images.dzcdn.net/images/artist/058293313d7c4358728db38333a6e0f9/500x500-000000-80-0-0.jpg",
+      "imageB": "https://cdn-images.dzcdn.net/images/artist/a29d10aa80b1b1caf5772bc258dfc563/500x500-000000-80-0-0.jpg",
+      "region": "Washington, D.C. vs. Chicago",
+      "status": "SQUASHED",
+      "startDate": "2014",
+      "endDate": "2016",
+      "startYear": 2014,
+      "endYear": 2016,
+      "headline": "DC vs. Chicago: The Stolen Glo Gang Chain Incident",
+      "summary": "Famous DMV local clash sparked when Chief Keef's chain was allegedly snatched during a Washington, D.C. appearance.",
+      "backstory": "After Chief Keef's entourage ran into trouble in Washington, D.C., Shy Glizzy's Glizzy Gang and Chief Keef's Glo Gang traded intense local and online threats before eventually letting the tension fade.",
+      "tracks": [
+        "Awwsome (2014 era)",
+        "Faneto (2014)"
+      ],
+      "timeline": [
+        {
+          "date": "2014",
+          "tag": "ORIGIN",
+          "title": "D.C. chain dispute",
+          "detail": "Glizzy Gang vs. Glo Gang sparks intense DMV vs. Chicago chatter online."
+        }
+      ]
+    },
+    {
+      "id": "pressa-duvy",
+      "era": "Regional / Local Cities",
+      "city": "Toronto",
+      "artistA": "Pressa (BFR / Northside)",
+      "artistB": "Duvy & Southside Toronto Rivals",
+      "imageA": "https://cdn-images.dzcdn.net/images/artist/fb584e4c6fabb09c85074219168fc0e6/500x500-000000-80-0-0.jpg",
+      "imageB": "https://cdn-images.dzcdn.net/images/artist/6589ef84754aa22cdce9453740443f8f/500x500-000000-80-0-0.jpg",
+      "region": "Toronto, ON (Jane & Finch Divide)",
+      "status": "ACTIVE",
+      "startDate": "2018",
+      "endDate": "Ongoing",
+      "startYear": 2018,
+      "endYear": 2026,
+      "headline": "Toronto's Underground Northside vs. Southside Street Divide",
+      "summary": "Behind Drake's mainstream spotlight, Toronto's local rap scene is deeply shaped by Northside (BFR/Wass Gang) vs. Southside rivalries.",
+      "backstory": "Coming out of Toronto's Jane and Finch corridor, Pressa and Bundog's BFR collective represent one side of Toronto's fiercest underground street divide against Southside artists like Duvy, shaping the entire Canadian street rap scene.",
+      "tracks": [
+        "Attachments (2020)",
+        "Southway (2020)"
+      ],
+      "timeline": [
+        {
+          "date": "2018 - 2026",
+          "tag": "ONGOING",
+          "title": "Toronto underground divide",
+          "detail": "Northside vs. Southside rivalries shape local Toronto rap releases and alliances."
+        }
+      ]
     }
   ],
   "rumors": [
@@ -387,20 +2317,44 @@
     },
     {
       "id": "rumor-2",
+      "suspect": "Boosie Badazz",
+      "target": "Kevin Gates (Baton Rouge)",
+      "heat": "HIGH ALERT",
+      "signal": "South Side Interviews",
+      "dateSpotted": "Nov 2026",
+      "headline": "Baton Rouge South Side Friction Between Boosie & Kevin Gates?",
+      "evidence": "Recent podcast remarks calling it 'a South Side thing' fueled fresh Baton Rouge rumors about simmering tension between two of Louisiana's biggest voices.",
+      "smokeVotes": 378,
+      "capVotes": 104
+    },
+    {
+      "id": "rumor-3",
+      "suspect": "Meek Mill",
+      "target": "DJ Vlad (VladTV)",
+      "heat": "HIGH ALERT",
+      "signal": "X/Twitter Claps & Tour Trolling",
+      "dateSpotted": "Nov 2026",
+      "headline": "Meek Mill Blasts DJ Vlad Over Live Nation Tour Commentary",
+      "evidence": "After DJ Vlad clowned Meek Mill's canceled Live Nation dates in late November 2026, Meek fired back online accusing Vlad of trolling hip-hop culture without consequences.",
+      "smokeVotes": 489,
+      "capVotes": 51
+    },
+    {
+      "id": "rumor-4",
       "suspect": "Playboi Carti",
-      "target": "Opium / Former Collaborators",
+      "target": "Opium / Atlanta Collaborators",
       "heat": "SUBLIMINALS",
       "signal": "Cleared Features & Shade",
       "dateSpotted": "Oct 2026",
-      "headline": "Quiet Tension Over Last-Minute Verse Pulls",
+      "headline": "Quiet Tension Over Last-Minute Verse Pulls in Atlanta",
       "evidence": "Two major Atlanta rappers quietly scrubbed Carti mentions from their promotional rollouts after alleged last-minute feature clearance blocks.",
       "smokeVotes": 289,
       "capVotes": 141
     },
     {
-      "id": "rumor-3",
+      "id": "rumor-5",
       "suspect": "J. Cole",
-      "target": "Dreamville / Industry Critics",
+      "target": "Dreamville / Industry Podcasters",
       "heat": "SIMMERING",
       "signal": "Freestyle Bars",
       "dateSpotted": "Sep 2026",
@@ -410,16 +2364,16 @@
       "capVotes": 112
     },
     {
-      "id": "rumor-4",
-      "suspect": "Travis Scott",
-      "target": "Pusha T / Clipse Camp",
-      "heat": "HIGH ALERT",
-      "signal": "Interview Tension",
-      "dateSpotted": "Nov 2026",
-      "headline": "Old Studio Politics Resurfacing Around Pharrell Sessions",
-      "evidence": "Following frosty interview remarks about 'loyalty in the booth,' fans connected the timeline back to 2023-2025 studio sessions where both camps crossed paths without acknowledging each other.",
-      "smokeVotes": 504,
-      "capVotes": 93
+      "id": "rumor-6",
+      "suspect": "Central Cee",
+      "target": "London Underground Drill Purists",
+      "heat": "SUBLIMINALS",
+      "signal": "UK Radio Freestyles",
+      "dateSpotted": "Oct 2026",
+      "headline": "West & South London MCs Taking Subliminal Aim at Pop-Drill Crossover",
+      "evidence": "Several London freestyle sessions included thinly veiled bars mocking 'TikTok roadmen' following Central Cee's global chart run.",
+      "smokeVotes": 245,
+      "capVotes": 132
     }
   ]
 }

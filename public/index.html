@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BEEF WIRE — Hip-Hop Beef &amp; Hater Radar</title>
-  <meta name="description" content="Live hip-hop beef news aggregator, origin stories, start-to-end timelines, and Hater Radar." />
+  <meta name="description" content="Live hip-hop beef news aggregator, origin stories, start-to-end timelines, drill scenes, local city rivalries, and Hater Radar." />
   <style>
     :root {
       --bg: #09090b;
@@ -71,7 +71,7 @@
       font-size: 12px;
       font-weight: 600;
       text-transform: uppercase;
-      animation: ticker 42s linear infinite;
+      animation: ticker 52s linear infinite;
     }
     .ticker-track:hover { animation-play-state: paused; }
     .ticker-item { margin: 0 24px; }
@@ -163,6 +163,33 @@
       border-color: var(--red-dark);
     }
 
+    /* Filter Chips */
+    .chip-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--muted);
+      padding: 6px 14px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .chip:hover { color: var(--fg); border-color: var(--border-hover); }
+    .chip.active {
+      background: var(--fg);
+      color: var(--bg);
+      border-color: var(--fg);
+    }
+
     main { flex: 1; padding: 28px 0 56px; }
     .hidden { display: none !important; }
 
@@ -207,7 +234,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 24px;
+      padding: 22px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -223,7 +250,7 @@
 
     .hero-cover {
       width: 100%;
-      height: 280px;
+      height: 290px;
       object-fit: cover;
       border-radius: var(--radius-md);
       margin-bottom: 18px;
@@ -232,7 +259,7 @@
     }
     .card-cover {
       width: 100%;
-      height: 170px;
+      height: 175px;
       object-fit: cover;
       border-radius: 12px;
       margin-bottom: 14px;
@@ -250,14 +277,30 @@
       overflow: hidden;
       margin-bottom: 14px;
       border: 1px solid var(--border);
-      background: #000;
+      background: #0c0c10;
     }
-    .vs-banner img {
+    .vs-pane {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: linear-gradient(135deg, #1b1b22 0%, #101014 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .vs-pane img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       object-position: center 20%;
       display: block;
+    }
+    .vs-fallback {
+      font-family: Impact, "Arial Narrow", sans-serif;
+      font-size: 28px;
+      color: rgba(255, 255, 255, 0.25);
+      letter-spacing: 0.05em;
     }
     .vs-badge {
       position: absolute;
@@ -277,6 +320,7 @@
       justify-content: center;
       border: 2px solid var(--surface);
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+      z-index: 2;
     }
 
     /* Issue Links Grid inside Hero */
@@ -315,7 +359,7 @@
       gap: 12px;
       border-bottom: 1px solid var(--border);
       padding-bottom: 14px;
-      margin-bottom: 22px;
+      margin-bottom: 18px;
     }
 
     .pill {
@@ -429,14 +473,14 @@
   <header>
     <div class="container">
       <div class="edition-bar font-mono">
-        <span>VOL. 04 // LIVE RSS + BEEF INTELLIGENCE</span>
+        <span>VOL. 04 // ERAS, DRILL SCENES, MAJOR CITIES &amp; LIVE RSS</span>
         <span id="stat-summary">LOADING...</span>
       </div>
 
       <div class="masthead-row">
         <div>
           <h1 class="logo font-display">BEEF<span>WIRE</span></h1>
-          <p class="tagline">Live hip-hop beef news aggregator, origin stories, start-to-end timelines, and Hater Radar.</p>
+          <p class="tagline">Live hip-hop beef news source, four decades of timelines, global drill scenes, local city rivalries, and Hater Radar.</p>
         </div>
         <button id="open-submit-btn" class="btn btn-red font-mono">+ Drop a Tip / Log Beef</button>
       </div>
@@ -472,11 +516,12 @@
 
       <div class="section-head">
         <div>
-          <h2 class="font-display" style="font-size:30px;">LATEST DOSSIERS</h2>
-          <p style="font-size:12px; color:var(--muted);">Click any matchup to inspect the backstory, dates, and diss track timeline.</p>
+          <h2 class="font-display" style="font-size:30px;">BROWSE BY ERA, DRILL SCENE &amp; CITY</h2>
+          <p style="font-size:12px; color:var(--muted);">Jump into 2020s feuds, Golden Age classics, Chicago/NY/UK Drill, or local rivalries across major hip-hop cities.</p>
         </div>
-        <button class="btn font-mono" onclick="switchTab('livewire')">Open Live RSS Wire →</button>
+        <button class="btn font-mono" onclick="switchTab('directory')">Full Searchable Archive →</button>
       </div>
+      <div id="frontpage-chips" class="chip-strip"></div>
       <div id="frontpage-grid" class="card-grid"></div>
     </section>
 
@@ -506,11 +551,25 @@
     <section id="tab-directory" class="tab-panel hidden">
       <div class="section-head">
         <div>
-          <h2 class="font-display" style="font-size:30px;">BEEF ARCHIVE</h2>
-          <p style="font-size:12px; color:var(--muted);">Search artists, diss tracks, or filter by status.</p>
+          <h2 class="font-display" style="font-size:30px;">COMPLETE BEEF ARCHIVE</h2>
+          <p id="archive-count" style="font-size:12px; color:var(--muted);">Filter across eras, drill scenes, major cities, or search any artist or diss track.</p>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <input id="search-beef" type="text" placeholder="Search artist, track, era..." />
+          <input id="search-beef" type="text" placeholder="Search artist, city, track..." />
+          <select id="filter-era" class="font-mono">
+            <option value="ALL">All Eras &amp; Scenes</option>
+            <option value="2020s">2020s Modern</option>
+            <option value="2010s">2010s Blog Era</option>
+            <option value="2000s">2000s Mixtape Era</option>
+            <option value="80s-90s">80s–90s Golden Age</option>
+            <option value="Chicago Drill">Chicago Drill</option>
+            <option value="NY Drill">NY Drill</option>
+            <option value="UK Drill">UK Drill (London)</option>
+            <option value="Regional / Local Cities">Regional / Local Cities</option>
+          </select>
+          <select id="filter-city" class="font-mono">
+            <option value="ALL">All Cities</option>
+          </select>
           <select id="filter-status" class="font-mono">
             <option value="ALL">All Statuses</option>
             <option value="ACTIVE">Active / Unresolved</option>
@@ -543,18 +602,29 @@
     <section id="tab-timeline" class="tab-panel hidden">
       <div class="section-head">
         <div>
-          <h2 class="font-display" style="font-size:30px;">HIP-HOP BEEF TIMELINE MAP</h2>
-          <p style="font-size:12px; color:var(--muted);">Chronological map of start dates, end dates, and duration (1994–2026).</p>
+          <h2 class="font-display" style="font-size:30px;">HIP-HOP BEEF TIMELINE MAP (1984–2026)</h2>
+          <p style="font-size:12px; color:var(--muted);">Four decades of rivalries mapped chronologically from start date to end date (or ongoing).</p>
         </div>
+        <select id="timeline-era-filter" class="font-mono">
+          <option value="ALL">All Eras &amp; Scenes</option>
+          <option value="2020s">2020s Modern</option>
+          <option value="2010s">2010s Blog Era</option>
+          <option value="2000s">2000s Mixtape Era</option>
+          <option value="80s-90s">80s–90s Golden Age</option>
+          <option value="Chicago Drill">Chicago Drill</option>
+          <option value="NY Drill">NY Drill</option>
+          <option value="UK Drill">UK Drill (London)</option>
+          <option value="Regional / Local Cities">Regional / Local Cities</option>
+        </select>
       </div>
-      <div id="history-map" style="display:flex; flex-direction:column; gap:14px;"></div>
+      <div id="history-map" style="display:flex; flex-direction:column; gap:12px;"></div>
     </section>
 
   </main>
 
   <footer>
     <div class="container font-mono" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;">
-      <span>BEEF WIRE // LIVE HIP-HOP NEWS &amp; HATER TRACKER</span>
+      <span>BEEF WIRE // LIVE HIP-HOP NEWS, DRILL SCENES &amp; HATER TRACKER</span>
       <span>POWERED BY NODE.JS + LIVE RSS AGGREGATOR</span>
     </div>
   </footer>
@@ -619,6 +689,19 @@
     let beefs = [];
     let rumors = [];
     let liveFeed = { items: [], sourcesStatus: [], updatedAt: 0 };
+    let activeFrontEra = "ALL";
+
+    const ERAS = [
+      { id: "ALL", label: "All Scenes" },
+      { id: "2020s", label: "2020s Modern" },
+      { id: "Chicago Drill", label: "Chicago Drill" },
+      { id: "NY Drill", label: "NY Drill" },
+      { id: "UK Drill", label: "UK Drill" },
+      { id: "Regional / Local Cities", label: "Major Cities (Local)" },
+      { id: "2010s", label: "2010s" },
+      { id: "2000s", label: "2000s" },
+      { id: "80s-90s", label: "80s–90s" }
+    ];
 
     function statusBadge(status) {
       if (status === "ACTIVE") return `<span class="stamp badge-red">ACTIVE</span>`;
@@ -638,12 +721,32 @@
       return `<span class="stamp badge-muted">HIP-HOP WIRE</span>`;
     }
 
+    function initials(name) {
+      return (name || "?").split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase();
+    }
+
     async function loadStore() {
       const res = await fetch("/api/store");
       const data = await res.json();
       beefs = data.beefs || [];
       rumors = data.rumors || [];
+      populateCities();
       renderAll();
+    }
+
+    function populateCities() {
+      const sel = document.getElementById("filter-city");
+      const current = sel.value;
+      const citySet = new Set();
+      beefs.forEach(b => {
+        if (b.city) {
+          b.city.split("/").forEach(c => citySet.add(c.trim()));
+        }
+      });
+      const cities = [...citySet].sort();
+      sel.innerHTML = `<option value="ALL">All Cities (${cities.length})</option>` +
+        cities.map(c => `<option value="${c}">${c}</option>`).join("");
+      if (current) sel.value = current;
     }
 
     async function loadFeed(force = false) {
@@ -664,7 +767,7 @@
     function renderTicker() {
       const items = [
         ...(liveFeed.items || []).slice(0, 6).map(i => `[${i.category}] ${i.title} (${i.source})`),
-        ...beefs.map(b => `${b.artistA} vs. ${b.artistB} [${b.status}]`),
+        ...beefs.slice(0, 12).map(b => `${b.artistA} vs. ${b.artistB} [${b.era || b.status}]`),
         ...rumors.map(r => `HATER RADAR: ${r.suspect} → ${r.target}`)
       ];
       const html = items.map(t => `<span class="ticker-item">★ ${t}</span>`).join("");
@@ -672,28 +775,31 @@
 
       const activeCount = beefs.filter(b => b.status === "ACTIVE").length;
       document.getElementById("stat-summary").innerHTML =
-        `<span class="text-red" style="font-weight:700;">${activeCount} ACTIVE BEEFS</span> &nbsp;•&nbsp; ` +
+        `<span class="text-red" style="font-weight:700;">${beefs.length} DOCUMENTED BEEFS (${activeCount} ACTIVE)</span> &nbsp;•&nbsp; ` +
         `<span class="text-amber" style="font-weight:700;">${rumors.length} RUMORED HATERS</span> &nbsp;•&nbsp; ` +
         `<span>${(liveFeed.items || []).length} LIVE RSS STORIES</span>`;
+    }
+
+    function paneHTML(src, name) {
+      if (!src) return `<div class="vs-pane"><span class="vs-fallback">${initials(name)}</span></div>`;
+      return `
+        <div class="vs-pane">
+          <img src="${src}" alt="${name}" loading="lazy" onerror="this.outerHTML='<span class=\\'vs-fallback\\'>${initials(name)}</span>'" />
+        </div>
+      `;
     }
 
     function renderBeefMedia(b, isHero = false) {
       if (isHero && b.image) {
         return `<img src="${b.image}" alt="${b.artistA} vs. ${b.artistB}" class="hero-cover" />`;
       }
-      if (b.imageA && b.imageB) {
-        return `
-          <div class="vs-banner" style="${isHero ? 'height: 280px; border-radius: 14px; margin-bottom: 18px;' : ''}">
-            <img src="${b.imageA}" alt="${b.artistA}" loading="lazy" />
-            <img src="${b.imageB}" alt="${b.artistB}" loading="lazy" />
-            <span class="vs-badge">VS</span>
-          </div>
-        `;
-      }
-      if (b.image) {
-        return `<img src="${b.image}" alt="${b.artistA} vs. ${b.artistB}" class="${isHero ? 'hero-cover' : 'card-cover'}" loading="lazy" />`;
-      }
-      return "";
+      return `
+        <div class="vs-banner" style="${isHero ? 'height: 280px; border-radius: 14px; margin-bottom: 18px;' : ''}">
+          ${paneHTML(b.imageA, b.artistA)}
+          ${paneHTML(b.imageB, b.artistB)}
+          <span class="vs-badge">VS</span>
+        </div>
+      `;
     }
 
     function renderHero() {
@@ -740,7 +846,7 @@
     }
 
     function renderSidebarRumors() {
-      document.getElementById("sidebar-rumors").innerHTML = rumors.slice(0, 4).map(r => `
+      document.getElementById("sidebar-rumors").innerHTML = rumors.slice(0, 5).map(r => `
         <div style="padding:10px 0; border-bottom:1px solid var(--border);">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
             <strong class="font-mono" style="font-size:12px; text-transform:uppercase;">${r.suspect}</strong>
@@ -757,12 +863,15 @@
         <article class="card clickable" onclick="openDossier('${b.id}')">
           <div>
             ${renderBeefMedia(b, false)}
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-              ${statusBadge(b.status)}
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+              <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                ${statusBadge(b.status)}
+                ${b.era ? `<span class="stamp badge-muted">${b.era}</span>` : ""}
+              </div>
               <span class="font-mono text-muted" style="font-size:11px;">${b.startDate} → ${b.endDate}</span>
             </div>
-            <h3 class="font-display" style="font-size:24px; margin-bottom:4px;">${b.artistA} <span class="text-red">VS.</span> ${b.artistB}</h3>
-            <div class="font-mono text-muted" style="font-size:11px; margin-bottom:10px;">${b.region || "HIP-HOP"}</div>
+            <h3 class="font-display" style="font-size:22px; line-height:1.15; margin-bottom:4px;">${b.artistA} <span class="text-red">VS.</span> ${b.artistB}</h3>
+            <div class="font-mono text-muted" style="font-size:11px; margin-bottom:10px;">${b.region || b.city || "HIP-HOP"}</div>
             <p style="font-size:13px; color:var(--muted);">${b.summary || b.backstory}</p>
           </div>
           <div class="font-mono" style="display:flex; justify-content:space-between; border-top:1px solid var(--border); padding-top:12px; margin-top:16px; font-size:11px;">
@@ -771,6 +880,26 @@
           </div>
         </article>
       `;
+    }
+
+    function renderFrontpageChips() {
+      document.getElementById("frontpage-chips").innerHTML = ERAS.map(era => {
+        const count = era.id === "ALL" ? beefs.length : beefs.filter(b => b.era === era.id).length;
+        return `<button class="chip font-mono ${activeFrontEra === era.id ? 'active' : ''}" onclick="setFrontEra('${era.id}')">${era.label} (${count})</button>`;
+      }).join("");
+    }
+
+    function setFrontEra(eraId) {
+      activeFrontEra = eraId;
+      renderFrontpageChips();
+      renderFrontpageGrid();
+    }
+
+    function renderFrontpageGrid() {
+      const list = activeFrontEra === "ALL"
+        ? beefs.filter(b => !b.featured)
+        : beefs.filter(b => b.era === activeFrontEra);
+      document.getElementById("frontpage-grid").innerHTML = list.map(beefCardHTML).join("");
     }
 
     function renderLiveWire() {
@@ -810,12 +939,19 @@
 
     function renderArchive() {
       const q = document.getElementById("search-beef").value.toLowerCase();
+      const era = document.getElementById("filter-era").value;
+      const city = document.getElementById("filter-city").value;
       const st = document.getElementById("filter-status").value;
+
       const filtered = beefs.filter(b => {
+        const matchEra = era === "ALL" || b.era === era;
+        const matchCity = city === "ALL" || (b.city && b.city.toLowerCase().includes(city.toLowerCase()));
         const matchStatus = st === "ALL" || b.status === st;
-        const hay = `${b.artistA} ${b.artistB} ${b.headline} ${b.backstory} ${(b.tracks || []).join(" ")}`.toLowerCase();
-        return matchStatus && hay.includes(q);
+        const hay = `${b.artistA} ${b.artistB} ${b.headline} ${b.backstory} ${b.region || ""} ${b.city || ""} ${b.era || ""} ${(b.tracks || []).join(" ")}`.toLowerCase();
+        return matchEra && matchCity && matchStatus && hay.includes(q);
       });
+
+      document.getElementById("archive-count").textContent = `Showing ${filtered.length} of ${beefs.length} documented hip-hop beefs.`;
       document.getElementById("archive-grid").innerHTML = filtered.length
         ? filtered.map(beefCardHTML).join("")
         : `<div class="card">No beefs match your filter.</div>`;
@@ -855,20 +991,23 @@
     }
 
     function renderHistoryMap() {
-      const sorted = [...beefs].sort((a, b) => (a.startYear || 2000) - (b.startYear || 2000));
-      const minY = 1994, maxY = 2026, span = maxY - minY;
+      const era = document.getElementById("timeline-era-filter").value;
+      const filtered = beefs.filter(b => era === "ALL" || b.era === era);
+      const sorted = [...filtered].sort((a, b) => (a.startYear || 2000) - (b.startYear || 2000));
+      const minY = 1984, maxY = 2026, span = maxY - minY;
       document.getElementById("history-map").innerHTML = sorted.map(b => {
         const s = Math.max(minY, b.startYear || 2020);
         const e = Math.min(maxY, b.endYear || 2026);
         const left = ((s - minY) / span) * 100;
-        const width = Math.max(4, ((e - s) / span) * 100);
+        const width = Math.max(3, ((e - s) / span) * 100);
         const color = b.status === "ACTIVE" ? "var(--red)" : b.status === "SQUASHED" ? "var(--green)" : "var(--amber)";
         return `
-          <div class="card clickable" onclick="openDossier('${b.id}')" style="padding:18px;">
+          <div class="card clickable" onclick="openDossier('${b.id}')" style="padding:16px;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-              <div style="display:flex; align-items:center; gap:10px;">
-                <strong class="font-display" style="font-size:20px;">${b.artistA} vs. ${b.artistB}</strong>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <strong class="font-display" style="font-size:19px;">${b.artistA} vs. ${b.artistB}</strong>
                 ${statusBadge(b.status)}
+                ${b.era ? `<span class="stamp badge-muted">${b.era}</span>` : ""}
               </div>
               <span class="font-mono text-muted" style="font-size:12px;">${b.startDate} — ${b.endDate}</span>
             </div>
@@ -876,7 +1015,7 @@
               <div class="timeline-bar" style="left:${left}%; width:${width}%; background:${color};"></div>
             </div>
             <div class="font-mono text-muted" style="display:flex; justify-content:space-between; font-size:10px;">
-              <span>1994</span><span>2002</span><span>2010</span><span>2018</span><span>2026</span>
+              <span>1984</span><span>1995</span><span>2005</span><span>2015</span><span>2026</span>
             </div>
           </div>
         `;
@@ -887,14 +1026,16 @@
       const b = beefs.find(x => x.id === id);
       if (!b) return;
       document.getElementById("dossier-header").innerHTML = `
-        <div style="display:flex; gap:8px; align-items:center; margin-bottom:6px;">
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:6px;">
           ${statusBadge(b.status)}
-          <span class="font-mono text-muted" style="font-size:11px;">${b.region || "HIP-HOP"}</span>
+          ${b.era ? `<span class="stamp badge-muted">${b.era}</span>` : ""}
+          <span class="font-mono text-muted" style="font-size:11px;">${b.region || b.city || "HIP-HOP"}</span>
         </div>
-        <h2 class="font-display" style="font-size:34px;">${b.artistA} <span class="text-red">VS.</span> ${b.artistB}</h2>
-        <div class="font-mono text-muted" style="font-size:12px;">START: <strong style="color:var(--fg);">${b.startDate}</strong> | END: <strong style="color:var(--fg);">${b.endDate}</strong></div>
+        <h2 class="font-display" style="font-size:32px; line-height:1.1;">${b.artistA} <span class="text-red">VS.</span> ${b.artistB}</h2>
+        <div class="font-mono text-muted" style="font-size:12px; margin-top:4px;">START: <strong style="color:var(--fg);">${b.startDate}</strong> | END: <strong style="color:var(--fg);">${b.endDate}</strong></div>
       `;
       document.getElementById("dossier-body").innerHTML = `
+        ${renderBeefMedia(b, false)}
         <div style="margin-bottom:22px;">
           <div class="font-mono text-red" style="font-size:11px; font-weight:800; letter-spacing:0.1em; margin-bottom:6px;">01 // THE BACKSTORY</div>
           <p class="font-editorial" style="font-size:16px;">${b.backstory}</p>
@@ -914,7 +1055,7 @@
         ` : ""}
         ${(b.tracks && b.tracks.length) ? `
           <div style="margin-bottom:22px;">
-            <div class="font-mono text-red" style="font-size:11px; font-weight:800; letter-spacing:0.1em; margin-bottom:8px;">KEY MOMENTS &amp; RECEIPTS</div>
+            <div class="font-mono text-red" style="font-size:11px; font-weight:800; letter-spacing:0.1em; margin-bottom:8px;">KEY TRACKS &amp; RECEIPTS</div>
             <div>${b.tracks.map(t => `<span class="pill font-mono">♪ ${t}</span>`).join("")}</div>
           </div>
         ` : ""}
@@ -955,8 +1096,11 @@
 
     document.querySelectorAll(".nav-tab").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
     document.getElementById("search-beef").addEventListener("input", renderArchive);
+    document.getElementById("filter-era").addEventListener("change", renderArchive);
+    document.getElementById("filter-city").addEventListener("change", renderArchive);
     document.getElementById("filter-status").addEventListener("change", renderArchive);
     document.getElementById("filter-heat").addEventListener("change", renderRadar);
+    document.getElementById("timeline-era-filter").addEventListener("change", renderHistoryMap);
     document.getElementById("feed-category-filter").addEventListener("change", renderLiveWire);
     document.getElementById("refresh-feed-btn").addEventListener("click", () => loadFeed(true));
 
@@ -1024,7 +1168,8 @@
       renderTicker();
       renderHero();
       renderSidebarRumors();
-      document.getElementById("frontpage-grid").innerHTML = beefs.map(beefCardHTML).join("");
+      renderFrontpageChips();
+      renderFrontpageGrid();
       renderArchive();
       renderRadar();
       renderHistoryMap();
