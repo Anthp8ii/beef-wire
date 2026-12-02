@@ -3,6 +3,8 @@ const Parser = require("rss-parser");
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
+const dns = require("dns");
+dns.setDefaultResultOrder("ipv4first");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -203,9 +205,10 @@ app.get("/api/feed", async (req, res) => {
 
 // ==================== YOUTUBE PODCAST AUTO-FEED ====================
 const PODCAST_CHANNELS = [
-  { name: "VladTV", channelId: "UCg7lal8IC-xPyKfgH4rdUcA" },
-  { name: "Joe Budden TV", channelId: "UCuS96jkLKpTaGB_OWiefKVQ" },
-  { name: "No Jumper", channelId: "UCc5lGEPe2KCLt8_24vG9m_g" }
+  { name: "Trap More Ross", handle: "@trapmoreross", channelId: "UCfHv8HOlha7XMDtQSdOtlUA" },
+  { name: "End Of Sentence (1090 Jake)", handle: "@EndOfSentence", channelId: "UCAiOTVzNRnFnQTz531DQP9Q" },
+  { name: "VladTV", handle: "@vladtv", channelId: "UCg7lal8IC-xPyKfgH4rdUcA" },
+  { name: "Say Cheese TV", handle: "@SayCheeseTV", channelId: "UC0KfHrqdI1sWILqSBQTALGA" }
 ];
 
 let videoCache = { updatedAt: 0, videos: [] };
