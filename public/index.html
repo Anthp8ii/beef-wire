@@ -466,6 +466,127 @@
       font-size: 11px;
       color: var(--muted);
     }
+
+    /* Broadcast Video Wall */
+    .video-wall-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 32px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+    .video-wall-grid {
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .video-wall-grid { grid-template-columns: 1fr; }
+    }
+    .video-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #000;
+      border: 1px solid var(--border);
+    }
+    .video-stage iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+    .video-playlist {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 430px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .video-tile {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 12px;
+      align-items: center;
+      padding: 8px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      text-align: left;
+      color: var(--fg);
+      transition: all 0.16s ease;
+    }
+    .video-tile:hover {
+      background: rgba(255, 255, 255, 0.07);
+      border-color: var(--border-hover);
+    }
+    .video-tile.active {
+      background: rgba(220, 38, 38, 0.14);
+      border-color: rgba(239, 68, 68, 0.55);
+    }
+    .video-tile-thumb {
+      position: relative;
+      width: 120px;
+      height: 68px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #000;
+      flex-shrink: 0;
+    }
+    .video-tile-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .play-pill {
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      background: rgba(0, 0, 0, 0.8);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+
+    /* Top Headline News Desk */
+    .headlines-desk {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      margin-bottom: 36px;
+    }
+    @media (max-width: 960px) {
+      .headlines-desk { grid-template-columns: 1fr; }
+    }
+    .headline-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      text-decoration: none;
+      color: var(--fg);
+      transition: opacity 0.15s ease;
+    }
+    .headline-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .headline-row:hover { opacity: 0.85; }
+    .headline-thumb {
+      width: 84px;
+      height: 56px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
   </style>
 </head>
 <body>
@@ -511,6 +632,47 @@
 
     <!-- TAB 1: FRONT PAGE -->
     <section id="tab-frontpage" class="tab-panel">
+
+      <!-- BROADCAST NEWS VIDEO WALL -->
+      <div class="video-wall-wrap">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span class="stamp" style="background:var(--red-dark); color:#fff;">● ON AIR</span>
+            <h2 class="font-display" style="font-size:26px; line-height:1;">BEEF WIRE VIDEO WALL</h2>
+          </div>
+          <span id="now-playing-label" class="font-mono text-muted" style="font-size:11px; text-transform:uppercase;">NOW PLAYING: DJ VLAD VS. BOOSIE FALLOUT</span>
+        </div>
+
+        <div class="video-wall-grid">
+          <div>
+            <div class="video-stage">
+              <iframe id="main-video-player" src="https://www.youtube.com/embed/h91ycVyUFMA" title="BEEF WIRE Broadcast Video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+            <div id="main-video-meta" style="margin-top:12px;"></div>
+          </div>
+          <div>
+            <div class="font-mono text-muted" style="font-size:11px; font-weight:700; letter-spacing:0.08em; margin-bottom:10px; text-transform:uppercase;">
+              VIDEO WALL QUEUE // CLICK TO WATCH
+            </div>
+            <div id="video-wall-playlist" class="video-playlist"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TOP HEADLINE NEWS DESK (LIVE RSS) -->
+      <div class="section-head">
+        <div>
+          <h2 class="font-display" style="font-size:30px;">TOP HEADLINE NEWS</h2>
+          <p style="font-size:12px; color:var(--muted);">Breaking hip-hop beefs, diss responses, and hater radar headlines pulled live from the wire.</p>
+        </div>
+        <button class="btn font-mono" onclick="switchTab('livewire')">All Live Headlines →</button>
+      </div>
+      <div id="top-headlines-desk" class="headlines-desk">
+        <div class="card">Loading top headlines from live RSS feeds...</div>
+        <div class="card">Loading breaking wire...</div>
+      </div>
+
+      <!-- COVER DOSSIER + HATER RADAR -->
       <div class="hero-grid">
         <article id="hero-story" class="card"></article>
         <aside class="card" style="gap: 14px;">
@@ -702,6 +864,135 @@
     let rumors = [];
     let liveFeed = { items: [], sourcesStatus: [], updatedAt: 0 };
     let activeFrontEra = "ALL";
+    let activeVideoId = "h91ycVyUFMA";
+
+    const VIDEO_WALL_ITEMS = [
+      {
+        id: "h91ycVyUFMA",
+        tag: "TOP STORY",
+        source: "VladTV",
+        title: "DJ Vlad Responds to Boosie Quitting VladTV Interviews Over $5K Dispute",
+        summary: "DJ Vlad breaks down the exact business fallout after Boosie Badazz walked away from VladTV."
+      },
+      {
+        id: "nYd27e4TvvA",
+        tag: "CLAPBACK",
+        source: "VladTV",
+        title: "DJ Vlad Responds to Boosie About Charleston White & Cash Payment Tweets",
+        summary: "Vlad addresses Boosie's viral comments about Charleston White and paying guests in cash."
+      },
+      {
+        id: "pVbcuwza4DY",
+        tag: "REACTION",
+        source: "Joe Budden TV",
+        title: "Joe Budden Reacts to DJ Vlad & Boosie's Heated Fallout",
+        summary: "The Joe Budden Podcast unpacks who has the leverage between VladTV and Boosie Badazz."
+      },
+      {
+        id: "bkivyJbpWWM",
+        tag: "BOOSIE'S SIDE",
+        source: "Hip-Hop Media",
+        title: "Boosie Calls Out DJ Vlad Over Charleston White & Culture Exploitation",
+        summary: "Boosie fires back at VladTV, accusing the platform of fueling street beefs for views."
+      },
+      {
+        id: "6CghzEm4g6c",
+        tag: "BREAKDOWN",
+        source: "Teflon Media",
+        title: "Vlad vs. Boosie Gets Personal — Where Did Business Turn Into Beef?",
+        summary: "Full timeline breakdown of how a $5K negotiation turned into hip-hop's biggest 2026 media feud."
+      },
+      {
+        id: "RlTCDnh1ZRs",
+        tag: "LATEST",
+        source: "Commentary",
+        title: "Boosie Issues Warning to Artists Doing VladTV Interviews",
+        summary: "Boosie warns fellow hip-hop artists against sitting down with DJ Vlad after the Yella Beezy verdict."
+      }
+    ];
+
+    function renderVideoWall() {
+      const current = VIDEO_WALL_ITEMS.find(v => v.id === activeVideoId) || VIDEO_WALL_ITEMS[0];
+      document.getElementById("now-playing-label").textContent = `NOW PLAYING: ${current.source} — ${current.tag}`;
+      document.getElementById("main-video-meta").innerHTML = `
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+          <span class="stamp badge-red">${current.tag}</span>
+          <span class="font-mono text-muted" style="font-size:11px;">${current.source}</span>
+        </div>
+        <h3 class="font-editorial" style="font-size:20px; line-height:1.3;">${current.title}</h3>
+        <p style="font-size:13px; color:var(--muted); margin-top:4px;">${current.summary}</p>
+      `;
+
+      document.getElementById("video-wall-playlist").innerHTML = VIDEO_WALL_ITEMS.map(v => `
+        <button class="video-tile ${v.id === activeVideoId ? 'active' : ''}" onclick="playVideoWall('${v.id}')">
+          <div class="video-tile-thumb">
+            <img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="${v.title}" loading="lazy" />
+            <span class="play-pill font-mono">${v.id === activeVideoId ? 'LIVE' : '▶ PLAY'}</span>
+          </div>
+          <div style="min-width:0;">
+            <div class="font-mono text-red" style="font-size:10px; font-weight:800; margin-bottom:2px;">${v.tag} • ${v.source}</div>
+            <div style="font-size:12px; font-weight:600; line-height:1.3; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${v.title}</div>
+          </div>
+        </button>
+      `).join("");
+    }
+
+    function playVideoWall(videoId) {
+      activeVideoId = videoId;
+      document.getElementById("main-video-player").src = `https://www.youtube.com/embed/${videoId}?autoplay=1`;
+      renderVideoWall();
+    }
+
+    function renderTopHeadlinesDesk() {
+      const desk = document.getElementById("top-headlines-desk");
+      const items = liveFeed.items || [];
+      if (!items.length) {
+        desk.innerHTML = `<div class="card">No live RSS headlines loaded yet. Click Refresh in the Live News Wire tab.</div>`;
+        return;
+      }
+      const lead = items[0];
+      const rest = items.slice(1, 6);
+
+      desk.innerHTML = `
+        <article class="card">
+          <div>
+            ${lead.image ? `<img src="${lead.image}" alt="" class="card-cover" style="height:220px;" onerror="this.style.display='none'" />` : ""}
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+              ${feedBadge(lead.category)}
+              <span class="font-mono text-muted" style="font-size:11px;">${lead.source} • ${new Date(lead.pubDate).toLocaleDateString()}</span>
+            </div>
+            <h3 class="font-editorial" style="font-size:22px; line-height:1.3; margin-bottom:10px;">
+              <a href="${lead.link}" target="_blank" rel="noopener noreferrer" style="color:var(--fg); text-decoration:none;">${lead.title}</a>
+            </h3>
+            <p style="font-size:14px; color:var(--muted);">${lead.snippet || ""}</p>
+          </div>
+          <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+            <span class="font-mono text-red" style="font-size:11px; font-weight:700;">LEAD HEADLINE</span>
+            <a href="${lead.link}" target="_blank" rel="noopener noreferrer" class="btn font-mono" style="padding:7px 12px;">Read Full Story ↗</a>
+          </div>
+        </article>
+
+        <div class="card" style="justify-content:flex-start;">
+          <div class="font-mono text-red" style="font-size:11px; font-weight:800; letter-spacing:0.1em; padding-bottom:10px; border-bottom:1px solid var(--border);">
+            BREAKING HEADLINES // LIVE WIRE
+          </div>
+          <div>
+            ${rest.map(item => `
+              <a href="${item.link}" target="_blank" rel="noopener noreferrer" class="headline-row">
+                ${item.image ? `<img src="${item.image}" alt="" class="headline-thumb" loading="lazy" onerror="this.style.display='none'" />` : ""}
+                <div style="min-width:0;">
+                  <div style="display:flex; align-items:center; gap:6px; margin-bottom:3px;">
+                    ${feedBadge(item.category)}
+                    <span class="font-mono text-muted" style="font-size:10px;">${item.source}</span>
+                  </div>
+                  <div style="font-size:13px; font-weight:600; line-height:1.35;">${item.title}</div>
+                </div>
+              </a>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
 
     const ERAS = [
       { id: "ALL", label: "All Scenes" },
@@ -768,6 +1059,7 @@
         const res = await fetch(force ? "/api/feed?refresh=1" : "/api/feed");
         liveFeed = await res.json();
         renderLiveWire();
+        renderTopHeadlinesDesk();
         renderTicker();
       } catch (err) {
         document.getElementById("livewire-grid").innerHTML = `<div class="card">Failed to load RSS feeds: ${err.message}</div>`;
@@ -1177,6 +1469,7 @@
     });
 
     function renderAll() {
+      renderVideoWall();
       renderTicker();
       renderHero();
       renderSidebarRumors();
