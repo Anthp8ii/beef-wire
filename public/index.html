@@ -774,6 +774,7 @@
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <select id="feed-category-filter" class="font-mono">
             <option value="ALL">All Wire Stories</option>
+            <option value="COURT WATCH">⚖️ Court Watch Only</option>
             <option value="BEEF ALERT">Beef Alerts Only</option>
             <option value="HATER RADAR">Hater Radar Only</option>
             <option value="HIP-HOP WIRE">General Hip-Hop</option>
@@ -811,6 +812,7 @@
           </select>
           <select id="filter-status" class="font-mono">
             <option value="ALL">All Statuses</option>
+            <option value="COURT">⚖️ Active / Recent Court Cases</option>
             <option value="ACTIVE">Active / Unresolved</option>
             <option value="COLD WAR">Cold War</option>
             <option value="SQUASHED">Squashed / Ended</option>
@@ -1084,6 +1086,7 @@
     }
 
     function feedBadge(cat) {
+      if (cat === "COURT WATCH") return `<span class="stamp badge-amber">⚖️ COURT WATCH</span>`;
       if (cat === "BEEF ALERT") return `<span class="stamp badge-red">BEEF ALERT</span>`;
       if (cat === "HATER RADAR") return `<span class="stamp badge-amber">HATER RADAR</span>`;
       return `<span class="stamp badge-muted">HIP-HOP WIRE</span>`;
@@ -1235,7 +1238,7 @@
             <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
               <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
                 ${statusBadge(b.status)}
-                ${b.era ? `<span class="stamp badge-muted">${b.era}</span>` : ""}
+                ${b.courtStatus ? `<span class="stamp badge-amber">⚖️ ${b.courtStatus.badge}</span>` : (b.era ? `<span class="stamp badge-muted">${b.era}</span>` : "")}
               </div>
               <span class="font-mono text-muted" style="font-size:11px;">${b.startDate} → ${b.endDate}</span>
             </div>
@@ -1315,7 +1318,7 @@
       const filtered = beefs.filter(b => {
         const matchEra = era === "ALL" || b.era === era;
         const matchCity = city === "ALL" || (b.city && b.city.toLowerCase().includes(city.toLowerCase()));
-        const matchStatus = st === "ALL" || b.status === st;
+        const matchStatus = st === "ALL" || (st === "COURT" ? Boolean(b.courtStatus) : b.status === st);
         const hay = `${b.artistA} ${b.artistB} ${b.headline} ${b.backstory} ${b.region || ""} ${b.city || ""} ${b.era || ""} ${(b.tracks || []).join(" ")}`.toLowerCase();
         return matchEra && matchCity && matchStatus && hay.includes(q);
       });
@@ -1403,8 +1406,34 @@
         <h2 class="font-display" style="font-size:32px; line-height:1.1;">${b.artistA} <span class="text-red">VS.</span> ${b.artistB}</h2>
         <div class="font-mono text-muted" style="font-size:12px; margin-top:4px;">START: <strong style="color:var(--fg);">${b.startDate}</strong> | END: <strong style="color:var(--fg);">${b.endDate}</strong></div>
       `;
+      const totalVotes = (b.votesA || 0) + (b.votesB || 0) || 1;
+      const pctA = Math.round(((b.votesA || 0) / totalVotes) * 100);
+      const pctB = 100 - pctA;
+
       document.getElementById("dossier-body").innerHTML = `
         ${renderBeefMedia(b, false)}
+        ${b.courtStatus ? `
+          <div style="margin-bottom:22px; padding:16px; border-radius:14px; background:rgba(245, 158, 11, 0.09); border:1px solid rgba(245, 158, 11, 0.35);">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+              <span class="font-mono text-amber" style="font-size:11px; font-weight:800; letter-spacing:0.08em;">⚖️ COURT &amp; LEGAL STATUS // DEC 2026</span>
+              <span class="stamp badge-amber">${b.courtStatus.badge}</span>
+            </div>
+            <p style="font-size:13px; color:var(--fg); line-height:1.5;">${b.courtStatus.summary}</p>
+            ${b.courtStatus.sourceUrl ? `<a href="${b.courtStatus.sourceUrl}" target="_blank" rel="noopener noreferrer" class="font-mono text-amber" style="display:inline-block; margin-top:8px; font-size:11px; font-weight:700; text-decoration:none;">READ COURT SOURCE ↗</a>` : ""}
+          </div>
+        ` : ""}
+        <div style="margin-bottom:22px; padding:16px; border-radius:14px; background:rgba(255,255,255,0.03); border:1px solid var(--border);">
+          <div class="font-mono text-red" style="font-size:11px; font-weight:800; letter-spacing:0.1em; margin-bottom:8px;">WHO WON? // COMMUNITY VERDICT</div>
+          <div class="font-mono" style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:4px;">
+            <span><strong>${b.artistA}</strong> (${pctA}%)</span>
+            <span><strong>${b.artistB}</strong> (${pctB}%)</span>
+          </div>
+          <div class="meter-track"><div class="meter-fill" style="width:${pctA}%;"></div></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <button class="btn font-mono" onclick="voteBeef('${b.id}', 'A')">Vote ${b.artistA} (${b.votesA || 0})</button>
+            <button class="btn font-mono" onclick="voteBeef('${b.id}', 'B')">Vote ${b.artistB} (${b.votesB || 0})</button>
+          </div>
+        </div>
         <div style="margin-bottom:22px;">
           <div class="font-mono text-red" style="font-size:11px; font-weight:800; letter-spacing:0.1em; margin-bottom:6px;">01 // THE BACKSTORY</div>
           <p class="font-editorial" style="font-size:16px;">${b.backstory}</p>
@@ -1446,6 +1475,16 @@
         </div>
       `;
       document.getElementById("dossier-modal").classList.remove("hidden");
+    }
+
+    async function voteBeef(id, side) {
+      await fetch(`/api/beefs/${id}/vote`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ side })
+      });
+      await loadStore();
+      openDossier(id);
     }
 
     async function voteRumor(id, vote) {

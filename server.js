@@ -67,6 +67,11 @@ const RUMOR_KEYWORDS = [
   "alleged", "suspected", "tension", "hater", "sneak diss", "speculation"
 ];
 
+const COURT_KEYWORDS = [
+  "court", "trial", "verdict", "sentenced", "rico", "lawsuit",
+  "bond", "acquitted", "indicted", "appeal", "prison", "guilty"
+];
+
 let feedCache = {
   updatedAt: 0,
   items: [],
@@ -76,9 +81,13 @@ const CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
 
 function classifyArticle(title = "", snippet = "") {
   const text = `${title} ${snippet}`.toLowerCase();
+  const courtHits = COURT_KEYWORDS.filter(k => text.includes(k));
   const beefHits = BEEF_KEYWORDS.filter(k => text.includes(k));
   const rumorHits = RUMOR_KEYWORDS.filter(k => text.includes(k));
 
+  if (courtHits.length > 0) {
+    return { category: "COURT WATCH", score: 11 + courtHits.length * 2, matchedKeywords: courtHits };
+  }
   if (beefHits.length > 0) {
     return { category: "BEEF ALERT", score: 10 + beefHits.length * 2, matchedKeywords: beefHits };
   }
@@ -240,6 +249,18 @@ app.post("/api/rumors/:id/vote", (req, res) => {
   else return res.status(400).json({ error: "vote must be 'smoke' or 'cap'" });
   writeStore(store);
   res.json(rumor);
+});
+
+app.post("/api/beefs/:id/vote", (req, res) => {
+  const store = readStore();
+  const beef = store.beefs.find(b => b.id === req.params.id);
+  if (!beef) return res.status(404).json({ error: "Beef not found" });
+  const { side } = req.body;
+  if (side === "A") beef.votesA = (beef.votesA || 0) + 1;
+  else if (side === "B") beef.votesB = (beef.votesB || 0) + 1;
+  else return res.status(400).json({ error: "side must be 'A' or 'B'" });
+  writeStore(store);
+  res.json(beef);
 });
 
 app.listen(PORT, () => {

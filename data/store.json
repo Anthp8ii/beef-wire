@@ -77,7 +77,9 @@
           "title": "Vlad fires back over Yella Beezy verdict",
           "detail": "After Boosie blames VladTV interviews for artists ending up in prison, Vlad fires back: 'My interviews don't send people to prison. People's crimes do.'"
         }
-      ]
+      ],
+      "votesA": 81,
+      "votesB": 234
     },
     {
       "id": "kendrick-drake",
@@ -126,12 +128,25 @@
           "detail": "Drake drops 'Family Matters'; Kendrick immediately steps on it with 'meet the grahams' and 'Not Like Us'."
         },
         {
-          "date": "2025 - 2026",
-          "tag": "ONGOING",
-          "title": "Super Bowl LIX & Legal Fallout",
-          "detail": "Industry tension and legal filings keep the rivalry officially unresolved."
+          "date": "Oct 9, 2025",
+          "tag": "COURT",
+          "title": "Judge dismisses Drake's UMG lawsuit",
+          "detail": "Federal Judge Jeannette Vargas tosses Drake's defamation suit over 'Not Like Us', ruling diss lyrics are protected opinion."
+        },
+        {
+          "date": "Dec 4, 2026",
+          "tag": "APPEAL",
+          "title": "2nd Circuit Appeals Court Showdown",
+          "detail": "Drake's legal team argues his appeal against UMG before the Second Circuit federal appeals court."
         }
-      ]
+      ],
+      "courtStatus": {
+        "badge": "APPEAL DEC 4, 2026",
+        "summary": "Drake's defamation lawsuit against UMG over 'Not Like Us' was dismissed Oct 9, 2025 as protected opinion. Second Circuit federal appeals court oral arguments (No. 25-2758) are set for Dec 4, 2026.",
+        "sourceUrl": "https://www.lawcommentary.com/articles/drake-umg-kendrick-lamar-not-like-us-appeal"
+      },
+      "votesA": 166,
+      "votesB": 95
     },
     {
       "id": "cardi-nicki",
@@ -157,24 +172,20 @@
       ],
       "timeline": [
         {
-          "date": "Oct 2017",
-          "tag": "ORIGIN",
-          "title": "'MotorSport' verse friction",
-          "detail": "Behind-the-scenes disputes over verse changes and interviews spark mutual resentment."
-        },
-        {
           "date": "Sep 7, 2018",
           "tag": "ALTERCATION",
           "title": "NYFW Harper's Bazaar clash",
-          "detail": "Cardi B throws a shoe during a heated confrontation with Nicki's entourage at New York Fashion Week."
+          "detail": "Cardi B throws a shoe during a heated confrontation with Nicki's entourage."
         },
         {
-          "date": "Late 2025",
-          "tag": "REIGNITED",
-          "title": "2025 Social & Wax War",
-          "detail": "Feud reignites across X/IG and diss cuts including 'Pretty & Petty' and 'Magnet'."
+          "date": "Sep 30, 2025",
+          "tag": "NUCLEAR",
+          "title": "'Am I the Drama?' $4.99 tweet war",
+          "detail": "After Cardi's album debuts #1 (200K units), Nicki mocks the $4.99 price, sparking a 3-day X/Twitter firestorm."
         }
-      ]
+      ],
+      "votesA": 106,
+      "votesB": 115
     },
     {
       "id": "ti-50cent",
@@ -200,16 +211,24 @@
         {
           "date": "Feb 2026",
           "tag": "ORIGIN",
-          "title": "T.I. accuses 50 Cent of ducking Verzuz",
-          "detail": "T.I. escalates years of Verzuz talk into a direct public challenge."
+          "title": "T.I. calls out 50 Cent on Nightcap",
+          "detail": "T.I. accuses 50 of ducking Verzuz; 50 trolls Tiny; T.I. drops 3 diss tracks including 'The Right One' and 'War'."
         },
         {
-          "date": "Feb 24, 2026",
-          "tag": "DISS TRACK",
-          "title": "Diss records & IG trolling fly",
-          "detail": "T.I. drops 'The Right One' while 50 Cent wages war across social media."
+          "date": "Mar 2026",
+          "tag": "ESCALATION",
+          "title": "50 threatens 'Surviving T.I. & Tiny' doc",
+          "detail": "50 Cent escalates on Instagram while T.I. says he clashed to protect his family."
+        },
+        {
+          "date": "Jun 25, 2026",
+          "tag": "UPDATE",
+          "title": "T.I. calls Verzuz 'poor people activity'",
+          "detail": "On The Joe Budden Podcast, T.I. drops the Verzuz challenge, calling the format pointless."
         }
-      ]
+      ],
+      "votesA": 146,
+      "votesB": 67
     },
     {
       "id": "youngthug-gunna",
@@ -251,7 +270,14 @@
           "title": "Thug released; friendship fractured",
           "detail": "Following Young Thug's release, probation terms and loyalty rifts keep the former duo estranged."
         }
-      ]
+      ],
+      "courtStatus": {
+        "badge": "15-YR PROBATION / ATL BAN",
+        "summary": "Young Thug accepted a plea deal on Oct 31, 2024: time served + 15 years probation (20-year backload if violated) and a 10-year Metro Atlanta ban. Court conditions allow contact with Gunna, though personal ties remain fractured.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/YSL_Records_racketeering_trial"
+      },
+      "votesA": 68,
+      "votesB": 238
     },
     {
       "id": "pusha-travis",
@@ -276,18 +302,20 @@
       ],
       "timeline": [
         {
-          "date": "Jul 2023",
-          "tag": "ORIGIN",
-          "title": "Drake's 'Meltdown' verse on Utopia",
-          "detail": "Pusha T views Travis Scott allowing Drake's Pharrell disses on Utopia as a betrayal of Pharrell's camp."
+          "date": "Jun 17, 2025",
+          "tag": "DISS TRACK",
+          "title": "Clipse drops 'So Be It'",
+          "detail": "Pusha T unloads on Travis Scott over studio loyalty ahead of 5x Grammy-nominated 'Let God Sort Em Out'."
         },
         {
-          "date": "Jun 2025",
-          "tag": "DISS TRACK",
-          "title": "Pusha T drops Clipse's 'So Be It'",
-          "detail": "Pusha calls out Travis directly by name, questioning his authenticity and loyalty."
+          "date": "Nov 2025",
+          "tag": "RESPONSE",
+          "title": "Travis Scott disses Pusha onstage",
+          "detail": "Travis fires back during a live concert; Pusha says in Dec 2025 that diss tracks are 'dead to me.'"
         }
-      ]
+      ],
+      "votesA": 135,
+      "votesB": 227
     },
     {
       "id": "nicki-megan",
@@ -329,7 +357,9 @@
           "title": "Nicki fires back with 'Big Foot'",
           "detail": "Nicki releases a direct diss targeting Megan, cementing an ongoing feud."
         }
-      ]
+      ],
+      "votesA": 82,
+      "votesB": 210
     },
     {
       "id": "jpegmafia-earl",
@@ -358,7 +388,9 @@
           "title": "Experimental rap throne debate",
           "detail": "JPEGMAFIA dismisses Earl's lane as a 'midlife crisis', igniting an underground war of words."
         }
-      ]
+      ],
+      "votesA": 150,
+      "votesB": 199
     },
     {
       "id": "freddie-benny-jim",
@@ -394,7 +426,9 @@
           "title": "Buffalo Dinosaur Bar-B-Que brawl",
           "detail": "Freddie Gibbs is jumped by Benny the Butcher's associates while in Buffalo for a show."
         }
-      ]
+      ],
+      "votesA": 155,
+      "votesB": 234
     },
     {
       "id": "nle-youngboy",
@@ -429,7 +463,9 @@
           "title": "2025 Shots Resurface",
           "detail": "Tension resurfaces across streaming drops and fan debates."
         }
-      ]
+      ],
+      "votesA": 105,
+      "votesB": 223
     },
     {
       "id": "cardi-bia-jt",
@@ -466,7 +502,9 @@
           "title": "BIA drops 'SUE MEEE?' & JT joins fray",
           "detail": "Exchanges spill into 2025 with multiple pointed records and social jabs."
         }
-      ]
+      ],
+      "votesA": 171,
+      "votesB": 232
     },
     {
       "id": "pusha-drake",
@@ -510,7 +548,9 @@
           "title": "'The Story of Adidon'",
           "detail": "Pusha reveals Drake's son Adonis; J. Prince intervenes to stop Drake's reply."
         }
-      ]
+      ],
+      "votesA": 117,
+      "votesB": 106
     },
     {
       "id": "drake-meek",
@@ -554,7 +594,9 @@
           "title": "Boston onstage reunion",
           "detail": "Drake brings Meek Mill onstage in Boston and later collaborates on 'Going Bad'."
         }
-      ]
+      ],
+      "votesA": 221,
+      "votesB": 164
     },
     {
       "id": "eminem-mgk",
@@ -597,7 +639,9 @@
           "title": "Eminem drops 'Killshot'",
           "detail": "Breaks YouTube hip-hop debut records and ends the lyrical back-and-forth."
         }
-      ]
+      ],
+      "votesA": 106,
+      "votesB": 141
     },
     {
       "id": "wayne-birdman",
@@ -639,7 +683,9 @@
           "title": "Settlement & Tha Carter V released",
           "detail": "Wayne wins control of Young Money and releases Tha Carter V in September 2018."
         }
-      ]
+      ],
+      "votesA": 217,
+      "votesB": 109
     },
     {
       "id": "kanye-drake",
@@ -683,7 +729,9 @@
           "title": "Free Larry Hoover Concert",
           "detail": "Temporary peace onstage in LA before reigniting during the 2024 Kendrick war."
         }
-      ]
+      ],
+      "votesA": 195,
+      "votesB": 202
     },
     {
       "id": "remy-nicki",
@@ -727,7 +775,9 @@
           "title": "Nicki replies with 'No Frauds'",
           "detail": "Nicki enlists Drake and Lil Wayne to fire back."
         }
-      ]
+      ],
+      "votesA": 238,
+      "votesB": 209
     },
     {
       "id": "50cent-jarule",
@@ -771,7 +821,9 @@
           "title": "The 200 Empty Seats",
           "detail": "50 buys 200 front-row Groupon tickets to a Ja Rule concert just to keep them empty."
         }
-      ]
+      ],
+      "votesA": 98,
+      "votesB": 66
     },
     {
       "id": "jayz-nas",
@@ -821,7 +873,9 @@
           "title": "'I Declare War' Concert Truce",
           "detail": "Jay-Z brings Nas onstage and signs him to Def Jam."
         }
-      ]
+      ],
+      "votesA": 77,
+      "votesB": 101
     },
     {
       "id": "gucci-jeezy",
@@ -864,7 +918,9 @@
           "title": "Verzuz Atlanta Truce",
           "detail": "After tense moments, Gucci and Jeezy perform 'So Icy' together to end the 15-year feud."
         }
-      ]
+      ],
+      "votesA": 137,
+      "votesB": 147
     },
     {
       "id": "50cent-thegame",
@@ -901,7 +957,9 @@
           "title": "The Game drops '300 Bars and Runnin''",
           "detail": "A 15-minute mixtape marathon targeting the entire G-Unit roster."
         }
-      ]
+      ],
+      "votesA": 191,
+      "votesB": 224
     },
     {
       "id": "50cent-rickross",
@@ -938,7 +996,9 @@
           "title": "50 Cent drops 'Officer Ricky'",
           "detail": "50 exposes Ross's prior career as a Florida correctional officer."
         }
-      ]
+      ],
+      "votesA": 158,
+      "votesB": 106
     },
     {
       "id": "ti-lilflip",
@@ -975,7 +1035,9 @@
           "title": "Southern truce reached",
           "detail": "J. Prince helps broker peace between Atlanta and Houston."
         }
-      ]
+      ],
+      "votesA": 231,
+      "votesB": 171
     },
     {
       "id": "eminem-benzino",
@@ -1019,7 +1081,9 @@
           "title": "Eminem targets Benzino on 'Doomsday Pt. 2'",
           "detail": "Two decades later, the rivalry flares back up."
         }
-      ]
+      ],
+      "votesA": 222,
+      "votesB": 127
     },
     {
       "id": "camron-jayz",
@@ -1055,7 +1119,9 @@
           "title": "Webster Hall B-Sides 2 Reunion",
           "detail": "Jay-Z brings Cam'ron and Jim Jones onstage to officially end the feud."
         }
-      ]
+      ],
+      "votesA": 122,
+      "votesB": 104
     },
     {
       "id": "tupac-biggie",
@@ -1098,7 +1164,9 @@
           "title": "Both icons lost",
           "detail": "2Pac is killed in Las Vegas and Biggie in Los Angeles."
         }
-      ]
+      ],
+      "votesA": 197,
+      "votesB": 63
     },
     {
       "id": "icecube-nwa",
@@ -1141,7 +1209,9 @@
           "title": "'Dre Day' vs. 'Real Muthaphuckkin G's'",
           "detail": "Dr. Dre and Eazy-E trade West Coast classics before reconciling in 1995."
         }
-      ]
+      ],
+      "votesA": 101,
+      "votesB": 174
     },
     {
       "id": "lilkim-foxybrown",
@@ -1177,7 +1247,9 @@
           "title": "Hot 97 shootout",
           "detail": "Entourages clash outside the NYC radio station, leading to federal charges."
         }
-      ]
+      ],
+      "votesA": 214,
+      "votesB": 147
     },
     {
       "id": "llcoolj-koolmoedee",
@@ -1214,7 +1286,9 @@
           "title": "LL Cool J responds on Mama Said Knock You Out",
           "detail": "'To da Break of Dawn' seals LL's legendary comeback."
         }
-      ]
+      ],
+      "votesA": 133,
+      "votesB": 71
     },
     {
       "id": "bdp-juicecrew",
@@ -1252,7 +1326,9 @@
           "title": "KRS-One drops 'The Bridge Is Over'",
           "detail": "BDP scores a decisive victory; KRS-One and MC Shan later reconcile as hip-hop icons."
         }
-      ]
+      ],
+      "votesA": 176,
+      "votesB": 111
     },
     {
       "id": "roxanne-utfo",
@@ -1289,7 +1365,9 @@
           "title": "Over 100 answer records released",
           "detail": "Establishes the blueprint for modern rap beefs."
         }
-      ]
+      ],
+      "votesA": 96,
+      "votesB": 154
     },
     {
       "id": "common-icecube",
@@ -1332,7 +1410,9 @@
           "title": "Peace summit truce",
           "detail": "Both artists reconcile and later co-star in Barbershop."
         }
-      ]
+      ],
+      "votesA": 209,
+      "votesB": 95
     },
     {
       "id": "llcoolj-canibus",
@@ -1369,7 +1449,9 @@
           "title": "Canibus drops 'Second Round K.O.'",
           "detail": "Mike Tyson appears in the video as Canibus goes straight at LL."
         }
-      ]
+      ],
+      "votesA": 99,
+      "votesB": 182
     },
     {
       "id": "keef-durk-jojo-duck",
@@ -1407,7 +1489,9 @@
           "title": "FBG Duck killed in Chicago's Gold Coast",
           "detail": "Weeks after releasing 'Dead Bitches', Duck is fatally shot; O-Block members later receive federal life sentences."
         }
-      ]
+      ],
+      "votesA": 115,
+      "votesB": 134
     },
     {
       "id": "durk-von-quando-yb",
@@ -1436,7 +1520,7 @@
           "date": "Nov 6, 2020",
           "tag": "TRAGEDY",
           "title": "King Von fatally shot in Atlanta",
-          "detail": "An altercation with Quando Rondo's camp turns deadly."
+          "detail": "An altercation with Quando Rondo's camp turns deadly outside an Atlanta lounge."
         },
         {
           "date": "Feb 2022",
@@ -1445,12 +1529,31 @@
           "detail": "Lil Durk and NBA YoungBoy release explosive back-to-back diss tracks."
         },
         {
-          "date": "Oct 2024 - 2026",
-          "tag": "LEGAL",
-          "title": "Federal indictment hits OTF",
-          "detail": "Lil Durk is arrested on federal charges tied to an alleged 2022 Los Angeles retaliation shooting targeting Quando Rondo."
+          "date": "Oct 25, 2024",
+          "tag": "ARREST",
+          "title": "Federal murder-for-hire arrest",
+          "detail": "Lil Durk is arrested in Florida alongside five OTF associates over the 2022 L.A. shooting of Lul Pab."
+        },
+        {
+          "date": "Sep 11, 2026",
+          "tag": "VERDICT",
+          "title": "NOT GUILTY in L.A. Murder-for-Hire Trial",
+          "detail": "A federal jury in Los Angeles acquits Lil Durk on all charges in the murder-for-hire case."
+        },
+        {
+          "date": "Dec 1, 2026",
+          "tag": "BREAKING COURT",
+          "title": "Conditionally granted bond ahead of 2027 RICO trial",
+          "detail": "Federal judge conditionally approves pretrial release on bond ahead of Durk's separate VICAR racketeering trial postponed to August 2027."
         }
-      ]
+      ],
+      "courtStatus": {
+        "badge": "BOND GRANTED DEC 1, 2026",
+        "summary": "Acquitted of ALL charges in the L.A. murder-for-hire trial (Sept 11, 2026). On Dec 1, 2026, a federal judge conditionally granted Lil Durk release on bond ahead of his separate VICAR racketeering trial set for August 2027.",
+        "sourceUrl": "https://www.fox32chicago.com/news/chicago-rapper-lil-durks-release-on-bond-conditionally-approved-by-federal-judge-court-docs"
+      },
+      "votesA": 210,
+      "votesB": 219
     },
     {
       "id": "keef-durk",
@@ -1485,7 +1588,9 @@
           "title": "Reconciliation & collaborations",
           "detail": "Keef and Durk squash the beef and drop 'Decline'."
         }
-      ]
+      ],
+      "votesA": 95,
+      "votesB": 125
     },
     {
       "id": "keef-6ix9ine",
@@ -1520,7 +1625,9 @@
           "title": "6ix9ine admits plot in federal plea",
           "detail": "Federal testimony confirms the bounty behind the Times Square incident."
         }
-      ]
+      ],
+      "votesA": 205,
+      "votesB": 188
     },
     {
       "id": "liljeff-trapcity",
@@ -1556,7 +1663,9 @@
           "title": "Lil Jeff fatally shot in Chicago",
           "detail": "The feud leaves a permanent mark on the 2024–2026 Chicago drill wave."
         }
-      ]
+      ],
+      "votesA": 119,
+      "votesB": 99
     },
     {
       "id": "woo-cho-bk",
@@ -1593,7 +1702,9 @@
           "title": "NYPD removes drill acts from Rolling Loud",
           "detail": "Pop Smoke, 22Gz, Sheff G, and others are pulled from the NYC festival over rivalry concerns."
         }
-      ]
+      ],
+      "votesA": 134,
+      "votesB": 110
     },
     {
       "id": "22gz-sheffg",
@@ -1631,7 +1742,14 @@
           "title": "'Suburban Pt. 2' vs. 'No Suburban Pt. 2'",
           "detail": "Both pioneers drop sequels reigniting the debate over Brooklyn drill's throne."
         }
-      ]
+      ],
+      "courtStatus": {
+        "badge": "SHEFF G: 5 YRS PRISON (OCT 2025)",
+        "summary": "In the 32-defendant Brooklyn gang RICO case, Sheff G pleaded guilty to attempted murder & conspiracy and began a 5-year state prison sentence on Oct 1, 2025. Sleepy Hallow received 1 year in jail.",
+        "sourceUrl": "https://www.brooklynda.org/2025/10/01/rapper-and-gang-leader-sentenced-to-five-years-in-prison-for-directing-and-participating-in-gang-shootings/"
+      },
+      "votesA": 60,
+      "votesB": 79
     },
     {
       "id": "kayflock-dthang",
@@ -1663,12 +1781,25 @@
           "detail": "DOA and RPT trade viral sample-drill diss tracks every week."
         },
         {
-          "date": "2022 - 2025",
-          "tag": "LEGAL",
-          "title": "Major indictments hit both camps",
-          "detail": "RPT and Sevside face sweeping gang/RICO prosecutions; DThang is released in 2024 while Kay Flock faces federal trial."
+          "date": "Mar 20, 2025",
+          "tag": "VERDICT",
+          "title": "Beating murder charge, convicted on RICO",
+          "detail": "Jury acquits Kay Flock of murder via self-defense but convicts on federal racketeering and attempted murder."
+        },
+        {
+          "date": "Dec 16, 2025",
+          "tag": "SENTENCING",
+          "title": "Kay Flock sentenced to 30 years",
+          "detail": "Federal judge hands down a 30-year prison sentence; currently incarcerated at USP Florence High, CO."
         }
-      ]
+      ],
+      "courtStatus": {
+        "badge": "SENTENCED 30 YRS (DEC 2025)",
+        "summary": "Kay Flock was acquitted of the Oscar Hernandez murder charge (self-defense) in Mar 2025, but convicted of federal RICO racketeering & attempted murder. Sentenced Dec 16, 2025 to 30 years in federal prison (USP Florence High).",
+        "sourceUrl": "https://www.justice.gov/usao-sdny/pr/bronx-street-gang-leader-and-rapper-kevin-perez-aka-kay-flock-sentenced-30-years-gang"
+      },
+      "votesA": 179,
+      "votesB": 172
     },
     {
       "id": "shaek-kayflock",
@@ -1704,7 +1835,9 @@
           "title": "Passing of Edot Baby",
           "detail": "Deepens the emotional toll of the Bronx drill era."
         }
-      ]
+      ],
+      "votesA": 62,
+      "votesB": 239
     },
     {
       "id": "ddosama-41",
@@ -1741,7 +1874,9 @@
           "title": "Mainstream rise amid tension",
           "detail": "Both camps score major-label deals and viral hits while tension remains unresolved."
         }
-      ]
+      ],
+      "votesA": 116,
+      "votesB": 112
     },
     {
       "id": "zone2-moscow17",
@@ -1777,7 +1912,9 @@
           "title": "Zone 2 drops 'No Censor'",
           "detail": "Triggers rapid Metropolitan Police intervention and platform bans."
         }
-      ]
+      ],
+      "votesA": 120,
+      "votesB": 187
     },
     {
       "id": "ofb-woodgreen",
@@ -1813,7 +1950,9 @@
           "title": "Mainstream crossover meets street legacy",
           "detail": "OFB becomes one of the UK's biggest drill collectives while local tensions linger."
         }
-      ]
+      ],
+      "votesA": 188,
+      "votesB": 138
     },
     {
       "id": "cgm-12world",
@@ -1849,7 +1988,9 @@
           "title": "Historic UK Drill CBO Injunction",
           "detail": "First-of-its-kind court order forces police review of CGM lyrics and videos."
         }
-      ]
+      ],
+      "votesA": 201,
+      "votesB": 72
     },
     {
       "id": "centralcee-diggad",
@@ -1885,7 +2026,9 @@
           "title": "Ongoing UK rap cold war",
           "detail": "Both West London stars continue trading subtle bars."
         }
-      ]
+      ],
+      "votesA": 215,
+      "votesB": 185
     },
     {
       "id": "dolph-yogotti",
@@ -1911,24 +2054,37 @@
       ],
       "timeline": [
         {
-          "date": "2014",
-          "tag": "ORIGIN",
-          "title": "Dolph declines CMG deal",
-          "detail": "Independent king Young Dolph charts his own Paper Route Empire lane in Memphis."
-        },
-        {
           "date": "Feb 2017",
           "tag": "ESCALATION",
           "title": "Charlotte 100-Shot ambush & 'Play Wit Yo Bitch'",
           "detail": "Dolph survives an ambush in his bulletproof SUV and drops a scathing diss at Yo Gotti."
         },
         {
-          "date": "Nov 2021 - 2026",
-          "tag": "TRAGEDY",
-          "title": "Dolph killed in Memphis; trials unfold",
-          "detail": "High-profile Memphis court cases unfold around the tragedy."
+          "date": "Sep 26, 2024",
+          "tag": "VERDICT",
+          "title": "Justin Johnson sentenced to life",
+          "detail": "Convicted on all counts in Young Dolph's 2021 murder; appeal later denied."
+        },
+        {
+          "date": "Aug 21, 2025",
+          "tag": "VERDICT",
+          "title": "Hernandez Govan acquitted",
+          "detail": "Memphis jury finds Govan not guilty on all charges."
+        },
+        {
+          "date": "May 15, 2026",
+          "tag": "SENTENCING",
+          "title": "Final defendant Cornelius Smith gets 20 years",
+          "detail": "Smith pleads guilty to 2nd-degree murder and receives 20 years without parole, closing the criminal trials."
         }
-      ]
+      ],
+      "courtStatus": {
+        "badge": "FINAL SENTENCING MAY 2026",
+        "summary": "Justin Johnson is serving life (appeal denied). Hernandez Govan was acquitted Aug 21, 2025. On May 15, 2026, final defendant Cornelius Smith pleaded guilty to 2nd-degree murder and received 20 years without parole.",
+        "sourceUrl": "https://www.scdag.com/news-releases/final-defendant-in-young-dolph-murder-case-sentenced-after-pleading-guilty-to-second-degree-murder"
+      },
+      "votesA": 76,
+      "votesB": 69
     },
     {
       "id": "yungeenace-foolio",
@@ -1969,9 +2125,22 @@
           "date": "Jun 23, 2024",
           "tag": "TRAGEDY",
           "title": "Foolio killed in Tampa",
-          "detail": "Foolio is fatally shot celebrating his 26th birthday; arrests follow."
+          "detail": "Foolio is fatally ambushed celebrating his 26th birthday."
+        },
+        {
+          "date": "Jun 22, 2026",
+          "tag": "SENTENCING",
+          "title": "All 4 male defendants sentenced to life",
+          "detail": "Following May 2026 guilty verdicts, Judge Michelle Sisco hands down life without parole to all four men."
         }
-      ]
+      ],
+      "courtStatus": {
+        "badge": "4 SENTENCED TO LIFE (JUN 2026)",
+        "summary": "Alicia Andrews was convicted of manslaughter (Oct 2025). On June 22, 2026, all four male defendants (Isaiah Chance, Sean Gathright, Rashad & Davion Murphy) were sentenced to life in prison without parole.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Murder_of_Julio_Foolio"
+      },
+      "votesA": 159,
+      "votesB": 109
     },
     {
       "id": "youngboy-fredobang",
@@ -2008,7 +2177,9 @@
           "title": "Years of Baton Rouge diss records",
           "detail": "Fredo Bang and NBA YoungBoy trade sharp street anthems across Louisiana and nationwide."
         }
-      ]
+      ],
+      "votesA": 212,
+      "votesB": 119
     },
     {
       "id": "yellabeezy-mo3",
@@ -2045,12 +2216,19 @@
           "detail": "Mo3 is ambushed in broad daylight on a Dallas interstate."
         },
         {
-          "date": "Nov 2026",
+          "date": "Nov 11, 2026",
           "tag": "VERDICT",
-          "title": "Yella Beezy trial verdict",
-          "detail": "Yella Beezy's prior VladTV interview clip is played in court, fueling the Boosie vs. DJ Vlad clash."
+          "title": "Yella Beezy convicted of capital murder",
+          "detail": "Unanimous Dallas jury convicts Yella Beezy; sentenced to life without parole. His old VladTV clip played in court sparks the Boosie vs. DJ Vlad blowup."
         }
-      ]
+      ],
+      "courtStatus": {
+        "badge": "LIFE WITHOUT PAROLE (NOV 2026)",
+        "summary": "On Nov 11, 2026—the 6-year anniversary of Mo3's death—a Dallas jury convicted Yella Beezy of capital murder for hiring gunman Kewon White ($40K). Sentenced to life without parole; defense plans appeal.",
+        "sourceUrl": "https://www.cnn.com/2026/11/11/us/yella-beezy-convicted-hiring-gunman-shot-mo3"
+      },
+      "votesA": 232,
+      "votesB": 109
     },
     {
       "id": "teegrizzley-sadababy",
@@ -2086,7 +2264,9 @@
           "title": "Tension cools down",
           "detail": "Both artists step away from public jabs to expand Detroit's national footprint."
         }
-      ]
+      ],
+      "votesA": 108,
+      "votesB": 66
     },
     {
       "id": "drakeo-yg",
@@ -2128,7 +2308,9 @@
           "title": "Once Upon a Time in LA Festival",
           "detail": "Drakeo the Ruler is fatally attacked backstage, sending shockwaves across West Coast hip-hop."
         }
-      ]
+      ],
+      "votesA": 177,
+      "votesB": 192
     },
     {
       "id": "mozzy-philthyrich",
@@ -2165,7 +2347,9 @@
           "title": "Rapid-fire NorCal diss war",
           "detail": "Philthy Rich and Mozzy drop multiple direct tracks aimed at each other's credibility."
         }
-      ]
+      ],
+      "votesA": 207,
+      "votesB": 237
     },
     {
       "id": "meek-cassidy",
@@ -2202,7 +2386,9 @@
           "title": "'Repo' vs. 'R.A.I.D.'",
           "detail": "Back-to-back lyrical disses dominate Philly radio and blogs."
         }
-      ]
+      ],
+      "votesA": 84,
+      "votesB": 177
     },
     {
       "id": "lilbaby-gunna",
@@ -2239,7 +2425,9 @@
           "title": "Ongoing Atlanta cold shoulder",
           "detail": "Lil Baby skips Gunna's verses live and affirms his loyalty to Young Thug."
         }
-      ]
+      ],
+      "votesA": 118,
+      "votesB": 152
     },
     {
       "id": "shyglizzy-chiefkeef",
@@ -2269,7 +2457,9 @@
           "title": "D.C. chain dispute",
           "detail": "Glizzy Gang vs. Glo Gang sparks intense DMV vs. Chicago chatter online."
         }
-      ]
+      ],
+      "votesA": 141,
+      "votesB": 108
     },
     {
       "id": "pressa-duvy",
@@ -2299,7 +2489,9 @@
           "title": "Toronto underground divide",
           "detail": "Northside vs. Southside rivalries shape local Toronto rap releases and alliances."
         }
-      ]
+      ],
+      "votesA": 155,
+      "votesB": 75
     }
   ],
   "rumors": [
