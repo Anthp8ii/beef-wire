@@ -587,6 +587,65 @@
       border: 1px solid var(--border);
       flex-shrink: 0;
     }
+
+    /* Global Instant Search */
+    .masthead-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .global-search-wrap {
+      position: relative;
+      width: 300px;
+      max-width: 100%;
+    }
+    @media (max-width: 640px) {
+      .global-search-wrap { width: 100%; }
+    }
+    .global-search-input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--fg);
+      font-size: 13px;
+    }
+    .global-search-input:focus {
+      border-color: var(--red);
+    }
+    .search-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 380px;
+      max-width: 92vw;
+      max-height: 420px;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-hover);
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+      z-index: 60;
+      padding: 8px;
+    }
+    .search-hit {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--fg);
+      text-align: left;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+    .search-hit:hover { background: rgba(255, 255, 255, 0.06); }
   </style>
 </head>
 <body>
@@ -615,7 +674,13 @@
           <h1 class="logo font-display">BEEF<span>WIRE</span></h1>
           <p class="tagline">Live hip-hop beef news source, four decades of timelines, global drill scenes, local city rivalries, and Hater Radar.</p>
         </div>
-        <button id="open-submit-btn" class="btn btn-red font-mono">+ Drop a Tip / Log Beef</button>
+        <div class="masthead-actions">
+          <div class="global-search-wrap">
+            <input id="global-search-input" class="global-search-input" type="search" placeholder="Search artists, beefs, cities, videos, news..." autocomplete="off" />
+            <div id="global-search-dropdown" class="search-dropdown hidden"></div>
+          </div>
+          <button id="open-submit-btn" class="btn btn-red font-mono">+ Drop a Tip / Log Beef</button>
+        </div>
       </div>
 
       <nav>
@@ -1479,6 +1544,104 @@
       renderRadar();
       renderHistoryMap();
     }
+
+    // ==================== GLOBAL INSTANT SEARCH ====================
+    const globalInput = document.getElementById("global-search-input");
+    const globalDropdown = document.getElementById("global-search-dropdown");
+
+    function runGlobalSearch(raw) {
+      const q = raw.trim().toLowerCase();
+      if (!q) {
+        globalDropdown.classList.add("hidden");
+        return;
+      }
+
+      const beefHits = beefs.filter(b =>
+        `${b.artistA} ${b.artistB} ${b.city || ""} ${b.region || ""} ${b.era || ""} ${b.headline} ${(b.tracks || []).join(" ")}`.toLowerCase().includes(q)
+      ).slice(0, 6);
+
+      const rumorHits = rumors.filter(r =>
+        `${r.suspect} ${r.target} ${r.headline} ${r.evidence}`.toLowerCase().includes(q)
+      ).slice(0, 3);
+
+      const videoHits = VIDEO_WALL_ITEMS.filter(v =>
+        `${v.title} ${v.source} ${v.summary}`.toLowerCase().includes(q)
+      ).slice(0, 3);
+
+      const newsHits = (liveFeed.items || []).filter(n =>
+        `${n.title} ${n.source} ${n.snippet || ""}`.toLowerCase().includes(q)
+      ).slice(0, 4);
+
+      const sections = [];
+
+      if (beefHits.length) {
+        sections.push(`<div class="font-mono text-red" style="font-size:10px; font-weight:800; padding:6px 10px;">BEEF DOSSIERS (${beefHits.length})</div>` +
+          beefHits.map(b => `
+            <button class="search-hit" onclick="selectSearchBeef('${b.id}')">
+              <strong style="font-size:13px;">${b.artistA} vs. ${b.artistB}</strong>
+              <span class="font-mono text-muted" style="font-size:11px;">${b.era || ""} • ${b.city || b.region || ""} • ${b.status}</span>
+            </button>
+          `).join(""));
+      }
+
+      if (videoHits.length) {
+        sections.push(`<div class="font-mono text-red" style="font-size:10px; font-weight:800; padding:6px 10px;">VIDEO WALL (${videoHits.length})</div>` +
+          videoHits.map(v => `
+            <button class="search-hit" onclick="selectSearchVideo('${v.id}')">
+              <strong style="font-size:13px;">▶ ${v.title}</strong>
+              <span class="font-mono text-muted" style="font-size:11px;">${v.source} • ${v.tag}</span>
+            </button>
+          `).join(""));
+      }
+
+      if (rumorHits.length) {
+        sections.push(`<div class="font-mono text-amber" style="font-size:10px; font-weight:800; padding:6px 10px;">HATER RADAR (${rumorHits.length})</div>` +
+          rumorHits.map(r => `
+            <button class="search-hit" onclick="selectSearchRumor()">
+              <strong style="font-size:13px;">${r.suspect} → ${r.target}</strong>
+              <span class="font-mono text-muted" style="font-size:11px;">${r.heat} • ${r.headline}</span>
+            </button>
+          `).join(""));
+      }
+
+      if (newsHits.length) {
+        sections.push(`<div class="font-mono text-muted" style="font-size:10px; font-weight:800; padding:6px 10px;">LIVE NEWS WIRE (${newsHits.length})</div>` +
+          newsHits.map(n => `
+            <a href="${n.link}" target="_blank" rel="noopener noreferrer" class="search-hit">
+              <strong style="font-size:13px;">${n.title} ↗</strong>
+              <span class="font-mono text-muted" style="font-size:11px;">${n.source} • ${n.category}</span>
+            </a>
+          `).join(""));
+      }
+
+      globalDropdown.innerHTML = sections.length
+        ? sections.join("")
+        : `<div style="padding:14px; font-size:13px; color:var(--muted); text-align:center;">No beefs, videos, or headlines matched "${raw}".</div>`;
+      globalDropdown.classList.remove("hidden");
+    }
+
+    function selectSearchBeef(id) {
+      globalDropdown.classList.add("hidden");
+      openDossier(id);
+    }
+
+    function selectSearchVideo(id) {
+      globalDropdown.classList.add("hidden");
+      switchTab("frontpage");
+      playVideoWall(id);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function selectSearchRumor() {
+      globalDropdown.classList.add("hidden");
+      switchTab("radar");
+    }
+
+    globalInput.addEventListener("input", (e) => runGlobalSearch(e.target.value));
+    globalInput.addEventListener("focus", (e) => { if (e.target.value.trim()) runGlobalSearch(e.target.value); });
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".global-search-wrap")) globalDropdown.classList.add("hidden");
+    });
 
     loadStore();
     loadFeed();
