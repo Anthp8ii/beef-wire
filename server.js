@@ -241,7 +241,7 @@ async function fetchPodcastVideos(force = false) {
     .filter(r => r.status === "fulfilled")
     .flatMap(r => r.value)
     .sort((a, b) => new Date(b.pubDate).getTime() - new Date(a.pubDate).getTime())
-    .slice(0, 15);
+    .slice(0, 24);
 
   videoCache = { updatedAt: now, videos };
   return videoCache;
