@@ -653,7 +653,112 @@
       cursor: pointer;
       transition: background 0.14s ease;
     }
-    .search-hit:hover { background: rgba(255, 255, 255, 0.06); }
+    .search-hit:hover { background: rgba(255, 255, 255, 0.08); }
+
+    /* ==================== HIGH-GLOSS STUDIO VISUAL UPGRADE ==================== */
+    body {
+      background-color: #07070a;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 15% -10%, rgba(220, 38, 38, 0.22), transparent 55%),
+        radial-gradient(ellipse 65% 45% at 88% 8%, rgba(245, 158, 11, 0.12), transparent 50%),
+        radial-gradient(ellipse 70% 50% at 50% 105%, rgba(220, 38, 38, 0.14), transparent 55%);
+      background-attachment: fixed;
+    }
+
+    header {
+      background: rgba(10, 10, 14, 0.72);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55), inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .ticker-bar {
+      background: linear-gradient(90deg, #991b1b 0%, #dc2626 45%, #ef4444 55%, #b91c1c 100%);
+      box-shadow: 0 4px 20px rgba(220, 38, 38, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    /* Glossy Glass Cards with Top Specular Highlight */
+    .card, .video-wall-wrap {
+      position: relative;
+      background: linear-gradient(160deg, rgba(32, 32, 42, 0.78) 0%, rgba(16, 16, 22, 0.88) 100%);
+      backdrop-filter: blur(16px) saturate(140%);
+      -webkit-backdrop-filter: blur(16px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow:
+        0 14px 36px rgba(0, 0, 0, 0.52),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+    }
+
+    .card::before, .video-wall-wrap::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(125deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.01) 32%, transparent 52%);
+      pointer-events: none;
+    }
+
+    .card.clickable:hover {
+      border-color: rgba(255, 255, 255, 0.26);
+      background: linear-gradient(160deg, rgba(40, 40, 52, 0.86) 0%, rgba(20, 20, 28, 0.92) 100%);
+      transform: translateY(-4px);
+      box-shadow:
+        0 20px 44px rgba(0, 0, 0, 0.65),
+        0 0 28px rgba(220, 38, 38, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    }
+
+    /* Glossy Buttons */
+    .btn {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.03) 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+    .btn-red {
+      background: linear-gradient(180deg, #ef4444 0%, #dc2626 55%, #b91c1c 100%);
+      border-color: rgba(255, 255, 255, 0.22);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 6px 20px rgba(220, 38, 38, 0.42);
+    }
+    .btn-red:hover {
+      background: linear-gradient(180deg, #f87171 0%, #ef4444 55%, #dc2626 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 8px 26px rgba(239, 68, 68, 0.55);
+    }
+    .btn-light {
+      background: linear-gradient(180deg, #ffffff 0%, #e4e4e7 100%);
+      box-shadow: inset 0 1px 0 #fff, 0 6px 18px rgba(255, 255, 255, 0.15);
+    }
+
+    /* Active Nav Tab Gloss */
+    .nav-tab.active {
+      background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 16px rgba(220, 38, 38, 0.45);
+    }
+
+    /* Smooth Image Zoom on Hover */
+    .vs-pane img, .card-cover, .hero-cover, .video-tile-thumb img {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .card.clickable:hover .vs-pane img,
+    .card.clickable:hover .card-cover,
+    .video-tile:hover .video-tile-thumb img {
+      transform: scale(1.06);
+    }
+
+    /* Glossy Modals & Search Dropdown */
+    .modal-box, .search-dropdown {
+      background: linear-gradient(160deg, rgba(28, 28, 36, 0.94) 0%, rgba(12, 12, 16, 0.97) 100%);
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+
+    /* Smooth Tab Entrance */
+    .tab-panel {
+      animation: panelFade 0.25s ease-out;
+    }
+    @keyframes panelFade {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
   </style>
 </head>
 <body>
