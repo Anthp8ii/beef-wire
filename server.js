@@ -168,11 +168,8 @@ async function fetchLiveFeeds(force = false) {
     }
   });
 
-  // Sort: beef/hater alerts first, then newest date
-  allItems.sort((a, b) => {
-    if (b.score !== a.score) return b.score - a.score;
-    return new Date(b.pubDate).getTime() - new Date(a.pubDate).getTime();
-  });
+  // Sort strictly by most up-to-date news first (newest pubDate descending)
+  allItems.sort((a, b) => new Date(b.pubDate).getTime() - new Date(a.pubDate).getTime());
 
   feedCache = {
     updatedAt: now,
@@ -283,7 +280,15 @@ const RADIO_MUSIC_ROTATION = [
   { ytId: "B9synWjqBn8", artist: "Travis Scott ft. Playboi Carti", title: "FE!N", tag: "HOUSTON" },
   { ytId: "YWyHZNBz6FE", artist: "Chief Keef", title: "Love Sosa", tag: "CHICAGO DRILL" },
   { ytId: "ZkXG3ZrXlbc", artist: "Drake", title: "Family Matters", tag: "TORONTO" },
-  { ytId: "H5v3kku4y6Q", artist: "GloRilla", title: "Yeah Glo!", tag: "MEMPHIS" }
+  { ytId: "H5v3kku4y6Q", artist: "GloRilla", title: "Yeah Glo!", tag: "MEMPHIS" },
+  { ytId: "a1B2oO6D1ps", artist: "Boosie Badazz (Trill Family)", title: "Wipe Me Down", tag: "BATON ROUGE" },
+  { ytId: "Q5kyjmrCeFo", artist: "Lil Baby & Gunna", title: "Drip Too Hard", tag: "ATLANTA" },
+  { ytId: "lQpVjx0vRFY", artist: "Megan Thee Stallion", title: "HISS", tag: "HOUSTON" },
+  { ytId: "rSD0Fa23JT0", artist: "21 Savage", title: "Bank Account", tag: "ATLANTA" },
+  { ytId: "G3Zfk2H7bL4", artist: "Cardi B", title: "Bodak Yellow", tag: "BRONX" },
+  { ytId: "rBRTamq0v-Q", artist: "NBA YoungBoy", title: "Outside Today", tag: "BATON ROUGE" },
+  { ytId: "HH3ethA07cQ", artist: "Ice Spice", title: "Munch (Feelin' U)", tag: "BRONX DRILL" },
+  { ytId: "kwD8NE30aEI", artist: "Young Thug ft. Gunna", title: "Hot", tag: "ATLANTA" }
 ];
 
 // Paired song-to-song neural DJ transitions (back-selling previous song + introducing next song)
