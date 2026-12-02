@@ -962,6 +962,54 @@
       0% { transform: scaleY(0.35); }
       100% { transform: scaleY(1.15); }
     }
+    /* ==================== DISPLAY AD & DIRECT SPONSOR SLOTS ==================== */
+    .ad-banner-slot {
+      margin: 22px 0 28px;
+      padding: 16px 20px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0%, rgba(220, 38, 38, 0.08) 100%);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      position: relative;
+      overflow: hidden;
+    }
+    .ad-banner-slot::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: linear-gradient(180deg, #ef4444, #f59e0b);
+    }
+    .ad-slot-meta {
+      flex: 1;
+      min-width: 220px;
+    }
+    .ad-slot-kicker {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: var(--amber);
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .ad-slot-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--fg);
+      line-height: 1.25;
+    }
+    .ad-slot-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
   </style>
 </head>
 <body>
@@ -1094,6 +1142,9 @@
         <div class="card">Loading breaking wire...</div>
       </div>
 
+      <!-- DISPLAY AD / DIRECT SPONSOR SLOT 1 (TOP LEADERBOARD) -->
+      <div id="ad-slot-top" class="ad-banner-slot" data-ad-slot="top"></div>
+
       <!-- 24/7 BEEF WIRE LIVE RADIO STATION -->
       <div class="card" style="margin-bottom: 34px; gap: 14px; background: linear-gradient(135deg, rgba(220,38,38,0.18) 0%, rgba(16,16,22,0.92) 65%);">
         <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px;">
@@ -1212,6 +1263,9 @@
         <button class="btn font-mono" onclick="switchTab('directory')">Full Searchable Archive →</button>
       </div>
       <div id="frontpage-chips" class="chip-strip"></div>
+      <!-- DISPLAY AD / DIRECT SPONSOR SLOT 2 (MID LEADERBOARD) -->
+      <div id="ad-slot-mid" class="ad-banner-slot" data-ad-slot="mid"></div>
+
       <div id="frontpage-grid" class="card-grid"></div>
     </section>
 
@@ -1359,6 +1413,48 @@
   </div>
 
   <!-- SUBMIT TIP MODAL -->
+  <!-- DIRECT SPONSORSHIP / ADVERTISE MODAL -->
+  <div id="sponsor-modal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:520px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 class="font-display" style="font-size:26px; letter-spacing:0.03em;">ADVERTISE ON BEEF WIRE</h3>
+        <button class="btn font-mono" onclick="closeSponsorModal()">✕</button>
+      </div>
+      <p style="font-size:13px; color:var(--muted); margin-bottom:16px;">
+        Book a fixed monthly "Presented By" banner, 24/7 Radio audio mention, or Featured Artist slot. We'll reply within 24 hours with placement details.
+      </p>
+      <form id="sponsor-form" style="display:grid; gap:12px;">
+        <div>
+          <label class="font-mono" style="font-size:11px; color:var(--muted); display:block; margin-bottom:4px;">SPONSORSHIP PACKAGE</label>
+          <select id="sponsor-package" class="input">
+            <option value="24/7 Radio Presenting Sponsor ($299/mo)">24/7 Radio Presenting Sponsor ($299/mo)</option>
+            <option value="Court Docket Sponsor ($199/mo)">Court Docket Sponsor ($199/mo)</option>
+            <option value="Story Deep-Dive Banner ($149/mo)">Story Deep-Dive Banner ($149/mo)</option>
+            <option value="Indie Artist Radio Rotation + Shoutout ($99)">Indie Artist Radio Rotation + Shoutout ($99)</option>
+          </select>
+        </div>
+        <div>
+          <label class="font-mono" style="font-size:11px; color:var(--muted); display:block; margin-bottom:4px;">BRAND / ARTIST / STUDIO NAME *</label>
+          <input id="sponsor-brand" class="input" type="text" required placeholder="e.g. TrapHouse Studios / Streetwear Co." />
+        </div>
+        <div>
+          <label class="font-mono" style="font-size:11px; color:var(--muted); display:block; margin-bottom:4px;">CONTACT EMAIL *</label>
+          <input id="sponsor-email" class="input" type="email" required placeholder="you@brand.com" />
+        </div>
+        <div>
+          <label class="font-mono" style="font-size:11px; color:var(--muted); display:block; margin-bottom:4px;">WEBSITE OR INSTAGRAM URL</label>
+          <input id="sponsor-website" class="input" type="url" placeholder="https://yourbrand.com" />
+        </div>
+        <div>
+          <label class="font-mono" style="font-size:11px; color:var(--muted); display:block; margin-bottom:4px;">CAMPAIGN NOTES (OPTIONAL)</label>
+          <textarea id="sponsor-notes" class="input" rows="2" placeholder="Target launch date, promo code, or custom request..."></textarea>
+        </div>
+        <div id="sponsor-msg" class="font-mono" style="font-size:12px; color:var(--amber);"></div>
+        <button type="submit" class="btn btn-red font-mono" style="width:100%;">Submit Sponsorship Request →</button>
+      </form>
+    </div>
+  </div>
+
   <div id="submit-modal" class="modal-backdrop hidden">
     <div class="modal-box" style="max-width:560px;">
       <div class="modal-header">
@@ -3051,6 +3147,102 @@
       if (initialStory) openStoryPage(initialStory, false);
     });
     loadPodcastVideos();
+
+    // ==================== DISPLAY ADS & DIRECT SPONSORSHIPS ====================
+    function openSponsorModal(packageName) {
+      const modal = document.getElementById("sponsor-modal");
+      const sel = document.getElementById("sponsor-package");
+      if (packageName && sel) {
+        const match = Array.from(sel.options).find(o => o.value === packageName);
+        if (match) sel.value = packageName;
+      }
+      document.getElementById("sponsor-msg").textContent = "";
+      modal.classList.remove("hidden");
+    }
+
+    function closeSponsorModal() {
+      document.getElementById("sponsor-modal").classList.add("hidden");
+    }
+
+    document.getElementById("sponsor-modal").addEventListener("click", (e) => {
+      if (e.target.id === "sponsor-modal") closeSponsorModal();
+    });
+
+    document.getElementById("sponsor-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const msgEl = document.getElementById("sponsor-msg");
+      msgEl.textContent = "Submitting request...";
+      try {
+        const res = await fetch("/api/sponsors/inquiry", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            packageName: document.getElementById("sponsor-package").value,
+            brand: document.getElementById("sponsor-brand").value,
+            email: document.getElementById("sponsor-email").value,
+            website: document.getElementById("sponsor-website").value,
+            notes: document.getElementById("sponsor-notes").value
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed to submit");
+        msgEl.style.color = "#4ade80";
+        msgEl.textContent = "✅ Request received! We'll reach out within 24 hours.";
+        e.target.reset();
+        setTimeout(() => closeSponsorModal(), 1800);
+      } catch (err) {
+        msgEl.style.color = "#ef4444";
+        msgEl.textContent = err.message;
+      }
+    });
+
+    async function initAdSlots() {
+      try {
+        const res = await fetch("/api/ads/config");
+        const cfg = await res.json();
+
+        // If ADSENSE_CLIENT_ID is set on the server, load Google AdSense automatically
+        if (cfg.adsenseClientId) {
+          const s = document.createElement("script");
+          s.async = true;
+          s.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(cfg.adsenseClientId)}`;
+          s.crossOrigin = "anonymous";
+          document.head.appendChild(s);
+        }
+
+        document.querySelectorAll("[data-ad-slot]").forEach(el => {
+          const key = el.getAttribute("data-ad-slot");
+          const slot = cfg.slots && cfg.slots[key];
+          if (!slot) return;
+
+          if (cfg.adsenseClientId && !slot.url) {
+            el.innerHTML = `
+              <div style="width:100%; text-align:center;">
+                <div class="ad-slot-kicker font-mono" style="margin-bottom:6px;">ADVERTISEMENT</div>
+                <ins class="adsbygoogle" style="display:block" data-ad-client="${cfg.adsenseClientId}" data-ad-format="auto" data-full-width-responsive="true"></ins>
+              </div>
+            `;
+            try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch {}
+          } else {
+            const actionHtml = slot.url
+              ? `<a href="${slot.url}" target="_blank" rel="noopener sponsored" class="btn btn-red font-mono">${slot.cta}</a>`
+              : `<button onclick="openSponsorModal('${slot.packageName.replace(/'/g, "\\'")}')" class="btn btn-red font-mono">${slot.cta}</button>`;
+            el.innerHTML = `
+              <div class="ad-slot-meta">
+                <div class="ad-slot-kicker font-mono">${slot.label}</div>
+                <div class="ad-slot-title font-display" style="letter-spacing:0.03em;">${slot.headline}</div>
+                <div class="ad-slot-sub">${slot.subtext}</div>
+              </div>
+              <div>${actionHtml}</div>
+            `;
+          }
+        });
+      } catch (err) {
+        console.warn("Ad slot init skipped:", err);
+      }
+    }
+
+    initAdSlots();
   </script>
 </body>
 </html>

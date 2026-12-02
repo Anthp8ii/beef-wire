@@ -834,6 +834,69 @@ app.post("/api/subscribe", (req, res) => {
   res.status(201).json({ ok: true, count: store.subscribers.length });
 });
 
+// ==================== DISPLAY ADS & DIRECT SPONSORSHIPS ====================
+app.get("/api/ads/config", (req, res) => {
+  res.json({
+    adsenseClientId: process.env.ADSENSE_CLIENT_ID || "",
+    slots: {
+      top: {
+        id: "top",
+        label: "SPONSORED // 24/7 RADIO PRESENTING PARTNER",
+        headline: "24/7 BEEF WIRE FM — PRESENTED BY YOUR BRAND",
+        subtext: "Put your streetwear label, studio, beat store, or brand in front of live hip-hop listeners 24/7.",
+        cta: "Claim This Spot ($299/mo) →",
+        packageName: "24/7 Radio Presenting Sponsor ($299/mo)",
+        url: ""
+      },
+      mid: {
+        id: "mid",
+        label: "SPONSORED // COURT DOCKET & BEEF WIRE",
+        headline: "COURT DOCKET & HATER RADAR — PRESENTED BY YOUR BRAND",
+        subtext: "Fixed monthly leaderboard placement between breaking headlines and the full hip-hop beef archive.",
+        cta: "Sponsor Court Docket ($199/mo) →",
+        packageName: "Court Docket Sponsor ($199/mo)",
+        url: ""
+      },
+      story: {
+        id: "story",
+        label: "ADVERTISEMENT // DIRECT PARTNER",
+        headline: "REACH HIP-HOP FANS READING THIS BREAKING STORY",
+        subtext: "Book a dedicated story-page banner or connect Google AdSense via ADSENSE_CLIENT_ID / GTM.",
+        cta: "Advertise Here ($149/mo) →",
+        packageName: "Story Deep-Dive Banner ($149/mo)",
+        url: ""
+      }
+    }
+  });
+});
+
+app.post("/api/sponsors/inquiry", (req, res) => {
+  const brand = (req.body.brand || "").trim();
+  const email = (req.body.email || "").trim().toLowerCase();
+  const website = (req.body.website || "").trim();
+  const pkg = (req.body.packageName || "Direct Sponsorship").trim();
+  const notes = (req.body.notes || "").trim();
+
+  if (!brand || !email || !email.includes("@")) {
+    return res.status(400).json({ error: "Brand name and a valid email are required." });
+  }
+
+  const store = readStore();
+  if (!store.sponsorInquiries) store.sponsorInquiries = [];
+  const inquiry = {
+    id: `sp_${Date.now()}`,
+    brand,
+    email,
+    website,
+    packageName: pkg,
+    notes,
+    createdAt: new Date().toISOString()
+  };
+  store.sponsorInquiries.unshift(inquiry);
+  writeStore(store);
+  res.status(201).json({ ok: true, inquiry });
+});
+
 app.listen(PORT, () => {
   console.log(`BEEF WIRE server running on http://localhost:${PORT}`);
 });
