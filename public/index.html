@@ -842,6 +842,52 @@
       .slim-actions .global-search-wrap,
       .slim-actions .global-search-wrap:focus-within { width: 135px; }
     }
+
+    /* Radio Broadcast Audio Player */
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 16px;
+    }
+    .eq-bars span {
+      width: 3px;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--red);
+      transition: height 0.15s ease;
+    }
+    .eq-bars.playing span:nth-child(1) { animation: eqBounce 0.55s ease-in-out infinite alternate; }
+    .eq-bars.playing span:nth-child(2) { animation: eqBounce 0.4s ease-in-out 0.1s infinite alternate; }
+    .eq-bars.playing span:nth-child(3) { animation: eqBounce 0.65s ease-in-out 0.2s infinite alternate; }
+    .eq-bars.playing span:nth-child(4) { animation: eqBounce 0.45s ease-in-out 0.05s infinite alternate; }
+    @keyframes eqBounce {
+      0% { height: 4px; }
+      100% { height: 16px; }
+    }
+    .radio-progress-wrap {
+      flex: 1;
+      min-width: 160px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .radio-scrubber {
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      cursor: pointer;
+      overflow: hidden;
+      position: relative;
+    }
+    .radio-scrubber-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #dc2626, #f59e0b);
+      border-radius: 999px;
+      transition: width 0.1s linear;
+    }
   </style>
 </head>
 <body>
@@ -933,18 +979,41 @@
         <div class="card">Loading breaking wire...</div>
       </div>
 
-      <!-- AUDIO NEWS FLASH (LISTEN TO THE WIRE) -->
-      <div class="card" style="margin-bottom: 34px; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; background: linear-gradient(135deg, rgba(220,38,38,0.14) 0%, var(--surface) 60%);">
-        <div style="display:flex; align-items:center; gap:14px;">
-          <span class="stamp" style="background:var(--red-dark); color:#fff; font-size:11px; padding:6px 12px;">🎙️ AUDIO WIRE</span>
-          <div>
-            <div class="font-editorial" style="font-size:17px;">60-Second Hip-Hop Beef &amp; Court Audio Briefing</div>
-            <div id="audio-status" class="font-mono text-muted" style="font-size:11px;">Hands-free broadcast reading today's top headlines &amp; court verdicts aloud.</div>
+      <!-- AUDIO RADIO BRIEFING PLAYER -->
+      <div class="card" style="margin-bottom: 34px; gap: 14px; background: linear-gradient(135deg, rgba(220,38,38,0.16) 0%, rgba(16,16,22,0.9) 65%);">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px;">
+          <div style="display:flex; align-items:center; gap:14px;">
+            <span class="stamp" style="background:var(--red-dark); color:#fff; font-size:11px; padding:6px 12px; display:inline-flex; align-items:center; gap:8px;">
+              🎙️ BEEF WIRE RADIO
+            </span>
+            <div id="radio-eq" class="eq-bars" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <div>
+              <div class="font-editorial" style="font-size:17px;">60-Second Hip-Hop Radio Briefing</div>
+              <div id="audio-status" class="font-mono text-muted" style="font-size:11px;">Ready on air — press Play to hear the broadcast.</div>
+            </div>
+          </div>
+
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <button id="audio-play-btn" onclick="toggleAudioBriefing()" class="btn btn-red font-mono">▶ Play Radio Show</button>
+            <button id="audio-mute-btn" onclick="toggleRadioMute()" class="btn font-mono" style="padding:9px 12px;" title="Mute / Unmute">🔊</button>
           </div>
         </div>
-        <div style="display:flex; gap:8px;">
-          <button id="audio-play-btn" onclick="toggleAudioBriefing()" class="btn btn-red font-mono">▶ Play Audio Briefing</button>
+
+        <div class="radio-progress-wrap">
+          <span id="audio-cur-time" class="font-mono text-muted" style="font-size:11px; min-width:34px;">0:00</span>
+          <div id="radio-scrubber" class="radio-scrubber" onclick="seekRadioAudio(event)">
+            <div id="radio-scrubber-fill" class="radio-scrubber-fill"></div>
+          </div>
+          <span id="audio-dur-time" class="font-mono text-muted" style="font-size:11px; min-width:34px;">1:00</span>
         </div>
+
+        <audio id="radio-audio-el" preload="metadata">
+          <source src="/audio/briefing.mp3" type="audio/mpeg" />
+          <source src="/audio/briefing.wav" type="audio/wav" />
+          <source src="/audio/briefing.m4a" type="audio/mp4" />
+        </audio>
       </div>
 
       <!-- COURT DOCKET & LEGAL WATCH -->
@@ -2272,17 +2341,93 @@
     }
 
     let isSpeaking = false;
-    function toggleAudioBriefing() {
+    let hasStudioAudio = false;
+    const radioEl = document.getElementById("radio-audio-el");
+
+    function fmtAudioTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return "0:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? "0" : ""}${s}`;
+    }
+
+    if (radioEl) {
+      radioEl.addEventListener("loadedmetadata", () => {
+        hasStudioAudio = true;
+        document.getElementById("audio-dur-time").textContent = fmtAudioTime(radioEl.duration);
+        document.getElementById("audio-status").textContent = "Studio radio mix loaded — press Play to tune in.";
+      });
+      radioEl.addEventListener("timeupdate", () => {
+        if (!radioEl.duration) return;
+        const pct = (radioEl.currentTime / radioEl.duration) * 100;
+        document.getElementById("radio-scrubber-fill").style.width = `${pct}%`;
+        document.getElementById("audio-cur-time").textContent = fmtAudioTime(radioEl.currentTime);
+      });
+      radioEl.addEventListener("ended", () => {
+        document.getElementById("audio-play-btn").textContent = "▶ Play Radio Show";
+        document.getElementById("radio-eq").classList.remove("playing");
+        document.getElementById("audio-status").textContent = "Broadcast complete — click to replay.";
+      });
+    }
+
+    function seekRadioAudio(e) {
+      if (!hasStudioAudio || !radioEl.duration) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      radioEl.currentTime = ratio * radioEl.duration;
+    }
+
+    function toggleRadioMute() {
+      if (!radioEl) return;
+      radioEl.muted = !radioEl.muted;
+      document.getElementById("audio-mute-btn").textContent = radioEl.muted ? "🔇" : "🔊";
+    }
+
+    async function toggleAudioBriefing() {
       const btn = document.getElementById("audio-play-btn");
       const status = document.getElementById("audio-status");
+      const eq = document.getElementById("radio-eq");
+
+      // Prefer real studio radio file (/audio/briefing.mp3 or .wav)
+      if (hasStudioAudio || (radioEl && radioEl.readyState >= 1)) {
+        if (!radioEl.paused) {
+          radioEl.pause();
+          btn.textContent = "▶ Play Radio Show";
+          eq.classList.remove("playing");
+          status.textContent = "Radio broadcast paused.";
+        } else {
+          try {
+            await radioEl.play();
+            hasStudioAudio = true;
+            btn.textContent = "⏸ Pause Radio";
+            eq.classList.add("playing");
+            status.textContent = "● ON AIR — Playing BEEF WIRE 60-Second Radio Show...";
+            return;
+          } catch {}
+        }
+        return;
+      }
+
+      // Try loading real file once before falling back
+      try {
+        await radioEl.play();
+        hasStudioAudio = true;
+        btn.textContent = "⏸ Pause Radio";
+        eq.classList.add("playing");
+        status.textContent = "● ON AIR — Playing BEEF WIRE 60-Second Radio Show...";
+        return;
+      } catch {}
+
+      // Fallback to speech synthesis only if no studio audio file is uploaded yet
       if (!("speechSynthesis" in window)) {
-        status.textContent = "Audio briefing is not supported in this browser.";
+        status.textContent = "Upload your 60s mix to public/audio/briefing.mp3 to play.";
         return;
       }
       if (isSpeaking) {
         window.speechSynthesis.cancel();
         isSpeaking = false;
-        btn.textContent = "▶ Play Audio Briefing";
+        btn.textContent = "▶ Play Radio Show";
+        eq.classList.remove("playing");
         status.textContent = "Broadcast paused.";
         return;
       }
@@ -2292,14 +2437,16 @@
       utter.rate = 1.02;
       utter.onend = () => {
         isSpeaking = false;
-        btn.textContent = "▶ Play Audio Briefing";
-        status.textContent = "Briefing complete. Click to replay.";
+        btn.textContent = "▶ Play Radio Show";
+        eq.classList.remove("playing");
+        status.textContent = "Briefing complete.";
       };
       window.speechSynthesis.cancel();
       window.speechSynthesis.speak(utter);
       isSpeaking = true;
       btn.textContent = "■ Stop Briefing";
-      status.textContent = "● ON AIR — Reading today's top beef & court headlines...";
+      eq.classList.add("playing");
+      status.textContent = "Fallback voice active — drop your Flow audio at public/audio/briefing.mp3 to replace it.";
     }
 
     function copyFeedUrl() {
