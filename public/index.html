@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#08080c" />
+  <link rel="manifest" href="/manifest.json" />
   <!-- Google Tag Manager -->
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -1012,6 +1014,135 @@
       color: var(--muted);
       margin-top: 3px;
     }
+    /* ==================== FLOATING MINI RADIO BAR ==================== */
+    .mini-radio-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%);
+      width: min(680px, calc(100vw - 24px));
+      z-index: 900;
+      background: rgba(12, 12, 18, 0.94);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(220, 38, 38, 0.45);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+    .mini-radio-bar.hidden { display: none; }
+
+    /* ==================== BREAKING ALERT TOAST ==================== */
+    .breaking-toast {
+      position: fixed;
+      right: 18px;
+      bottom: 84px;
+      width: min(360px, calc(100vw - 32px));
+      z-index: 920;
+      background: rgba(16, 16, 22, 0.96);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(239, 68, 68, 0.6);
+      border-left: 4px solid var(--red);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.65);
+      animation: toastSlideIn 0.3s ease;
+    }
+    .breaking-toast.hidden { display: none; }
+    @keyframes toastSlideIn {
+      from { transform: translateY(18px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* ==================== COOKIE CONSENT POPUP ==================== */
+    .cookie-banner {
+      position: fixed;
+      left: 18px;
+      bottom: 18px;
+      width: min(430px, calc(100vw - 32px));
+      z-index: 980;
+      background: rgba(14, 14, 20, 0.97);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+    }
+    .cookie-banner.hidden { display: none; }
+    .cookie-toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    /* ==================== CARD QUICK VOTE, FOLLOW & SHARE ==================== */
+    .quick-vote-wrap {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+    .quick-vote-btns {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .vote-pill {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--fg);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 11px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .vote-pill:hover {
+      background: rgba(220, 38, 38, 0.2);
+      border-color: rgba(220, 38, 38, 0.6);
+    }
+    .vote-bar-track {
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      display: flex;
+    }
+    .vote-bar-a {
+      background: #ef4444;
+      height: 100%;
+      transition: width 0.35s ease;
+    }
+    .vote-bar-b {
+      background: #f59e0b;
+      height: 100%;
+      transition: width 0.35s ease;
+    }
+    .card-action-mini {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .card-action-mini:hover, .card-action-mini.active {
+      color: #fff;
+      border-color: var(--amber);
+      background: rgba(245, 158, 11, 0.18);
+    }
   </style>
 </head>
 <body>
@@ -1408,9 +1539,73 @@
         <a href="/privacy" style="color:var(--muted);">Privacy Policy</a>
         <a href="/terms" style="color:var(--muted);">Terms of Service</a>
         <a href="/contact" style="color:var(--muted);">Contact</a>
+        <a href="javascript:void(0)" onclick="openCookieSettings()" style="color:var(--muted);">Cookie Settings</a>
       </nav>
     </div>
   </footer>
+
+  <!-- FLOATING MINI RADIO PLAYER (PERSISTENT ACROSS TABS & SCROLL) -->
+  <div id="mini-radio-bar" class="mini-radio-bar hidden" role="region" aria-label="24/7 Mini Radio Player">
+    <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
+      <div id="mini-radio-eq" class="eq-bars playing" aria-hidden="true" style="flex-shrink:0;">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <div style="min-width:0;">
+        <div class="font-mono" style="font-size:10px; color:var(--red); font-weight:700; letter-spacing:0.08em;">24/7 BEEF WIRE FM</div>
+        <div id="mini-radio-title" class="font-editorial" style="font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Drex &amp; Maya — Live Station</div>
+      </div>
+    </div>
+    <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+      <button id="mini-radio-play" onclick="toggleAudioBriefing()" class="btn btn-red font-mono" style="padding:6px 10px; font-size:11px;">⏸</button>
+      <button onclick="nextRadioItem()" class="btn font-mono" style="padding:6px 10px; font-size:11px;" title="Next Track">⏭</button>
+      <button id="mini-radio-mute" onclick="toggleRadioMute()" class="btn font-mono" style="padding:6px 10px; font-size:11px;" title="Mute">🔊</button>
+      <button onclick="document.getElementById('mini-radio-bar').classList.add('hidden')" class="btn font-mono" style="padding:6px 8px; font-size:11px;" title="Hide Mini Player">✕</button>
+    </div>
+  </div>
+
+  <!-- REAL-TIME BREAKING ALERT TOAST -->
+  <div id="breaking-toast" class="breaking-toast hidden" role="status" aria-live="polite">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+      <span class="font-mono" style="font-size:10px; font-weight:700; color:var(--red); letter-spacing:0.1em;">● JUST IN // LIVE WIRE</span>
+      <button onclick="document.getElementById('breaking-toast').classList.add('hidden')" style="background:none; border:none; color:var(--muted); cursor:pointer; font-size:13px;">✕</button>
+    </div>
+    <div id="breaking-toast-title" style="font-size:13px; font-weight:700; line-height:1.35; margin-bottom:8px;"></div>
+    <a id="breaking-toast-link" href="javascript:void(0)" class="font-mono" style="font-size:11px; color:var(--amber); font-weight:700;">Read Breaking Story →</a>
+  </div>
+
+  <!-- COOKIE CONSENT POPUP (CLOSING REAPPEARS ON NEXT VISIT) -->
+  <div id="cookie-banner" class="cookie-banner hidden" role="dialog" aria-label="Cookie Preferences">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:8px;">
+      <div>
+        <div class="font-mono" style="font-size:10px; color:var(--amber); font-weight:700; letter-spacing:0.1em;">PRIVACY &amp; COOKIES</div>
+        <div class="font-display" style="font-size:18px; letter-spacing:0.03em; margin-top:2px;">YOUR COOKIE SETTINGS</div>
+      </div>
+      <button id="cookie-close-btn" onclick="dismissCookieBannerForSession()" title="Close for now (will ask again next visit)" style="background:rgba(255,255,255,0.08); border:1px solid var(--border); color:#fff; border-radius:8px; width:28px; height:28px; cursor:pointer; font-size:13px;">✕</button>
+    </div>
+    <p style="font-size:12px; color:var(--muted); line-height:1.45; margin-bottom:12px;">
+      BEEF WIRE uses essential cookies to run the app, plus optional analytics and Google AdSense cookies to keep the 24/7 wire free. You can accept, opt out, or customize below. <a href="/privacy" style="color:#f87171;">Privacy Policy</a>
+    </p>
+    <div id="cookie-settings-panel" class="hidden" style="margin-bottom:12px;">
+      <div class="cookie-toggle-row">
+        <span><strong>Essential Cookies</strong> <span class="text-muted">(Required)</span></span>
+        <input type="checkbox" checked disabled />
+      </div>
+      <div class="cookie-toggle-row">
+        <span><strong>Analytics (Google Tag Manager)</strong></span>
+        <input id="cookie-opt-analytics" type="checkbox" checked />
+      </div>
+      <div class="cookie-toggle-row">
+        <span><strong>Personalized Ads (AdSense)</strong></span>
+        <input id="cookie-opt-ads" type="checkbox" checked />
+      </div>
+      <button onclick="saveCustomCookies()" class="btn btn-red font-mono" style="width:100%; margin-top:10px; font-size:11px;">Save My Preferences</button>
+    </div>
+    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+      <button onclick="acceptAllCookies()" class="btn btn-red font-mono" style="flex:1; font-size:11px; padding:8px 10px;">Accept All</button>
+      <button onclick="optOutCookies()" class="btn font-mono" style="flex:1; font-size:11px; padding:8px 10px;">Opt Out</button>
+      <button onclick="toggleCookieSettingsPanel()" class="btn font-mono" style="font-size:11px; padding:8px 10px;">Settings</button>
+    </div>
+  </div>
 
   <footer>
     <div class="container font-mono" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;">
@@ -1848,7 +2043,72 @@
       `).join("");
     }
 
+    function getFollowedArtists() {
+      try { return JSON.parse(localStorage.getItem("bw_followed_artists") || "[]"); } catch { return []; }
+    }
+
+    function isBeefFollowed(b) {
+      const list = getFollowedArtists();
+      return list.includes(b.artistA) || list.includes(b.artistB);
+    }
+
+    function toggleFollowBeef(artistA, artistB, ev) {
+      if (ev) ev.stopPropagation();
+      const list = new Set(getFollowedArtists());
+      if (list.has(artistA) || list.has(artistB)) {
+        list.delete(artistA);
+        list.delete(artistB);
+      } else {
+        list.add(artistA);
+        list.add(artistB);
+      }
+      localStorage.setItem("bw_followed_artists", JSON.stringify([...list]));
+      renderFrontpageChips();
+      renderFrontpageGrid();
+    }
+
+    async function quickVoteBeef(id, side, ev) {
+      if (ev) ev.stopPropagation();
+      try {
+        const res = await fetch(`/api/beefs/${encodeURIComponent(id)}/vote`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ side })
+        });
+        if (!res.ok) return;
+        const updated = await res.json();
+        const target = beefs.find(x => x.id === id);
+        if (target) {
+          target.votesA = updated.votesA;
+          target.votesB = updated.votesB;
+        }
+        renderFrontpageGrid();
+      } catch {}
+    }
+
+    function shareBeef(id, ev) {
+      if (ev) ev.stopPropagation();
+      const b = beefs.find(x => x.id === id);
+      if (!b) return;
+      const url = `${window.location.origin}/?beef=${encodeURIComponent(b.id)}`;
+      const text = `${b.artistA} vs. ${b.artistB} — ${b.headline || b.summary || "Full timeline on BEEF WIRE"}`;
+      if (navigator.share) {
+        navigator.share({ title: `${b.artistA} vs. ${b.artistB} | BEEF WIRE`, text, url }).catch(() => {});
+      } else {
+        navigator.clipboard?.writeText(`${text} ${url}`);
+        showBreakingToast(`Copied share link for ${b.artistA} vs. ${b.artistB}!`, null);
+      }
+    }
+
     function beefCardHTML(b) {
+      const vA = b.votesA || 0;
+      const vB = b.votesB || 0;
+      const totalV = vA + vB;
+      const pctA = totalV ? Math.round((vA / totalV) * 100) : 50;
+      const pctB = 100 - pctA;
+      const followed = isBeefFollowed(b);
+      const safeA = String(b.artistA || "").replace(/'/g, "\\'");
+      const safeB = String(b.artistB || "").replace(/'/g, "\\'");
       return `
         <article class="card clickable" onclick="openDossier('${b.id}')">
           <div>
@@ -1858,13 +2118,26 @@
                 ${statusBadge(b.status)}
                 ${b.courtStatus ? `<span class="stamp badge-amber">⚖️ ${b.courtStatus.badge}</span>` : (b.era ? `<span class="stamp badge-muted">${b.era}</span>` : "")}
               </div>
-              <span class="font-mono text-muted" style="font-size:11px;">${b.startDate} → ${b.endDate}</span>
+              <div style="display:flex; align-items:center; gap:5px;">
+                <button class="card-action-mini font-mono ${followed ? 'active' : ''}" onclick="toggleFollowBeef('${safeA}', '${safeB}', event)" title="Follow these artists in My Wire">${followed ? '★' : '☆'}</button>
+                <button class="card-action-mini font-mono" onclick="shareBeef('${b.id}', event)" title="Share this beef">↗</button>
+              </div>
             </div>
             <h3 class="font-display" style="font-size:22px; line-height:1.15; margin-bottom:4px;">${b.artistA} <span class="text-red">VS.</span> ${b.artistB}</h3>
-            <div class="font-mono text-muted" style="font-size:11px; margin-bottom:10px;">${b.region || b.city || "HIP-HOP"}</div>
+            <div class="font-mono text-muted" style="font-size:11px; margin-bottom:10px;">${b.region || b.city || "HIP-HOP"} · ${b.startDate} → ${b.endDate}</div>
             <p style="font-size:13px; color:var(--muted);">${b.summary || b.backstory}</p>
+            <div class="quick-vote-wrap" onclick="event.stopPropagation()">
+              <div class="quick-vote-btns font-mono">
+                <button class="vote-pill" onclick="quickVoteBeef('${b.id}', 'A', event)">${b.artistA} (${pctA}%)</button>
+                <button class="vote-pill" onclick="quickVoteBeef('${b.id}', 'B', event)">${b.artistB} (${pctB}%)</button>
+              </div>
+              <div class="vote-bar-track">
+                <div class="vote-bar-a" style="width:${pctA}%"></div>
+                <div class="vote-bar-b" style="width:${pctB}%"></div>
+              </div>
+            </div>
           </div>
-          <div class="font-mono" style="display:flex; justify-content:space-between; border-top:1px solid var(--border); padding-top:12px; margin-top:16px; font-size:11px;">
+          <div class="font-mono" style="display:flex; justify-content:space-between; border-top:1px solid var(--border); padding-top:12px; margin-top:12px; font-size:11px;">
             <span class="text-muted">${b.timeline.length} KEY DATES</span>
             <strong>READ DOSSIER →</strong>
           </div>
@@ -1873,7 +2146,9 @@
     }
 
     function renderFrontpageChips() {
-      document.getElementById("frontpage-chips").innerHTML = ERAS.map(era => {
+      const followedCount = beefs.filter(isBeefFollowed).length;
+      const myWireChip = `<button class="chip font-mono ${activeFrontEra === 'MY_WIRE' ? 'active' : ''}" onclick="setFrontEra('MY_WIRE')">★ My Wire (${followedCount})</button>`;
+      document.getElementById("frontpage-chips").innerHTML = myWireChip + ERAS.map(era => {
         const count = era.id === "ALL" ? beefs.length : beefs.filter(b => b.era === era.id).length;
         return `<button class="chip font-mono ${activeFrontEra === era.id ? 'active' : ''}" onclick="setFrontEra('${era.id}')">${era.label} (${count})</button>`;
       }).join("");
@@ -1886,9 +2161,18 @@
     }
 
     function renderFrontpageGrid() {
-      const list = activeFrontEra === "ALL"
-        ? beefs.filter(b => !b.featured)
-        : beefs.filter(b => b.era === activeFrontEra);
+      let list;
+      if (activeFrontEra === "MY_WIRE") {
+        list = beefs.filter(isBeefFollowed);
+        if (!list.length) {
+          document.getElementById("frontpage-grid").innerHTML = `<div class="card" style="grid-column:1/-1; text-align:center; padding:32px;"><p class="font-mono text-muted">Tap the ☆ star on any beef card to follow those artists in your personalized My Wire feed.</p></div>`;
+          return;
+        }
+      } else {
+        list = activeFrontEra === "ALL"
+          ? beefs.filter(b => !b.featured)
+          : beefs.filter(b => b.era === activeFrontEra);
+      }
       document.getElementById("frontpage-grid").innerHTML = list.map(beefCardHTML).join("");
     }
 
@@ -3261,6 +3545,154 @@
     }
 
     initAdSlots();
+
+    // ==================== FLOATING MINI RADIO BAR SYNC ====================
+    const _origPlayRadioIndex = playRadioIndex;
+    playRadioIndex = function(idx) {
+      _origPlayRadioIndex(idx);
+      const item = radioQueue[radioIdx];
+      const bar = document.getElementById("mini-radio-bar");
+      if (bar && item) {
+        bar.classList.remove("hidden");
+        document.getElementById("mini-radio-title").textContent = item.title;
+        document.getElementById("mini-radio-play").textContent = "⏸";
+        document.getElementById("mini-radio-eq").classList.add("playing");
+      }
+    };
+
+    const _origToggleAudioBriefing = toggleAudioBriefing;
+    toggleAudioBriefing = async function() {
+      const wasActive = radioActive;
+      await _origToggleAudioBriefing();
+      const playBtn = document.getElementById("mini-radio-play");
+      const eq = document.getElementById("mini-radio-eq");
+      if (wasActive) {
+        if (playBtn) playBtn.textContent = "▶";
+        if (eq) eq.classList.remove("playing");
+      }
+    };
+
+    const _origToggleRadioMute = toggleRadioMute;
+    toggleRadioMute = function() {
+      _origToggleRadioMute();
+      const mb = document.getElementById("mini-radio-mute");
+      if (mb) mb.textContent = radioMuted ? "🔇" : "🔊";
+    };
+
+    // ==================== REAL-TIME BREAKING ALERT TOAST ====================
+    let lastKnownHeadlineLink = "";
+    function showBreakingToast(title, storyId) {
+      const toast = document.getElementById("breaking-toast");
+      const titleEl = document.getElementById("breaking-toast-title");
+      const linkEl = document.getElementById("breaking-toast-link");
+      if (!toast || !titleEl) return;
+      titleEl.textContent = title;
+      if (storyId) {
+        linkEl.classList.remove("hidden");
+        linkEl.onclick = () => {
+          toast.classList.add("hidden");
+          openStoryPage(storyId, true);
+        };
+      } else {
+        linkEl.classList.add("hidden");
+      }
+      toast.classList.remove("hidden");
+      clearTimeout(window._bwToastTimer);
+      window._bwToastTimer = setTimeout(() => toast.classList.add("hidden"), 9000);
+    }
+
+    setInterval(async () => {
+      try {
+        const res = await fetch("/api/feed?refresh=1");
+        const data = await res.json();
+        const newest = data.items && data.items[0];
+        if (newest && newest.link) {
+          if (lastKnownHeadlineLink && newest.link !== lastKnownHeadlineLink) {
+            showBreakingToast(newest.title, newest.storyId || null);
+            loadFeed();
+          }
+          lastKnownHeadlineLink = newest.link;
+        }
+      } catch {}
+    }, 180000);
+
+    // ==================== COOKIE CONSENT POPUP ====================
+    const COOKIE_KEY = "bw_cookie_prefs";
+
+    function applyCookiePrefs(prefs) {
+      // Update Google Consent Mode / dataLayer if GTM is present
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({
+        event: "cookie_consent_update",
+        analytics_storage: prefs.analytics ? "granted" : "denied",
+        ad_storage: prefs.ads ? "granted" : "denied",
+        ad_personalization: prefs.ads ? "granted" : "denied"
+      });
+    }
+
+    function initCookieBanner() {
+      const saved = localStorage.getItem(COOKIE_KEY);
+      if (!saved) {
+        // No saved choice yet (or user only clicked Close on last visit) -> show popup
+        document.getElementById("cookie-banner").classList.remove("hidden");
+      } else {
+        try { applyCookiePrefs(JSON.parse(saved)); } catch {}
+      }
+    }
+
+    // Closing with X hides for THIS session only — does NOT save to localStorage, so it pops back up next visit
+    function dismissCookieBannerForSession() {
+      document.getElementById("cookie-banner").classList.add("hidden");
+    }
+
+    function acceptAllCookies() {
+      const prefs = { essential: true, analytics: true, ads: true, updatedAt: Date.now() };
+      localStorage.setItem(COOKIE_KEY, JSON.stringify(prefs));
+      applyCookiePrefs(prefs);
+      document.getElementById("cookie-banner").classList.add("hidden");
+    }
+
+    function optOutCookies() {
+      const prefs = { essential: true, analytics: false, ads: false, updatedAt: Date.now() };
+      localStorage.setItem(COOKIE_KEY, JSON.stringify(prefs));
+      applyCookiePrefs(prefs);
+      document.getElementById("cookie-banner").classList.add("hidden");
+    }
+
+    function toggleCookieSettingsPanel() {
+      document.getElementById("cookie-settings-panel").classList.toggle("hidden");
+    }
+
+    function saveCustomCookies() {
+      const prefs = {
+        essential: true,
+        analytics: document.getElementById("cookie-opt-analytics").checked,
+        ads: document.getElementById("cookie-opt-ads").checked,
+        updatedAt: Date.now()
+      };
+      localStorage.setItem(COOKIE_KEY, JSON.stringify(prefs));
+      applyCookiePrefs(prefs);
+      document.getElementById("cookie-banner").classList.add("hidden");
+    }
+
+    function openCookieSettings() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(COOKIE_KEY) || "{}");
+        if (typeof saved.analytics === "boolean") document.getElementById("cookie-opt-analytics").checked = saved.analytics;
+        if (typeof saved.ads === "boolean") document.getElementById("cookie-opt-ads").checked = saved.ads;
+      } catch {}
+      document.getElementById("cookie-settings-panel").classList.remove("hidden");
+      document.getElementById("cookie-banner").classList.remove("hidden");
+    }
+
+    initCookieBanner();
+
+    // ==================== PWA SERVICE WORKER ====================
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
