@@ -697,6 +697,7 @@
         <button class="nav-tab font-mono" data-tab="livewire">Live News Wire</button>
         <button class="nav-tab font-mono" data-tab="directory">Beef Archive</button>
         <button class="nav-tab font-mono" data-tab="radar">Hater Radar</button>
+        <button class="nav-tab font-mono" data-tab="roster">Roster &amp; Media</button>
         <button class="nav-tab font-mono" data-tab="timeline">History Map</button>
       </nav>
     </div>
@@ -904,6 +905,27 @@
         </select>
       </div>
       <div id="radar-grid" class="radar-grid"></div>
+    </section>
+
+    <!-- TAB 4.5: ROSTER & MEDIA -->
+    <section id="tab-roster" class="tab-panel hidden">
+      <div class="section-head">
+        <div>
+          <h2 class="font-display" style="font-size:30px;">MODERN HIP-HOP ROSTER, DRILL, STREAMERS &amp; PRODUCERS</h2>
+          <p id="roster-count" style="font-size:12px; color:var(--muted);">80 modern voices shaping hip-hop culture — click any card to search their beefs &amp; live headlines.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input id="search-roster" type="text" placeholder="Search artist, streamer, producer..." />
+          <select id="filter-roster-cat" class="font-mono">
+            <option value="ALL">All Categories</option>
+            <option value="Drill Rappers">Drill Rappers (CHI / NY / UK)</option>
+            <option value="Modern Rappers">Modern &amp; Rising Rappers</option>
+            <option value="Streamers & Media">Streamers, Podcasts &amp; Media</option>
+            <option value="Producers">Producers &amp; Beatmakers</option>
+          </select>
+        </div>
+      </div>
+      <div id="roster-grid" class="card-grid"></div>
     </section>
 
     <!-- TAB 5: HISTORY MAP -->
@@ -1194,6 +1216,7 @@
       const data = await res.json();
       beefs = data.beefs || [];
       rumors = data.rumors || [];
+      profiles = data.profiles || [];
       populateCities();
       renderAll();
     }
@@ -2104,11 +2127,60 @@
       }
     });
 
+    let profiles = [];
+
+    function renderRoster() {
+      const q = (document.getElementById("search-roster")?.value || "").toLowerCase();
+      const cat = document.getElementById("filter-roster-cat")?.value || "ALL";
+      const filtered = profiles.filter(p => {
+        const matchCat = cat === "ALL" || p.category === cat;
+        const hay = `${p.name} ${p.category} ${p.sub} ${p.bio}`.toLowerCase();
+        return matchCat && hay.includes(q);
+      });
+      const countEl = document.getElementById("roster-count");
+      if (countEl) countEl.textContent = `Showing ${filtered.length} of ${profiles.length} modern artists, drill rappers, streamers, podcasters & producers.`;
+      const grid = document.getElementById("roster-grid");
+      if (!grid) return;
+      grid.innerHTML = filtered.map(p => `
+        <article class="card clickable" onclick="searchFromRoster('${p.name.split("(")[0].split("&")[0].trim().replace(/'/g, "\\'")}')">
+          <div>
+            <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+              ${p.image
+                ? `<img src="${p.image}" alt="${p.name}" loading="lazy" style="width:52px; height:52px; border-radius:12px; object-fit:cover; border:1px solid var(--border); flex-shrink:0;" onerror="this.style.display='none'" />`
+                : `<div style="width:52px; height:52px; border-radius:12px; background:rgba(220,38,38,0.16); border:1px solid rgba(239,68,68,0.35); display:flex; align-items:center; justify-content:center; font-family:'Anton',sans-serif; font-size:18px; color:var(--red); flex-shrink:0;">${initials(p.name)}</div>`
+              }
+              <div style="min-width:0;">
+                <h3 class="font-display" style="font-size:20px; line-height:1.15;">${p.name}</h3>
+                <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;">
+                  <span class="stamp badge-red">${p.sub}</span>
+                </div>
+              </div>
+            </div>
+            <p style="font-size:13px; color:var(--muted);">${p.bio}</p>
+          </div>
+          <div class="font-mono" style="margin-top:14px; padding-top:10px; border-top:1px solid var(--border); display:flex; justify-content:space-between; font-size:11px;">
+            <span class="text-muted">${p.category}</span>
+            <strong class="text-red">SEARCH BEEFS &amp; NEWS →</strong>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function searchFromRoster(name) {
+      globalInput.value = name;
+      runGlobalSearch(name);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.getElementById("search-roster")?.addEventListener("input", renderRoster);
+    document.getElementById("filter-roster-cat")?.addEventListener("change", renderRoster);
+
     const _origRenderAll = renderAll;
     renderAll = function() {
       _origRenderAll();
       renderCourtDocket();
       renderCityHeat();
+      renderRoster();
     };
 
     initAuth();

@@ -2567,5 +2567,539 @@
       "smokeVotes": 245,
       "capVotes": 132
     }
+  ],
+  "profiles": [
+    {
+      "name": "Chief Keef",
+      "category": "Drill Rappers",
+      "sub": "Chicago Drill",
+      "bio": "The undisputed pioneer who brought Chicago drill to the mainstream in the early 2010s.",
+      "image": "https://cdn-images.dzcdn.net/images/artist/a29d10aa80b1b1caf5772bc258dfc563/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "Lil Durk",
+      "category": "Drill Rappers",
+      "sub": "Chicago Drill",
+      "bio": "The face of melodic Chicago drill (\"pain music\") and leader of Only The Family (OTF).",
+      "image": "https://cdn-images.dzcdn.net/images/artist/a444b8a46557331b3bc96e49f1aa3d8f/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "G Herbo",
+      "category": "Drill Rappers",
+      "sub": "Chicago Drill",
+      "bio": "Known for raw, autobiographical storytelling and relentless lyrical delivery over drill production.",
+      "image": "https://cdn-images.dzcdn.net/images/artist/469692441b42616e0b194ffd4fa26d04/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "King Von",
+      "category": "Drill Rappers",
+      "sub": "Chicago Drill",
+      "bio": "Celebrated for vivid, cinematic street narratives before his passing in 2020.",
+      "image": "https://cdn-images.dzcdn.net/images/artist/b09e4a95b142b80f4730ab0c64356e3c/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "Polo G",
+      "category": "Drill Rappers",
+      "sub": "Chicago Drill",
+      "bio": "Blended Chicago drill roots with melodic, radio-friendly trap hooks.",
+      "image": "https://cdn-images.dzcdn.net/images/artist/9faf91af495202aeab93e2d91b975851/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "Calboy",
+      "category": "Drill Rappers",
+      "sub": "Chicago Drill",
+      "bio": "Chicago melodic drill standout known for emotional hooks and street storytelling.",
+      "image": "https://cdn-images.dzcdn.net/images/artist/76d784779f2f9f89d697c2d5245a5097/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "STAR BANDZ",
+      "category": "Drill Rappers",
+      "sub": "Chicago Drill",
+      "bio": "Prominent voice leading the newer wave of Chicago drill.",
+      "image": "https://cdn-images.dzcdn.net/images/artist/537e1e892101f7186ee817eaa22d4a8b/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "FendiDa Rappa",
+      "category": "Drill Rappers",
+      "sub": "Chicago Drill",
+      "bio": "Rising Chicago drill force carrying the city's modern street wave.",
+      "image": "https://cdn-images.dzcdn.net/images/artist/1f3d1c9caa6a6ed48fc64f329bfdea8a/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "Pop Smoke",
+      "category": "Drill Rappers",
+      "sub": "NY Drill",
+      "bio": "The late Brooklyn icon who merged UK drill beats with New York swagger into a global sound.",
+      "image": "https://cdn-images.dzcdn.net/images/artist/ba0332d0d6755b6def09154da8d1736b/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "Fivio Foreign",
+      "category": "Drill Rappers",
+      "sub": "NY Drill",
+      "bio": "Core architect of the Brooklyn drill wave.",
+      "image": "https://cdn-images.dzcdn.net/images/artist/6b5da92f68c73923061676bef1e06984/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "Sheff G",
+      "category": "Drill Rappers",
+      "sub": "NY Drill",
+      "bio": "Core architect of Brooklyn drill and Winners Circle co-founder.",
+      "image": "https://cdn-images.dzcdn.net/images/artist/e1982acba7ccd13d20532c5181e7ea86/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "Sleepy Hallow",
+      "category": "Drill Rappers",
+      "sub": "NY Drill",
+      "bio": "Melodic Brooklyn drill architect known for smooth cadences over sliding 808s.",
+      "image": "https://cdn-images.dzcdn.net/images/artist/30ebada71f1e12c9dd62d877e49ee8df/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "Kay Flock",
+      "category": "Drill Rappers",
+      "sub": "NY Drill",
+      "bio": "Key figure who sparked the aggressive, sample-heavy Bronx drill explosion.",
+      "image": "https://cdn-images.dzcdn.net/images/artist/fd1047114cd93d56df5cf58c1306050c/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "B-Lovee",
+      "category": "Drill Rappers",
+      "sub": "NY Drill",
+      "bio": "Bronx sample-drill pioneer behind viral hits like \"My Everything\".",
+      "image": "https://cdn-images.dzcdn.net/images/artist/6fef5867ef54841a338e9c5af88592fc/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "Dougie B",
+      "category": "Drill Rappers",
+      "sub": "NY Drill",
+      "bio": "High-energy Bronx drill catalyst from the DOA/Sevside wave.",
+      "image": "https://cdn-images.dzcdn.net/images/artist/075a7a89b6fbe783b8ada21e7784d2dc/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "Ice Spice",
+      "category": "Drill Rappers",
+      "sub": "NY Drill",
+      "bio": "Turned Bronx drill beats into global pop-rap hits with a laid-back, viral delivery.",
+      "image": "https://cdn-images.dzcdn.net/images/artist/175bb716a4289c50e39c048ad35b491e/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "Cash Cobain",
+      "category": "Drill Rappers",
+      "sub": "NY Sexy Drill",
+      "bio": "Pioneer of \"sexy drill,\" blending sensual R&B samples with bouncy, upbeat drill drums.",
+      "image": "https://cdn-images.dzcdn.net/images/artist/14a94e5b6f2275467cef68ffbd3cddd0/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "41 (Kyle Richh, Jenn Carter, TaTa)",
+      "category": "Drill Rappers",
+      "sub": "NY Drill",
+      "bio": "Brooklyn collective carrying modern New York drill into the mid-2020s.",
+      "image": "https://cdn-images.dzcdn.net/images/artist/dbfc1314d35bbf110fa4449a6374c361/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "Lola Brooke",
+      "category": "Drill Rappers",
+      "sub": "NY Drill",
+      "bio": "Brooklyn powerhouse bringing gritty, commanding energy to modern NY drill.",
+      "image": "https://cdn-images.dzcdn.net/images/artist/d13df6b2020261c7b368c9560de4c8b6/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "Central Cee",
+      "category": "Drill Rappers",
+      "sub": "UK Drill",
+      "bio": "The biggest international crossover star from UK drill (\"Doja\", \"Band4Band\").",
+      "image": "https://cdn-images.dzcdn.net/images/artist/25fe719f51af3ee2de27aa267e2a6ac9/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "Headie One",
+      "category": "Drill Rappers",
+      "sub": "UK Drill",
+      "bio": "Foundational North London (OFB) drill pioneer who crossed over to UK #1 albums.",
+      "image": "https://cdn-images.dzcdn.net/images/artist/ca5b97695d26045d952ea62a0243bf08/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "Digga D",
+      "category": "Drill Rappers",
+      "sub": "UK Drill",
+      "bio": "West London (CGM) drill pioneer who helped define the sliding 808 sound.",
+      "image": "https://cdn-images.dzcdn.net/images/artist/3e2cbadd1df9aca427ef9ae95097bd3c/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "67",
+      "category": "Drill Rappers",
+      "sub": "UK Drill",
+      "bio": "South London pioneers who shaped the original UK drill production blueprint.",
+      "image": "https://cdn-images.dzcdn.net/images/artist/afb304dcd803843a0184147af863a426/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "EsDeeKid",
+      "category": "Drill Rappers",
+      "sub": "UK Underground",
+      "bio": "Breakout star of the UK underground blending drill, cloud rap, and internet-era distortion.",
+      "image": "https://cdn-images.dzcdn.net/images/artist/afad4388b6359c9d3fef0110d01efcd3/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "Fakemink",
+      "category": "Drill Rappers",
+      "sub": "UK Underground",
+      "bio": "Breakout UK underground artist fusing drill rhythms with experimental distortion.",
+      "image": "https://cdn-images.dzcdn.net/images/artist/0e77d602da00188af7c669e9f0044c94/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "Drake",
+      "category": "Modern Rappers",
+      "sub": "Arena Headliners",
+      "bio": "Toronto megastar at the center of hip-hop's biggest modern rivalries and chart records.",
+      "image": "https://cdn-images.dzcdn.net/images/artist/eb0ed5b21d1ea5af021fc074ded0e91f/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "Kendrick Lamar",
+      "category": "Modern Rappers",
+      "sub": "Arena Headliners",
+      "bio": "Compton Pulitzer winner and Super Bowl LIX headliner.",
+      "image": "https://cdn-images.dzcdn.net/images/artist/be0a7c550567f4af0ed202d7235b74d6/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "Travis Scott",
+      "category": "Modern Rappers",
+      "sub": "Arena Headliners",
+      "bio": "Houston stadium headliner and Cactus Jack architect.",
+      "image": "https://cdn-images.dzcdn.net/images/artist/8d8316146026d7e6ce377e314536df62/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "Future",
+      "category": "Modern Rappers",
+      "sub": "Arena Headliners",
+      "bio": "Atlanta trap icon and Freebandz leader.",
+      "image": "https://cdn-images.dzcdn.net/images/artist/1a695ee9c2cb49fab81d408836100ff3/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "J. Cole",
+      "category": "Modern Rappers",
+      "sub": "Arena Headliners",
+      "bio": "Dreamville founder and lyrical arena headliner.",
+      "image": "https://cdn-images.dzcdn.net/images/artist/dc8d97f19855c8ea3f15ee6db784198e/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "Tyler, The Creator",
+      "category": "Modern Rappers",
+      "sub": "Arena Headliners",
+      "bio": "Genre-bending LA auteur, Camp Flog Gnaw curator, and Grammy winner.",
+      "image": "https://cdn-images.dzcdn.net/images/artist/5eceecd683beab6dd901a7931294a121/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "21 Savage",
+      "category": "Modern Rappers",
+      "sub": "Arena Headliners",
+      "bio": "Atlanta heavyweight known for icy delivery and Slaughter Gang leadership.",
+      "image": "https://cdn-images.dzcdn.net/images/artist/76b4cd56c7e94e8d2bdc3e2157e1080f/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "Playboi Carti",
+      "category": "Modern Rappers",
+      "sub": "Melodic Trap & Rage",
+      "bio": "Opium founder and vanguard of modern rage rap.",
+      "image": "https://cdn-images.dzcdn.net/images/artist/b90097972a60d9d8598a79a786be1a3a/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "Lil Baby",
+      "category": "Modern Rappers",
+      "sub": "Melodic Trap & Rage",
+      "bio": "4PF leader and Atlanta melodic trap titan.",
+      "image": "https://cdn-images.dzcdn.net/images/artist/40eb91eecca8f455b0ce06da80509775/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "Gunna",
+      "category": "Modern Rappers",
+      "sub": "Melodic Trap & Rage",
+      "bio": "Atlanta hitmaker known for effortless flows and chart dominance.",
+      "image": "https://cdn-images.dzcdn.net/images/artist/f6ae30d19f7e865c79b070de2087bd96/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "Don Toliver",
+      "category": "Modern Rappers",
+      "sub": "Melodic Trap & Rage",
+      "bio": "Cactus Jack vocalist blending psychedelic trap and R&B.",
+      "image": "https://cdn-images.dzcdn.net/images/artist/2670219ffd5035c27aab2295dca242dd/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "Yeat",
+      "category": "Modern Rappers",
+      "sub": "Melodic Trap & Rage",
+      "bio": "Rage-era powerhouse known for futuristic synths and bell-heavy production.",
+      "image": "https://cdn-images.dzcdn.net/images/artist/87f49e3c06e20dcb431717d5ed502bf6/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "YoungBoy Never Broke Again",
+      "category": "Modern Rappers",
+      "sub": "Melodic Trap & Rage",
+      "bio": "Baton Rouge streaming juggernaut with one of rap's most devoted fanbases.",
+      "image": "https://cdn-images.dzcdn.net/images/artist/d8d4dbdd6d5eb10491c8dc3b5370ae7e/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "Rod Wave",
+      "category": "Modern Rappers",
+      "sub": "Melodic Trap & Rage",
+      "bio": "St. Petersburg soul-trap star dominating arena tours.",
+      "image": "https://cdn-images.dzcdn.net/images/artist/317fdb25ec62d66553f0ca1a090b7d24/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "Lil Uzi Vert",
+      "category": "Modern Rappers",
+      "sub": "Melodic Trap & Rage",
+      "bio": "Philadelphia melodic trap innovator.",
+      "image": "https://cdn-images.dzcdn.net/images/artist/aee2db9a69abb62ae05b644d0ea68055/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "Megan Thee Stallion",
+      "category": "Modern Rappers",
+      "sub": "Women Leading Hip-Hop",
+      "bio": "Houston Grammy-winning lyricist and \"HISS\" hitmaker.",
+      "image": "https://cdn-images.dzcdn.net/images/artist/55a20b812fec74d0a72d870545fc2123/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "Cardi B",
+      "category": "Modern Rappers",
+      "sub": "Women Leading Hip-Hop",
+      "bio": "Bronx chart-topper behind \"Am I The Drama?\".",
+      "image": "https://cdn-images.dzcdn.net/images/artist/af776cd99efbc010c3782030df0e7e1e/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "GloRilla",
+      "category": "Modern Rappers",
+      "sub": "Women Leading Hip-Hop",
+      "bio": "Memphis breakout star bringing raw Southern energy to the mainstream.",
+      "image": "https://cdn-images.dzcdn.net/images/artist/6bccd80c250c642b7d5262480e8af617/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "Sexyy Red",
+      "category": "Modern Rappers",
+      "sub": "Women Leading Hip-Hop",
+      "bio": "St. Louis viral hitmaker dominating club and festival culture.",
+      "image": "https://cdn-images.dzcdn.net/images/artist/5b4a7d84536a2f0edde7eca15469057d/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "Doechii",
+      "category": "Modern Rappers",
+      "sub": "Women Leading Hip-Hop",
+      "bio": "TDE's Swamp Princess blending theatrical lyricism with raw hip-hop skill.",
+      "image": "https://cdn-images.dzcdn.net/images/artist/b2ee54b63e3a3485b6aed609fd320521/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "Latto",
+      "category": "Modern Rappers",
+      "sub": "Women Leading Hip-Hop",
+      "bio": "Atlanta hitmaker carrying Southern female rap forward.",
+      "image": "https://cdn-images.dzcdn.net/images/artist/01a5b9598e1de78a0cfad893c0e4e161/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "BigXthaPlug",
+      "category": "Modern Rappers",
+      "sub": "New Wave & Underground",
+      "bio": "Dallas powerhouse known for booming Southern bass and commanding flow.",
+      "image": "https://cdn-images.dzcdn.net/images/artist/3f6d083ad4de06b9cab0c838083cc3fe/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "Nardo Wick",
+      "category": "Modern Rappers",
+      "sub": "New Wave & Underground",
+      "bio": "Jacksonville dark-trap standout (\"Who Want Smoke??\").",
+      "image": "https://cdn-images.dzcdn.net/images/artist/32c5994cc97de1840fb1d696d4d68f21/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "JID",
+      "category": "Modern Rappers",
+      "sub": "New Wave & Underground",
+      "bio": "East Atlanta technical lyricist and Dreamville standout.",
+      "image": "https://cdn-images.dzcdn.net/images/artist/beda34bc7e3dc93afb1d1fa38f42dbd7/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "Denzel Curry",
+      "category": "Modern Rappers",
+      "sub": "New Wave & Underground",
+      "bio": "South Florida underground veteran known for explosive live energy.",
+      "image": "https://cdn-images.dzcdn.net/images/artist/f0d047c02138800e4921a46f4b72f995/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "JPEGMAFIA",
+      "category": "Modern Rappers",
+      "sub": "New Wave & Underground",
+      "bio": "Experimental producer-rapper pushing boundary-breaking hip-hop.",
+      "image": "https://cdn-images.dzcdn.net/images/artist/66251bd5d137fb7270d66c407a6f96e2/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "Nino Paid",
+      "category": "Modern Rappers",
+      "sub": "New Wave & Underground",
+      "bio": "DMV rising voice known for raw, confessional street storytelling."
+    },
+    {
+      "name": "FattMack",
+      "category": "Modern Rappers",
+      "sub": "New Wave & Underground",
+      "bio": "Rising Southern new-wave rapper gaining underground momentum."
+    },
+    {
+      "name": "Nine Vicious",
+      "category": "Modern Rappers",
+      "sub": "New Wave & Underground",
+      "bio": "Underground breakout blending dark trap aesthetics with raw energy.",
+      "image": "https://cdn-images.dzcdn.net/images/artist/ba41eaa05a853a94e023e9e5d110c23e/250x250-000000-80-0-0.jpg"
+    },
+    {
+      "name": "Kai Cenat",
+      "category": "Streamers & Media",
+      "sub": "Livestreamers",
+      "bio": "The most influential streamer in hip-hop culture, hosting Drake, Nicki Minaj & Travis Scott."
+    },
+    {
+      "name": "Plaqueboymax",
+      "category": "Streamers & Media",
+      "sub": "Livestreamers",
+      "bio": "Producer-streamer whose live song-wars and in-stream studio sessions launch rap hits."
+    },
+    {
+      "name": "Adin Ross",
+      "category": "Streamers & Media",
+      "sub": "Livestreamers",
+      "bio": "Massive livestreamer whose broadcasts regularly intersect with rap rollouts and beefs."
+    },
+    {
+      "name": "iShowSpeed",
+      "category": "Streamers & Media",
+      "sub": "Livestreamers",
+      "bio": "Global streaming phenom frequently crossing paths with hip-hop stars and viral moments."
+    },
+    {
+      "name": "DJ Akademiks (Off The Record)",
+      "category": "Streamers & Media",
+      "sub": "Podcasts & Media",
+      "bio": "Dominant digital media figure covering rap news, chart sales, drill culture, and beefs."
+    },
+    {
+      "name": "Joe Budden (The Joe Budden Podcast)",
+      "category": "Streamers & Media",
+      "sub": "Podcasts & Media",
+      "bio": "Former rapper hosting one of hip-hop's most influential debate and commentary podcasts."
+    },
+    {
+      "name": "Gillie Da Kid & Wallo267",
+      "category": "Streamers & Media",
+      "sub": "Podcasts & Media",
+      "bio": "Hosts of Million Dollaz Worth of Game — high-energy, street-rooted hip-hop interviews."
+    },
+    {
+      "name": "N.O.R.E. & DJ EFN (Drink Champs)",
+      "category": "Streamers & Media",
+      "sub": "Podcasts & Media",
+      "bio": "Long-form, unfiltered interviews celebrating hip-hop legends and breaking news."
+    },
+    {
+      "name": "DJ Vlad (VladTV)",
+      "category": "Streamers & Media",
+      "sub": "Podcasts & Media",
+      "bio": "Deep-dive multi-part interviews focused on street history, drill, and trap figures."
+    },
+    {
+      "name": "Cam'ron & Ma$e (It Is What It Is)",
+      "category": "Streamers & Media",
+      "sub": "Podcasts & Media",
+      "bio": "Harlem icons turned hosts of a massive sports and hip-hop commentary show."
+    },
+    {
+      "name": "Rory & Mal (New Rory & Mal)",
+      "category": "Streamers & Media",
+      "sub": "Podcasts & Media",
+      "bio": "Prominent music and hip-hop culture commentary podcast."
+    },
+    {
+      "name": "On The Radar (Gabe P)",
+      "category": "Streamers & Media",
+      "sub": "Freestyle Platforms",
+      "bio": "New York platform famous for viral drill and underground freestyles."
+    },
+    {
+      "name": "From The Block Performance",
+      "category": "Streamers & Media",
+      "sub": "Freestyle Platforms",
+      "bio": "Raw, single-take performances filmed directly in artists' actual neighborhoods."
+    },
+    {
+      "name": "Lyrical Lemonade (Cole Bennett)",
+      "category": "Streamers & Media",
+      "sub": "Freestyle Platforms",
+      "bio": "Premier music video director and festival curator for modern rap."
+    },
+    {
+      "name": "No Jumper (Adam22)",
+      "category": "Streamers & Media",
+      "sub": "Freestyle Platforms",
+      "bio": "Major YouTube/social media hub covering underground, West Coast, and drill rap."
+    },
+    {
+      "name": "Say Cheese TV (Shawn Cotton)",
+      "category": "Streamers & Media",
+      "sub": "Freestyle Platforms",
+      "bio": "Massive Southern, Texas, and street rap interview & news platform."
+    },
+    {
+      "name": "Metro Boomin",
+      "category": "Producers",
+      "sub": "Dark Trap",
+      "bio": "The premier architect of modern dark trap and executive producer behind \"Like That\"."
+    },
+    {
+      "name": "AXL Beats",
+      "category": "Producers",
+      "sub": "Drill Production",
+      "bio": "UK producer behind the iconic sliding 808 sound of UK and Brooklyn drill."
+    },
+    {
+      "name": "808Melo",
+      "category": "Producers",
+      "sub": "Drill Production",
+      "bio": "Architect of Pop Smoke's classic Brooklyn drill hits (\"Welcome to the Party\", \"Dior\")."
+    },
+    {
+      "name": "Ghosty",
+      "category": "Producers",
+      "sub": "Drill Production",
+      "bio": "Key UK drill producer who helped shape the global drill drum blueprint."
+    },
+    {
+      "name": "F1lthy",
+      "category": "Producers",
+      "sub": "Rage & Experimental",
+      "bio": "Working on Dying producer driving the rage sound for Playboi Carti and Opium."
+    },
+    {
+      "name": "BNYX",
+      "category": "Producers",
+      "sub": "Rage & Experimental",
+      "bio": "Working on Dying producer behind Yeat, Drake, and Travis Scott's modern hits."
+    },
+    {
+      "name": "Southside",
+      "category": "Producers",
+      "sub": "Atlanta Trap",
+      "bio": "808 Mafia co-founder powering Future and modern Atlanta trap."
+    },
+    {
+      "name": "Wheezy",
+      "category": "Producers",
+      "sub": "Atlanta Trap",
+      "bio": "Core Atlanta producer behind Young Thug, Gunna, Future, and Lil Baby."
+    },
+    {
+      "name": "ATL Jacob",
+      "category": "Producers",
+      "sub": "Atlanta Trap",
+      "bio": "Freebandz producer shaping Future and Atlanta's modern chart sound."
+    },
+    {
+      "name": "Tay Keith",
+      "category": "Producers",
+      "sub": "Memphis & Southern",
+      "bio": "High-energy Memphis producer behind Drake, Travis Scott, and GloRilla hits."
+    }
   ]
 }
