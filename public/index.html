@@ -889,6 +889,79 @@
       border-radius: 999px;
       transition: width 0.1s linear;
     }
+    /* ==================== MODERN ANIMATED ICONS ==================== */
+    .icon-anim {
+      width: 14px;
+      height: 14px;
+      display: inline-block;
+      vertical-align: -2px;
+      flex-shrink: 0;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .nav-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-tab:hover .icon-anim {
+      transform: scale(1.16);
+    }
+    .slim-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sonar-ring {
+      transform-origin: center;
+      animation: sonarPulse 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+    @keyframes sonarPulse {
+      0% { transform: scale(0.7); opacity: 0.9; }
+      100% { transform: scale(2.1); opacity: 0; }
+    }
+    .radar-sweep {
+      transform-origin: 12px 12px;
+      animation: radarSpin 2.6s linear infinite;
+    }
+    @keyframes radarSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .flame-flicker {
+      transform-origin: 12px 20px;
+      animation: flameFlicker 1.9s ease-in-out infinite alternate;
+    }
+    @keyframes flameFlicker {
+      0% { transform: scale(1) rotate(-2deg); opacity: 0.92; }
+      50% { transform: scale(1.07) rotate(2deg); opacity: 1; }
+      100% { transform: scale(0.97) rotate(-1deg); opacity: 0.95; }
+    }
+    .bolt-pulse {
+      animation: boltFlash 2.2s ease-in-out infinite;
+    }
+    @keyframes boltFlash {
+      0%, 100% { opacity: 1; filter: drop-shadow(0 0 0px rgba(239, 68, 68, 0)); }
+      50% { opacity: 0.72; filter: drop-shadow(0 0 4px rgba(239, 68, 68, 0.85)); }
+    }
+    .wave-bar {
+      transform-origin: center bottom;
+      animation: waveIdle 1.2s ease-in-out infinite alternate;
+    }
+    .wave-bar:nth-child(2) { animation-delay: 0.2s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.4s; }
+    .radio-playing .wave-bar {
+      animation: waveActive 0.45s ease-in-out infinite alternate;
+    }
+    .radio-playing .wave-bar:nth-child(2) { animation-delay: 0.12s; }
+    .radio-playing .wave-bar:nth-child(3) { animation-delay: 0.24s; }
+    @keyframes waveIdle {
+      0% { transform: scaleY(0.55); }
+      100% { transform: scaleY(1); }
+    }
+    @keyframes waveActive {
+      0% { transform: scaleY(0.35); }
+      100% { transform: scaleY(1.15); }
+    }
   </style>
 </head>
 <body>
@@ -898,7 +971,13 @@
 
   <!-- LIVE WIRE TICKER -->
   <div class="ticker-bar">
-    <div class="ticker-label font-mono">LIVE WIRE</div>
+    <div class="ticker-label font-mono" style="display:inline-flex; align-items:center; gap:6px;">
+      <svg class="icon-anim" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle class="sonar-ring" cx="12" cy="12" r="5" stroke="#fff" stroke-width="2" />
+        <circle cx="12" cy="12" r="4" fill="#fff" />
+      </svg>
+      LIVE WIRE
+    </div>
     <div class="ticker-wrap">
       <div id="ticker-content" class="ticker-track font-mono">Loading live hip-hop wire...</div>
     </div>
@@ -912,12 +991,30 @@
       </h1>
 
       <nav class="slim-nav" aria-label="Primary">
-        <button class="nav-tab active font-mono" data-tab="frontpage">Front Page</button>
-        <button class="nav-tab font-mono" data-tab="livewire">Live Wire</button>
-        <button class="nav-tab font-mono" data-tab="directory">Archive</button>
-        <button class="nav-tab font-mono" data-tab="radar">Hater Radar</button>
-        <button class="nav-tab font-mono" data-tab="roster">Roster</button>
-        <button class="nav-tab font-mono" data-tab="timeline">Timeline</button>
+        <button class="nav-tab active font-mono" data-tab="frontpage">
+          <svg class="icon-anim flame-flicker" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c.5 3.5-2.5 5.5-2.5 9a3.5 3.5 0 0 0 7 0c0-2-1-3.5-1-5.5 2.5 1.5 4.5 4.5 4.5 8a8 8 0 1 1-16 0c0-4 3-7.5 8-11.5z"/></svg>
+          Front Page
+        </button>
+        <button class="nav-tab font-mono" data-tab="livewire">
+          <svg class="icon-anim bolt-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          Live Wire
+        </button>
+        <button class="nav-tab font-mono" data-tab="directory">
+          <svg class="icon-anim" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>
+          Archive
+        </button>
+        <button class="nav-tab font-mono" data-tab="radar">
+          <svg class="icon-anim" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" opacity="0.5"/><line class="radar-sweep" x1="12" y1="12" x2="12" y2="3"/></svg>
+          Hater Radar
+        </button>
+        <button class="nav-tab font-mono" data-tab="roster">
+          <svg class="icon-anim" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+          Roster
+        </button>
+        <button class="nav-tab font-mono" data-tab="timeline">
+          <svg class="icon-anim" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Timeline
+        </button>
       </nav>
 
       <div class="slim-actions">
@@ -926,7 +1023,14 @@
           <div id="global-search-dropdown" class="search-dropdown hidden"></div>
         </div>
         <div id="auth-controls" style="display:flex; align-items:center; gap:6px;"></div>
-        <button id="header-radio-btn" onclick="toggleAudioBriefing()" class="btn btn-red font-mono slim-btn">▶ Radio</button>
+        <button id="header-radio-btn" onclick="toggleAudioBriefing()" class="btn btn-red font-mono slim-btn">
+          <svg class="icon-anim" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <rect class="wave-bar" x="3" y="10" width="3.5" height="10" rx="1.5"/>
+            <rect class="wave-bar" x="10.25" y="4" width="3.5" height="16" rx="1.5"/>
+            <rect class="wave-bar" x="17.5" y="8" width="3.5" height="12" rx="1.5"/>
+          </svg>
+          <span id="header-radio-label">Radio</span>
+        </button>
         <button id="open-submit-btn" class="btn btn-red font-mono slim-btn hidden">+ Tip</button>
       </div>
     </div>
@@ -946,7 +1050,13 @@
       <div class="video-wall-wrap">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
           <div style="display:flex; align-items:center; gap:10px;">
-            <span class="stamp" style="background:var(--red-dark); color:#fff;">● ON AIR</span>
+            <span class="stamp" style="background:var(--red-dark); color:#fff; display:inline-flex; align-items:center; gap:6px;">
+              <svg class="icon-anim" style="width:12px;height:12px;" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle class="sonar-ring" cx="12" cy="12" r="5" stroke="#fff" stroke-width="2.5" />
+                <circle cx="12" cy="12" r="4" fill="#fff" />
+              </svg>
+              ON AIR
+            </span>
             <h2 class="font-display" style="font-size:26px; line-height:1;">BEEF WIRE VIDEO WALL</h2>
           </div>
           <span id="now-playing-label" class="font-mono text-muted" style="font-size:11px; text-transform:uppercase;">NOW PLAYING: DJ VLAD VS. BOOSIE FALLOUT</span>
@@ -971,7 +1081,10 @@
       <!-- TOP HEADLINE NEWS DESK (LIVE RSS) -->
       <div class="section-head">
         <div>
-          <h2 class="font-display" style="font-size:30px;">TOP HEADLINE NEWS</h2>
+          <h2 class="font-display" style="font-size:30px; display:inline-flex; align-items:center; gap:10px;">
+            <svg class="icon-anim bolt-pulse" style="width:22px;height:22px;color:var(--red);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            TOP HEADLINE NEWS
+          </h2>
           <p style="font-size:12px; color:var(--muted);">Breaking hip-hop beefs, diss responses, and hater radar headlines pulled live from the wire.</p>
         </div>
         <button class="btn font-mono" onclick="switchTab('livewire')">All Live Headlines →</button>
@@ -2414,7 +2527,9 @@
       document.getElementById("audio-status").textContent = item.subtitle;
       document.getElementById("audio-play-btn").textContent = "⏸ Pause 24/7";
       const headerRadioBtn = document.getElementById("header-radio-btn");
-      if (headerRadioBtn) headerRadioBtn.textContent = "⏸ Radio";
+      const headerRadioLabel = document.getElementById("header-radio-label");
+      if (headerRadioBtn) headerRadioBtn.classList.add("radio-playing");
+      if (headerRadioLabel) headerRadioLabel.textContent = "On Air";
       document.getElementById("radio-eq").classList.add("playing");
       document.getElementById("radio-scrubber-fill").style.width = "0%";
       document.getElementById("audio-cur-time").textContent = "0:00";
@@ -2539,7 +2654,9 @@
         stopAllRadioSources();
         document.getElementById("audio-play-btn").textContent = "▶ Tune In 24/7";
         const headerRadioBtn = document.getElementById("header-radio-btn");
-        if (headerRadioBtn) headerRadioBtn.textContent = "▶ Radio";
+        const headerRadioLabel = document.getElementById("header-radio-label");
+        if (headerRadioBtn) headerRadioBtn.classList.remove("radio-playing");
+        if (headerRadioLabel) headerRadioLabel.textContent = "Radio";
         document.getElementById("radio-eq").classList.remove("playing");
         document.getElementById("audio-status").textContent = "Station paused — press Tune In 24/7 to resume.";
         return;
