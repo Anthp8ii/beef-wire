@@ -180,11 +180,89 @@ app.get("/api/feed", async (req, res) => {
   }
 });
 
+const crypto = require("crypto");
+const sessions = new Map(); // token -> { id, name, email, picture }
+const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || "";
+
+function getAuthUser(req) {
+  const hdr = req.headers.authorization || "";
+  const token = hdr.startsWith("Bearer ") ? hdr.slice(7).trim() : "";
+  return token ? sessions.get(token) || null : null;
+}
+
+function requireAuth(req, res, next) {
+  const user = getAuthUser(req);
+  if (!user) return res.status(401).json({ error: "Sign in with Google required" });
+  req.user = user;
+  next();
+}
+
+// ==================== AUTH ROUTES ====================
+app.get("/api/auth/config", (req, res) => {
+  res.json({ googleClientId: GOOGLE_CLIENT_ID || null });
+});
+
+app.get("/api/auth/me", (req, res) => {
+  const user = getAuthUser(req);
+  res.json({ user });
+});
+
+app.post("/api/auth/google", async (req, res) => {
+  try {
+    const { credential } = req.body;
+    if (!credential) return res.status(400).json({ error: "Missing Google credential" });
+    const verifyRes = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`);
+    if (!verifyRes.ok) return res.status(401).json({ error: "Invalid Google token" });
+    const payload = await verifyRes.json();
+    if (GOOGLE_CLIENT_ID && payload.aud !== GOOGLE_CLIENT_ID) {
+      return res.status(401).json({ error: "Token audience mismatch" });
+    }
+    const user = {
+      id: payload.sub,
+      name: payload.name || payload.email,
+      email: payload.email,
+      picture: payload.picture || ""
+    };
+    const token = crypto.randomBytes(24).toString("hex");
+    sessions.set(token, user);
+    res.json({ token, user });
+  } catch (err) {
+    res.status(500).json({ error: "Google auth failed", details: err.message });
+  }
+});
+
+// Local preview fallback when GOOGLE_CLIENT_ID is not yet configured
+app.post("/api/auth/demo", (req, res) => {
+  if (GOOGLE_CLIENT_ID) {
+    return res.status(403).json({ error: "Use Google Sign-In" });
+  }
+  const { name, email } = req.body || {};
+  const displayName = (name || "HipHop Fan").trim().slice(0, 40);
+  const userEmail = (email || `${displayName.toLowerCase().replace(/[^a-z0-9]/g, "")}@gmail.com`).trim();
+  const user = {
+    id: "demo-" + crypto.createHash("md5").update(userEmail).digest("hex").slice(0, 10),
+    name: displayName,
+    email: userEmail,
+    picture: `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}&background=dc2626&color=fff&bold=true`
+  };
+  const token = crypto.randomBytes(24).toString("hex");
+  sessions.set(token, user);
+  res.json({ token, user });
+});
+
+app.post("/api/auth/logout", (req, res) => {
+  const hdr = req.headers.authorization || "";
+  const token = hdr.startsWith("Bearer ") ? hdr.slice(7).trim() : "";
+  if (token) sessions.delete(token);
+  res.json({ ok: true });
+});
+
+// ==================== STORE & PROTECTED POST ROUTES ====================
 app.get("/api/store", (req, res) => {
   res.json(readStore());
 });
 
-app.post("/api/beefs", (req, res) => {
+app.post("/api/beefs", requireAuth, (req, res) => {
   const store = readStore();
   const { artistA, artistB, status, startDate, endDate, headline, backstory } = req.body;
   if (!artistA || !artistB || !headline) {
@@ -195,9 +273,11 @@ app.post("/api/beefs", (req, res) => {
   const newBeef = {
     id: "custom-" + Date.now(),
     featured: false,
+    era: "2020s",
+    city: "Community Tip",
     artistA,
     artistB,
-    region: "Community Tip",
+    region: `Posted by ${req.user.name}`,
     status: status || "ACTIVE",
     startDate: startDate || "Dec 2026",
     endDate: endDate || (status === "SQUASHED" ? "Dec 2026" : "Ongoing"),
@@ -207,6 +287,9 @@ app.post("/api/beefs", (req, res) => {
     summary: backstory || headline,
     backstory: backstory || headline,
     tracks: [],
+    votesA: 1,
+    votesB: 1,
+    comments: [],
     timeline: [
       { date: startDate || "Dec 2026", tag: "ORIGIN", title: headline, detail: backstory || headline }
     ]
@@ -216,7 +299,7 @@ app.post("/api/beefs", (req, res) => {
   res.status(201).json(newBeef);
 });
 
-app.post("/api/rumors", (req, res) => {
+app.post("/api/rumors", requireAuth, (req, res) => {
   const store = readStore();
   const { suspect, target, heat, signal, headline, evidence } = req.body;
   if (!suspect || !target || !headline) {
@@ -227,7 +310,7 @@ app.post("/api/rumors", (req, res) => {
     suspect,
     target,
     heat: heat || "SUBLIMINALS",
-    signal: signal || "Tip Submitted",
+    signal: signal || `Tip by ${req.user.name}`,
     dateSpotted: new Date().toLocaleString("en-US", { month: "short", year: "numeric" }),
     headline,
     evidence: evidence || headline,
@@ -237,6 +320,54 @@ app.post("/api/rumors", (req, res) => {
   store.rumors.unshift(newRumor);
   writeStore(store);
   res.status(201).json(newRumor);
+});
+
+// ==================== THREADED COMMENTS (SIGNED-IN USERS ONLY) ====================
+app.get("/api/beefs/:id/comments", requireAuth, (req, res) => {
+  const store = readStore();
+  const beef = store.beefs.find(b => b.id === req.params.id);
+  if (!beef) return res.status(404).json({ error: "Beef not found" });
+  res.json({ comments: beef.comments || [] });
+});
+
+app.post("/api/beefs/:id/comments", requireAuth, (req, res) => {
+  const store = readStore();
+  const beef = store.beefs.find(b => b.id === req.params.id);
+  if (!beef) return res.status(404).json({ error: "Beef not found" });
+  const text = (req.body.text || "").trim();
+  if (!text) return res.status(400).json({ error: "Comment text is required" });
+  if (!beef.comments) beef.comments = [];
+  const comment = {
+    id: "c-" + Date.now(),
+    user: { id: req.user.id, name: req.user.name, picture: req.user.picture },
+    text: text.slice(0, 800),
+    createdAt: new Date().toISOString(),
+    replies: []
+  };
+  beef.comments.unshift(comment);
+  writeStore(store);
+  res.status(201).json(comment);
+});
+
+app.post("/api/beefs/:id/comments/:commentId/replies", requireAuth, (req, res) => {
+  const store = readStore();
+  const beef = store.beefs.find(b => b.id === req.params.id);
+  if (!beef) return res.status(404).json({ error: "Beef not found" });
+  const comment = (beef.comments || []).find(c => c.id === req.params.commentId);
+  if (!comment) return res.status(404).json({ error: "Comment not found" });
+  const text = (req.body.text || "").trim();
+  if (!text) return res.status(400).json({ error: "Reply text is required" });
+  if (!comment.replies) comment.replies = [];
+  const reply = {
+    id: "r-" + Date.now(),
+    user: { id: req.user.id, name: req.user.name, picture: req.user.picture },
+    replyTo: req.body.replyTo || comment.user.name,
+    text: text.slice(0, 600),
+    createdAt: new Date().toISOString()
+  };
+  comment.replies.push(reply);
+  writeStore(store);
+  res.status(201).json(reply);
 });
 
 app.post("/api/rumors/:id/vote", (req, res) => {

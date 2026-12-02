@@ -12,6 +12,7 @@
   </script>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MZNF4VRL"></script>
   <!-- End Google Tag Manager -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <title>BEEF WIRE — Hip-Hop Beef &amp; Hater Radar</title>
   <meta name="description" content="Live hip-hop beef news aggregator, origin stories, start-to-end timelines, drill scenes, local city rivalries, and Hater Radar." />
   <style>
@@ -679,6 +680,7 @@
             <input id="global-search-input" class="global-search-input" type="search" placeholder="Search artists, beefs, cities, videos, news..." autocomplete="off" />
             <div id="global-search-dropdown" class="search-dropdown hidden"></div>
           </div>
+          <div id="auth-controls" style="display:flex; align-items:center; gap:8px;"></div>
           <button id="open-submit-btn" class="btn btn-red font-mono">+ Drop a Tip / Log Beef</button>
         </div>
       </div>
@@ -923,6 +925,32 @@
         <textarea id="input-story" required rows="3" placeholder="Backstory, receipts, or why they're suspected haters..."></textarea>
         <button type="submit" class="btn btn-red font-mono" style="width:100%;">Publish to BEEF WIRE</button>
       </form>
+    </div>
+  </div>
+
+  <!-- GOOGLE SIGN-IN MODAL -->
+  <div id="auth-modal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:440px;">
+      <div class="modal-header">
+        <div>
+          <h3 class="font-display" style="font-size:26px;">SIGN IN TO BEEF WIRE</h3>
+          <p style="font-size:12px; color:var(--muted);">Only signed-in members can post tips, view comments, and reply to threads.</p>
+        </div>
+        <button id="close-auth-btn" class="btn font-mono">CLOSE</button>
+      </div>
+      <div class="modal-body" style="display:flex; flex-direction:column; gap:14px;">
+        <div id="google-btn-container" style="display:flex; justify-content:center;"></div>
+        <div id="demo-auth-box" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+          <div class="font-mono text-amber" style="font-size:11px; padding:10px 12px; border-radius:10px; background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.3);">
+            Preview Mode: Set <code>GOOGLE_CLIENT_ID</code> in your hosting env vars to enable live Google OAuth. Use a quick Google-style account below to test commenting &amp; posting now:
+          </div>
+          <form id="demo-auth-form" style="display:flex; flex-direction:column; gap:10px;">
+            <input id="demo-name" required placeholder="Display Name (e.g. MetroFan24)" />
+            <input id="demo-email" type="email" placeholder="Gmail (optional)" />
+            <button type="submit" class="btn btn-light font-mono" style="width:100%;">Continue with Google (Preview)</button>
+          </form>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1473,8 +1501,10 @@
             `).join("")}
           </div>
         </div>
+        <div id="dossier-comments-section" style="margin-top:26px; padding-top:22px; border-top:1px solid var(--border);"></div>
       `;
       document.getElementById("dossier-modal").classList.remove("hidden");
+      loadDossierComments(b.id);
     }
 
     async function voteBeef(id, side) {
@@ -1513,8 +1543,15 @@
     document.getElementById("refresh-feed-btn").addEventListener("click", () => loadFeed(true));
 
     document.getElementById("close-dossier-btn").addEventListener("click", () => document.getElementById("dossier-modal").classList.add("hidden"));
-    document.getElementById("open-submit-btn").addEventListener("click", () => document.getElementById("submit-modal").classList.remove("hidden"));
+    document.getElementById("open-submit-btn").addEventListener("click", () => {
+      if (!currentUser) {
+        openAuthModal();
+        return;
+      }
+      document.getElementById("submit-modal").classList.remove("hidden");
+    });
     document.getElementById("close-submit-btn").addEventListener("click", () => document.getElementById("submit-modal").classList.add("hidden"));
+    document.getElementById("close-auth-btn").addEventListener("click", () => document.getElementById("auth-modal").classList.add("hidden"));
 
     document.querySelectorAll(".entry-type-btn").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -1530,16 +1567,18 @@
 
     document.getElementById("submit-form").addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (!currentUser) { openAuthModal(); return; }
       const type = document.getElementById("entry-type").value;
       const artistA = document.getElementById("input-artist-a").value.trim();
       const artistB = document.getElementById("input-artist-b").value.trim();
       const headline = document.getElementById("input-headline").value.trim();
       const story = document.getElementById("input-story").value.trim();
 
+      const headers = { "Content-Type": "application/json", "Authorization": `Bearer ${authToken}` };
       if (type === "beef") {
         await fetch("/api/beefs", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers,
           body: JSON.stringify({
             artistA, artistB, headline, backstory: story,
             status: document.getElementById("input-status").value,
@@ -1550,7 +1589,7 @@
       } else {
         await fetch("/api/rumors", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers,
           body: JSON.stringify({
             suspect: artistA, target: artistB, headline, evidence: story,
             heat: document.getElementById("input-heat").value,
@@ -1564,6 +1603,218 @@
       await loadStore();
       switchTab(type === "beef" ? "directory" : "radar");
     });
+
+    // ==================== GOOGLE SIGN-IN & THREADED COMMENTS ====================
+    let authToken = localStorage.getItem("beefwire_token") || "";
+    let currentUser = null;
+    let googleClientId = null;
+    let activeDossierId = null;
+
+    function authHeaders() {
+      return authToken ? { "Authorization": `Bearer ${authToken}`, "Content-Type": "application/json" } : { "Content-Type": "application/json" };
+    }
+
+    function renderAuthControls() {
+      const box = document.getElementById("auth-controls");
+      if (currentUser) {
+        box.innerHTML = `
+          <div style="display:flex; align-items:center; gap:8px; padding:5px 10px; border-radius:999px; background:var(--surface-elevated); border:1px solid var(--border);">
+            <img src="${currentUser.picture}" alt="${currentUser.name}" style="width:24px; height:24px; border-radius:999px; object-fit:cover;" />
+            <span class="font-mono" style="font-size:11px; font-weight:700; max-width:110px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${currentUser.name}</span>
+            <button onclick="logoutUser()" class="font-mono text-muted" style="background:none; border:none; font-size:10px; cursor:pointer; text-transform:uppercase;">Sign Out</button>
+          </div>
+        `;
+      } else {
+        box.innerHTML = `<button onclick="openAuthModal()" class="btn btn-light font-mono" style="padding:9px 14px;">Sign in with Google</button>`;
+      }
+    }
+
+    function openAuthModal() {
+      document.getElementById("auth-modal").classList.remove("hidden");
+      if (googleClientId && window.google && google.accounts && google.accounts.id) {
+        document.getElementById("demo-auth-box").classList.add("hidden");
+        const container = document.getElementById("google-btn-container");
+        container.innerHTML = "";
+        google.accounts.id.initialize({
+          client_id: googleClientId,
+          callback: handleGoogleCredential
+        });
+        google.accounts.id.renderButton(container, { theme: "filled_black", size: "large", shape: "pill", width: 320 });
+      } else {
+        document.getElementById("demo-auth-box").classList.remove("hidden");
+      }
+    }
+
+    async function handleGoogleCredential(response) {
+      const res = await fetch("/api/auth/google", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ credential: response.credential })
+      });
+      if (!res.ok) return alert("Google sign-in failed.");
+      const data = await res.json();
+      authToken = data.token;
+      currentUser = data.user;
+      localStorage.setItem("beefwire_token", authToken);
+      document.getElementById("auth-modal").classList.add("hidden");
+      renderAuthControls();
+      if (activeDossierId) loadDossierComments(activeDossierId);
+    }
+
+    document.getElementById("demo-auth-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("demo-name").value.trim();
+      const email = document.getElementById("demo-email").value.trim();
+      const res = await fetch("/api/auth/demo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email })
+      });
+      const data = await res.json();
+      authToken = data.token;
+      currentUser = data.user;
+      localStorage.setItem("beefwire_token", authToken);
+      document.getElementById("auth-modal").classList.add("hidden");
+      renderAuthControls();
+      if (activeDossierId) loadDossierComments(activeDossierId);
+    });
+
+    async function logoutUser() {
+      await fetch("/api/auth/logout", { method: "POST", headers: authHeaders() });
+      authToken = "";
+      currentUser = null;
+      localStorage.removeItem("beefwire_token");
+      renderAuthControls();
+      if (activeDossierId) loadDossierComments(activeDossierId);
+    }
+
+    async function initAuth() {
+      try {
+        const cfg = await (await fetch("/api/auth/config")).json();
+        googleClientId = cfg.googleClientId;
+        if (authToken) {
+          const me = await (await fetch("/api/auth/me", { headers: authHeaders() })).json();
+          currentUser = me.user || null;
+          if (!currentUser) { authToken = ""; localStorage.removeItem("beefwire_token"); }
+        }
+      } catch {}
+      renderAuthControls();
+    }
+
+    function escapeHTML(str) {
+      return (str || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    async function loadDossierComments(beefId) {
+      activeDossierId = beefId;
+      const box = document.getElementById("dossier-comments-section");
+      if (!box) return;
+
+      if (!currentUser) {
+        box.innerHTML = `
+          <div style="padding:20px; border-radius:14px; background:rgba(255,255,255,0.03); border:1px dashed var(--border-hover); text-align:center;">
+            <div class="font-mono text-red" style="font-size:11px; font-weight:800; letter-spacing:0.1em; margin-bottom:6px;">MEMBERS-ONLY DISCUSSION</div>
+            <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">Sign in with Google to view other members' comments, drop your take, and reply to subcomments.</p>
+            <button onclick="openAuthModal()" class="btn btn-light font-mono">Sign in with Google</button>
+          </div>
+        `;
+        return;
+      }
+
+      const res = await fetch(`/api/beefs/${beefId}/comments`, { headers: authHeaders() });
+      if (res.status === 401) {
+        currentUser = null;
+        renderAuthControls();
+        loadDossierComments(beefId);
+        return;
+      }
+      const { comments } = await res.json();
+
+      box.innerHTML = `
+        <div class="font-mono text-red" style="font-size:11px; font-weight:800; letter-spacing:0.1em; margin-bottom:10px;">
+          LIVE DISCUSSION (${comments.length} ${comments.length === 1 ? "THREAD" : "THREADS"})
+        </div>
+        <form onsubmit="submitComment(event, '${beefId}')" style="display:flex; gap:8px; margin-bottom:18px;">
+          <input id="new-comment-input" required placeholder="Drop your take on this beef..." style="flex:1;" />
+          <button type="submit" class="btn btn-red font-mono">Post</button>
+        </form>
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          ${comments.length ? comments.map(c => `
+            <div style="padding:14px; border-radius:14px; background:rgba(255,255,255,0.03); border:1px solid var(--border);">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <img src="${c.user.picture}" alt="" style="width:24px; height:24px; border-radius:999px;" />
+                  <strong style="font-size:13px;">${escapeHTML(c.user.name)}</strong>
+                  <span class="font-mono text-muted" style="font-size:10px;">${new Date(c.createdAt).toLocaleDateString()}</span>
+                </div>
+                <button onclick="toggleReplyForm('${c.id}', '${escapeHTML(c.user.name)}')" class="font-mono text-red" style="background:none; border:none; font-size:11px; font-weight:700; cursor:pointer;">↩ Reply</button>
+              </div>
+              <p style="font-size:13px; color:var(--fg);">${escapeHTML(c.text)}</p>
+
+              ${(c.replies && c.replies.length) ? `
+                <div style="margin-top:10px; margin-left:18px; padding-left:12px; border-left:2px solid var(--border); display:flex; flex-direction:column; gap:10px;">
+                  ${c.replies.map(r => `
+                    <div style="padding:10px 12px; border-radius:10px; background:rgba(255,255,255,0.025);">
+                      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px;">
+                        <div style="display:flex; align-items:center; gap:6px;">
+                          <img src="${r.user.picture}" alt="" style="width:20px; height:20px; border-radius:999px;" />
+                          <strong style="font-size:12px;">${escapeHTML(r.user.name)}</strong>
+                          <span class="font-mono text-muted" style="font-size:10px;">→ @${escapeHTML(r.replyTo)}</span>
+                        </div>
+                        <button onclick="toggleReplyForm('${c.id}', '${escapeHTML(r.user.name)}')" class="font-mono text-amber" style="background:none; border:none; font-size:10px; font-weight:700; cursor:pointer;">↩ Reply</button>
+                      </div>
+                      <p style="font-size:12px; color:var(--muted);">${escapeHTML(r.text)}</p>
+                    </div>
+                  `).join("")}
+                </div>
+              ` : ""}
+
+              <form id="reply-form-${c.id}" class="hidden" onsubmit="submitReply(event, '${beefId}', '${c.id}')" style="display:flex; gap:8px; margin-top:10px; margin-left:18px;">
+                <input id="reply-to-${c.id}" type="hidden" value="${escapeHTML(c.user.name)}" />
+                <input id="reply-input-${c.id}" required placeholder="Write a reply..." style="flex:1; padding:8px 10px; font-size:12px;" />
+                <button type="submit" class="btn font-mono" style="padding:8px 12px;">Reply</button>
+              </form>
+            </div>
+          `).join("") : `<div style="font-size:13px; color:var(--muted);">No comments yet. Be the first to weigh in!</div>`}
+        </div>
+      `;
+    }
+
+    function toggleReplyForm(commentId, targetName) {
+      const form = document.getElementById(`reply-form-${commentId}`);
+      const toInput = document.getElementById(`reply-to-${commentId}`);
+      const textInput = document.getElementById(`reply-input-${commentId}`);
+      form.classList.remove("hidden");
+      toInput.value = targetName;
+      textInput.placeholder = `Replying to @${targetName}...`;
+      textInput.focus();
+    }
+
+    async function submitComment(e, beefId) {
+      e.preventDefault();
+      const input = document.getElementById("new-comment-input");
+      const text = input.value.trim();
+      if (!text) return;
+      await fetch(`/api/beefs/${beefId}/comments`, {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify({ text })
+      });
+      await loadDossierComments(beefId);
+    }
+
+    async function submitReply(e, beefId, commentId) {
+      e.preventDefault();
+      const text = document.getElementById(`reply-input-${commentId}`).value.trim();
+      const replyTo = document.getElementById(`reply-to-${commentId}`).value;
+      if (!text) return;
+      await fetch(`/api/beefs/${beefId}/comments/${commentId}/replies`, {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify({ text, replyTo })
+      });
+      await loadDossierComments(beefId);
+    }
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
@@ -1682,6 +1933,7 @@
       if (!e.target.closest(".global-search-wrap")) globalDropdown.classList.add("hidden");
     });
 
+    initAuth();
     loadStore();
     loadFeed();
   </script>
