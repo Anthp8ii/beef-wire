@@ -203,12 +203,27 @@ app.get("/api/feed", async (req, res) => {
   }
 });
 
-// ==================== YOUTUBE PODCAST AUTO-FEED ====================
+// ==================== YOUTUBE PODCAST AUTO-FEED (19 VERIFIED CHANNELS) ====================
 const PODCAST_CHANNELS = [
   { name: "Trap More Ross", handle: "@trapmoreross", channelId: "UCfHv8HOlha7XMDtQSdOtlUA" },
   { name: "End Of Sentence (1090 Jake)", handle: "@EndOfSentence", channelId: "UCAiOTVzNRnFnQTz531DQP9Q" },
   { name: "VladTV", handle: "@vladtv", channelId: "UCg7lal8IC-xPyKfgH4rdUcA" },
-  { name: "Say Cheese TV", handle: "@SayCheeseTV", channelId: "UC0KfHrqdI1sWILqSBQTALGA" }
+  { name: "Say Cheese TV", handle: "@SayCheeseTV", channelId: "UC0KfHrqdI1sWILqSBQTALGA" },
+  { name: "The Joe Budden Podcast", handle: "@JoeBuddenTV", channelId: "UC23_r1bpkTWaBltbXsQxysA" },
+  { name: "AkademiksTV", handle: "@AkademiksTV", channelId: "UC-gejgzfsSDPDWWPQehyqTA" },
+  { name: "Million Dollaz Worth of Game", handle: "@MillionDollazWorthOfGame", channelId: "UCPXDl7FNZ3no_7OrvY_tlBg" },
+  { name: "Drink Champs", handle: "@DrinkChamps", channelId: "UCUseCJIxUbK_WIn0sUvBZVg" },
+  { name: "No Jumper", handle: "@NoJumper", channelId: "UCNNTZgxNQuBrhbO0VrG8woA" },
+  { name: "The Breakfast Club", handle: "@BreakfastClubPower1051FM", channelId: "UChi08h4577eFsNXGd3sxYhw" },
+  { name: "New Rory & Mal", handle: "@NewRoryNMal", channelId: "UCOnh0w4wdA-AkNTw3FUwAvA" },
+  { name: "theneedledrop", handle: "@theneedledrop", channelId: "UCt7fwAhXDy3oNFTAzF2o8Pw" },
+  { name: "ImStillDontai", handle: "@ImStillDontai", channelId: "UChnBWLWMINTD1hLRjE1gQkg" },
+  { name: "On The Radar Radio", handle: "@OnTheRadarRadio", channelId: "UCa8b7nZo-iPKoJxspOplnWg" },
+  { name: "NFR Podcast", handle: "@NFRPodcast", channelId: "UClCNSSL0q1TafS8kaYEAwew" },
+  { name: "Trap Lore Ross", handle: "@TrapLoreRoss", channelId: "UCnH8al10BzxCg-N-69Syqjg" },
+  { name: "Bootleg Kev", handle: "@BootlegKev", channelId: "UCBgOGeH-NL4o2WGutwverqQ" },
+  { name: "WorldStarHipHop", handle: "@WorldStarHipHop", channelId: "UC-yXuc1__OzjwpsJPlxYUCQ" },
+  { name: "XXL Magazine", handle: "@XXL", channelId: "UCqt4BRFOqI3z6Sjw6W6gtMQ" }
 ];
 
 let videoCache = { updatedAt: 0, videos: [] };
@@ -222,7 +237,7 @@ async function fetchPodcastVideos(force = false) {
   const results = await Promise.allSettled(
     PODCAST_CHANNELS.map(async (ch) => {
       const feed = await parser.parseURL(`https://www.youtube.com/feeds/videos.xml?channel_id=${ch.channelId}`);
-      return (feed.items || []).slice(0, 6).map((item) => {
+      return (feed.items || []).slice(0, 3).map((item) => {
         const videoId = (item.id || "").replace("yt:video:", "") || (item.link || "").split("v=")[1] || "";
         const cls = classifyArticle(item.title, "");
         return {
@@ -230,7 +245,7 @@ async function fetchPodcastVideos(force = false) {
           tag: cls.category === "HIP-HOP WIRE" ? "PODCAST DROP" : cls.category,
           source: ch.name,
           title: item.title || "New Podcast Upload",
-          summary: `Auto-pulled from ${ch.name} YouTube feed (${new Date(item.isoDate || item.pubDate || Date.now()).toLocaleDateString()}).`,
+          summary: `Auto-pulled from ${ch.name} (${ch.handle}) on ${new Date(item.isoDate || item.pubDate || Date.now()).toLocaleDateString()}.`,
           pubDate: item.isoDate || item.pubDate || new Date().toISOString()
         };
       }).filter(v => v.id);
@@ -241,7 +256,7 @@ async function fetchPodcastVideos(force = false) {
     .filter(r => r.status === "fulfilled")
     .flatMap(r => r.value)
     .sort((a, b) => new Date(b.pubDate).getTime() - new Date(a.pubDate).getTime())
-    .slice(0, 24);
+    .slice(0, 36);
 
   videoCache = { updatedAt: now, videos };
   return videoCache;

@@ -2271,7 +2271,14 @@
                 </div>
               </div>
             </div>
-            <p style="font-size:13px; color:var(--muted);">${p.bio}</p>
+            <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">${p.bio}</p>
+            ${(p.yt || p.ig || p.x) ? `
+              <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
+                ${p.yt ? `<a href="https://www.youtube.com/${p.yt}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="pill font-mono" style="margin:0; color:#f87171; text-decoration:none;">▶ ${p.yt}</a>` : ""}
+                ${p.ig ? `<a href="https://www.instagram.com/${p.ig.replace('@','')}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="pill font-mono" style="margin:0; color:var(--fg); text-decoration:none;">IG ${p.ig}</a>` : ""}
+                ${p.x ? `<a href="https://x.com/${p.x.replace('@','')}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="pill font-mono" style="margin:0; color:var(--muted); text-decoration:none;">𝕏 ${p.x}</a>` : ""}
+              </div>
+            ` : ""}
           </div>
           <div class="font-mono" style="margin-top:14px; padding-top:10px; border-top:1px solid var(--border); display:flex; justify-content:space-between; font-size:11px;">
             <span class="text-muted">${p.category}</span>
