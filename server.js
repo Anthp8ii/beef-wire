@@ -394,6 +394,21 @@ app.post("/api/beefs/:id/vote", (req, res) => {
   res.json(beef);
 });
 
+app.post("/api/subscribe", (req, res) => {
+  const email = (req.body.email || "").trim().toLowerCase();
+  const channel = (req.body.channel || "Daily Digest").trim();
+  if (!email || !email.includes("@")) {
+    return res.status(400).json({ error: "Valid email required" });
+  }
+  const store = readStore();
+  if (!store.subscribers) store.subscribers = [];
+  if (!store.subscribers.find(s => s.email === email)) {
+    store.subscribers.push({ email, channel, createdAt: new Date().toISOString() });
+    writeStore(store);
+  }
+  res.status(201).json({ ok: true, count: store.subscribers.length });
+});
+
 app.listen(PORT, () => {
   console.log(`BEEF WIRE server running on http://localhost:${PORT}`);
 });

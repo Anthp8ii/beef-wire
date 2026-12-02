@@ -13,6 +13,9 @@
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MZNF4VRL"></script>
   <!-- End Google Tag Manager -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
   <title>BEEF WIRE — Hip-Hop Beef &amp; Hater Radar</title>
   <meta name="description" content="Live hip-hop beef news aggregator, origin stories, start-to-end timelines, drill scenes, local city rivalries, and Hater Radar." />
   <style>
@@ -38,7 +41,7 @@
     body {
       background-color: var(--bg);
       color: var(--fg);
-      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
       line-height: 1.55;
       min-height: 100vh;
       display: flex;
@@ -47,12 +50,16 @@
     }
 
     .font-display {
-      font-family: Impact, "Arial Narrow", "Franklin Gothic Heavy", sans-serif;
-      letter-spacing: 0.02em;
+      font-family: "Anton", "Syne", Impact, sans-serif;
+      letter-spacing: 0.03em;
       text-transform: uppercase;
     }
-    .font-editorial { font-family: Georgia, "Times New Roman", serif; }
-    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .font-editorial {
+      font-family: "Syne", "Space Grotesk", sans-serif;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+    .font-mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
 
     .container { max-width: 1220px; width: 100%; margin: 0 auto; padding: 0 20px; }
 
@@ -739,6 +746,30 @@
         <div class="card">Loading breaking wire...</div>
       </div>
 
+      <!-- AUDIO NEWS FLASH (LISTEN TO THE WIRE) -->
+      <div class="card" style="margin-bottom: 34px; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; background: linear-gradient(135deg, rgba(220,38,38,0.14) 0%, var(--surface) 60%);">
+        <div style="display:flex; align-items:center; gap:14px;">
+          <span class="stamp" style="background:var(--red-dark); color:#fff; font-size:11px; padding:6px 12px;">🎙️ AUDIO WIRE</span>
+          <div>
+            <div class="font-editorial" style="font-size:17px;">60-Second Hip-Hop Beef &amp; Court Audio Briefing</div>
+            <div id="audio-status" class="font-mono text-muted" style="font-size:11px;">Hands-free broadcast reading today's top headlines &amp; court verdicts aloud.</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button id="audio-play-btn" onclick="toggleAudioBriefing()" class="btn btn-red font-mono">▶ Play Audio Briefing</button>
+        </div>
+      </div>
+
+      <!-- COURT DOCKET & LEGAL WATCH -->
+      <div class="section-head">
+        <div>
+          <h2 class="font-display" style="font-size:30px;">⚖️ COURT DOCKET // TRIALS, VERDICTS &amp; APPEALS</h2>
+          <p style="font-size:12px; color:var(--muted);">Updated December 2026 — federal bonds, RICO sentencings, defamation appeals, and active legal battles.</p>
+        </div>
+        <button class="btn font-mono" onclick="openCourtArchive()">Filter All Court Cases →</button>
+      </div>
+      <div id="court-docket-grid" class="radar-grid" style="margin-bottom: 38px;"></div>
+
       <!-- COVER DOSSIER + HATER RADAR -->
       <div class="hero-grid">
         <article id="hero-story" class="card"></article>
@@ -753,6 +784,40 @@
           <div id="sidebar-rumors"></div>
           <button class="btn font-mono" style="width:100%;" onclick="switchTab('radar')">View Full Hater Radar →</button>
         </aside>
+      </div>
+
+      <!-- CITY HEAT INDEX & NEWS DELIVERY HUB -->
+      <div class="radar-grid" style="margin-bottom: 38px;">
+        <div class="card">
+          <div>
+            <div class="font-mono text-red" style="font-size:11px; font-weight:800; letter-spacing:0.1em; margin-bottom:6px;">REGIONAL PULSE</div>
+            <h3 class="font-display" style="font-size:26px; margin-bottom:8px;">CITY HEAT INDEX</h3>
+            <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">Click any major hip-hop city to jump straight to its local &amp; drill rivalries.</p>
+            <div id="city-heat-chips" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div>
+            <div class="font-mono text-red" style="font-size:11px; font-weight:800; letter-spacing:0.1em; margin-bottom:6px;">DELIVERY CHANNELS</div>
+            <h3 class="font-display" style="font-size:26px; margin-bottom:8px;">GET THE WIRE YOUR WAY</h3>
+            <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">Subscribe for Breaking Beef &amp; Court Alerts, or plug our live JSON news feed into your own reader.</p>
+            <form id="subscribe-form" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+              <input id="subscribe-email" type="email" required placeholder="Enter your email for alerts..." style="flex:1; min-width:180px;" />
+              <select id="subscribe-channel" class="font-mono">
+                <option value="Breaking Alerts">Breaking Alerts</option>
+                <option value="Daily Digest">Daily Digest</option>
+                <option value="Court Watch">Court Watch</option>
+              </select>
+              <button type="submit" class="btn btn-red font-mono">Subscribe</button>
+            </form>
+            <div id="subscribe-msg" class="font-mono text-green" style="font-size:11px; min-height:16px; margin-bottom:8px;"></div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" onclick="copyFeedUrl()" class="btn font-mono" style="font-size:11px; padding:7px 12px;">📡 Copy Live Feed API URL</button>
+              <button type="button" onclick="switchTab('livewire')" class="btn font-mono" style="font-size:11px; padding:7px 12px;">📰 Open Full RSS Wire</button>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div class="section-head">
@@ -1932,6 +1997,119 @@
     document.addEventListener("click", (e) => {
       if (!e.target.closest(".global-search-wrap")) globalDropdown.classList.add("hidden");
     });
+
+    // ==================== COURT DOCKET, CITY HEAT & AUDIO WIRE ====================
+    function renderCourtDocket() {
+      const courtBeefs = beefs.filter(b => b.courtStatus);
+      document.getElementById("court-docket-grid").innerHTML = courtBeefs.map(b => `
+        <article class="card clickable" onclick="openDossier('${b.id}')" style="padding:18px;">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+              <span class="stamp badge-amber">⚖️ ${b.courtStatus.badge}</span>
+              <span class="font-mono text-muted" style="font-size:11px;">${b.city || b.region || ""}</span>
+            </div>
+            <h3 class="font-display" style="font-size:22px; margin-bottom:6px;">${b.artistA} <span class="text-red">VS.</span> ${b.artistB}</h3>
+            <p style="font-size:13px; color:var(--muted);">${b.courtStatus.summary}</p>
+          </div>
+          <div class="font-mono" style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; padding-top:10px; border-top:1px solid var(--border); font-size:11px;">
+            <span class="text-amber">OPEN CASE DOSSIER →</span>
+            ${b.courtStatus.sourceUrl ? `<a href="${b.courtStatus.sourceUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" style="color:var(--fg); text-decoration:none;">SOURCE ↗</a>` : ""}
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderCityHeat() {
+      const counts = {};
+      beefs.forEach(b => {
+        if (!b.city) return;
+        b.city.split("/").forEach(raw => {
+          const c = raw.trim();
+          counts[c] = (counts[c] || 0) + 1;
+        });
+      });
+      const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+      document.getElementById("city-heat-chips").innerHTML = sorted.map(([city, count]) => `
+        <button class="chip font-mono" onclick="filterByCity('${city}')">🔥 ${city} (${count})</button>
+      `).join("");
+    }
+
+    function filterByCity(city) {
+      document.getElementById("filter-city").value = city;
+      document.getElementById("filter-era").value = "ALL";
+      document.getElementById("filter-status").value = "ALL";
+      renderArchive();
+      switchTab("directory");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openCourtArchive() {
+      document.getElementById("filter-status").value = "COURT";
+      document.getElementById("filter-era").value = "ALL";
+      document.getElementById("filter-city").value = "ALL";
+      renderArchive();
+      switchTab("directory");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    let isSpeaking = false;
+    function toggleAudioBriefing() {
+      const btn = document.getElementById("audio-play-btn");
+      const status = document.getElementById("audio-status");
+      if (!("speechSynthesis" in window)) {
+        status.textContent = "Audio briefing is not supported in this browser.";
+        return;
+      }
+      if (isSpeaking) {
+        window.speechSynthesis.cancel();
+        isSpeaking = false;
+        btn.textContent = "▶ Play Audio Briefing";
+        status.textContent = "Broadcast paused.";
+        return;
+      }
+      const topNews = (liveFeed.items || []).slice(0, 3).map(i => i.title).join(". Next headline: ");
+      const script = `Welcome to Beef Wire, your hip-hop beef and court docket briefing. Top story: DJ Vlad versus Boosie Badazz fallout continues over pay disputes and the Yella Beezy verdict. Court Watch: Lil Durk has been conditionally granted bond ahead of his 2027 racketeering trial, and Drake's UMG appeal heads to federal court December 4th. Live from the wire: ${topNews || "Check the Live News Wire tab for breaking stories."}`;
+      const utter = new SpeechSynthesisUtterance(script);
+      utter.rate = 1.02;
+      utter.onend = () => {
+        isSpeaking = false;
+        btn.textContent = "▶ Play Audio Briefing";
+        status.textContent = "Briefing complete. Click to replay.";
+      };
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(utter);
+      isSpeaking = true;
+      btn.textContent = "■ Stop Briefing";
+      status.textContent = "● ON AIR — Reading today's top beef & court headlines...";
+    }
+
+    function copyFeedUrl() {
+      const url = `${window.location.origin}/api/feed`;
+      navigator.clipboard?.writeText(url);
+      document.getElementById("subscribe-msg").textContent = `Copied live JSON feed URL: ${url}`;
+    }
+
+    document.getElementById("subscribe-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("subscribe-email").value.trim();
+      const channel = document.getElementById("subscribe-channel").value;
+      const res = await fetch("/api/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, channel })
+      });
+      if (res.ok) {
+        document.getElementById("subscribe-msg").textContent = `✓ Subscribed ${email} to ${channel}!`;
+        e.target.reset();
+      }
+    });
+
+    const _origRenderAll = renderAll;
+    renderAll = function() {
+      _origRenderAll();
+      renderCourtDocket();
+      renderCityHeat();
+    };
 
     initAuth();
     loadStore();
