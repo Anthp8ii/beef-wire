@@ -2418,6 +2418,10 @@
       updateRadioUpNext();
 
       if (item.type === "audio") {
+        if (item.src && !radioEl.src.endsWith(item.src)) {
+          radioEl.src = item.src;
+          radioEl.load();
+        }
         radioEl.currentTime = 0;
         radioEl.muted = radioMuted;
         radioEl.play().catch(() => nextRadioItem());

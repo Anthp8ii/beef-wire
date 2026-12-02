@@ -286,23 +286,34 @@ const RADIO_MUSIC_ROTATION = [
   { ytId: "H5v3kku4y6Q", artist: "GloRilla", title: "Yeah Glo!", tag: "MEMPHIS" }
 ];
 
+// Paired song-to-song neural DJ transitions (back-selling previous song + introducing next song)
+const DJ_TRANSITIONS = {
+  0: { src: "/audio/breaks/break_kendrick_to_durk.mp3", host: "Drex", title: "Drex — Kendrick Recap → Up Next: Lil Durk" },
+  2: { src: "/audio/breaks/break_future_to_50.mp3", host: "Maya", title: "Maya — Future/Metro Recap → Up Next: 50 Cent" },
+  4: { src: "/audio/breaks/break_pop_to_cench.mp3", host: "Drex", title: "Drex — Pop Smoke Tribute → Up Next: Central Cee" },
+  6: { src: "/audio/breaks/break_travis_to_keef.mp3", host: "Maya", title: "Maya — Travis/Carti Recap → Up Next: Chief Keef" },
+  8: { src: "/audio/breaks/break_drake_to_glo.mp3", host: "BEEF WIRE FM", title: "Station Drop — Drake Recap → Up Next: GloRilla" }
+};
+
 app.get("/api/radio/playlist", async (req, res) => {
   try {
     if (!feedCache.items.length) await fetchLiveFeeds(false);
-    const liveHeadlines = (feedCache.items || []).slice(0, 8);
+    const latestHeadline = feedCache.items?.[0]?.title || "Breaking hip-hop & court updates";
     const queue = [];
 
-    // 1. Always lead with the mastered Drex & Maya Studio Radio Show
+    // 1. Lead with Drex & Maya Full Studio Radio Talk Show
     queue.push({
       id: "studio-briefing",
       type: "audio",
       src: "/audio/briefing.mp3",
       badge: "🎙️ TALK SHOW",
       title: "Drex & Maya — BEEF WIRE Radio Talk Show",
-      subtitle: "DJ Vlad vs. Boosie • Lil Durk Bond • Yella Beezy Verdict • Drake Appeal"
+      subtitle: `Live Briefing • Top Wire: ${latestHeadline.slice(0, 70)}`
     });
 
-    // 2. Alternate official artist tracks with real-time live news breaks
+    // 2. Music-first FM rotation: play 2-3 songs back-to-back, with realistic neural DJ breaks
+    //    randomly chiming in to back-sell the previous song and intro the next song!
+    let songsSinceBreak = 0;
     RADIO_MUSIC_ROTATION.forEach((track, idx) => {
       queue.push({
         id: `track-${idx}`,
@@ -312,18 +323,21 @@ app.get("/api/radio/playlist", async (req, res) => {
         title: `${track.artist} — ${track.title}`,
         subtitle: "Now Spinning on BEEF WIRE 24/7 FM"
       });
+      songsSinceBreak++;
 
-      const news = liveHeadlines[idx % Math.max(1, liveHeadlines.length)];
-      if (news) {
+      const dj = DJ_TRANSITIONS[idx];
+      // Drop a realistic DJ transition after 2-3 songs (randomized so it feels like real live radio)
+      const shouldDrop = dj && (songsSinceBreak >= 2 || Math.random() < 0.45);
+      if (shouldDrop) {
         queue.push({
-          id: `break-${news.id || idx}`,
-          type: "newsbreak",
-          storyId: news.id,
-          badge: `⚡ LIVE BREAK // ${news.category || "WIRE"}`,
-          title: news.title,
-          subtitle: `Breaking from ${news.source} — Drex & Maya Live Update`,
-          script: `Beef Wire Live Update! Breaking from ${news.source}: ${news.title}. ${news.snippet ? news.snippet.slice(0, 140) : ""} Stay locked to Beef Wire 24/7, next track coming right up!`
+          id: `dj-break-${idx}`,
+          type: "audio",
+          src: dj.src,
+          badge: `🎙️ LIVE DJ // ${dj.host.toUpperCase()}`,
+          title: dj.title,
+          subtitle: "BEEF WIRE 24/7 FM — Realistic Studio DJ Break"
         });
+        songsSinceBreak = 0;
       }
     });
 
