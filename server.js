@@ -897,6 +897,196 @@ app.post("/api/sponsors/inquiry", (req, res) => {
   res.status(201).json({ ok: true, inquiry });
 });
 
+// ==================== ADSENSE COMPLIANCE: /ads.txt & TRUST PAGES ====================
+app.get("/ads.txt", (req, res) => {
+  const raw = (process.env.ADSENSE_CLIENT_ID || "").trim();
+  const pubId = raw.replace(/^ca-/, "");
+  res.type("text/plain");
+  if (!pubId) {
+    return res.send("# Set ADSENSE_CLIENT_ID (e.g. ca-pub-XXXXXXXXXXXXXXXX) in your environment to populate ads.txt\n");
+  }
+  res.send(`google.com, ${pubId}, DIRECT, f08c47fec0942fa0\n`);
+});
+
+app.post("/api/contact", (req, res) => {
+  const name = (req.body.name || "").trim();
+  const email = (req.body.email || "").trim().toLowerCase();
+  const subject = (req.body.subject || "General Inquiry").trim();
+  const message = (req.body.message || "").trim();
+  if (!name || !email || !email.includes("@") || !message) {
+    return res.status(400).json({ error: "Name, valid email, and message are required." });
+  }
+  const store = readStore();
+  if (!store.contactMessages) store.contactMessages = [];
+  store.contactMessages.unshift({
+    id: `msg_${Date.now()}`,
+    name,
+    email,
+    subject,
+    message,
+    createdAt: new Date().toISOString()
+  });
+  writeStore(store);
+  res.status(201).json({ ok: true });
+});
+
+function renderLegalPage(title, kicker, bodyHtml) {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${title} — BEEF WIRE</title>
+  <style>
+    :root { --bg:#08080c; --card:#111118; --fg:#f4f4f6; --muted:#9ca3af; --red:#dc2626; --border:rgba(255,255,255,0.1); }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--fg); font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; line-height:1.65; }
+    a { color:#f87171; text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header { border-bottom:1px solid var(--border); padding:16px 24px; display:flex; justify-content:space-between; align-items:center; background:rgba(8,8,12,0.92); position:sticky; top:0; }
+    .logo { font-weight:900; font-size:22px; letter-spacing:0.04em; color:#fff; }
+    .logo span { color:var(--red); }
+    nav { display:flex; gap:18px; font-size:13px; }
+    main { max-width:820px; margin:40px auto; padding:0 20px 64px; }
+    .kicker { font-size:11px; letter-spacing:0.14em; color:#f59e0b; text-transform:uppercase; font-weight:700; margin-bottom:8px; }
+    h1 { font-size:34px; line-height:1.15; margin-bottom:20px; }
+    h2 { font-size:20px; margin:28px 0 10px; color:#fff; }
+    p, li { color:#d1d5db; margin-bottom:12px; font-size:15px; }
+    ul { padding-left:20px; margin-bottom:14px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; margin-top:20px; }
+    .input { width:100%; padding:11px 14px; border-radius:10px; border:1px solid var(--border); background:#0a0a10; color:#fff; font-size:14px; margin-bottom:12px; }
+    .btn { background:var(--red); color:#fff; border:none; padding:12px 18px; border-radius:10px; font-weight:700; cursor:pointer; font-size:14px; }
+    footer { border-top:1px solid var(--border); padding:24px; text-align:center; font-size:13px; color:var(--muted); }
+    footer a { color:var(--muted); margin:0 10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="/" class="logo">BEEF<span>WIRE</span></a>
+    <nav>
+      <a href="/">Home</a>
+      <a href="/about">About</a>
+      <a href="/privacy">Privacy Policy</a>
+      <a href="/terms">Terms of Service</a>
+      <a href="/contact">Contact</a>
+    </nav>
+  </header>
+  <main>
+    <div class="kicker">${kicker}</div>
+    <h1>${title}</h1>
+    ${bodyHtml}
+  </main>
+  <footer>
+    <div>© ${new Date().getFullYear()} BEEF WIRE. Independent Hip-Hop Journalism &amp; Cultural Archive.</div>
+    <div style="margin-top:8px;">
+      <a href="/">Home</a> · <a href="/about">About</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a> · <a href="/contact">Contact</a>
+    </div>
+  </footer>
+</body>
+</html>`;
+}
+
+app.get("/about", (req, res) => {
+  res.send(renderLegalPage("About BEEF WIRE", "EDITORIAL MISSION", `
+    <p><strong>BEEF WIRE</strong> is an independent hip-hop journalism platform, historical archive, and 24/7 broadcast desk dedicated to documenting hip-hop's most pivotal rivalries, court dockets, regional drill scenes, and cultural moments from 1984 to the present.</p>
+    <h2>What We Publish</h2>
+    <ul>
+      <li><strong>Original Beef Dossiers &amp; Timelines:</strong> Structured, date-stamped histories covering 58+ major hip-hop rivalries with verifiable context, diss track chronologies, and public court status updates.</li>
+      <li><strong>Court Docket &amp; Hater Radar:</strong> Factual tracking of public legal filings, trial dates, and industry commentary.</li>
+      <li><strong>Roster &amp; Media Directory:</strong> Curated profiles of 95+ artists, podcasters, and hip-hop journalists with links to their official channels.</li>
+      <li><strong>24/7 BEEF WIRE FM:</strong> Continuous commentary and official embedded hip-hop music rotation.</li>
+    </ul>
+    <h2>Editorial Independence</h2>
+    <p>BEEF WIRE is strictly a news, commentary, and archival publication. We do not endorse or promote violence, harassment, or illegal activity. For corrections, press inquiries, or copyright notices, please visit our <a href="/contact">Contact page</a>.</p>
+  `));
+});
+
+app.get("/privacy", (req, res) => {
+  res.send(renderLegalPage("Privacy Policy", "EFFECTIVE DECEMBER 2026", `
+    <p>Your privacy is important to us. This Privacy Policy explains how <strong>BEEF WIRE</strong> collects, uses, and protects information when you visit our website.</p>
+    <h2>1. Information We Collect</h2>
+    <ul>
+      <li><strong>Account &amp; Comment Data:</strong> If you sign in with Google to post comments or replies, we receive your public display name, email address, and profile avatar.</li>
+      <li><strong>Newsletter &amp; Contact Submissions:</strong> If you subscribe to our wire or submit a contact/sponsorship inquiry, we store the email address and message you provide.</li>
+      <li><strong>Analytics &amp; Usage Data:</strong> We use Google Tag Manager to understand site traffic, popular stories, and technical performance.</li>
+    </ul>
+    <h2>2. Google AdSense &amp; Third-Party Cookies</h2>
+    <p>We may use third-party advertising companies, including <strong>Google AdSense</strong>, to serve ads when you visit BEEF WIRE. Google uses cookies (such as the DoubleClick/advertising cookie) to serve ads based on your prior visits to this website or other websites.</p>
+    <p>You may opt out of personalized advertising at any time by visiting <a href="https://adssettings.google.com" target="_blank" rel="noopener">Google Ads Settings</a> or <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener">www.aboutads.info</a>.</p>
+    <h2>3. Embedded Third-Party Content</h2>
+    <p>Pages on BEEF WIRE include embedded official videos from YouTube. Embedded content behaves in the same way as if you visited YouTube directly and is governed by Google's Privacy Policy.</p>
+    <h2>4. Contact &amp; Data Deletion</h2>
+    <p>To request deletion of your comments, email subscription, or account data, please contact us via our <a href="/contact">Contact page</a>.</p>
+  `));
+});
+
+app.get("/terms", (req, res) => {
+  res.send(renderLegalPage("Terms of Service", "LAST UPDATED DECEMBER 2026", `
+    <p>By accessing or using <strong>BEEF WIRE</strong>, you agree to be bound by these Terms of Service.</p>
+    <h2>1. Editorial &amp; Informational Purpose</h2>
+    <p>All articles, beef timelines, court docket summaries, and radio commentary on BEEF WIRE are provided for informational, journalistic, and entertainment purposes only. Nothing on this site constitutes legal advice.</p>
+    <h2>2. Community Guidelines</h2>
+    <p>Users who sign in to comment agree not to post hate speech, threats of violence, doxxing, harassment, spam, or illegal content. We reserve the right to remove any comment or suspend accounts that violate these rules.</p>
+    <h2>3. Intellectual Property &amp; DMCA</h2>
+    <p>All original editorial text, dossiers, and site design belong to BEEF WIRE. All embedded music videos and podcast clips are streamed via official YouTube embeds and remain the property of their respective copyright holders. If you believe any content infringes your copyright, please notify us immediately via our <a href="/contact">Contact page</a> for prompt removal.</p>
+    <h2>4. Disclaimer</h2>
+    <p>BEEF WIRE is provided "as is" without warranties of any kind. We are not responsible for the content or practices of external third-party websites linked from our news feed.</p>
+  `));
+});
+
+app.get("/contact", (req, res) => {
+  res.send(renderLegalPage("Contact BEEF WIRE", "EDITORIAL, DMCA & SPONSORSHIPS", `
+    <p>Have a news correction, press inquiry, DMCA/copyright notice, or sponsorship question? Send us a message below and our team will respond within 24–48 hours.</p>
+    <div class="card">
+      <form id="contact-form">
+        <label style="display:block;font-size:12px;color:#9ca3af;margin-bottom:4px;">YOUR NAME *</label>
+        <input class="input" id="c-name" type="text" required placeholder="Your name or organization" />
+        <label style="display:block;font-size:12px;color:#9ca3af;margin-bottom:4px;">EMAIL ADDRESS *</label>
+        <input class="input" id="c-email" type="email" required placeholder="you@example.com" />
+        <label style="display:block;font-size:12px;color:#9ca3af;margin-bottom:4px;">SUBJECT</label>
+        <select class="input" id="c-subject">
+          <option>Editorial / News Correction</option>
+          <option>Advertising &amp; Sponsorships</option>
+          <option>DMCA / Copyright Inquiry</option>
+          <option>Privacy / Data Request</option>
+          <option>General Feedback</option>
+        </select>
+        <label style="display:block;font-size:12px;color:#9ca3af;margin-bottom:4px;">MESSAGE *</label>
+        <textarea class="input" id="c-message" rows="4" required placeholder="How can we help?"></textarea>
+        <div id="c-status" style="font-size:13px;margin-bottom:10px;color:#f59e0b;"></div>
+        <button class="btn" type="submit">Send Message →</button>
+      </form>
+    </div>
+    <script>
+      document.getElementById("contact-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const st = document.getElementById("c-status");
+        st.textContent = "Sending...";
+        try {
+          const r = await fetch("/api/contact", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              name: document.getElementById("c-name").value,
+              email: document.getElementById("c-email").value,
+              subject: document.getElementById("c-subject").value,
+              message: document.getElementById("c-message").value
+            })
+          });
+          const d = await r.json();
+          if (!r.ok) throw new Error(d.error || "Failed to send");
+          st.style.color = "#4ade80";
+          st.textContent = "✅ Message sent! We'll reply shortly.";
+          e.target.reset();
+        } catch (err) {
+          st.style.color = "#ef4444";
+          st.textContent = err.message;
+        }
+      });
+    </script>
+  `));
+});
+
 app.listen(PORT, () => {
   console.log(`BEEF WIRE server running on http://localhost:${PORT}`);
 });
