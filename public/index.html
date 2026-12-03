@@ -3826,35 +3826,31 @@
 
             ${keywords ? `<div style="margin-bottom:18px;">${keywords}</div>` : ""}
 
-            <!-- BEEF WIRE ON-AIR ARTICLE NARRATOR -->
+            <!-- BEEF WIRE OFFICIAL VOICE NARRATOR -->
             <div id="story-audio-player" class="story-audio-player" aria-label="Listen to this article">
               <div class="story-audio-top">
                 <div class="story-audio-host">
-                  <div id="story-host-avatar" class="story-host-avatar">🎙️</div>
+                  <div class="story-host-avatar" style="padding:0; overflow:hidden;">
+                    <img src="/images/beefwire_logo.jpg" alt="BEEF WIRE Official Voice" style="width:100%; height:100%; object-fit:cover; display:block;" />
+                  </div>
                   <div style="min-width:0;">
                     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                      <span class="wire-live-pill" style="font-size:10px;"><span class="wire-live-dot"></span>ON-AIR AUDIO EDITION</span>
-                      <span id="story-host-style-tag" style="font-size:11px; color:var(--amber); font-weight:700;">Street Wire Voice</span>
+                      <span class="wire-live-pill" style="font-size:10px;"><span class="wire-live-dot"></span>THE VOICE OF BEEF WIRE</span>
+                      <span style="font-size:11px; color:var(--amber); font-weight:700;">Neural HD Correspondent</span>
                     </div>
-                    <div id="story-host-name" class="font-editorial" style="font-size:15px; margin-top:3px;">DJ Blaze — Late-Night Street Wire</div>
+                    <div class="font-editorial" style="font-size:15px; margin-top:3px;">Culture Meets Context — Audio Briefing</div>
                   </div>
                 </div>
                 <div class="story-audio-controls">
-                  <button type="button" id="story-play-btn" class="btn btn-red" style="padding:8px 14px; font-weight:700;" onclick="toggleStoryNarration()">▶ Listen to Article</button>
+                  <button type="button" id="story-play-btn" class="btn btn-red" style="padding:8px 16px; font-weight:700;" onclick="toggleStoryNarration()">▶ Listen to Article</button>
                   <button type="button" id="story-stop-btn" class="btn hidden" style="padding:8px 12px;" onclick="stopStoryNarration()">■ Stop</button>
-                  <select id="story-host-select" class="story-audio-select" onchange="changeStoryHost(this.value)" title="Switch Radio Host Personality">
-                    <option value="blaze">🎙️ DJ Blaze (Street Wire)</option>
-                    <option value="sasha">✨ Sasha V (Hater Radar)</option>
-                    <option value="marcus">⚖️ Marcus Cole (Court Desk)</option>
-                    <option value="bigtone">🔥 Big Tone (Podcast Drive)</option>
-                  </select>
                 </div>
               </div>
               <div class="story-audio-progress-wrap">
                 <div id="story-audio-progress" class="story-audio-progress-fill"></div>
               </div>
               <div id="story-audio-status" style="font-size:11.5px; color:var(--muted);">
-                Click <strong>Listen to Article</strong> for a personalized radio host voice readout.
+                Tap <strong>Listen to Article</strong> for the official BEEF WIRE audio briefing.
               </div>
             </div>
 
@@ -3941,119 +3937,59 @@
       switchTab(previousTabBeforeStory || "frontpage");
     }
 
-    // ==================== ON-AIR ARTICLE RADIO NARRATOR (VOICE ONLY) ====================
-    const STORY_RADIO_HOSTS = {
-      blaze: {
-        id: "blaze",
-        name: "DJ Blaze — Late-Night Street Wire",
-        avatar: "🎙️",
-        styleLabel: "Energetic Radio Host",
-        rate: 1.03,
-        pitch: 0.96,
-        preferFemale: false,
-        intro: (s) => `Yo, you're locked in to BEEF WIRE Radio, DJ Blaze on the mic. Let's get straight into the latest from ${s.source}: ${s.title}.`,
-        outro: () => `That's the word on the wire. Stay locked to BEEF WIRE Radio for every response and update.`
-      },
-      sasha: {
-        id: "sasha",
-        name: "Sasha V — Hater Radar & Industry Tea",
-        avatar: "✨",
-        styleLabel: "Smooth Industry Host",
-        rate: 1.0,
-        pitch: 1.04,
-        preferFemale: true,
-        intro: (s) => `Welcome back to the Hater Radar desk, it's Sasha V. Here's what everybody is talking about right now, courtesy of ${s.source}: ${s.title}.`,
-        outro: () => `Keep your eyes on the Radar — Sasha V signing off on BEEF WIRE.`
-      },
-      marcus: {
-        id: "marcus",
-        name: "Marcus Cole — Court Docket & Deep Dive",
-        avatar: "⚖️",
-        styleLabel: "Investigative Broadcast",
-        rate: 0.95,
-        pitch: 0.9,
-        preferFemale: false,
-        intro: (s) => `This is Marcus Cole at the BEEF WIRE Investigative Desk. Here is the full breakdown via ${s.source}: ${s.title}.`,
-        outro: () => `We will keep tracking every filing and development right here on BEEF WIRE.`
-      },
-      bigtone: {
-        id: "bigtone",
-        name: "Big Tone — Afternoon Podcast Drive",
-        avatar: "🔥",
-        styleLabel: "Conversational Podcast Host",
-        rate: 0.98,
-        pitch: 0.93,
-        preferFemale: false,
-        intro: (s) => `What's good everybody, Big Tone on the Afternoon Drive. Let's talk about this one from ${s.source}: ${s.title}.`,
-        outro: () => `Drop your take in the comments below. Big Tone out — only on BEEF WIRE.`
+    // ==================== THE VOICE OF BEEF WIRE (SINGLE BRANDED CORRESPONDENT) ====================
+    const BEEFWIRE_OUTROS = [
+      "That's the full picture — no cap, no filler, just verified context. Keep it locked to BEEF WIRE as this story unfolds.",
+      "From the studio to the docket, we track the whole trajectory. Stay tapped into BEEF WIRE for every response and receipt.",
+      "Consider yourself briefed. Stay sharp, stay tapped in — you're listening to BEEF WIRE."
+    ];
+
+    function buildBeefWireIntro(story) {
+      const text = `${story.category || ""} ${story.title || ""}`.toLowerCase();
+      const source = story.source || "the wire";
+      if (/\b(court|indict|arrest|trial|sentenc|verdict|lawsuit|prison|jail|charge|feds)\b/.test(text)) {
+        return `You're locked into BEEF WIRE. When street narratives collide with the docket, the stakes shift immediately. Here's the verified context from ${source} regarding ${story.title}.`;
       }
-    };
+      if ((story.category || "").toUpperCase() === "HATER RADAR") {
+        return `Welcome to BEEF WIRE. Before the timeline turns whispers into gospel, let's separate the real friction from the internet static. Via ${source}, here's what's currently on the Hater Radar: ${story.title}.`;
+      }
+      if ((story.category || "").toUpperCase() === "BEEF") {
+        return `You're tapped into BEEF WIRE. Let's unpack the latest tension coming through ${source} — because when the smoke starts moving like this, the details matter. Here's the breakdown on ${story.title}.`;
+      }
+      return `Welcome back to BEEF WIRE — where culture meets context. Pulling straight from ${source}, let's break down what's moving the needle today: ${story.title}.`;
+    }
+
+    function buildBeefWireOutro(story) {
+      let hash = 0;
+      for (let i = 0; i < (story.id || "").length; i++) hash = (hash * 31 + story.id.charCodeAt(i)) >>> 0;
+      return BEEFWIRE_OUTROS[hash % BEEFWIRE_OUTROS.length];
+    }
 
     let activeNarrationStory = null;
-    let activeNarrationHostId = "blaze";
     let narrationPlaying = false;
     let narrationQueue = [];
     let narrationStepIdx = 0;
+    let activeNarrationAudio = null;
+    let activeNarrationBlobUrl = null;
 
-    function pickDefaultHostForStory(story) {
-      const text = `${story.category || ""} ${story.title || ""}`.toLowerCase();
-      if (/\b(court|indict|arrest|trial|sentenc|verdict|lawsuit|prison|jail|charge|feds)\b/.test(text)) return "marcus";
-      if ((story.category || "").toUpperCase() === "HATER RADAR") return "sasha";
-      if ((story.category || "").toUpperCase() === "BEEF") return "blaze";
-      const keys = Object.keys(STORY_RADIO_HOSTS);
-      let hash = 0;
-      for (let i = 0; i < (story.id || "").length; i++) hash = (hash * 31 + story.id.charCodeAt(i)) >>> 0;
-      return keys[hash % keys.length];
-    }
-
-    function pickBestNaturalVoice(preferFemale) {
+    function pickBestNaturalVoice() {
       if (!("speechSynthesis" in window)) return null;
       const voices = window.speechSynthesis.getVoices() || [];
       const en = voices.filter(v => /^en/i.test(v.lang));
       if (!en.length) return voices[0] || null;
-      const femaleRe = /(aria|jenny|samantha|victoria|karen|zira|google us english|ava|allison|susan)/i;
-      const maleRe = /(guy|andrew|brian|christopher|alex|daniel|david|mark|matthew|aaron)/i;
-      const natural = en.filter(v => /(natural|neural|online|google|samantha|daniel|alex|aria|guy|jenny)/i.test(v.name));
-      const pool = natural.length ? natural : en;
-      const preferred = pool.find(v => (preferFemale ? femaleRe : maleRe).test(v.name));
-      return preferred || pool[0];
+      const preferred = en.find(v => /(andrew|brian|guy|daniel|alex|google us english|natural|neural)/i.test(v.name));
+      return preferred || en[0];
     }
 
     function initStoryAudioPlayer(story) {
       stopStoryNarration();
       activeNarrationStory = story;
-      activeNarrationHostId = pickDefaultHostForStory(story);
-      updateStoryHostUI();
       if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
-    }
-
-    function updateStoryHostUI() {
-      const host = STORY_RADIO_HOSTS[activeNarrationHostId] || STORY_RADIO_HOSTS.blaze;
-      const avatarEl = document.getElementById("story-host-avatar");
-      const nameEl = document.getElementById("story-host-name");
-      const tagEl = document.getElementById("story-host-style-tag");
-      const selectEl = document.getElementById("story-host-select");
-      if (avatarEl) avatarEl.textContent = host.avatar;
-      if (nameEl) nameEl.textContent = host.name;
-      if (tagEl) tagEl.textContent = host.styleLabel;
-      if (selectEl) selectEl.value = host.id;
-    }
-
-    function changeStoryHost(hostId) {
-      activeNarrationHostId = STORY_RADIO_HOSTS[hostId] ? hostId : "blaze";
-      updateStoryHostUI();
-      if (narrationPlaying) {
-        stopStoryNarration();
-        startStoryNarration();
-      }
     }
 
     function clearParagraphHighlight() {
       document.querySelectorAll("#story-paragraphs-wrap p.story-para-active").forEach(p => p.classList.remove("story-para-active"));
     }
-
-    let activeNarrationAudio = null;
-    let activeNarrationBlobUrl = null;
 
     function toggleStoryNarration() {
       if (!activeNarrationStory) return;
@@ -4062,12 +3998,12 @@
           activeNarrationAudio.play().catch(() => {});
           narrationPlaying = true;
           const playBtn = document.getElementById("story-play-btn");
-          if (playBtn) playBtn.textContent = "⏸ Pause Broadcast";
+          if (playBtn) playBtn.textContent = "⏸ Pause Briefing";
         } else {
           activeNarrationAudio.pause();
           narrationPlaying = false;
           const playBtn = document.getElementById("story-play-btn");
-          if (playBtn) playBtn.textContent = "▶ Resume Broadcast";
+          if (playBtn) playBtn.textContent = "▶ Resume Briefing";
         }
         return;
       }
@@ -4082,28 +4018,25 @@
       if (!activeNarrationStory) return;
       stopStoryNarration();
 
-      const host = STORY_RADIO_HOSTS[activeNarrationHostId] || STORY_RADIO_HOSTS.blaze;
       const paras = activeNarrationStory.paragraphs || [];
-      const fullScript = [
-        host.intro(activeNarrationStory),
-        ...paras,
-        host.outro()
-      ].join(" ");
+      const intro = buildBeefWireIntro(activeNarrationStory);
+      const outro = buildBeefWireOutro(activeNarrationStory);
+      const fullScript = [intro, ...paras, outro].join(" ");
 
       narrationPlaying = true;
       const playBtn = document.getElementById("story-play-btn");
       const stopBtn = document.getElementById("story-stop-btn");
       const statusEl = document.getElementById("story-audio-status");
       const progEl = document.getElementById("story-audio-progress");
-      if (playBtn) playBtn.textContent = "⏳ Generating Voice...";
+      if (playBtn) playBtn.textContent = "⏳ Loading Voice...";
       if (stopBtn) stopBtn.classList.remove("hidden");
-      if (statusEl) statusEl.innerHTML = `<strong style="color:var(--fg);">Warming up the mic...</strong> Generating neural broadcast with ${host.name}.`;
+      if (statusEl) statusEl.innerHTML = `<strong style="color:var(--fg);">Warming up the mic...</strong> Preparing your BEEF WIRE audio briefing.`;
 
       try {
         const res = await fetch("/api/tts", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: fullScript, hostId: host.id })
+          body: JSON.stringify({ text: fullScript })
         });
         if (!res.ok) throw new Error("Neural TTS unavailable");
         const blob = await res.blob();
@@ -4121,28 +4054,27 @@
         audio.addEventListener("ended", () => stopStoryNarration(true));
         audio.addEventListener("error", () => stopStoryNarration());
 
-        if (playBtn) playBtn.textContent = "⏸ Pause Broadcast";
-        if (statusEl) statusEl.innerHTML = `<strong style="color:var(--fg);">On Air (Neural HD):</strong> ${host.name}`;
+        if (playBtn) playBtn.textContent = "⏸ Pause Briefing";
+        if (statusEl) statusEl.innerHTML = `<strong style="color:var(--fg);">On Air:</strong> The Voice of BEEF WIRE`;
         await audio.play();
       } catch (err) {
         if (!narrationPlaying) return;
-        // Graceful fallback to browser speechSynthesis
         if (!("speechSynthesis" in window)) {
           stopStoryNarration();
           return;
         }
         narrationQueue = [
-          { text: host.intro(activeNarrationStory), paraIdx: -1 },
+          { text: intro, paraIdx: -1 },
           ...paras.map((p, idx) => ({ text: p, paraIdx: idx })),
-          { text: host.outro(), paraIdx: -1 }
+          { text: outro, paraIdx: -1 }
         ];
         narrationStepIdx = 0;
-        if (playBtn) playBtn.textContent = "⏸ Pause Broadcast";
-        speakNextNarrationStep(host);
+        if (playBtn) playBtn.textContent = "⏸ Pause Briefing";
+        speakNextNarrationStep();
       }
     }
 
-    function speakNextNarrationStep(host) {
+    function speakNextNarrationStep() {
       if (!narrationPlaying || narrationStepIdx >= narrationQueue.length) {
         stopStoryNarration(true);
         return;
@@ -4160,19 +4092,19 @@
       if (progEl) progEl.style.width = `${pct}%`;
       if (statusEl) {
         statusEl.innerHTML = step.paraIdx < 0
-          ? `<strong style="color:var(--fg);">On Air:</strong> ${host.name} (${narrationStepIdx === 0 ? "Intro" : "Outro"})`
-          : `<strong style="color:var(--fg);">Reading paragraph ${step.paraIdx + 1} of ${narrationQueue.length - 2}</strong> — ${host.name}`;
+          ? `<strong style="color:var(--fg);">On Air:</strong> The Voice of BEEF WIRE`
+          : `<strong style="color:var(--fg);">Reading paragraph ${step.paraIdx + 1} of ${narrationQueue.length - 2}</strong> — The Voice of BEEF WIRE`;
       }
 
       const utter = new SpeechSynthesisUtterance(step.text);
-      const voice = pickBestNaturalVoice(host.preferFemale);
+      const voice = pickBestNaturalVoice();
       if (voice) utter.voice = voice;
-      utter.rate = host.rate;
-      utter.pitch = host.pitch;
+      utter.rate = 0.99;
+      utter.pitch = 0.95;
       utter.onend = () => {
         if (!narrationPlaying) return;
         narrationStepIdx++;
-        speakNextNarrationStep(host);
+        speakNextNarrationStep();
       };
       utter.onerror = () => stopStoryNarration();
       window.speechSynthesis.speak(utter);

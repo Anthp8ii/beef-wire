@@ -771,12 +771,11 @@ app.post("/api/beefs/:id/comments/:commentId/replies", requireAuth, (req, res) =
   res.status(201).json(reply);
 });
 
-// ==================== NEURAL TTS AUDIO STREAMING (MSEDGE-TTS + CACHE) ====================
-const TTS_HOST_VOICES = {
-  blaze: { voice: "en-US-AndrewMultilingualNeural", rate: "+4%", pitch: "+0Hz" },
-  sasha: { voice: "en-US-AvaMultilingualNeural", rate: "+1%", pitch: "+0Hz" },
-  marcus: { voice: "en-US-BrianMultilingualNeural", rate: "-3%", pitch: "-3Hz" },
-  bigtone: { voice: "en-US-SteffanNeural", rate: "+0%", pitch: "-2Hz" }
+// ==================== NEURAL TTS AUDIO STREAMING (BEEF WIRE SIGNATURE VOICE) ====================
+const BEEFWIRE_VOICE_PROFILE = {
+  voice: "en-US-AndrewMultilingualNeural",
+  rate: "+1%",
+  pitch: "-1Hz"
 };
 const ttsAudioCache = new Map();
 const TTS_CACHE_MAX = 60;
@@ -786,10 +785,9 @@ app.post("/api/tts", async (req, res) => {
     const rawText = String(req.body?.text || "").replace(/\s+/g, " ").trim();
     if (!rawText) return res.status(400).json({ error: "Text is required" });
     const text = rawText.slice(0, 4500);
-    const hostId = TTS_HOST_VOICES[req.body?.hostId] ? req.body.hostId : "blaze";
-    const profile = TTS_HOST_VOICES[hostId];
+    const profile = BEEFWIRE_VOICE_PROFILE;
 
-    const cacheKey = crypto.createHash("sha1").update(`${hostId}:${text}`).digest("hex");
+    const cacheKey = crypto.createHash("sha1").update(`beefwire:${text}`).digest("hex");
     if (ttsAudioCache.has(cacheKey)) {
       res.setHeader("Content-Type", "audio/mpeg");
       res.setHeader("Cache-Control", "public, max-age=86400");
