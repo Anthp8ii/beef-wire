@@ -1024,6 +1024,7 @@ async function publishHeadlineToFacebook({ force = false, siteUrl = "" } = {}) {
 app.get("/api/facebook/config", (req, res) => {
   res.json({
     appId: (process.env.FB_APP_ID || "").trim(),
+    configId: (process.env.FB_LOGIN_CONFIG_ID || "").trim(),
     version: (process.env.FB_API_VERSION || "v21.0").trim()
   });
 });
