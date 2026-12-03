@@ -2492,6 +2492,345 @@
       ],
       "votesA": 155,
       "votesB": 75
+    },
+    {
+      "id": "honeycomb-brazy-mobile",
+      "featured": false,
+      "era": "2020s",
+      "city": "Mobile, AL",
+      "artistA": "Honeycomb Brazy",
+      "artistB": "Mobile Street Rivals",
+      "region": "Mobile, Alabama // Podcast Wire",
+      "status": "ACTIVE",
+      "startDate": "2020",
+      "endDate": "Ongoing",
+      "startYear": 2020,
+      "endYear": 2026,
+      "headline": "Surviving Ambushes, Viral Say Cheese & VladTV Sit-Downs, and Federal Court Battles",
+      "summary": "Mobile rapper Honeycomb Brazy became one of hip-hop’s most talked-about podcast guests after detailing his hometown street war, Rap-A-Lot backing, and federal charges on Say Cheese, VladTV, and No Jumper.",
+      "backstory": "Signed to J. Prince’s Rap-A-Lot Records, Honeycomb Brazy rose out of Mobile, Alabama with raw street records and unfiltered podcast interviews. On Say Cheese and VladTV, he opened up about surviving multiple shootings, the tragic 2021 arson that killed his grandparents, and the relentless hometown rivalries that followed him even after industry success—culminating in federal weapons charges and ongoing court updates.",
+      "tracks": [
+        "Say Cheese Viral Interview Series",
+        "VladTV Sit-Down on Mobile Street War",
+        "No Jumper & Podcast Circuit Breakdowns"
+      ],
+      "timeline": [
+        {
+          "date": "2020",
+          "tag": "ORIGIN",
+          "title": "Rap-A-Lot signing & viral breakout",
+          "detail": "Honeycomb Brazy inks with J. Prince’s Rap-A-Lot Records as his Mobile street anthems gain national traction."
+        },
+        {
+          "date": "Feb 2021",
+          "tag": "TRAGEDY",
+          "title": "Grandparents killed in Mobile house fire",
+          "detail": "A targeted shooting and arson attack on his grandparents’ home shakes hip-hop; Brazy speaks candidly about the loss in emotional podcast interviews."
+        },
+        {
+          "date": "2022–2023",
+          "tag": "PODCAST",
+          "title": "Viral Say Cheese & VladTV interviews",
+          "detail": "Brazy’s candid podcast sit-downs rack up millions of views as he breaks down survival, loyalty, and Alabama street politics."
+        },
+        {
+          "date": "2024–2026",
+          "tag": "COURT",
+          "title": "Federal firearms case & ongoing updates",
+          "detail": "Legal battles keep Honeycomb Brazy in the headlines and on the Beef Wire court docket."
+        }
+      ],
+      "votesA": 142,
+      "votesB": 38
+    },
+    {
+      "id": "kodakblack-jackboy",
+      "featured": false,
+      "era": "2020s",
+      "city": "Pompano Beach, FL",
+      "artistA": "Kodak Black",
+      "artistB": "Jackboy",
+      "region": "South Florida // Sniper Gang",
+      "status": "ACTIVE",
+      "startDate": "2021",
+      "endDate": "Ongoing",
+      "startYear": 2021,
+      "endYear": 2026,
+      "headline": "Sniper Gang Brotherhood Fractures Into Viral Podcast Shots & Diss Tracks",
+      "summary": "Former childhood friends Kodak Black and Jackboy aired out their bitter Sniper Gang split across VladTV, No Jumper, and IG Live.",
+      "backstory": "Once inseparable under Kodak Black’s Sniper Gang banner, Kodak and Jackboy fell out shortly after Kodak’s 2021 prison release over business, loyalty, and alleged backdooring. Both artists took their grievances to major hip-hop podcasts—including VladTV and No Jumper—trading diss records, street accusations, and viral interview clips.",
+      "tracks": [
+        "Jackboy — VladTV & No Jumper Tell-Alls",
+        "Kodak Black — IG Live & Podcast Responses",
+        "Sniper Gang Split Diss Tracks"
+      ],
+      "timeline": [
+        {
+          "date": "2021",
+          "tag": "ORIGIN",
+          "title": "Post-prison tension splits Sniper Gang",
+          "detail": "Following Kodak Black’s release, disagreements over label accounting and loyalty spark a public rift with Jackboy."
+        },
+        {
+          "date": "2022",
+          "tag": "PODCAST",
+          "title": "Jackboy airs out the fallout on VladTV & No Jumper",
+          "detail": "Jackboy sits down for multiple viral podcast interviews detailing why he walked away from Sniper Gang."
+        },
+        {
+          "date": "2023–2026",
+          "tag": "ESCALATION",
+          "title": "Ongoing subliminals & interview jabs",
+          "detail": "Both South Florida rappers continue trading barbs whenever asked about each other on podcasts and livestreams."
+        }
+      ],
+      "votesA": 198,
+      "votesB": 112
+    },
+    {
+      "id": "finesse2tymes-moneybaggyo",
+      "featured": false,
+      "era": "2020s",
+      "city": "Memphis, TN",
+      "artistA": "Finesse2Tymes",
+      "artistB": "Moneybagg Yo",
+      "region": "Memphis // Bread Gang",
+      "status": "ACTIVE",
+      "startDate": "2022",
+      "endDate": "Ongoing",
+      "startYear": 2022,
+      "endYear": 2026,
+      "headline": "Memphis Bread Gang Fallout & Million Dollaz Worth of Game / Say Cheese Interviews",
+      "summary": "After his prison release and viral breakout, Finesse2Tymes took to Say Cheese, VladTV, and Million Dollaz Worth of Game to address tension with Moneybagg Yo and Memphis politics.",
+      "backstory": "Finesse2Tymes and Moneybagg Yo were once closely linked in Memphis’s Bread Gang circle before Finesse’s federal prison stint. Upon his 2022 release and rapid rise with Mob Ties, Finesse addressed the fractured relationship across major hip-hop podcasts, sparking debates over Memphis street loyalty, ghostwriting, and industry support.",
+      "tracks": [
+        "Back End (Breakout)",
+        "Say Cheese & VladTV Memphis Breakdown",
+        "Million Dollaz Worth of Game Interview"
+      ],
+      "timeline": [
+        {
+          "date": "2022",
+          "tag": "ORIGIN",
+          "title": "Finesse2Tymes released & signs with Mob Ties",
+          "detail": "Finesse exits prison and immediately addresses who stood by him—and who didn’t—during his bid."
+        },
+        {
+          "date": "2023",
+          "tag": "PODCAST",
+          "title": "Viral podcast circuit interviews",
+          "detail": "Finesse speaks openly on Say Cheese, VladTV, and Million Dollaz Worth of Game about Memphis industry tension."
+        },
+        {
+          "date": "2024–2026",
+          "tag": "ONGOING",
+          "title": "Subliminals & competing Memphis camps",
+          "detail": "Both artists continue dominating separate lanes while fans track every podcast mention."
+        }
+      ],
+      "votesA": 134,
+      "votesB": 165
+    },
+    {
+      "id": "charlestonwhite-boosie",
+      "featured": false,
+      "era": "2020s",
+      "city": "Fort Worth / Baton Rouge",
+      "artistA": "Charleston White",
+      "artistB": "Boosie Badazz",
+      "region": "Podcast Circuit // Viral Feud",
+      "status": "ACTIVE",
+      "startDate": "2022",
+      "endDate": "Ongoing",
+      "startYear": 2022,
+      "endYear": 2026,
+      "headline": "The Podcast Circuit’s Loudest War Across Say Cheese, No Jumper & VladTV",
+      "summary": "Internet provocateur Charleston White ignited a years-long war with Boosie Badazz and street rappers by trolling them across every major hip-hop podcast.",
+      "backstory": "Charleston White turned hip-hop podcasts like Say Cheese, No Jumper, and VladTV into a battleground by openly taunting Boosie Badazz, Soulja Boy, and street rap culture. Boosie repeatedly blasted podcast hosts for platforming White, even citing White as a major factor in his 2026 fallout with DJ Vlad.",
+      "tracks": [
+        "Say Cheese Viral Rants",
+        "No Jumper & VladTV Podcast Clashes",
+        "Boosie IG Live & Interview Responses"
+      ],
+      "timeline": [
+        {
+          "date": "2022",
+          "tag": "ORIGIN",
+          "title": "Charleston White targets Boosie on Say Cheese",
+          "detail": "White’s outrageous podcast clips go viral, triggering heated responses from Boosie Badazz."
+        },
+        {
+          "date": "2023–2025",
+          "tag": "ESCALATION",
+          "title": "Podcast platforms fuel the back-and-forth",
+          "detail": "Appearances on No Jumper, VladTV, and Cam Capone News keep the war trending weekly."
+        },
+        {
+          "date": "2026",
+          "tag": "LATEST",
+          "title": "Spills into Boosie vs. DJ Vlad fallout",
+          "detail": "Boosie cites VladTV platforming Charleston White as a breaking point in his split with DJ Vlad."
+        }
+      ],
+      "votesA": 76,
+      "votesB": 289
+    },
+    {
+      "id": "wack100-bigu-podcast",
+      "featured": false,
+      "era": "2020s",
+      "city": "Los Angeles, CA",
+      "artistA": "Wack 100",
+      "artistB": "Big U",
+      "region": "Los Angeles // No Jumper & Clubhouse",
+      "status": "ACTIVE",
+      "startDate": "2021",
+      "endDate": "Ongoing",
+      "startYear": 2021,
+      "endYear": 2026,
+      "headline": "West Coast Power Brokers Clash on No Jumper, VladTV & Clubhouse",
+      "summary": "Two of Los Angeles hip-hop’s most polarizing figures traded street-politics accusations and viral threats across No Jumper, VladTV, and Clubhouse.",
+      "backstory": "Manager Wack 100 and longtime LA figure Big U turned the podcast ecosystem into a West Coast Cold War. Through weekly episodes of The Adam & Wack Show on No Jumper, VladTV interviews, and viral Clubhouse rooms, the two clashed over LA street narratives, Nipsey Hussle’s legacy, and hip-hop management power.",
+      "tracks": [
+        "The Adam & Wack Show (No Jumper)",
+        "Big U — VladTV & Million Dollaz Worth of Game",
+        "Viral Clubhouse Confrontations"
+      ],
+      "timeline": [
+        {
+          "date": "2021",
+          "tag": "ORIGIN",
+          "title": "Clubhouse & podcast tension erupts",
+          "detail": "Wack 100 and Big U clash publicly over LA street politics and industry narratives."
+        },
+        {
+          "date": "2022–2024",
+          "tag": "PODCAST",
+          "title": "No Jumper & VladTV back-and-forth",
+          "detail": "Both sides use major hip-hop podcasts to trade allegations and respond to viral clips."
+        },
+        {
+          "date": "2025–2026",
+          "tag": "LATEST",
+          "title": "Federal headlines & podcast commentary",
+          "detail": "Wack 100 continues weighing in on West Coast court developments on No Jumper."
+        }
+      ],
+      "votesA": 118,
+      "votesB": 109
+    },
+    {
+      "id": "boosie-yungbleu",
+      "featured": false,
+      "era": "2020s",
+      "city": "Baton Rouge / Mobile, AL",
+      "artistA": "Boosie Badazz",
+      "artistB": "Yung Bleu",
+      "region": "Bad Azz Music // Alabama & Louisiana",
+      "status": "ACTIVE",
+      "startDate": "2023",
+      "endDate": "Ongoing",
+      "startYear": 2023,
+      "endYear": 2026,
+      "headline": "Mentor vs. Protégé Fallout Aired Out on VladTV, Say Cheese & The Breakfast Club",
+      "summary": "Boosie Badazz and Mobile singer-rapper Yung Bleu clashed publicly over label buyouts, loyalty, and business deals across major hip-hop podcasts.",
+      "backstory": "Boosie Badazz discovered and signed Mobile, Alabama star Yung Bleu to Bad Azz Music before Bleu’s platinum breakout with Drake on ‘You’re Mines Still.’ In 2023, the mentorship imploded over buyout numbers and alleged backdooring, with both artists doing tell-all rounds on VladTV, Say Cheese, and The Breakfast Club.",
+      "tracks": [
+        "Boosie — VladTV Contract Breakdown",
+        "Yung Bleu — Breakfast Club & Podcast Response",
+        "Social Media & Live Receipts"
+      ],
+      "timeline": [
+        {
+          "date": "2023",
+          "tag": "ORIGIN",
+          "title": "Label buyout & loyalty dispute goes public",
+          "detail": "Boosie accuses Yung Bleu of cutting him out of his true value during his label exit."
+        },
+        {
+          "date": "2023–2024",
+          "tag": "PODCAST",
+          "title": "Duelling interviews on VladTV & Breakfast Club",
+          "detail": "Both artists lay out their versions of the contracts and mentorship on major hip-hop platforms."
+        }
+      ],
+      "votesA": 174,
+      "votesB": 92
+    },
+    {
+      "id": "bg-birdman-cashmoney",
+      "featured": false,
+      "era": "2020s",
+      "city": "New Orleans, LA",
+      "artistA": "B.G.",
+      "artistB": "Birdman",
+      "region": "New Orleans // Cash Money",
+      "status": "ACTIVE",
+      "startDate": "2023",
+      "endDate": "Ongoing",
+      "startYear": 2023,
+      "endYear": 2026,
+      "headline": "Hot Boys Reunion Tension, VladTV Sit-Downs & Cash Money Royalty History",
+      "summary": "After serving over a decade in federal prison, B.G. returned to the podcast circuit to address Cash Money Records, Birdman, and the Hot Boys legacy.",
+      "backstory": "Following his 2023 release from federal prison, New Orleans legend B.G. initially reunited with Birdman before friction resurfaced over business, creative control, and street loyalty. B.G.’s candid podcast interviews on VladTV and Million Dollaz Worth of Game reignited conversations around Cash Money’s long history of artist disputes.",
+      "tracks": [
+        "B.G. — VladTV Post-Prison Interview",
+        "Million Dollaz Worth of Game Sit-Down",
+        "Hot Boys Reunion & Cash Money Debate"
+      ],
+      "timeline": [
+        {
+          "date": "Sep 2023",
+          "tag": "ORIGIN",
+          "title": "B.G. released from federal prison",
+          "detail": "Birdman greets B.G. upon release, sparking hopes of a full Hot Boys reunion."
+        },
+        {
+          "date": "2024–2025",
+          "tag": "PODCAST",
+          "title": "Candid podcast interviews & business friction",
+          "detail": "B.G. opens up on major hip-hop podcasts about his past with Cash Money, Boosie’s loyalty, and moving independently."
+        }
+      ],
+      "votesA": 161,
+      "votesB": 84
+    },
+    {
+      "id": "cripmac-snoopybadazz",
+      "featured": false,
+      "era": "2020s",
+      "city": "Los Angeles, CA",
+      "artistA": "Crip Mac",
+      "artistB": "Snoopy Badazz",
+      "region": "Los Angeles // No Jumper Era",
+      "status": "ACTIVE",
+      "startDate": "2021",
+      "endDate": "Ongoing",
+      "startYear": 2021,
+      "endYear": 2026,
+      "headline": "No Jumper’s Most Viral LA Street Feud Fueled by Back-to-Back Podcast Clips",
+      "summary": "LA street personalities Crip Mac and Snoopy Badazz turned No Jumper and YouTube hip-hop podcasts into a viral front line for their neighborhood rivalry.",
+      "backstory": "Emerging as breakout viral figures on Adam22’s No Jumper podcast, Crip Mac and Snoopy Badazz traded relentless callouts, diss tracks, and street challenges across YouTube interviews and livestreams—becoming a defining example of how modern hip-hop podcasts amplify local LA beefs to millions of viewers.",
+      "tracks": [
+        "No Jumper Viral Interview Series",
+        "LA Podcast Callouts & Diss Clips"
+      ],
+      "timeline": [
+        {
+          "date": "2021",
+          "tag": "ORIGIN",
+          "title": "No Jumper breakout sparks viral callouts",
+          "detail": "Crip Mac’s viral catchphrases and Snoopy Badazz’s responses collide on the No Jumper circuit."
+        },
+        {
+          "date": "2022–2025",
+          "tag": "ESCALATION",
+          "title": "Podcast interviews & legal updates",
+          "detail": "Back-and-forth clips rack up millions of views before federal legal troubles sideline Crip Mac."
+        }
+      ],
+      "votesA": 155,
+      "votesB": 79
     }
   ],
   "rumors": [
