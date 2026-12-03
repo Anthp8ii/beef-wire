@@ -1877,6 +1877,41 @@
             <button type="button" id="breaking-alerts-btn" class="wire-fb-pill" style="background:rgba(245,158,11,0.14); border-color:rgba(245,158,11,0.42); color:#fcd34d; cursor:pointer;" onclick="toggleBreakingAlerts()">
               🔔 Breaking Alerts
             </button>
+            <select id="region-scene-select" class="story-audio-select" style="padding:3px 8px; font-size:11px; border-radius:999px;" onchange="applyRegionScene(this.value, true)" title="Filter by US State/City or Global Country">
+              <option value="ALL">📍 All Scenes (US + Global)</option>
+              <optgroup label="🇺🇸 United States (States &amp; Cities)">
+                <option value="us-ga">Georgia (Atlanta / Local)</option>
+                <option value="us-il">Illinois (Chicago Drill)</option>
+                <option value="us-ny">New York (NYC / Brooklyn / Bronx)</option>
+                <option value="us-ca">California (Los Angeles / Bay)</option>
+                <option value="us-fl">Florida (Miami / Pompano / Jax)</option>
+                <option value="us-la">Louisiana (Baton Rouge / NOLA)</option>
+                <option value="us-al">Alabama (Mobile / Regional)</option>
+                <option value="us-tn">Tennessee (Memphis)</option>
+                <option value="us-tx">Texas (Houston / Dallas)</option>
+                <option value="us-mi">Michigan (Detroit)</option>
+              </optgroup>
+              <optgroup label="🌍 Global (Countries &amp; Cities)">
+                <option value="uk-london">UK (London / UK Drill)</option>
+                <option value="fr-paris">France (Paris / European Rap)</option>
+                <option value="ca-toronto">Canada (Toronto)</option>
+                <option value="au-sydney">Australia (Sydney / Aus Drill)</option>
+                <option value="ng-lagos">Nigeria (Lagos / Afrobeats)</option>
+                <option value="za-joburg">South Africa (Johannesburg)</option>
+                <option value="latam">Latin America (PR / Colombia)</option>
+              </optgroup>
+            </select>
+            <select id="lang-switcher" class="story-audio-select" style="padding:3px 8px; font-size:11px; border-radius:999px;" onchange="switchAppLanguage(this.value)" title="Translate BEEF WIRE">
+              <option value="en">🌐 EN</option>
+              <option value="es">🇪🇸 ES</option>
+              <option value="fr">🇫🇷 FR</option>
+              <option value="pt">🇧🇷 PT</option>
+              <option value="de">🇩🇪 DE</option>
+              <option value="ar">🇸🇦 AR</option>
+              <option value="ja">🇯🇵 JA</option>
+              <option value="ko">🇰🇷 KO</option>
+            </select>
+            <div id="google_translate_element" style="display:none;"></div>
           </div>
           <div class="wire-tagline">Hip-Hop Beef Timelines • Drill Scenes • Court Docket • Hater Radar</div>
         </div>
@@ -3149,6 +3184,99 @@
         });
       }
     }
+
+    const REGION_KEYWORDS = {
+      "us-ga": ["atlanta", "georgia", "ga", "zone 6"],
+      "us-il": ["chicago", "illinois", "oblock", "63rd"],
+      "us-ny": ["new york", "nyc", "brooklyn", "bronx", "harlem", "queens"],
+      "us-ca": ["los angeles", "california", "compton", "sacramento", "oakland", "west coast"],
+      "us-fl": ["florida", "miami", "jacksonville", "pompano"],
+      "us-la": ["louisiana", "baton rouge", "new orleans"],
+      "us-al": ["alabama", "mobile"],
+      "us-tn": ["tennessee", "memphis"],
+      "us-tx": ["texas", "dallas", "houston", "fort worth"],
+      "us-mi": ["michigan", "detroit"],
+      "uk-london": ["london", "uk", "brixton", "tottenham", "peckham"],
+      "fr-paris": ["paris", "france"],
+      "ca-toronto": ["toronto", "canada"],
+      "au-sydney": ["sydney", "australia"],
+      "ng-lagos": ["lagos", "nigeria"],
+      "za-joburg": ["johannesburg", "south africa"],
+      "latam": ["puerto rico", "colombia", "san juan", "medell", "latin"]
+    };
+
+    function applyRegionScene(regionCode, updateUrl = false) {
+      const sel = document.getElementById("region-scene-select");
+      if (sel) sel.value = regionCode || "ALL";
+      if (updateUrl) {
+        const u = new URL(window.location.href);
+        if (!regionCode || regionCode === "ALL") u.searchParams.delete("region");
+        else u.searchParams.set("region", regionCode);
+        history.replaceState({}, "", u);
+      }
+      if (!regionCode || regionCode === "ALL") {
+        setFrontEra("ALL");
+        return;
+      }
+      const kws = REGION_KEYWORDS[regionCode] || [];
+      const matches = beefs.filter(b => {
+        const hay = `${b.city || ""} ${b.region || ""} ${b.era || ""}`.toLowerCase();
+        return kws.some(k => hay.includes(k));
+      });
+      const grid = document.getElementById("frontpage-grid");
+      if (grid) {
+        grid.innerHTML = matches.length
+          ? matches.map(beefCardHTML).join("")
+          : `<div class="card">No dossiers tagged for this exact region yet — showing all scenes soon. <button class="btn font-mono" style="margin-top:10px;" onclick="applyRegionScene('ALL', true)">Show All Scenes</button></div>`;
+      }
+      if (window.dataLayer) {
+        window.dataLayer.push({ event: "region_scene_selected", region: regionCode, matches: matches.length });
+      }
+    }
+
+    function switchAppLanguage(lang) {
+      if (!lang) return;
+      document.cookie = `googtrans=/en/${lang}; path=/`;
+      if (lang === "en") {
+        document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+        window.location.reload();
+        return;
+      }
+      if (!window.google || !window.google.translate) {
+        window.googleTranslateElementInit = function() {
+          new google.translate.TranslateElement({ pageLanguage: "en", autoDisplay: false }, "google_translate_element");
+          setTimeout(() => {
+            const combo = document.querySelector(".goog-te-combo");
+            if (combo) { combo.value = lang; combo.dispatchEvent(new Event("change")); }
+          }, 500);
+        };
+        const s = document.createElement("script");
+        s.src = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
+        document.head.appendChild(s);
+      } else {
+        const combo = document.querySelector(".goog-te-combo");
+        if (combo) { combo.value = lang; combo.dispatchEvent(new Event("change")); }
+      }
+    }
+
+    // Track incoming marketing UTM / region parameters in Google Tag Manager
+    (function trackMarketingParams() {
+      const p = new URLSearchParams(window.location.search);
+      const region = p.get("region");
+      const utmSource = p.get("utm_source");
+      const utmCampaign = p.get("utm_campaign");
+      if ((region || utmSource || utmCampaign) && window.dataLayer) {
+        window.dataLayer.push({
+          event: "marketing_landing",
+          region: region || "default",
+          utm_source: utmSource || "direct",
+          utm_campaign: utmCampaign || "none"
+        });
+      }
+      if (region && REGION_KEYWORDS[region]) {
+        setTimeout(() => applyRegionScene(region, false), 900);
+      }
+    })();
 
     function renderFrontpageChips() {
       renderTrendingRail();
