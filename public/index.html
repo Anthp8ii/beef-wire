@@ -1874,6 +1874,9 @@
               <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5.02 3.66 9.18 8.44 9.94v-7.03H7.9v-2.91h2.54V9.84c0-2.52 1.5-3.91 3.79-3.91 1.1 0 2.25.2 2.25.2v2.47h-1.27c-1.25 0-1.64.78-1.64 1.58v1.88h2.79l-.45 2.91h-2.34V22c4.78-.76 8.43-4.92 8.43-9.94z"/></svg>
               Facebook ↗
             </a>
+            <button type="button" id="breaking-alerts-btn" class="wire-fb-pill" style="background:rgba(245,158,11,0.14); border-color:rgba(245,158,11,0.42); color:#fcd34d; cursor:pointer;" onclick="toggleBreakingAlerts()">
+              🔔 Breaking Alerts
+            </button>
           </div>
           <div class="wire-tagline">Hip-Hop Beef Timelines • Drill Scenes • Court Docket • Hater Radar</div>
         </div>
@@ -2072,6 +2075,24 @@
         </div>
         <button class="btn font-mono" onclick="switchTab('directory')">Full Searchable Archive →</button>
       </div>
+      <!-- MOST TALKED ABOUT RIGHT NOW (TRENDING RAIL) -->
+      <div id="trending-now-rail" class="card" style="margin-bottom:20px; padding:16px 18px; gap:10px;"></div>
+
+      <!-- THE WIRE BRIEF (WEEKLY EMAIL DIGEST SIGNUP) -->
+      <div class="card" style="margin-bottom:22px; padding:18px 20px; background:linear-gradient(135deg, rgba(239,68,68,0.12) 0%, rgba(18,18,22,0.95) 55%, rgba(245,158,11,0.08) 100%);">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px;">
+          <div style="min-width:0; flex:1;">
+            <div style="font-size:11px; font-weight:800; color:var(--amber); letter-spacing:0.06em; text-transform:uppercase;">📩 THE WIRE BRIEF • FREE WEEKLY DIGEST</div>
+            <div class="font-editorial" style="font-size:18px; margin-top:2px;">Get the biggest beefs, court updates &amp; top headlines in your inbox.</div>
+          </div>
+          <form onsubmit="subscribeWireBrief(event)" style="display:flex; gap:8px; flex-wrap:wrap; flex:1; max-width:420px;">
+            <input id="wire-brief-email" type="email" required placeholder="Enter your email..." style="flex:1; min-width:180px; padding:9px 12px; border-radius:10px; background:rgba(9,9,11,0.8); border:1px solid var(--border); color:var(--fg);" />
+            <button type="submit" id="wire-brief-btn" class="btn btn-red" style="padding:9px 16px; font-weight:700;">Subscribe</button>
+          </form>
+        </div>
+        <div id="wire-brief-status" style="font-size:11.5px; color:var(--muted); margin-top:6px;">No spam. Unsubscribe anytime.</div>
+      </div>
+
       <div id="frontpage-chips" class="chip-strip"></div>
       <!-- DISPLAY AD / DIRECT SPONSOR SLOT 2 (MID LEADERBOARD - HIDDEN FOR NOW) -->
       <div id="ad-slot-mid" class="ad-banner-slot hidden" data-ad-slot="mid"></div>
@@ -3058,7 +3079,79 @@
       `;
     }
 
+    function renderTrendingRail() {
+      const rail = document.getElementById("trending-now-rail");
+      if (!rail || !beefs.length) return;
+      const top5 = beefs
+        .slice()
+        .sort((a, b) => ((b.votesA || 0) + (b.votesB || 0)) - ((a.votesA || 0) + (a.votesB || 0)))
+        .slice(0, 5);
+      rail.innerHTML = `
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+          <span style="font-size:11px; font-weight:800; color:var(--red); letter-spacing:0.08em; text-transform:uppercase;">🔥 MOST TALKED ABOUT RIGHT NOW</span>
+          <span style="font-size:11px; color:var(--muted);">Ranked live by community votes</span>
+        </div>
+        <div style="display:flex; gap:8px; overflow-x:auto; padding-bottom:2px;">
+          ${top5.map((b, i) => `
+            <button type="button" onclick="openDossier('${b.id}')" style="flex:0 0 auto; display:inline-flex; align-items:center; gap:8px; padding:8px 12px; border-radius:10px; background:rgba(9,9,11,0.7); border:1px solid var(--border); color:var(--fg); cursor:pointer; font-size:12px; font-weight:600;">
+              <span style="color:var(--amber); font-weight:800;">#${i + 1}</span>
+              <span>${b.artistA} vs. ${b.artistB}</span>
+              <span style="font-size:10px; color:var(--muted);">(${(b.votesA || 0) + (b.votesB || 0)})</span>
+            </button>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    async function subscribeWireBrief(ev) {
+      ev.preventDefault();
+      const input = document.getElementById("wire-brief-email");
+      const btn = document.getElementById("wire-brief-btn");
+      const status = document.getElementById("wire-brief-status");
+      if (!input || !input.value.trim()) return;
+      if (btn) btn.textContent = "Joining...";
+      try {
+        const res = await fetch("/api/newsletter/subscribe", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: input.value.trim() })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Could not subscribe");
+        if (status) status.innerHTML = `<span style="color:#86efac; font-weight:700;">✓ You're on The Wire Brief! Check your inbox for your welcome note.</span>`;
+        input.value = "";
+      } catch (err) {
+        if (status) status.innerHTML = `<span style="color:#fca5a5;">${err.message}</span>`;
+      } finally {
+        if (btn) btn.textContent = "Subscribe";
+      }
+    }
+
+    async function toggleBreakingAlerts() {
+      const btn = document.getElementById("breaking-alerts-btn");
+      if (!("Notification" in window)) {
+        alert("Browser notifications are not supported on this device.");
+        return;
+      }
+      if (Notification.permission === "granted") {
+        const enabled = localStorage.getItem("bw_alerts_on") !== "0";
+        localStorage.setItem("bw_alerts_on", enabled ? "0" : "1");
+        if (btn) btn.textContent = enabled ? "🔕 Alerts Off" : "🔔 Alerts On";
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      if (perm === "granted") {
+        localStorage.setItem("bw_alerts_on", "1");
+        if (btn) btn.textContent = "🔔 Alerts On";
+        new Notification("BEEF WIRE Breaking Alerts Active", {
+          body: "You'll be notified when major breaking hip-hop & drill news hits the wire.",
+          icon: "/images/beefwire_logo.jpg"
+        });
+      }
+    }
+
     function renderFrontpageChips() {
+      renderTrendingRail();
       const followedCount = beefs.filter(isBeefFollowed).length;
       const myWireChip = `<button class="chip font-mono ${activeFrontEra === 'MY_WIRE' ? 'active' : ''}" onclick="setFrontEra('MY_WIRE')">★ My Wire (${followedCount})</button>`;
       document.getElementById("frontpage-chips").innerHTML = myWireChip + ERAS.map(era => {

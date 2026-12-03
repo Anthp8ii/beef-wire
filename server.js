@@ -232,7 +232,8 @@ async function hydrateStoreFromSupabase() {
         storyPulse: remote.storyPulse || local.storyPulse || {},
         fbAutoPost: remote.fbAutoPost || local.fbAutoPost || { postedIds: [], lastPost: null },
         contacts: remote.contacts || local.contacts || [],
-        tips: remote.tips || local.tips || []
+        tips: remote.tips || local.tips || [],
+        subscribers: remote.subscribers || local.subscribers || []
       };
       fs.writeFileSync(STORE_PATH, JSON.stringify(merged, null, 2), "utf-8");
       console.log("[Supabase] Hydrated persistent state on startup.");
@@ -1242,6 +1243,85 @@ app.get("/sitemap.xml", async (req, res) => {
   } catch (err) {
     res.status(500).send("Sitemap unavailable");
   }
+});
+
+// ==================== THE WIRE BRIEF (EMAIL NEWSLETTER VIA RESEND + SUPABASE) ====================
+app.post("/api/newsletter/subscribe", async (req, res) => {
+  const email = String(req.body?.email || "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return res.status(400).json({ error: "Please enter a valid email address." });
+  }
+  const store = readStore();
+  if (!Array.isArray(store.subscribers)) store.subscribers = [];
+  if (store.subscribers.some(s => s.email === email)) {
+    return res.json({ ok: true, alreadySubscribed: true, count: store.subscribers.length });
+  }
+  store.subscribers.push({ email, subscribedAt: new Date().toISOString() });
+  writeStore(store);
+
+  // Send welcome email via Resend if configured
+  const apiKey = (process.env.RESEND_API_KEY || "").trim();
+  if (apiKey) {
+    fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from: process.env.EMAIL_FROM || "BEEF WIRE <onboarding@resend.dev>",
+        to: [email],
+        subject: "🎙️ Welcome to The Wire Brief — BEEF WIRE",
+        html: `<div style="font-family:sans-serif;background:#09090b;color:#fafafa;padding:24px;border-radius:12px;">
+          <h2 style="color:#ef4444;margin:0 0 10px;">You're locked into BEEF WIRE.</h2>
+          <p style="color:#d4d4d8;line-height:1.6;">Every week we'll send you the Top Headline, breaking hip-hop &amp; drill court updates, and the hottest beefs moving the culture — no fluff, just verified context.</p>
+          <p style="margin-top:16px;"><a href="${process.env.SITE_URL || "https://beef-wire.onrender.com"}" style="display:inline-block;padding:10px 16px;background:#ef4444;color:#fff;text-decoration:none;border-radius:8px;font-weight:700;">Open BEEF WIRE →</a></p>
+        </div>`
+      })
+    }).catch(() => {});
+  }
+  res.status(201).json({ ok: true, subscribed: true, count: store.subscribers.length });
+});
+
+app.post("/api/newsletter/send-digest", async (req, res) => {
+  const apiKey = (process.env.RESEND_API_KEY || "").trim();
+  if (!apiKey) return res.status(400).json({ error: "RESEND_API_KEY not configured" });
+  const store = readStore();
+  const subs = (store.subscribers || []).map(s => s.email);
+  if (!subs.length) return res.json({ ok: true, sent: 0, message: "No subscribers yet." });
+
+  const feed = await fetchLiveFeeds(false).catch(() => ({ items: [] }));
+  const { story, isBreaking } = selectTopHeadline(feed.items || []);
+  const base = (process.env.SITE_URL || `${req.protocol}://${req.get("host")}`).replace(/\/+$/, "");
+  const topBeefs = (store.beefs || [])
+    .slice()
+    .sort((a, b) => ((b.votesA || 0) + (b.votesB || 0)) - ((a.votesA || 0) + (a.votesB || 0)))
+    .slice(0, 3);
+
+  const html = `<div style="font-family:sans-serif;background:#09090b;color:#fafafa;padding:24px;border-radius:12px;">
+    <h2 style="color:#ef4444;margin:0 0 8px;">🎙️ THE WIRE BRIEF — BEEF WIRE</h2>
+    ${story ? `<h3 style="margin:14px 0 6px;">${isBreaking ? "🚨 BREAKING: " : ""}${escapeMeta(story.title)}</h3>
+      <p style="color:#d4d4d8;">${escapeMeta(story.snippet || "")}</p>
+      <p><a href="${base}/?story=${encodeURIComponent(story.id)}" style="color:#f59e0b;font-weight:700;">Read &amp; Listen on BEEF WIRE →</a></p>` : ""}
+    <hr style="border:none;border-top:1px solid #27272a;margin:18px 0;" />
+    <h4 style="color:#f59e0b;margin:0 0 8px;">🔥 Most Talked About Beefs</h4>
+    <ul>${topBeefs.map(b => `<li><a href="${base}/?beef=${encodeURIComponent(b.id)}" style="color:#fafafa;">${escapeMeta(b.artistA)} vs. ${escapeMeta(b.artistB)}</a></li>`).join("")}</ul>
+  </div>`;
+
+  let sent = 0;
+  for (const to of subs) {
+    try {
+      const r = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          from: process.env.EMAIL_FROM || "BEEF WIRE <onboarding@resend.dev>",
+          to: [to],
+          subject: story ? `🎙️ BEEF WIRE: ${story.title}` : "🎙️ The Weekly Wire Brief — BEEF WIRE",
+          html
+        })
+      });
+      if (r.ok) sent++;
+    } catch {}
+  }
+  res.json({ ok: true, sent, totalSubscribers: subs.length });
 });
 
 // ==================== OUTBOUND EMAIL FORWARDING (anthonypatejr@gmail.com) ====================
