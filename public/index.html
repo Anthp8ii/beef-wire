@@ -1727,6 +1727,21 @@
   </div>
 
   <!-- SUBMIT TIP MODAL -->
+  <!-- ARTIST MUSIC CATALOG PLAYER MODAL -->
+  <div id="catalog-modal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:560px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div>
+          <div class="font-mono" style="font-size:10px; color:var(--amber); letter-spacing:0.12em;">ARTIST MUSIC CATALOG</div>
+          <h3 id="catalog-artist-title" class="font-display" style="font-size:24px; line-height:1.1;">NOW PLAYING</h3>
+        </div>
+        <button class="btn font-mono" onclick="closeCatalogModal()">✕</button>
+      </div>
+      <div id="catalog-player-wrap" style="width:100%; aspect-ratio:16/9; border-radius:12px; overflow:hidden; background:#000; border:1px solid var(--border); margin-bottom:12px;"></div>
+      <div id="catalog-links" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+    </div>
+  </div>
+
   <!-- LIVE WIRE CHAT MODAL -->
   <div id="chat-modal" class="modal-backdrop hidden">
     <div class="modal-box" style="max-width:480px;">
@@ -2271,6 +2286,7 @@
                 ${b.courtStatus ? `<span class="stamp badge-amber">⚖️ ${b.courtStatus.badge}</span>` : (b.era ? `<span class="stamp badge-muted">${b.era}</span>` : "")}
               </div>
               <div style="display:flex; align-items:center; gap:5px;">
+                <button class="card-action-mini font-mono" onclick="playArtistCatalog('${safeA}', event)" title="Listen to ${safeA} music catalog">🎧</button>
                 <button class="card-action-mini font-mono ${followed ? 'active' : ''}" onclick="toggleFollowBeef('${safeA}', '${safeB}', event)" title="Follow these artists in My Wire">${followed ? '★' : '☆'}</button>
                 <button class="card-action-mini font-mono" onclick="shareBeef('${b.id}', event)" title="Share this beef">↗</button>
               </div>
@@ -3908,8 +3924,8 @@
               ${m.classics}
             </div>
           </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border); padding-top:12px; margin-top:14px;">
-            <span class="font-mono text-muted" style="font-size:11px;">REST IN POWER</span>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; border-top:1px solid var(--border); padding-top:12px; margin-top:14px;">
+            <button class="btn font-mono" style="padding:6px 10px; font-size:11px;" onclick="playArtistCatalog('${String(m.name).replace(/'/g, "\\'")}', event)">🎧 Listen</button>
             <button class="btn font-mono" style="padding:6px 12px; font-size:11px; border-color:rgba(245,158,11,0.45);" onclick="payRespects('${m.id}')">🕯️ Pay Respects (${m.tributes || 0})</button>
           </div>
         </article>
@@ -4045,6 +4061,54 @@
         }
       } catch {}
     }, 300000);
+
+    // ==================== ARTIST MUSIC CATALOG PLAYER ====================
+    const ARTIST_CATALOG_YT = {
+      "kendrick": "T6eK-2OQtew", "drake": "ZkXG3ZrXlbc", "boosie": "a1B2oO6D1ps",
+      "lil durk": "Z4N8lzKNfy4", "future": "N9bKBAA22Go", "50 cent": "5D3crqpClPY",
+      "pop smoke": "oorVWW9ywG0", "central cee": "_VuJA-VQRcY", "travis scott": "B9synWjqBn8",
+      "chief keef": "YWyHZNBz6FE", "glorilla": "H5v3kku4y6Q", "lil baby": "Q5kyjmrCeFo",
+      "gunna": "Q5kyjmrCeFo", "megan": "lQpVjx0vRFY", "21 savage": "rSD0Fa23JT0",
+      "cardi b": "G3Zfk2H7bL4", "youngboy": "rBRTamq0v-Q", "ice spice": "HH3ethA07cQ",
+      "young thug": "kwD8NE30aEI", "2pac": "5wBTdfAkqGU", "tupac": "5wBTdfAkqGU",
+      "notorious": "_JZom_gVfuw", "biggie": "_JZom_gVfuw", "nipsey": "12R4_iE8y88",
+      "dmx": "ThlhSnRkMOc", "takeoff": "S-sJp1FfG7Q", "young dolph": "3G3_S7fA6gE",
+      "juice wrld": "mzB1VGEGcSU", "xxxtentacion": "pgN-vvVVxMA", "mac miller": "SsKT0s5J8ko",
+      "mf doom": "rpaonSDPw7Y", "prodigy": "yoYZf-lBF_U", "big l": "WWMjRMJ0dTI",
+      "pimp c": "awMIbA34MT8", "rich homie quan": "-KKbdErJkiY", "nas": "hI8A14Qcv68",
+      "jay-z": "Oz_-VaTHpc8", "pusha t": "VmwOMtkDxtk", "gucci mane": "o_7687_E_08"
+    };
+
+    function playArtistCatalog(artistName, ev) {
+      if (ev) ev.stopPropagation();
+      // Pause 24/7 radio if playing so audio streams never clash
+      if (typeof radioActive !== "undefined" && radioActive && typeof toggleAudioBriefing === "function") {
+        toggleAudioBriefing();
+      }
+      const lower = String(artistName || "").toLowerCase();
+      let ytId = "";
+      for (const [k, id] of Object.entries(ARTIST_CATALOG_YT)) {
+        if (lower.includes(k)) { ytId = id; break; }
+      }
+      const q = encodeURIComponent(`${artistName} official music`);
+      document.getElementById("catalog-artist-title").textContent = `${artistName} — Music Catalog`;
+      const embedSrc = ytId
+        ? `https://www.youtube.com/embed/${ytId}?autoplay=1`
+        : `https://www.youtube.com/embed?listType=search&list=${q}&autoplay=1`;
+      document.getElementById("catalog-player-wrap").innerHTML =
+        `<iframe width="100%" height="100%" src="${embedSrc}" title="${artistName} Music Catalog" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+      document.getElementById("catalog-links").innerHTML = `
+        <a href="https://music.youtube.com/search?q=${encodeURIComponent(artistName)}" target="_blank" rel="noopener" class="btn btn-red font-mono" style="font-size:11px; flex:1; text-align:center;">▶ Full YouTube Music Catalog</a>
+        <a href="https://open.spotify.com/search/${encodeURIComponent(artistName)}" target="_blank" rel="noopener" class="btn font-mono" style="font-size:11px; flex:1; text-align:center;">🎧 Open in Spotify</a>
+        <a href="https://seatgeek.com/search?search=${encodeURIComponent(artistName)}" target="_blank" rel="noopener" class="btn font-mono" style="font-size:11px; flex:1; text-align:center;">🎟️ Live Tickets</a>
+      `;
+      document.getElementById("catalog-modal").classList.remove("hidden");
+    }
+
+    function closeCatalogModal() {
+      document.getElementById("catalog-modal").classList.add("hidden");
+      document.getElementById("catalog-player-wrap").innerHTML = "";
+    }
 
     // ==================== PWA SERVICE WORKER ====================
     if ("serviceWorker" in navigator) {
