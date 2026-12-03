@@ -4,6 +4,7 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const dns = require("dns");
+const { MsEdgeTTS, OUTPUT_FORMAT } = require("msedge-tts");
 dns.setDefaultResultOrder("ipv4first");
 
 const app = express();
@@ -768,6 +769,59 @@ app.post("/api/beefs/:id/comments/:commentId/replies", requireAuth, (req, res) =
   comment.replies.push(reply);
   writeStore(store);
   res.status(201).json(reply);
+});
+
+// ==================== NEURAL TTS AUDIO STREAMING (MSEDGE-TTS + CACHE) ====================
+const TTS_HOST_VOICES = {
+  blaze: { voice: "en-US-AndrewMultilingualNeural", rate: "+4%", pitch: "+0Hz" },
+  sasha: { voice: "en-US-AvaMultilingualNeural", rate: "+1%", pitch: "+0Hz" },
+  marcus: { voice: "en-US-BrianMultilingualNeural", rate: "-3%", pitch: "-3Hz" },
+  bigtone: { voice: "en-US-SteffanNeural", rate: "+0%", pitch: "-2Hz" }
+};
+const ttsAudioCache = new Map();
+const TTS_CACHE_MAX = 60;
+
+app.post("/api/tts", async (req, res) => {
+  try {
+    const rawText = String(req.body?.text || "").replace(/\s+/g, " ").trim();
+    if (!rawText) return res.status(400).json({ error: "Text is required" });
+    const text = rawText.slice(0, 4500);
+    const hostId = TTS_HOST_VOICES[req.body?.hostId] ? req.body.hostId : "blaze";
+    const profile = TTS_HOST_VOICES[hostId];
+
+    const cacheKey = crypto.createHash("sha1").update(`${hostId}:${text}`).digest("hex");
+    if (ttsAudioCache.has(cacheKey)) {
+      res.setHeader("Content-Type", "audio/mpeg");
+      res.setHeader("Cache-Control", "public, max-age=86400");
+      return res.send(ttsAudioCache.get(cacheKey));
+    }
+
+    const tts = new MsEdgeTTS();
+    await tts.setMetadata(profile.voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
+    const { audioStream } = tts.toStream(text, { rate: profile.rate, pitch: profile.pitch });
+
+    const chunks = [];
+    await new Promise((resolve, reject) => {
+      audioStream.on("data", (c) => chunks.push(c));
+      audioStream.on("end", resolve);
+      audioStream.on("error", reject);
+    });
+    const mp3Buffer = Buffer.concat(chunks);
+    if (!mp3Buffer.length) throw new Error("Empty TTS audio buffer");
+
+    if (ttsAudioCache.size >= TTS_CACHE_MAX) {
+      const oldestKey = ttsAudioCache.keys().next().value;
+      ttsAudioCache.delete(oldestKey);
+    }
+    ttsAudioCache.set(cacheKey, mp3Buffer);
+
+    res.setHeader("Content-Type", "audio/mpeg");
+    res.setHeader("Cache-Control", "public, max-age=86400");
+    return res.send(mp3Buffer);
+  } catch (err) {
+    console.error("TTS generation error:", err.message);
+    return res.status(503).json({ error: "Neural TTS temporarily unavailable" });
+  }
 });
 
 // ==================== STORY DEEP-DIVE COMMENTS (SIGNED-IN ONLY) ====================

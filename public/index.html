@@ -4052,8 +4052,25 @@
       document.querySelectorAll("#story-paragraphs-wrap p.story-para-active").forEach(p => p.classList.remove("story-para-active"));
     }
 
+    let activeNarrationAudio = null;
+    let activeNarrationBlobUrl = null;
+
     function toggleStoryNarration() {
       if (!activeNarrationStory) return;
+      if (activeNarrationAudio && !activeNarrationAudio.ended) {
+        if (activeNarrationAudio.paused) {
+          activeNarrationAudio.play().catch(() => {});
+          narrationPlaying = true;
+          const playBtn = document.getElementById("story-play-btn");
+          if (playBtn) playBtn.textContent = "⏸ Pause Broadcast";
+        } else {
+          activeNarrationAudio.pause();
+          narrationPlaying = false;
+          const playBtn = document.getElementById("story-play-btn");
+          if (playBtn) playBtn.textContent = "▶ Resume Broadcast";
+        }
+        return;
+      }
       if (narrationPlaying) {
         stopStoryNarration();
       } else {
@@ -4061,30 +4078,68 @@
       }
     }
 
-    function startStoryNarration() {
-      if (!("speechSynthesis" in window)) {
-        alert("Your browser does not support voice narration.");
-        return;
-      }
+    async function startStoryNarration() {
       if (!activeNarrationStory) return;
-      window.speechSynthesis.cancel();
+      stopStoryNarration();
 
       const host = STORY_RADIO_HOSTS[activeNarrationHostId] || STORY_RADIO_HOSTS.blaze;
       const paras = activeNarrationStory.paragraphs || [];
-      narrationQueue = [
-        { text: host.intro(activeNarrationStory), paraIdx: -1 },
-        ...paras.map((p, idx) => ({ text: p, paraIdx: idx })),
-        { text: host.outro(), paraIdx: -1 }
-      ];
-      narrationStepIdx = 0;
-      narrationPlaying = true;
+      const fullScript = [
+        host.intro(activeNarrationStory),
+        ...paras,
+        host.outro()
+      ].join(" ");
 
+      narrationPlaying = true;
       const playBtn = document.getElementById("story-play-btn");
       const stopBtn = document.getElementById("story-stop-btn");
-      if (playBtn) playBtn.textContent = "⏸ Pause Broadcast";
+      const statusEl = document.getElementById("story-audio-status");
+      const progEl = document.getElementById("story-audio-progress");
+      if (playBtn) playBtn.textContent = "⏳ Generating Voice...";
       if (stopBtn) stopBtn.classList.remove("hidden");
+      if (statusEl) statusEl.innerHTML = `<strong style="color:var(--fg);">Warming up the mic...</strong> Generating neural broadcast with ${host.name}.`;
 
-      speakNextNarrationStep(host);
+      try {
+        const res = await fetch("/api/tts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: fullScript, hostId: host.id })
+        });
+        if (!res.ok) throw new Error("Neural TTS unavailable");
+        const blob = await res.blob();
+        if (!narrationPlaying) return;
+
+        activeNarrationBlobUrl = URL.createObjectURL(blob);
+        const audio = new Audio(activeNarrationBlobUrl);
+        activeNarrationAudio = audio;
+
+        audio.addEventListener("timeupdate", () => {
+          if (!audio.duration || !progEl) return;
+          const pct = Math.min(100, Math.round((audio.currentTime / audio.duration) * 100));
+          progEl.style.width = `${pct}%`;
+        });
+        audio.addEventListener("ended", () => stopStoryNarration(true));
+        audio.addEventListener("error", () => stopStoryNarration());
+
+        if (playBtn) playBtn.textContent = "⏸ Pause Broadcast";
+        if (statusEl) statusEl.innerHTML = `<strong style="color:var(--fg);">On Air (Neural HD):</strong> ${host.name}`;
+        await audio.play();
+      } catch (err) {
+        if (!narrationPlaying) return;
+        // Graceful fallback to browser speechSynthesis
+        if (!("speechSynthesis" in window)) {
+          stopStoryNarration();
+          return;
+        }
+        narrationQueue = [
+          { text: host.intro(activeNarrationStory), paraIdx: -1 },
+          ...paras.map((p, idx) => ({ text: p, paraIdx: idx })),
+          { text: host.outro(), paraIdx: -1 }
+        ];
+        narrationStepIdx = 0;
+        if (playBtn) playBtn.textContent = "⏸ Pause Broadcast";
+        speakNextNarrationStep(host);
+      }
     }
 
     function speakNextNarrationStep(host) {
@@ -4125,6 +4180,15 @@
 
     function stopStoryNarration(completed = false) {
       narrationPlaying = false;
+      if (activeNarrationAudio) {
+        activeNarrationAudio.pause();
+        activeNarrationAudio.src = "";
+        activeNarrationAudio = null;
+      }
+      if (activeNarrationBlobUrl) {
+        URL.revokeObjectURL(activeNarrationBlobUrl);
+        activeNarrationBlobUrl = null;
+      }
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       clearParagraphHighlight();
       const playBtn = document.getElementById("story-play-btn");
