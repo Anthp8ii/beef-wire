@@ -344,54 +344,20 @@ setInterval(async () => {
 app.get("/api/radio/playlist", async (req, res) => {
   try {
     if (!feedCache.items.length) await fetchLiveFeeds(false);
-    checkRadioBreakingUpdate(feedCache.items || []);
-    const latestHeadline = feedCache.items?.[0]?.title || "Breaking hip-hop & court updates";
-    const queue = [];
-
-    // 1. Lead with Drex & Maya Full Studio Radio Talk Show
-    queue.push({
-      id: "studio-briefing",
-      type: "audio",
-      src: "/audio/briefing.mp3",
-      badge: "🎙️ TALK SHOW",
-      title: "Drex & Maya — BEEF WIRE Radio Talk Show",
-      subtitle: `Live Briefing • Top Wire: ${latestHeadline.slice(0, 70)}`
-    });
-
-    // 2. Music-first FM rotation: play 2-3 songs back-to-back, with realistic neural DJ breaks
-    //    randomly chiming in to back-sell the previous song and intro the next song!
-    let songsSinceBreak = 0;
-    RADIO_MUSIC_ROTATION.forEach((track, idx) => {
-      queue.push({
-        id: `track-${idx}`,
-        type: "youtube",
-        ytId: track.ytId,
-        badge: `🎵 ${track.tag}`,
-        title: `${track.artist} — ${track.title}`,
-        subtitle: "Now Spinning on BEEF WIRE 24/7 FM"
-      });
-      songsSinceBreak++;
-
-      const dj = DJ_TRANSITIONS[idx];
-      // Drop a realistic DJ transition after 2-3 songs (randomized so it feels like real live radio)
-      const shouldDrop = dj && (songsSinceBreak >= 2 || Math.random() < 0.45);
-      if (shouldDrop) {
-        queue.push({
-          id: `dj-break-${idx}`,
-          type: "audio",
-          src: dj.src,
-          badge: `🎙️ LIVE DJ // ${dj.host.toUpperCase()}`,
-          title: dj.title,
-          subtitle: "BEEF WIRE 24/7 FM — Realistic Studio DJ Break"
-        });
-        songsSinceBreak = 0;
-      }
-    });
+    // Pure nonstop hip-hop music rotation (shuffled fresh, zero AI voice breaks)
+    const shuffled = [...RADIO_MUSIC_ROTATION].sort(() => Math.random() - 0.5);
+    const queue = shuffled.map((track, idx) => ({
+      id: `track-${idx}-${track.ytId}`,
+      type: "youtube",
+      ytId: track.ytId,
+      badge: `🎵 ${track.tag}`,
+      title: `${track.artist} — ${track.title}`,
+      subtitle: "24/7 BEEF WIRE FM — Nonstop Hip-Hop Rotation"
+    }));
 
     res.json({
       station: "BEEF WIRE 24/7 LIVE FM",
       updatedAt: new Date().toISOString(),
-      breakingUpdate: latestRadioBulletin,
       queue
     });
   } catch (err) {
