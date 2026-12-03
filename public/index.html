@@ -891,13 +891,14 @@
       align-items: center;
       justify-content: space-between;
       gap: 14px 18px;
-      padding: 14px 18px;
+      padding: 15px 18px;
       margin-bottom: 20px;
       border-radius: 14px;
       background:
-        linear-gradient(135deg, rgba(239, 68, 68, 0.08) 0%, rgba(18, 18, 22, 0.94) 38%, rgba(245, 158, 11, 0.06) 100%);
+        linear-gradient(135deg, rgba(239, 68, 68, 0.09) 0%, rgba(18, 18, 22, 0.94) 42%, rgba(245, 158, 11, 0.06) 100%);
       border: 1px solid rgba(255, 255, 255, 0.1);
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      font-family: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
       overflow: hidden;
     }
     .wire-telemetry-bar::before {
@@ -907,21 +908,8 @@
       left: 0;
       right: 0;
       height: 2px;
-      background: linear-gradient(90deg, var(--red) 0%, var(--amber) 45%, rgba(34, 197, 94, 0.7) 80%, transparent 100%);
+      background: linear-gradient(90deg, var(--red) 0%, var(--amber) 50%, transparent 100%);
       opacity: 0.9;
-    }
-    .wire-telemetry-bar::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: repeating-linear-gradient(
-        0deg,
-        rgba(255, 255, 255, 0.015) 0px,
-        rgba(255, 255, 255, 0.015) 1px,
-        transparent 1px,
-        transparent 4px
-      );
-      pointer-events: none;
     }
     .wire-telemetry-left {
       position: relative;
@@ -933,20 +921,20 @@
     }
     .wire-brand-badge {
       display: block;
-      width: 52px;
-      height: 52px;
+      width: 54px;
+      height: 54px;
       border-radius: 12px;
       overflow: hidden;
       flex-shrink: 0;
       border: 1px solid rgba(239, 68, 68, 0.45);
-      box-shadow: 0 0 18px rgba(239, 68, 68, 0.28), inset 0 0 0 1px rgba(245, 158, 11, 0.25);
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.25), inset 0 0 0 1px rgba(245, 158, 11, 0.2);
       background: #09090b;
       transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
     }
     .wire-brand-badge:hover {
       transform: translateY(-1px) scale(1.03);
       border-color: rgba(245, 158, 11, 0.75);
-      box-shadow: 0 0 22px rgba(239, 68, 68, 0.45), 0 0 10px rgba(245, 158, 11, 0.3);
+      box-shadow: 0 0 22px rgba(239, 68, 68, 0.42), 0 0 10px rgba(245, 158, 11, 0.28);
     }
     .wire-brand-badge img {
       width: 100%;
@@ -958,16 +946,15 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 2px 8px;
+      padding: 3px 10px;
       border-radius: 999px;
       background: rgba(24, 119, 242, 0.16);
-      border: 1px solid rgba(24, 119, 242, 0.42);
+      border: 1px solid rgba(24, 119, 242, 0.4);
       color: #93c5fd;
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
       text-decoration: none;
-      text-transform: uppercase;
       transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
     }
     .wire-fb-pill:hover {
@@ -978,7 +965,7 @@
     .wire-telemetry-copy {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
       min-width: 0;
     }
     .wire-heat-row {
@@ -991,14 +978,15 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 2px 8px;
+      padding: 3px 10px;
       border-radius: 999px;
       background: rgba(239, 68, 68, 0.16);
       border: 1px solid rgba(239, 68, 68, 0.35);
       color: #fca5a5;
-      font-size: 10px;
+      font-family: "Syne", "Space Grotesk", sans-serif;
+      font-size: 11px;
       font-weight: 800;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
     }
     .wire-live-dot {
@@ -1022,7 +1010,7 @@
     }
     .wire-heat-seg {
       width: 4px;
-      border-radius: 1.5px;
+      border-radius: 2px;
       background: rgba(255, 255, 255, 0.12);
       transition: background 0.3s ease, box-shadow 0.3s ease;
     }
@@ -1033,24 +1021,24 @@
     .wire-heat-seg:nth-child(5) { height: 12px; }
     .wire-heat-seg.lit-amber {
       background: var(--amber);
-      box-shadow: 0 0 6px rgba(245, 158, 11, 0.5);
+      box-shadow: 0 0 6px rgba(245, 158, 11, 0.45);
     }
     .wire-heat-seg.lit-red {
       background: var(--red);
-      box-shadow: 0 0 8px rgba(239, 68, 68, 0.65);
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.55);
     }
     .wire-heat-label {
-      font-size: 11px;
+      font-family: "Syne", "Space Grotesk", sans-serif;
+      font-size: 12px;
       font-weight: 800;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.01em;
       color: var(--fg);
-      text-transform: uppercase;
     }
     .wire-tagline {
-      font-size: 10.5px;
-      letter-spacing: 0.06em;
+      font-size: 12.5px;
+      font-weight: 500;
       color: var(--muted);
-      text-transform: uppercase;
+      letter-spacing: 0;
     }
     .wire-telemetry-stats {
       position: relative;
@@ -1064,14 +1052,15 @@
       flex-direction: column;
       align-items: flex-start;
       gap: 2px;
-      padding: 7px 12px;
+      padding: 8px 13px;
       border-radius: 10px;
-      background: rgba(9, 9, 11, 0.65);
+      background: rgba(9, 9, 11, 0.62);
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-left: 3px solid var(--muted);
       color: var(--fg);
       cursor: pointer;
       text-align: left;
+      font-family: "Space Grotesk", sans-serif;
       transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
     }
     .wire-stat-tile:hover {
@@ -1083,30 +1072,29 @@
     .wire-stat-tile.tile-amber { border-left-color: var(--amber); }
     .wire-stat-tile.tile-green { border-left-color: var(--green); }
     .wire-stat-num {
-      font-size: 16px;
+      font-family: "Syne", "Space Grotesk", sans-serif;
+      font-size: 18px;
       font-weight: 800;
       line-height: 1.1;
       font-variant-numeric: tabular-nums;
       display: flex;
-      align-items: baseline;
-      gap: 5px;
+      align-items: center;
+      gap: 6px;
     }
     .wire-stat-sub {
-      font-size: 9.5px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
+      font-size: 11px;
+      font-weight: 600;
       color: var(--muted);
-      text-transform: uppercase;
       white-space: nowrap;
     }
     .wire-stat-badge {
-      font-size: 9px;
-      font-weight: 800;
-      padding: 1px 5px;
-      border-radius: 4px;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
       background: rgba(239, 68, 68, 0.18);
       color: #fca5a5;
-      letter-spacing: 0.05em;
     }
     @media (max-width: 720px) {
       .wire-telemetry-bar { padding: 12px 14px; }
@@ -1114,8 +1102,8 @@
         width: 100%;
         grid-template-columns: repeat(3, 1fr);
       }
-      .wire-stat-tile { padding: 7px 9px; }
-      .wire-stat-num { font-size: 14px; flex-wrap: wrap; }
+      .wire-stat-tile { padding: 8px 10px; }
+      .wire-stat-num { font-size: 16px; flex-wrap: wrap; }
     }
 
     @media (max-width: 1080px) {
@@ -1582,8 +1570,8 @@
   </header>
 
   <main class="container" style="padding-top: 18px;">
-    <!-- NON-STICKY WIRE TELEMETRY & HEAT INDEX CONSOLE -->
-    <div class="wire-telemetry-bar font-mono" aria-label="Beef Wire Live Telemetry">
+    <!-- NON-STICKY LIVE DESK & STREET HEAT BAR -->
+    <div class="wire-telemetry-bar" aria-label="Beef Wire Live Desk">
       <div class="wire-telemetry-left">
         <a class="wire-brand-badge" href="https://www.facebook.com/share/1DzrT8szfr/" target="_blank" rel="noopener noreferrer" title="Follow BEEF WIRE on Facebook">
           <img src="/images/beefwire_logo.jpg" alt="BEEF WIRE Radio &amp; Media Logo" />
@@ -1592,7 +1580,7 @@
           <div class="wire-heat-row">
             <span class="wire-live-pill">
               <span class="wire-live-dot"></span>
-              WIRE TELEMETRY
+              On The Wire
             </span>
             <span id="wire-heat-meter" class="wire-heat-meter" aria-hidden="true">
               <span class="wire-heat-seg"></span>
@@ -1601,28 +1589,28 @@
               <span class="wire-heat-seg"></span>
               <span class="wire-heat-seg"></span>
             </span>
-            <span id="wire-heat-label" class="wire-heat-label">CALIBRATING HEAT...</span>
+            <span id="wire-heat-label" class="wire-heat-label">Street Heat</span>
             <a class="wire-fb-pill" href="https://www.facebook.com/share/1DzrT8szfr/" target="_blank" rel="noopener noreferrer">
               <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5.02 3.66 9.18 8.44 9.94v-7.03H7.9v-2.91h2.54V9.84c0-2.52 1.5-3.91 3.79-3.91 1.1 0 2.25.2 2.25.2v2.47h-1.27c-1.25 0-1.64.78-1.64 1.58v1.88h2.79l-.45 2.91h-2.34V22c4.78-.76 8.43-4.92 8.43-9.94z"/></svg>
-              FACEBOOK ↗
+              Facebook ↗
             </a>
           </div>
-          <div class="wire-tagline">TIMELINES &nbsp;//&nbsp; DRILL SCENES &nbsp;//&nbsp; COURT DOCKET &nbsp;//&nbsp; HATER RADAR</div>
+          <div class="wire-tagline">Hip-Hop Beef Timelines • Drill Scenes • Court Docket • Hater Radar</div>
         </div>
       </div>
 
       <div id="stat-summary" class="wire-telemetry-stats">
         <button type="button" class="wire-stat-tile tile-red" onclick="switchTab('directory')" title="Open Beef Archive">
-          <span class="wire-stat-num text-red"><span id="stat-beefs-count">--</span><span id="stat-active-badge" class="wire-stat-badge">-- ACTIVE</span></span>
-          <span class="wire-stat-sub">BEEFS LOGGED →</span>
+          <span class="wire-stat-num text-red"><span id="stat-beefs-count">--</span><span id="stat-active-badge" class="wire-stat-badge">-- active</span></span>
+          <span class="wire-stat-sub">Beefs Logged →</span>
         </button>
         <button type="button" class="wire-stat-tile tile-amber" onclick="switchTab('radar')" title="Open Hater Radar">
           <span class="wire-stat-num text-amber" id="stat-rumors-count">--</span>
-          <span class="wire-stat-sub">HATER RADAR →</span>
+          <span class="wire-stat-sub">Hater Radar →</span>
         </button>
         <button type="button" class="wire-stat-tile tile-green" onclick="switchTab('livewire')" title="Open Live RSS Wire">
           <span class="wire-stat-num" style="color:var(--green);" id="stat-rss-count">--</span>
-          <span class="wire-stat-sub">LIVE STORIES →</span>
+          <span class="wire-stat-sub">Live Stories →</span>
         </button>
       </div>
     </div>
@@ -2478,16 +2466,16 @@
       const rumorsEl = document.getElementById("stat-rumors-count");
       const rssEl = document.getElementById("stat-rss-count");
       if (beefsEl) beefsEl.textContent = beefs.length;
-      if (activeEl) activeEl.textContent = `${activeCount} ACTIVE`;
+      if (activeEl) activeEl.textContent = `${activeCount} active`;
       if (rumorsEl) rumorsEl.textContent = rumors.length;
       if (rssEl) rssEl.textContent = rssCount;
 
       const ratio = beefs.length ? activeCount / beefs.length : 0;
       const litCount = Math.max(1, Math.min(5, Math.ceil(ratio * 5)));
-      const heatLabels = ["LOW STATIC", "SIMMERING", "ELEVATED SMOKE", "HIGH VOLTAGE", "RED ALERT"];
+      const heatLabels = ["Quiet", "Simmering", "Heating Up", "Active Smoke", "Boiling Over"];
       const heatLabelEl = document.getElementById("wire-heat-label");
       if (heatLabelEl) {
-        heatLabelEl.textContent = `HEAT INDEX: ${heatLabels[litCount - 1]}`;
+        heatLabelEl.textContent = `Street Heat: ${heatLabels[litCount - 1]}`;
         heatLabelEl.style.color = litCount >= 4 ? "#fca5a5" : litCount === 3 ? "#fcd34d" : "var(--fg)";
       }
       const segs = document.querySelectorAll("#wire-heat-meter .wire-heat-seg");
