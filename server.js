@@ -1254,6 +1254,169 @@ setInterval(() => {
   syncLatestArticlesToFacebook(1);
 }, 15 * 60 * 1000);
 
+// ==================== LIVE WIRE CHAT, BRACKET, REQUESTS, RSS, EMBED & ADMIN ====================
+app.get("/api/chat", (req, res) => {
+  const store = readStore();
+  res.json((store.chatMessages || []).slice(0, 50));
+});
+
+app.post("/api/chat", (req, res) => {
+  const user = (req.body.user || "Listener").trim().slice(0, 32);
+  const text = (req.body.text || "").trim().slice(0, 240);
+  if (!text) return res.status(400).json({ error: "Message required" });
+  const store = readStore();
+  if (!store.chatMessages) store.chatMessages = [];
+  const msg = { id: `ch_${Date.now()}`, user, text, createdAt: new Date().toISOString() };
+  store.chatMessages.unshift(msg);
+  store.chatMessages = store.chatMessages.slice(0, 80);
+  writeStore(store);
+  res.status(201).json(msg);
+});
+
+const BRACKET_MATCHUPS = [
+  { id: "m1", round: "QUARTERFINAL 1", sideA: "Kendrick Lamar vs. Drake", sideB: "2Pac vs. Biggie" },
+  { id: "m2", round: "QUARTERFINAL 2", sideA: "Nas vs. Jay-Z", sideB: "50 Cent vs. Ja Rule" },
+  { id: "m3", round: "QUARTERFINAL 3", sideA: "Pusha T vs. Drake", sideB: "Ice Cube vs. N.W.A" },
+  { id: "m4", round: "QUARTERFINAL 4", sideA: "Gucci Mane vs. Jeezy", sideB: "DJ Vlad vs. Boosie" }
+];
+
+app.get("/api/bracket", (req, res) => {
+  const store = readStore();
+  const votes = store.bracketVotes || {};
+  res.json(BRACKET_MATCHUPS.map(m => ({
+    ...m,
+    votesA: (votes[m.id] && votes[m.id].A) || 0,
+    votesB: (votes[m.id] && votes[m.id].B) || 0
+  })));
+});
+
+app.post("/api/bracket/vote", (req, res) => {
+  const { id, side } = req.body || {};
+  if (!BRACKET_MATCHUPS.find(m => m.id === id) || (side !== "A" && side !== "B")) {
+    return res.status(400).json({ error: "Invalid matchup or side" });
+  }
+  const store = readStore();
+  if (!store.bracketVotes) store.bracketVotes = {};
+  if (!store.bracketVotes[id]) store.bracketVotes[id] = { A: 0, B: 0 };
+  store.bracketVotes[id][side] += 1;
+  writeStore(store);
+  res.json({ id, votesA: store.bracketVotes[id].A, votesB: store.bracketVotes[id].B });
+});
+
+app.get("/api/radio/requests", (req, res) => {
+  const store = readStore();
+  res.json((store.songRequests || []).slice(0, 20));
+});
+
+app.post("/api/radio/requests", (req, res) => {
+  const artist = (req.body.artist || "").trim().slice(0, 80);
+  const track = (req.body.track || "").trim().slice(0, 80);
+  const shoutout = (req.body.shoutout || "").trim().slice(0, 140);
+  const priority = Boolean(req.body.priority);
+  if (!artist || !track) return res.status(400).json({ error: "Artist and track are required" });
+  const store = readStore();
+  if (!store.songRequests) store.songRequests = [];
+  const item = { id: `req_${Date.now()}`, artist, track, shoutout, priority, createdAt: new Date().toISOString() };
+  store.songRequests.unshift(item);
+  store.songRequests = store.songRequests.slice(0, 50);
+  writeStore(store);
+  if (priority) {
+    sendAdminEmail(
+      `[BEEF WIRE FM] Priority Song/Indie Spin Request: ${artist} — ${track}`,
+      `<h3>Priority 24/7 FM Request</h3><p><strong>Artist:</strong> ${artist}</p><p><strong>Track:</strong> ${track}</p><p><strong>Shoutout/Contact:</strong> ${shoutout || "N/A"}</p>`
+    );
+  }
+  res.status(201).json(item);
+});
+
+app.get("/rss.xml", async (req, res) => {
+  try {
+    const feed = await fetchLiveFeeds(false);
+    const itemsXml = (feed.items || []).slice(0, 25).map(item => {
+      const link = item.storyId ? `${PUBLIC_SITE_URL}/?story=${encodeURIComponent(item.storyId)}` : (item.link || PUBLIC_SITE_URL);
+      const esc = s => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      return `<item><title>${esc(item.title)}</title><link>${esc(link)}</link><pubDate>${new Date(item.pubDate || Date.now()).toUTCString()}</pubDate><description>${esc(item.summary || item.title)}</description></item>`;
+    }).join("");
+    res.type("application/rss+xml");
+    res.send(`<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>BEEF WIRE — Live Hip-Hop News &amp; Court Docket</title><link>${PUBLIC_SITE_URL}</link><description>Breaking hip-hop beefs, court dockets, and 24/7 FM.</description>${itemsXml}</channel></rss>`);
+  } catch (err) {
+    res.status(500).send("RSS error");
+  }
+});
+
+app.get("/embed/ticker", async (req, res) => {
+  const feed = await fetchLiveFeeds(false);
+  const headlines = (feed.items || []).slice(0, 10).map(i => `● ${i.title}`).join("   ///   ");
+  res.send(`<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+    body{margin:0;background:#09090d;color:#fff;font-family:monospace;overflow:hidden;display:flex;align-items:center;height:38px;border-top:2px solid #dc2626;}
+    .lbl{background:#dc2626;color:#fff;padding:0 12px;height:100%;display:flex;align-items:center;font-weight:700;font-size:11px;white-space:nowrap;text-decoration:none;}
+    .wrap{overflow:hidden;flex:1;white-space:nowrap;}
+    .track{display:inline-block;padding-left:100%;animation:scroll 36s linear infinite;font-size:12px;}
+    @keyframes scroll{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
+  </style></head><body><a class="lbl" href="${PUBLIC_SITE_URL}" target="_blank">BEEF WIRE LIVE</a><div class="wrap"><div class="track">${headlines.replace(/</g, "&lt;")}</div></div></body></html>`);
+});
+
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "beefwire2026";
+app.get("/api/admin/overview", (req, res) => {
+  if (req.headers["x-admin-pass"] !== ADMIN_PASSWORD) {
+    return res.status(401).json({ error: "Unauthorized" });
+  }
+  const store = readStore();
+  res.json({
+    subscribers: store.subscribers || [],
+    sponsorInquiries: store.sponsorInquiries || [],
+    contactMessages: store.contactMessages || [],
+    songRequests: store.songRequests || [],
+    postedToFacebookCount: (store.postedToFacebook || []).length
+  });
+});
+
+app.get("/admin", (req, res) => {
+  res.send(renderLegalPage("BEEF WIRE Admin Control", "INTERNAL DASHBOARD", `
+    <div id="admin-login" class="card">
+      <p>Enter your admin password (default: <code>beefwire2026</code> or your Render <code>ADMIN_PASSWORD</code> env var).</p>
+      <input id="adm-pass" class="input" type="password" placeholder="Admin Password" />
+      <button class="btn" onclick="loadAdmin()">Unlock Dashboard →</button>
+      <div id="adm-err" style="color:#ef4444;margin-top:8px;font-size:13px;"></div>
+    </div>
+    <div id="admin-body" style="display:none;">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+        <button class="btn" onclick="triggerFbPost()">📢 Post Latest Article to Facebook Now</button>
+        <a class="btn" style="background:#27272a;text-decoration:none;" href="/embed/ticker" target="_blank">🔗 Preview B2B Ticker Embed</a>
+        <a class="btn" style="background:#27272a;text-decoration:none;" href="/rss.xml" target="_blank">📡 View /rss.xml</a>
+      </div>
+      <div id="adm-fb-msg" style="font-size:13px;color:#4ade80;margin-bottom:12px;"></div>
+      <div id="adm-stats" class="card"></div>
+    </div>
+    <script>
+      let pass = "";
+      async function loadAdmin() {
+        pass = document.getElementById("adm-pass").value;
+        const r = await fetch("/api/admin/overview", { headers: { "x-admin-pass": pass } });
+        if (!r.ok) { document.getElementById("adm-err").textContent = "Invalid password"; return; }
+        const d = await r.json();
+        document.getElementById("admin-login").style.display = "none";
+        document.getElementById("admin-body").style.display = "block";
+        document.getElementById("adm-stats").innerHTML = \`
+          <h2>Summary</h2>
+          <p><strong>Subscribers:</strong> \${d.subscribers.length} · <strong>Sponsor Leads:</strong> \${d.sponsorInquiries.length} · <strong>Contact Messages:</strong> \${d.contactMessages.length} · <strong>Song Requests:</strong> \${d.songRequests.length} · <strong>FB Auto-Posts:</strong> \${d.postedToFacebookCount}</p>
+          <h2>Latest Contact Messages</h2>
+          <ul>\${d.contactMessages.slice(0,10).map(m => \`<li><strong>\${m.name}</strong> (\${m.email}) — \${m.subject}: \${m.message}</li>\`).join("") || "<li>None yet</li>"}</ul>
+          <h2>Latest Sponsor Leads</h2>
+          <ul>\${d.sponsorInquiries.slice(0,10).map(s => \`<li><strong>\${s.brand}</strong> (\${s.email}) — \${s.packageName}</li>\`).join("") || "<li>None yet</li>"}</ul>
+          <h2>Latest Song / Shoutout Requests</h2>
+          <ul>\${d.songRequests.slice(0,10).map(q => \`<li><strong>\${q.artist} — \${q.track}</strong> \${q.priority ? "⭐ PRIORITY" : ""} (\${q.shoutout || "No shoutout"})</li>\`).join("") || "<li>None yet</li>"}</ul>
+        \`;
+      }
+      async function triggerFbPost() {
+        const r = await fetch("/api/facebook/post-latest", { method: "POST" });
+        const d = await r.json();
+        document.getElementById("adm-fb-msg").textContent = JSON.stringify(d);
+      }
+    </script>
+  `));
+});
+
 app.listen(PORT, () => {
   console.log(`BEEF WIRE server running on http://localhost:${PORT}`);
 });

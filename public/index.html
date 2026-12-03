@@ -1143,6 +1143,87 @@
       border-color: var(--amber);
       background: rgba(245, 158, 11, 0.18);
     }
+    /* ==================== MOBILE-FIRST & SMALL DEVICE OPTIMIZATIONS ==================== */
+    .chat-feed {
+      max-height: 260px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+    .chat-msg {
+      font-size: 12px;
+      line-height: 1.4;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .bracket-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 768px) {
+      .slim-header-inner {
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 8px 12px;
+      }
+      .slim-nav {
+        order: 3;
+        width: 100%;
+        display: flex;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        gap: 6px;
+        padding-bottom: 2px;
+      }
+      .slim-nav::-webkit-scrollbar { display: none; }
+      .nav-tab {
+        flex-shrink: 0;
+        padding: 7px 10px;
+        font-size: 11px;
+      }
+      .slim-actions {
+        margin-left: auto;
+        gap: 6px;
+      }
+      .global-search-input {
+        width: 120px;
+        font-size: 12px;
+      }
+      .global-search-input:focus {
+        width: 165px;
+      }
+      .card-grid, .headlines-desk, .video-wall-grid {
+        grid-template-columns: 1fr !important;
+      }
+      .mini-radio-bar {
+        bottom: 10px;
+        padding: 8px 10px;
+        width: calc(100vw - 16px);
+      }
+      .cookie-banner {
+        left: 8px;
+        bottom: 10px;
+        width: calc(100vw - 16px);
+        padding: 14px;
+      }
+      .modal-box {
+        width: calc(100vw - 20px) !important;
+        max-height: 88vh;
+        overflow-y: auto;
+        padding: 16px !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1306,6 +1387,9 @@
             <button id="audio-play-btn" onclick="toggleAudioBriefing()" class="btn btn-red font-mono">▶ Tune In 24/7</button>
             <button onclick="nextRadioItem()" class="btn font-mono" style="padding:9px 12px;" title="Next Track / Break">⏭ Next</button>
             <button id="audio-mute-btn" onclick="toggleRadioMute()" class="btn font-mono" style="padding:9px 12px;" title="Mute / Unmute">🔊</button>
+            <button onclick="openWireChat()" class="btn font-mono" style="padding:9px 12px;" title="Open Live Wire Chat">💬 Chat</button>
+            <button onclick="openSongRequestModal()" class="btn font-mono" style="padding:9px 12px;" title="Request a Song or Shoutout">🎵 Request</button>
+            <button onclick="openBracketModal()" class="btn font-mono" style="padding:9px 12px; border-color:rgba(245,158,11,0.5);" title="Vote in Greatest Beef Bracket">🏆 Bracket</button>
             <a href="/audio/briefing.mp3" download="beefwire-radio-briefing.mp3" class="btn font-mono" style="padding:9px 12px;" title="Download Talk Show MP3">⬇ MP3</a>
           </div>
         </div>
@@ -1643,6 +1727,57 @@
   </div>
 
   <!-- SUBMIT TIP MODAL -->
+  <!-- LIVE WIRE CHAT MODAL -->
+  <div id="chat-modal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:480px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 class="font-display" style="font-size:24px;">💬 THE WIRE LIVE CHAT</h3>
+        <button class="btn font-mono" onclick="document.getElementById('chat-modal').classList.add('hidden')">✕</button>
+      </div>
+      <div id="wire-chat-feed" class="chat-feed"><div class="text-muted font-mono" style="font-size:11px;">Loading live chat...</div></div>
+      <form id="wire-chat-form" style="display:grid; gap:8px;">
+        <input id="chat-user-input" class="input" type="text" placeholder="Your nickname (e.g. ATL_Listener)" maxlength="32" />
+        <div style="display:flex; gap:6px;">
+          <input id="chat-text-input" class="input" type="text" required placeholder="Drop a hot take or react to the song..." maxlength="240" style="flex:1;" />
+          <button type="submit" class="btn btn-red font-mono">Send</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- REQUEST A SONG / INDIE SPIN MODAL -->
+  <div id="request-modal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:480px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 class="font-display" style="font-size:24px;">🎵 REQUEST A SONG / SHOUTOUT</h3>
+        <button class="btn font-mono" onclick="document.getElementById('request-modal').classList.add('hidden')">✕</button>
+      </div>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:12px;">Queue a track on 24/7 BEEF WIRE FM or request a priority indie artist spin + Drex &amp; Maya shoutout.</p>
+      <form id="song-request-form" style="display:grid; gap:10px;">
+        <input id="req-artist" class="input" type="text" required placeholder="Artist Name *" />
+        <input id="req-track" class="input" type="text" required placeholder="Song Title *" />
+        <input id="req-shoutout" class="input" type="text" placeholder="Optional shoutout or Instagram handle" />
+        <label style="display:flex; align-items:center; gap:8px; font-size:12px; color:var(--amber);">
+          <input id="req-priority" type="checkbox" /> Priority Indie Artist Spin / Shoutout Inquiry ($99)
+        </label>
+        <div id="req-msg" class="font-mono" style="font-size:12px; color:#4ade80;"></div>
+        <button type="submit" class="btn btn-red font-mono">Submit Request →</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- GREATEST BEEF BRACKET MODAL -->
+  <div id="bracket-modal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:540px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 class="font-display" style="font-size:24px;">🏆 GREATEST BEEF BRACKET</h3>
+        <button class="btn font-mono" onclick="document.getElementById('bracket-modal').classList.add('hidden')">✕</button>
+      </div>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:12px;">Vote in each quarterfinal matchup to crown the greatest hip-hop rivalry of all time.</p>
+      <div id="bracket-list"></div>
+    </div>
+  </div>
+
   <!-- DIRECT SPONSORSHIP / ADVERTISE MODAL -->
   <div id="sponsor-modal" class="modal-backdrop hidden">
     <div class="modal-box" style="max-width:520px;">
@@ -3782,6 +3917,106 @@
     }
 
     loadMemorials();
+
+    // ==================== WIRE CHAT, SONG REQUESTS & BEEF BRACKET ====================
+    async function loadWireChat() {
+      try {
+        const r = await fetch("/api/chat");
+        const msgs = await r.json();
+        const feed = document.getElementById("wire-chat-feed");
+        if (!feed) return;
+        feed.innerHTML = msgs.length
+          ? msgs.map(m => `<div class="chat-msg"><strong style="color:var(--amber);">${m.user}</strong>: ${m.text.replace(/</g, "&lt;")}</div>`).join("")
+          : `<div class="text-muted font-mono" style="font-size:11px;">No messages yet — start the conversation!</div>`;
+      } catch {}
+    }
+
+    function openWireChat() {
+      document.getElementById("chat-modal").classList.remove("hidden");
+      loadWireChat();
+    }
+
+    document.getElementById("wire-chat-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const user = document.getElementById("chat-user-input").value.trim() || "Listener";
+      const textEl = document.getElementById("chat-text-input");
+      const text = textEl.value.trim();
+      if (!text) return;
+      await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user, text })
+      });
+      textEl.value = "";
+      loadWireChat();
+    });
+
+    function openSongRequestModal() {
+      document.getElementById("req-msg").textContent = "";
+      document.getElementById("request-modal").classList.remove("hidden");
+    }
+
+    document.getElementById("song-request-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById("req-msg");
+      msg.textContent = "Submitting...";
+      const r = await fetch("/api/radio/requests", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          artist: document.getElementById("req-artist").value,
+          track: document.getElementById("req-track").value,
+          shoutout: document.getElementById("req-shoutout").value,
+          priority: document.getElementById("req-priority").checked
+        })
+      });
+      if (r.ok) {
+        msg.textContent = "✅ Request queued for 24/7 BEEF WIRE FM!";
+        e.target.reset();
+        setTimeout(() => document.getElementById("request-modal").classList.add("hidden"), 1500);
+      } else {
+        msg.textContent = "Please enter both artist and song title.";
+      }
+    });
+
+    async function loadBracket() {
+      const r = await fetch("/api/bracket");
+      const list = await r.json();
+      const el = document.getElementById("bracket-list");
+      if (!el) return;
+      el.innerHTML = list.map(m => {
+        const tot = (m.votesA || 0) + (m.votesB || 0);
+        const pA = tot ? Math.round((m.votesA / tot) * 100) : 50;
+        const pB = 100 - pA;
+        return `
+          <div class="bracket-card">
+            <div class="font-mono" style="font-size:10px; color:var(--amber); margin-bottom:6px;">${m.round} · ${tot} VOTES</div>
+            <div class="quick-vote-btns font-mono">
+              <button class="vote-pill" onclick="voteBracket('${m.id}', 'A')">${m.sideA} (${pA}%)</button>
+              <button class="vote-pill" onclick="voteBracket('${m.id}', 'B')">${m.sideB} (${pB}%)</button>
+            </div>
+            <div class="vote-bar-track">
+              <div class="vote-bar-a" style="width:${pA}%"></div>
+              <div class="vote-bar-b" style="width:${pB}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openBracketModal() {
+      document.getElementById("bracket-modal").classList.remove("hidden");
+      loadBracket();
+    }
+
+    async function voteBracket(id, side) {
+      await fetch("/api/bracket/vote", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, side })
+      });
+      loadBracket();
+    }
 
     // ==================== PWA SERVICE WORKER ====================
     if ("serviceWorker" in navigator) {
