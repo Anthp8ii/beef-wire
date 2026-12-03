@@ -1196,6 +1196,10 @@
           <svg class="icon-anim" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
           Timeline
         </button>
+        <button class="nav-tab font-mono" data-tab="memorials">
+          <svg class="icon-anim flame-flicker" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L14.5 7.5L20 8.5L16 12.5L17 18.5L12 15.5L7 18.5L8 12.5L4 8.5L9.5 7.5L12 2Z"/></svg>
+          Icons
+        </button>
       </nav>
 
       <div class="slim-actions">
@@ -1523,6 +1527,19 @@
     <!-- DEDICATED STORY DEEP-DIVE PAGE -->
     <section id="tab-story" class="tab-panel hidden">
       <div id="story-page-content" style="max-width: 880px; margin: 0 auto;"></div>
+    </section>
+
+    <!-- TAB 7: FALLEN ICONS & HIP-HOP PILLARS (IN MEMORIAM) -->
+    <section id="tab-memorials" class="tab-panel hidden">
+      <div class="section-head" style="border-bottom-color: rgba(245, 158, 11, 0.35);">
+        <div>
+          <div class="font-mono" style="font-size:11px; color:var(--amber); letter-spacing:0.14em; font-weight:700; margin-bottom:4px;">IN MEMORIAM // CULTURAL PILLARS</div>
+          <h2 class="font-display" style="font-size:34px;">FALLEN ICONS OF HIP-HOP</h2>
+          <p style="font-size:13px; color:var(--muted);">Honoring the MCs, producers, DJs, and executives whose artistry and impact built hip-hop culture forever.</p>
+        </div>
+      </div>
+      <div id="memorial-chips" class="chip-strip"></div>
+      <div id="memorials-grid" class="card-grid"></div>
     </section>
 
   </main>
@@ -3686,6 +3703,85 @@
     }
 
     initCookieBanner();
+
+    // ==================== FALLEN ICONS & HIP-HOP PILLARS ====================
+    let memorialsList = [];
+    let activeMemorialEra = "ALL";
+    const MEMORIAL_ERAS = [
+      { id: "ALL", label: "All Icons" },
+      { id: "90S", label: "Golden Era / 90s" },
+      { id: "2000S", label: "2000s – 2010s" },
+      { id: "MODERN", label: "Modern Era" },
+      { id: "EXECS", label: "DJs, Producers & Execs" }
+    ];
+
+    async function loadMemorials() {
+      try {
+        const res = await fetch("/api/memorials");
+        memorialsList = await res.json();
+        renderMemorialChips();
+        renderMemorials();
+      } catch (err) {
+        console.warn("Failed to load memorials:", err);
+      }
+    }
+
+    function renderMemorialChips() {
+      const el = document.getElementById("memorial-chips");
+      if (!el) return;
+      el.innerHTML = MEMORIAL_ERAS.map(era => {
+        const count = era.id === "ALL" ? memorialsList.length : memorialsList.filter(m => m.era === era.id).length;
+        return `<button class="chip font-mono ${activeMemorialEra === era.id ? 'active' : ''}" onclick="setMemorialEra('${era.id}')">${era.label} (${count})</button>`;
+      }).join("");
+    }
+
+    function setMemorialEra(eraId) {
+      activeMemorialEra = eraId;
+      renderMemorialChips();
+      renderMemorials();
+    }
+
+    async function payRespects(id) {
+      try {
+        const res = await fetch(`/api/memorials/${encodeURIComponent(id)}/tribute`, { method: "POST" });
+        if (!res.ok) return;
+        const data = await res.json();
+        const target = memorialsList.find(m => m.id === id);
+        if (target) target.tributes = data.tributes;
+        renderMemorials();
+      } catch {}
+    }
+
+    function renderMemorials() {
+      const grid = document.getElementById("memorials-grid");
+      if (!grid) return;
+      const list = activeMemorialEra === "ALL"
+        ? memorialsList
+        : memorialsList.filter(m => m.era === activeMemorialEra);
+      grid.innerHTML = list.map(m => `
+        <article class="card" style="border-color: rgba(245, 158, 11, 0.28); background: linear-gradient(180deg, rgba(245,158,11,0.06) 0%, rgba(16,16,22,0.92) 55%);">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+              <span class="stamp badge-amber">★ ${m.years}</span>
+              <span class="font-mono text-muted" style="font-size:11px;">${m.region}</span>
+            </div>
+            <h3 class="font-display" style="font-size:24px; line-height:1.1; margin-bottom:4px;">${m.name}</h3>
+            <div class="font-mono" style="font-size:11px; color:var(--amber); margin-bottom:10px; text-transform:uppercase;">${m.role}</div>
+            <p style="font-size:13px; color:var(--muted); line-height:1.5; margin-bottom:12px;">${m.legacy}</p>
+            <div style="font-size:11px; color:var(--fg); background:rgba(255,255,255,0.04); border:1px solid var(--border); border-radius:8px; padding:8px 10px;">
+              <span class="font-mono text-muted" style="display:block; font-size:10px; margin-bottom:2px;">ESSENTIAL CLASSICS</span>
+              ${m.classics}
+            </div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border); padding-top:12px; margin-top:14px;">
+            <span class="font-mono text-muted" style="font-size:11px;">REST IN POWER</span>
+            <button class="btn font-mono" style="padding:6px 12px; font-size:11px; border-color:rgba(245,158,11,0.45);" onclick="payRespects('${m.id}')">🕯️ Pay Respects (${m.tributes || 0})</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    loadMemorials();
 
     // ==================== PWA SERVICE WORKER ====================
     if ("serviceWorker" in navigator) {

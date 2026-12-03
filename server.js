@@ -1139,6 +1139,48 @@ app.get("/contact", (req, res) => {
   `));
 });
 
+// ==================== FALLEN ICONS & HIP-HOP PILLARS (IN MEMORIAM) ====================
+const HIPHOP_MEMORIALS = [
+  { id: "tupac", name: "2Pac (Tupac Shakur)", years: "1971 – 1996", region: "WEST COAST / HARLEM", era: "90S", role: "MC, Actor & Revolutionary Voice", legacy: "One of the most influential artists in music history. Bridged street realism, poetry, and activism across 'Me Against the World', 'All Eyez on Me', and 'Makaveli'.", classics: "California Love · Dear Mama · Ambitionz az a Ridah · Changes" },
+  { id: "biggie", name: "The Notorious B.I.G.", years: "1972 – 1997", region: "BROOKLYN, NY", era: "90S", role: "MC & Storytelling Pillar", legacy: "Redefined East Coast hip-hop with effortless flow, cinematic storytelling, and larger-than-life charisma on 'Ready to Die' and 'Life After Death'.", classics: "Juicy · Big Poppa · Hypnotize · Suicidal Thoughts" },
+  { id: "nipsey", name: "Nipsey Hussle", years: "1985 – 2019", region: "CRENSHAW, LA", era: "MODERN", role: "MC, Entrepreneur & Community Leader", legacy: "Pioneered independent ownership ('Proud2Pay'), invested directly into South Los Angeles, and left a blueprint for generational wealth through 'Victory Lap'.", classics: "Grinding All My Life · Last Time That I Checc'd · Hussle & Motivate" },
+  { id: "dmx", name: "DMX (Earl Simmons)", years: "1970 – 2021", region: "YONKERS, NY", era: "2000S", role: "MC & Ruff Ryders Icon", legacy: "First artist to debut his first five studio albums at No. 1 on the Billboard 200. Brought unmatched raw vulnerability, prayer, and stadium energy to hip-hop.", classics: "Ruff Ryders' Anthem · Party Up · Slippin' · X Gon' Give It to Ya" },
+  { id: "pop-smoke", name: "Pop Smoke", years: "1999 – 2020", region: "CANARSIE, BROOKLYN", era: "MODERN", role: "NY Drill Pioneer", legacy: "Fused Brooklyn grit with UK drill production to launch a global sound. His posthumous debut 'Shoot for the Stars, Aim for the Moon' topped charts worldwide.", classics: "Welcome to the Party · Dior · For the Night · Mood Swings" },
+  { id: "takeoff", name: "Takeoff (Migos)", years: "1994 – 2022", region: "LAWRENCEVILLE, GA", era: "MODERN", role: "MC & Triplet-Flow Architect", legacy: "The lyrical backbone of Migos, helping transform modern trap cadences and Atlanta's global dominance across 'Culture' and 'The Last Rocket'.", classics: "Bad and Boujee · T-Shirt · Last Memory · Hotel Lobby" },
+  { id: "young-dolph", name: "Young Dolph", years: "1985 – 2021", region: "MEMPHIS, TN", era: "MODERN", role: "Independent Mogul (PRE)", legacy: "Turned down major-label deals to build Paper Route Empire on his own terms, mentoring Key Glock and uplifting Memphis communities.", classics: "100 Shots · Major · Talking to My Scale · RNB" },
+  { id: "juice-wrld", name: "Juice WRLD", years: "1998 – 2019", region: "CHICAGO, IL", era: "MODERN", role: "Freestyle & Emo-Rap Pioneer", legacy: "A generational freestyler who blended hip-hop with rock and emotional honesty, inspiring millions of young fans worldwide.", classics: "Lucid Dreams · All Girls Are the Same · Robbery · Wishing Well" },
+  { id: "xxxtentacion", name: "XXXTENTACION", years: "1998 – 2018", region: "SOUTH FLORIDA", era: "MODERN", role: "SoundCloud Era Pioneer", legacy: "Broke genre boundaries between lo-fi, punk, R&B, and rap, helping define the SoundCloud generation with '17' and '?'.", classics: "SAD! · Moonlight · Jocelyn Flores · Look at Me!" },
+  { id: "mac-miller", name: "Mac Miller", years: "1992 – 2018", region: "PITTSBURGH, PA", era: "2000S", role: "MC, Producer & Musician", legacy: "Evolved from independent mixtape phenom to a deeply respected jazz-rap producer and songwriter on 'Swimming' and 'Circles'.", classics: "Self Care · Weekend · Good News · Donald Trump" },
+  { id: "mf-doom", name: "MF DOOM", years: "1971 – 2020", region: "LONG ISLAND, NY", era: "2000S", role: "Underground Legend & Producer", legacy: "Your favorite rapper's favorite rapper. Master of internal rhyme schemes and cartoon-villain worldbuilding on 'Madvillainy' and 'MM..FOOD'.", classics: "Accordion · Doomsday · Rapp Snitch Knishes · All Caps" },
+  { id: "prodigy", name: "Prodigy (Mobb Deep)", years: "1974 – 2017", region: "QUEENSBRIDGE, NY", era: "90S", role: "Hardcore East Coast Pillar", legacy: "Alongside Havoc, crafted the quintessential gritty New York street classic 'The Infamous' and defined 90s Queensbridge lyricism.", classics: "Shook Ones, Pt. II · Survival of the Fittest · Keep It Thoro" },
+  { id: "big-l", name: "Big L", years: "1974 – 1999", region: "HARLEM, NY", era: "90S", role: "Punchline & Freestyle Legend", legacy: "Widely revered as one of the sharpest punchline lyricists and freestylers ever to touch a mic, influencing generations of Harlem MCs.", classics: "Put It On · MVP · Ebonics · 98 Freestyle" },
+  { id: "pimp-c", name: "Pimp C (UGK)", years: "1973 – 2007", region: "PORT ARTHUR, TX", era: "90S", role: "Southern Hip-Hop Architect", legacy: "Co-founder of UGK whose soulful production and unapologetic Texas drawl laid the foundation for Southern rap's rise.", classics: "Int'l Players Anthem · Pocket Full of Stones · One Day" },
+  { id: "rich-homie-quan", name: "Rich Homie Quan", years: "1989 – 2024", region: "ATLANTA, GA", era: "MODERN", role: "Melodic Trap Pioneer", legacy: "A defining voice of 2010s Atlanta melodic trap through 'Type of Way', 'Flex', and the iconic Rich Gang era.", classics: "Type of Way · Flex (Ooh, Ooh, Ooh) · Lifestyle" },
+  { id: "fatman-scoop", name: "Fatman Scoop", years: "1971 – 2024", region: "NEW YORK, NY", era: "2000S", role: "Iconic Voice & Club Pillar", legacy: "One of hip-hop's most unmistakable hype voices, energizing global dancefloors and classic records with Missy Elliott and Mariah Carey.", classics: "Be Faithful · Lose Control · It's Like That" },
+  { id: "dj-clark-kent", name: "DJ Clark Kent", years: "1966 – 2024", region: "BROOKLYN, NY", era: "EXECS", role: "Producer, DJ & Sneaker Icon", legacy: "Discovered and produced for Jay-Z, Biggie, and Mariah Carey while shaping hip-hop's sneaker culture for over three decades.", classics: "Brooklyn's Finest · Sky's the Limit · Player's Anthem" },
+  { id: "irv-gotti", name: "Irv Gotti", years: "1970 – 2025", region: "QUEENS, NY", era: "EXECS", role: "Murder Inc. Co-Founder & Producer", legacy: "Executive architect behind Murder Inc. Records, launching Ja Rule and Ashanti and crafting era-defining early-2000s hip-hop/R&B crossover hits.", classics: "Always on Time · Foolish · What's Luv? · Can I Live" }
+];
+
+app.get("/api/memorials", (req, res) => {
+  const store = readStore();
+  const counts = store.memorialTributes || {};
+  const list = HIPHOP_MEMORIALS.map(m => ({
+    ...m,
+    tributes: counts[m.id] || 0
+  }));
+  res.json(list);
+});
+
+app.post("/api/memorials/:id/tribute", (req, res) => {
+  const icon = HIPHOP_MEMORIALS.find(m => m.id === req.params.id);
+  if (!icon) return res.status(404).json({ error: "Icon not found" });
+  const store = readStore();
+  if (!store.memorialTributes) store.memorialTributes = {};
+  store.memorialTributes[icon.id] = (store.memorialTributes[icon.id] || 0) + 1;
+  writeStore(store);
+  res.json({ id: icon.id, tributes: store.memorialTributes[icon.id] });
+});
+
 // ==================== FACEBOOK GRAPH API AUTO-POSTER ====================
 const FB_PAGE_ID = (process.env.FB_PAGE_ID || "").trim();
 const FB_PAGE_ACCESS_TOKEN = (process.env.FB_PAGE_ACCESS_TOKEN || "").trim();
