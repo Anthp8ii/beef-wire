@@ -1680,6 +1680,33 @@
 <body>
   <div id="fb-root"></div>
   <script>
+    window.fbLoginStatus = { status: "unknown", authResponse: null };
+
+    function statusChangeCallback(response) {
+      window.fbLoginStatus = response || { status: "unknown", authResponse: null };
+      if (response && response.status === "connected") {
+        window.dispatchEvent(new CustomEvent("fb:connected", { detail: response.authResponse }));
+      } else if (response && response.status === "not_authorized") {
+        window.dispatchEvent(new CustomEvent("fb:not_authorized"));
+      } else {
+        window.dispatchEvent(new CustomEvent("fb:unknown"));
+      }
+    }
+
+    function checkLoginState() {
+      if (typeof FB === "undefined") return;
+      FB.getLoginStatus(function(response) {
+        statusChangeCallback(response);
+      });
+    }
+
+    function triggerFacebookLogin(scope) {
+      if (typeof FB === "undefined") return;
+      FB.login(function(response) {
+        statusChangeCallback(response);
+      }, { scope: scope || "public_profile,email" });
+    }
+
     (function initFacebookSDK() {
       fetch("/api/facebook/config")
         .then(function(r) { return r.ok ? r.json() : null; })
@@ -1693,6 +1720,9 @@
               version    : cfg.version || "v21.0"
             });
             FB.AppEvents.logPageView();
+            FB.getLoginStatus(function(response) {
+              statusChangeCallback(response);
+            });
           };
           (function(d, s, id) {
             var js, fjs = d.getElementsByTagName(s)[0];
