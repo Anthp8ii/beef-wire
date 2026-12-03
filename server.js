@@ -1021,6 +1021,13 @@ async function publishHeadlineToFacebook({ force = false, siteUrl = "" } = {}) {
   return { ok: true, posted: true, ...store.fbAutoPost.lastPost };
 }
 
+app.get("/api/facebook/config", (req, res) => {
+  res.json({
+    appId: (process.env.FB_APP_ID || "").trim(),
+    version: (process.env.FB_API_VERSION || "v21.0").trim()
+  });
+});
+
 app.get("/api/facebook/status", async (req, res) => {
   try {
     const configured = Boolean((process.env.FB_PAGE_ID || "").trim() && (process.env.FB_PAGE_ACCESS_TOKEN || "").trim());

@@ -1678,6 +1678,36 @@
   </style>
 </head>
 <body>
+  <div id="fb-root"></div>
+  <script>
+    (function initFacebookSDK() {
+      fetch("/api/facebook/config")
+        .then(function(r) { return r.ok ? r.json() : null; })
+        .then(function(cfg) {
+          if (!cfg || !cfg.appId) return;
+          window.fbAsyncInit = function() {
+            FB.init({
+              appId      : cfg.appId,
+              cookie     : true,
+              xfbml      : true,
+              version    : cfg.version || "v21.0"
+            });
+            FB.AppEvents.logPageView();
+          };
+          (function(d, s, id) {
+            var js, fjs = d.getElementsByTagName(s)[0];
+            if (d.getElementById(id)) { return; }
+            js = d.createElement(s); js.id = id;
+            js.async = true;
+            js.defer = true;
+            js.crossOrigin = "anonymous";
+            js.src = "https://connect.facebook.net/en_US/sdk.js";
+            fjs.parentNode.insertBefore(js, fjs);
+          }(document, "script", "facebook-jssdk"));
+        })
+        .catch(function() {});
+    })();
+  </script>
   <!-- Google Tag Manager (noscript) -->
   <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MZNF4VRL" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <!-- End Google Tag Manager (noscript) -->
