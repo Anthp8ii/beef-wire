@@ -1180,6 +1180,116 @@
       transition: background 0.25s ease;
     }
 
+    /* Blind Voting, Reason Lens & Article Bias Pulse */
+    .reason-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 7px;
+    }
+    .reason-chip {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .reason-chip.active, .reason-chip:hover {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+    .blind-vote-note {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .bias-reveal-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-top: 7px;
+      font-size: 10.5px;
+    }
+    .bias-tag-crowd {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.15);
+      color: #86efac;
+      font-weight: 700;
+    }
+    .bias-tag-grain {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+      font-weight: 700;
+    }
+    .article-pulse-card {
+      margin-bottom: 24px;
+      padding: 22px 24px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.08) 0%, rgba(18, 18, 22, 0.96) 55%, rgba(239, 68, 68, 0.08) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+    }
+    .pulse-btn-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .pulse-choice-btn {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(9, 9, 11, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      color: var(--fg);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .pulse-choice-btn:hover {
+      transform: translateY(-1px);
+      border-color: rgba(245, 158, 11, 0.55);
+      background: rgba(245, 158, 11, 0.1);
+    }
+    .pulse-bar-row {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .pulse-bar-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+    }
+    .pulse-bar-track {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+    .pulse-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--red), var(--amber));
+      transition: width 0.4s ease;
+    }
+
     @media (max-width: 1080px) {
       .slim-header-inner { flex-wrap: wrap; row-gap: 8px; }
       .slim-nav { order: 3; width: 100%; border-top: 1px solid var(--border); padding-top: 6px; }
@@ -2699,13 +2809,43 @@
       renderFrontpageGrid();
     }
 
+    const BEEF_REASON_META = {
+      lyrics: "🎵 Lyrics",
+      receipts: "🧾 Receipts",
+      street: "⚖️ Street Code",
+      business: "💼 Business"
+    };
+    const selectedBeefReasons = {};
+
+    function getVotedBeefsMap() {
+      try { return JSON.parse(localStorage.getItem("bw_voted_beefs") || "{}"); } catch { return {}; }
+    }
+    function saveVotedBeef(id, data) {
+      const map = getVotedBeefsMap();
+      map[id] = data;
+      try { localStorage.setItem("bw_voted_beefs", JSON.stringify(map)); } catch {}
+    }
+    function selectBeefReason(id, reason, ev) {
+      if (ev) ev.stopPropagation();
+      selectedBeefReasons[id] = reason;
+      renderFrontpageGrid();
+      if (typeof renderArchive === "function") renderArchive();
+    }
+    function revealBeefSplitOnly(id, ev) {
+      if (ev) ev.stopPropagation();
+      saveVotedBeef(id, { side: null, reason: null, revealed: true });
+      renderFrontpageGrid();
+      if (typeof renderArchive === "function") renderArchive();
+    }
+
     async function quickVoteBeef(id, side, ev) {
       if (ev) ev.stopPropagation();
+      const reason = selectedBeefReasons[id] || "receipts";
       try {
         const res = await fetch(`/api/beefs/${encodeURIComponent(id)}/vote`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ side })
+          body: JSON.stringify({ side, reason })
         });
         if (!res.ok) return;
         const updated = await res.json();
@@ -2713,8 +2853,11 @@
         if (target) {
           target.votesA = updated.votesA;
           target.votesB = updated.votesB;
+          target.reasonVotes = updated.reasonVotes;
         }
+        saveVotedBeef(id, { side, reason, revealed: true });
         renderFrontpageGrid();
+        if (typeof renderArchive === "function") renderArchive();
       } catch {}
     }
 
@@ -2741,6 +2884,53 @@
       const followed = isBeefFollowed(b);
       const safeA = String(b.artistA || "").replace(/'/g, "\\'");
       const safeB = String(b.artistB || "").replace(/'/g, "\\'");
+      const userVote = getVotedBeefsMap()[b.id];
+      const isRevealed = Boolean(userVote && userVote.revealed);
+      const chosenReason = selectedBeefReasons[b.id] || "receipts";
+      let biasBlock = "";
+      if (!isRevealed) {
+        biasBlock = `
+          <div class="reason-chips">
+            ${Object.entries(BEEF_REASON_META).map(([key, label]) => `
+              <button type="button" class="reason-chip ${chosenReason === key ? 'active' : ''}" onclick="selectBeefReason('${b.id}', '${key}', event)">${label}</button>
+            `).join("")}
+          </div>
+          <div class="quick-vote-btns font-mono">
+            <button class="vote-pill" onclick="quickVoteBeef('${b.id}', 'A', event)">${b.artistA}</button>
+            <button class="vote-pill" onclick="quickVoteBeef('${b.id}', 'B', event)">${b.artistB}</button>
+          </div>
+          <div class="blind-vote-note">
+            <span>🔒 Blind Vote — pick your lens &amp; side to unlock split</span>
+            <button type="button" onclick="revealBeefSplitOnly('${b.id}', event)" style="background:none;border:none;color:var(--amber);cursor:pointer;font-size:10px;font-weight:700;padding:0;">Peek</button>
+          </div>
+        `;
+      } else {
+        const majoritySide = pctA >= pctB ? "A" : "B";
+        const crowdTag = userVote.side
+          ? (userVote.side === majoritySide
+              ? `<span class="bias-tag-crowd">✓ With the Crowd</span>`
+              : `<span class="bias-tag-grain">⚡ Against the Grain</span>`)
+          : `<span class="text-muted">Split Unlocked</span>`;
+        const rv = b.reasonVotes || {};
+        const topReasonEntry = Object.entries(rv).sort((a, c) => c[1] - a[1])[0];
+        const topReasonText = (topReasonEntry && topReasonEntry[1] > 0)
+          ? `Top lens: ${BEEF_REASON_META[topReasonEntry[0]] || topReasonEntry[0]}`
+          : (userVote.reason ? `Your lens: ${BEEF_REASON_META[userVote.reason]}` : "");
+        biasBlock = `
+          <div class="quick-vote-btns font-mono">
+            <button class="vote-pill" onclick="quickVoteBeef('${b.id}', 'A', event)">${b.artistA} (${pctA}%)</button>
+            <button class="vote-pill" onclick="quickVoteBeef('${b.id}', 'B', event)">${b.artistB} (${pctB}%)</button>
+          </div>
+          <div class="vote-bar-track">
+            <div class="vote-bar-a" style="width:${pctA}%"></div>
+            <div class="vote-bar-b" style="width:${pctB}%"></div>
+          </div>
+          <div class="bias-reveal-meta">
+            ${crowdTag}
+            <span class="text-muted">${topReasonText}</span>
+          </div>
+        `;
+      }
       return `
         <article class="card clickable" onclick="openDossier('${b.id}')">
           <div>
@@ -2760,14 +2950,7 @@
             <div class="font-mono text-muted" style="font-size:11px; margin-bottom:10px;">${b.region || b.city || "HIP-HOP"} · ${b.startDate} → ${b.endDate}</div>
             <p style="font-size:13px; color:var(--muted);">${b.summary || b.backstory}</p>
             <div class="quick-vote-wrap" onclick="event.stopPropagation()">
-              <div class="quick-vote-btns font-mono">
-                <button class="vote-pill" onclick="quickVoteBeef('${b.id}', 'A', event)">${b.artistA} (${pctA}%)</button>
-                <button class="vote-pill" onclick="quickVoteBeef('${b.id}', 'B', event)">${b.artistB} (${pctB}%)</button>
-              </div>
-              <div class="vote-bar-track">
-                <div class="vote-bar-a" style="width:${pctA}%"></div>
-                <div class="vote-bar-b" style="width:${pctB}%"></div>
-              </div>
+              ${biasBlock}
             </div>
           </div>
           <div class="font-mono" style="display:flex; justify-content:space-between; border-top:1px solid var(--border); padding-top:12px; margin-top:12px; font-size:11px;">
@@ -3947,10 +4130,14 @@
             </div>
           </article>
 
+          <!-- BLIND ARTICLE BIAS & PERSPECTIVE PULSE -->
+          <div id="story-pulse-section" class="article-pulse-card"></div>
+
           <!-- MEMBERS-ONLY STORY DISCUSSION -->
           <div id="story-comments-section" class="card" style="padding:24px;"></div>
         `;
 
+        loadStoryPulse(story.id);
         loadStoryComments(story.id);
         initStoryAudioPlayer(story);
       } catch (err) {
@@ -4177,6 +4364,94 @@
       const url = `${window.location.origin}/?story=${encodeURIComponent(storyId)}`;
       navigator.clipboard?.writeText(url);
       alert("Copied shareable story deep-dive link!");
+    }
+
+    const STORY_PULSE_META = {
+      receipts: "🧾 Solid Receipts",
+      spin: "🔥 Clout / Media Spin",
+      bothSides: "⚖️ Need Both Sides",
+      realSmoke: "👀 Real Smoke Brewing"
+    };
+
+    function getStoryPulseVotes() {
+      try { return JSON.parse(localStorage.getItem("bw_story_pulse") || "{}"); } catch { return {}; }
+    }
+
+    async function loadStoryPulse(storyId) {
+      const box = document.getElementById("story-pulse-section");
+      if (!box) return;
+      const myTake = getStoryPulseVotes()[storyId];
+      if (!myTake) {
+        box.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div>
+              <div style="font-size:11px; font-weight:800; color:var(--amber); letter-spacing:0.06em; text-transform:uppercase;">🔒 Blind Bias Check // Culture Lens</div>
+              <div class="font-editorial" style="font-size:18px; margin-top:2px;">How do you read this story before seeing the crowd?</div>
+            </div>
+          </div>
+          <div class="pulse-btn-grid">
+            ${Object.entries(STORY_PULSE_META).map(([key, label]) => `
+              <button type="button" class="pulse-choice-btn" onclick="submitStoryPulse('${storyId}', '${key}')">${label}</button>
+            `).join("")}
+          </div>
+        `;
+        return;
+      }
+
+      try {
+        const res = await fetch(`/api/stories/${encodeURIComponent(storyId)}/pulse`);
+        const pulse = res.ok ? await res.json() : { receipts: 0, spin: 0, bothSides: 0, realSmoke: 0 };
+        renderStoryPulseResults(box, pulse, myTake);
+      } catch {}
+    }
+
+    async function submitStoryPulse(storyId, take) {
+      const box = document.getElementById("story-pulse-section");
+      try {
+        const res = await fetch(`/api/stories/${encodeURIComponent(storyId)}/pulse`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ take })
+        });
+        const pulse = res.ok ? await res.json() : { [take]: 1 };
+        const map = getStoryPulseVotes();
+        map[storyId] = take;
+        try { localStorage.setItem("bw_story_pulse", JSON.stringify(map)); } catch {}
+        if (box) renderStoryPulseResults(box, pulse, take);
+      } catch {}
+    }
+
+    function renderStoryPulseResults(box, pulse, myTake) {
+      const entries = Object.keys(STORY_PULSE_META).map(k => [k, pulse[k] || 0]);
+      const total = entries.reduce((sum, [, n]) => sum + n, 0) || 1;
+      const topKey = entries.slice().sort((a, b) => b[1] - a[1])[0][0];
+      const badge = myTake === topKey
+        ? `<span class="bias-tag-crowd">✓ Matches the Crowd</span>`
+        : `<span class="bias-tag-grain">⚡ Independent Read</span>`;
+
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div>
+            <div style="font-size:11px; font-weight:800; color:var(--amber); letter-spacing:0.06em; text-transform:uppercase;">Culture Lens Unlocked • ${total} Reader${total === 1 ? "" : "s"}</div>
+            <div class="font-editorial" style="font-size:17px; margin-top:2px;">Your read: ${STORY_PULSE_META[myTake] || myTake}</div>
+          </div>
+          ${badge}
+        </div>
+        <div class="pulse-bar-row">
+          ${entries.map(([key, count]) => {
+            const pct = Math.round((count / total) * 100);
+            return `
+              <div class="pulse-bar-item">
+                <div style="display:flex; justify-content:space-between;">
+                  <span style="font-weight:${key === myTake ? 700 : 500}; color:${key === myTake ? 'var(--fg)' : 'var(--muted)'};">${STORY_PULSE_META[key]}</span>
+                  <span style="font-weight:700;">${pct}%</span>
+                </div>
+                <div class="pulse-bar-track"><div class="pulse-bar-fill" style="width:${pct}%"></div></div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
     }
 
     async function loadStoryComments(storyId) {

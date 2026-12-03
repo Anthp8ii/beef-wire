@@ -879,16 +879,50 @@ app.post("/api/rumors/:id/vote", (req, res) => {
   res.json(rumor);
 });
 
+const VALID_BEEF_REASONS = new Set(["lyrics", "receipts", "street", "business"]);
 app.post("/api/beefs/:id/vote", (req, res) => {
   const store = readStore();
   const beef = store.beefs.find(b => b.id === req.params.id);
   if (!beef) return res.status(404).json({ error: "Beef not found" });
-  const { side } = req.body;
+  const { side, reason } = req.body;
   if (side === "A") beef.votesA = (beef.votesA || 0) + 1;
   else if (side === "B") beef.votesB = (beef.votesB || 0) + 1;
   else return res.status(400).json({ error: "side must be 'A' or 'B'" });
+
+  if (reason && VALID_BEEF_REASONS.has(reason)) {
+    if (!beef.reasonVotes) beef.reasonVotes = { lyrics: 0, receipts: 0, street: 0, business: 0 };
+    beef.reasonVotes[reason] = (beef.reasonVotes[reason] || 0) + 1;
+  }
   writeStore(store);
   res.json(beef);
+});
+
+// ==================== ARTICLE BIAS & PERSPECTIVE PULSE ====================
+const VALID_PULSE_TAKES = new Set(["receipts", "spin", "bothSides", "realSmoke"]);
+app.get("/api/stories/:storyId/pulse", (req, res) => {
+  const store = readStore();
+  const pulse = (store.storyPulse && store.storyPulse[req.params.storyId]) || {
+    receipts: 0,
+    spin: 0,
+    bothSides: 0,
+    realSmoke: 0
+  };
+  res.json(pulse);
+});
+
+app.post("/api/stories/:storyId/pulse", (req, res) => {
+  const { take } = req.body || {};
+  if (!VALID_PULSE_TAKES.has(take)) {
+    return res.status(400).json({ error: "Invalid take" });
+  }
+  const store = readStore();
+  if (!store.storyPulse) store.storyPulse = {};
+  if (!store.storyPulse[req.params.storyId]) {
+    store.storyPulse[req.params.storyId] = { receipts: 0, spin: 0, bothSides: 0, realSmoke: 0 };
+  }
+  store.storyPulse[req.params.storyId][take] = (store.storyPulse[req.params.storyId][take] || 0) + 1;
+  writeStore(store);
+  res.json(store.storyPulse[req.params.storyId]);
 });
 
 // ==================== OUTBOUND EMAIL FORWARDING (anthonypatejr@gmail.com) ====================
