@@ -1610,7 +1610,7 @@
             <svg class="icon-anim bolt-pulse" style="width:22px;height:22px;color:var(--red);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
             TOP HEADLINE NEWS
           </h2>
-          <p style="font-size:12px; color:var(--muted);">Breaking hip-hop beefs, diss responses, and hater radar headlines pulled live from the wire.</p>
+          <p style="font-size:12px; color:var(--muted);">Rotates automatically every week — overridden immediately when breaking hip-hop media news hits the wire.</p>
         </div>
         <button class="btn font-mono" onclick="switchTab('livewire')">All Live Headlines →</button>
       </div>
@@ -2256,8 +2256,34 @@
         desk.innerHTML = `<div class="card">No live RSS headlines loaded yet. Click Refresh in the Live News Wire tab.</div>`;
         return;
       }
-      const lead = items[0];
-      const rest = items.slice(1, 6);
+
+      // Breaking media news override: published within 36 hours & high urgency/score
+      const now = Date.now();
+      const BREAKING_RE = /\b(breaking|arrested|indicted|sentenced|charged|raided|verdict|shot|diss track|responds|lawsuit|released from prison|feud|beef)\b/i;
+      const breakingCandidates = items.filter(item => {
+        const pubMs = new Date(item.pubDate).getTime();
+        const ageHours = Number.isFinite(pubMs) ? (now - pubMs) / (1000 * 60 * 60) : 999;
+        if (ageHours > 36) return false;
+        const text = `${item.title || ""} ${item.snippet || ""}`;
+        return (item.score || 0) >= 9 || BREAKING_RE.test(text);
+      });
+
+      let lead;
+      let isBreakingOverride = false;
+      if (breakingCandidates.length) {
+        lead = breakingCandidates[0];
+        isBreakingOverride = true;
+      } else {
+        // Automatic weekly rotation: advances deterministically every 7 days
+        const weekIndex = Math.floor(now / (7 * 24 * 60 * 60 * 1000));
+        const weeklyPool = items.slice(0, Math.min(items.length, 12));
+        lead = weeklyPool[weekIndex % weeklyPool.length];
+      }
+
+      const rest = items.filter(i => i.id !== lead.id).slice(0, 5);
+      const leadStatusLabel = isBreakingOverride
+        ? `<span class="font-mono text-red" style="font-size:11px; font-weight:800; display:inline-flex; align-items:center; gap:6px;"><span class="wire-live-dot"></span>BREAKING MEDIA OVERRIDE</span>`
+        : `<span class="font-mono text-amber" style="font-size:11px; font-weight:700;">WEEKLY HEADLINE • AUTO-ROTATES WEEKLY</span>`;
 
       desk.innerHTML = `
         <article class="card clickable" onclick="openStoryPage('${lead.id}')">
@@ -2272,15 +2298,15 @@
             </h3>
             <p style="font-size:14px; color:var(--muted);">${lead.snippet || ""}</p>
           </div>
-          <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
-            <span class="font-mono text-red" style="font-size:11px; font-weight:700;">LEAD HEADLINE</span>
+          <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            ${leadStatusLabel}
             <span class="btn font-mono" style="padding:7px 12px;">Read Deep Dive →</span>
           </div>
         </article>
 
         <div class="card" style="justify-content:flex-start;">
           <div class="font-mono text-red" style="font-size:11px; font-weight:800; letter-spacing:0.1em; padding-bottom:10px; border-bottom:1px solid var(--border);">
-            BREAKING HEADLINES // CLICK FOR DEEP DIVE
+            ${isBreakingOverride ? "BREAKING WIRE // CLICK FOR DEEP DIVE" : "THIS WEEK ON THE WIRE // CLICK FOR DEEP DIVE"}
           </div>
           <div>
             ${rest.map(item => `
