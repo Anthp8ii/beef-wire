@@ -925,6 +925,147 @@ app.post("/api/stories/:storyId/pulse", (req, res) => {
   res.json(store.storyPulse[req.params.storyId]);
 });
 
+// ==================== FACEBOOK GRAPH API AUTO-PUBLISHER (OPTION A) ====================
+const FB_BREAKING_RE = /\b(breaking|arrested|indicted|sentenced|charged|raided|verdict|shot|diss track|responds|lawsuit|released from prison|feud|beef)\b/i;
+
+function selectTopHeadline(items) {
+  if (!items || !items.length) return { story: null, isBreaking: false };
+  const now = Date.now();
+  const breaking = items.filter(item => {
+    const pubMs = new Date(item.pubDate).getTime();
+    const ageHours = Number.isFinite(pubMs) ? (now - pubMs) / (1000 * 60 * 60) : 999;
+    if (ageHours > 36) return false;
+    const text = `${item.title || ""} ${item.snippet || ""}`;
+    return (item.score || 0) >= 9 || FB_BREAKING_RE.test(text);
+  });
+  if (breaking.length) return { story: breaking[0], isBreaking: true };
+  const weekIndex = Math.floor(now / (7 * 24 * 60 * 60 * 1000));
+  const pool = items.slice(0, Math.min(items.length, 12));
+  return { story: pool[weekIndex % pool.length], isBreaking: false };
+}
+
+function buildFacebookCaption(story, isBreaking, siteUrl) {
+  const base = (siteUrl || process.env.SITE_URL || "https://beef-wire.onrender.com").replace(/\/+$/, "");
+  const storyUrl = `${base}/?story=${encodeURIComponent(story.id)}`;
+  const header = isBreaking
+    ? `🚨 BREAKING ON BEEF WIRE: ${story.title}`
+    : `🎙️ TOP STORY ON BEEF WIRE: ${story.title}`;
+  const snippet = story.snippet ? `\n\n${story.snippet}` : "";
+  const sourceLine = story.source ? `\n\nVia ${story.source} • Culture Meets Context.` : "";
+  return `${header}${snippet}${sourceLine}\n\n🎧 Listen to The Voice of BEEF WIRE & cast your blind vote:\n${storyUrl}\n\n#BeefWire #HipHopNews #HipHopCulture`;
+}
+
+async function publishHeadlineToFacebook({ force = false, siteUrl = "" } = {}) {
+  const pageId = (process.env.FB_PAGE_ID || "").trim();
+  const accessToken = (process.env.FB_PAGE_ACCESS_TOKEN || "").trim();
+  if (!pageId || !accessToken) {
+    return { ok: false, skipped: true, reason: "Set FB_PAGE_ID and FB_PAGE_ACCESS_TOKEN environment variables to enable Facebook auto-posting." };
+  }
+
+  const feed = await fetchLiveFeeds(false);
+  const { story, isBreaking } = selectTopHeadline(feed.items || []);
+  if (!story) return { ok: false, skipped: true, reason: "No live RSS stories available yet." };
+
+  const store = readStore();
+  if (!store.fbAutoPost) store.fbAutoPost = { postedIds: [], lastPost: null };
+  if (!force && store.fbAutoPost.postedIds.includes(story.id)) {
+    return { ok: true, skipped: true, reason: "Top headline already posted to Facebook.", storyId: story.id, lastPost: store.fbAutoPost.lastPost };
+  }
+
+  const base = (siteUrl || process.env.SITE_URL || "https://beef-wire.onrender.com").replace(/\/+$/, "");
+  const storyUrl = `${base}/?story=${encodeURIComponent(story.id)}`;
+  const caption = buildFacebookCaption(story, isBreaking, base);
+  const imageUrl = story.image && /^https?:\/\//i.test(story.image) ? story.image : `${base}/images/beefwire_cover.jpg`;
+
+  // Try Photo Post first so Facebook displays the full article image; fall back to Link Feed post
+  let fbResult = null;
+  let postType = "photo";
+  try {
+    const photoRes = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(pageId)}/photos`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url: imageUrl, caption, published: true, access_token: accessToken })
+    });
+    const photoJson = await photoRes.json();
+    if (!photoRes.ok || photoJson.error) throw new Error(photoJson.error?.message || `HTTP ${photoRes.status}`);
+    fbResult = photoJson;
+  } catch (photoErr) {
+    postType = "feed";
+    const feedRes = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(pageId)}/feed`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: caption, link: storyUrl, access_token: accessToken })
+    });
+    const feedJson = await feedRes.json();
+    if (!feedRes.ok || feedJson.error) {
+      throw new Error(feedJson.error?.message || photoErr.message || `HTTP ${feedRes.status}`);
+    }
+    fbResult = feedJson;
+  }
+
+  if (!store.fbAutoPost.postedIds.includes(story.id)) {
+    store.fbAutoPost.postedIds.push(story.id);
+    if (store.fbAutoPost.postedIds.length > 100) store.fbAutoPost.postedIds.shift();
+  }
+  store.fbAutoPost.lastPost = {
+    storyId: story.id,
+    title: story.title,
+    image: imageUrl,
+    isBreaking,
+    postType,
+    fbPostId: fbResult.post_id || fbResult.id || null,
+    postedAt: new Date().toISOString()
+  };
+  writeStore(store);
+
+  return { ok: true, posted: true, ...store.fbAutoPost.lastPost };
+}
+
+app.get("/api/facebook/status", async (req, res) => {
+  try {
+    const configured = Boolean((process.env.FB_PAGE_ID || "").trim() && (process.env.FB_PAGE_ACCESS_TOKEN || "").trim());
+    const feed = await fetchLiveFeeds(false);
+    const { story, isBreaking } = selectTopHeadline(feed.items || []);
+    const store = readStore();
+    const base = `${req.protocol}://${req.get("host")}`;
+    res.json({
+      configured,
+      requiredEnv: ["FB_PAGE_ID", "FB_PAGE_ACCESS_TOKEN", "SITE_URL (optional)"],
+      lastPost: store.fbAutoPost?.lastPost || null,
+      nextHeadlinePreview: story ? {
+        id: story.id,
+        title: story.title,
+        image: story.image || `${base}/images/beefwire_cover.jpg`,
+        isBreaking,
+        alreadyPosted: Boolean(store.fbAutoPost?.postedIds?.includes(story.id)),
+        caption: buildFacebookCaption(story, isBreaking, base)
+      } : null
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post("/api/facebook/publish", async (req, res) => {
+  try {
+    const force = Boolean(req.body?.force);
+    const base = `${req.protocol}://${req.get("host")}`;
+    const result = await publishHeadlineToFacebook({ force, siteUrl: base });
+    res.status(result.ok ? 200 : 400).json(result);
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+// Auto-check every 30 minutes when Facebook credentials are configured
+setInterval(() => {
+  if ((process.env.FB_PAGE_ID || "").trim() && (process.env.FB_PAGE_ACCESS_TOKEN || "").trim()) {
+    publishHeadlineToFacebook({ force: false }).catch(err => {
+      console.error("[Facebook Auto-Post Error]", err.message);
+    });
+  }
+}, 30 * 60 * 1000);
+
 // ==================== OUTBOUND EMAIL FORWARDING (anthonypatejr@gmail.com) ====================
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || "anthonypatejr@gmail.com";
 
