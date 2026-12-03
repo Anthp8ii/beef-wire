@@ -4110,6 +4110,53 @@
       document.getElementById("catalog-player-wrap").innerHTML = "";
     }
 
+    // ==================== RANDOM LIVE PLAYLIST RE-SHUFFLE MECHANIC ====================
+    let _tracksPlayedSinceShuffle = 0;
+    let _nextShuffleAfter = 2 + Math.floor(Math.random() * 3); // randomly re-shuffle every 2–4 songs
+
+    function shuffleUpcomingRadioQueue() {
+      if (!Array.isArray(radioQueue) || radioQueue.length < 4) return;
+      const before = radioQueue.slice(0, radioIdx + 1);
+      const upcoming = radioQueue.slice(radioIdx + 1);
+      for (let i = upcoming.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [upcoming[i], upcoming[j]] = [upcoming[j], upcoming[i]];
+      }
+      radioQueue = before.concat(upcoming);
+      if (typeof updateRadioUpNext === "function") updateRadioUpNext();
+    }
+
+    const _origPlayForShuffle = playRadioIndex;
+    playRadioIndex = function(idx) {
+      _origPlayForShuffle(idx);
+      _tracksPlayedSinceShuffle++;
+      if (_tracksPlayedSinceShuffle >= _nextShuffleAfter) {
+        shuffleUpcomingRadioQueue();
+        _tracksPlayedSinceShuffle = 0;
+        _nextShuffleAfter = 2 + Math.floor(Math.random() * 3);
+      }
+    };
+
+    // Also randomly refresh the full playlist from server every 12–20 minutes
+    function scheduleRandomPlaylistRefresh() {
+      const delayMs = (12 + Math.floor(Math.random() * 9)) * 60 * 1000;
+      setTimeout(async () => {
+        try {
+          const r = await fetch(`/api/radio/playlist?t=${Date.now()}`);
+          const d = await r.json();
+          if (d.queue && d.queue.length && radioQueue.length) {
+            const current = radioQueue[radioIdx];
+            const rest = d.queue.filter(t => !current || t.ytId !== current.ytId);
+            radioQueue = current ? [current, ...rest] : rest;
+            radioIdx = 0;
+            if (typeof updateRadioUpNext === "function") updateRadioUpNext();
+          }
+        } catch {}
+        scheduleRandomPlaylistRefresh();
+      }, delayMs);
+    }
+    scheduleRandomPlaylistRefresh();
+
     // ==================== PWA SERVICE WORKER ====================
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {

@@ -341,22 +341,33 @@ setInterval(async () => {
   } catch {}
 }, 10 * 60 * 1000);
 
+function fisherYatesShuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
 app.get("/api/radio/playlist", async (req, res) => {
   try {
     if (!feedCache.items.length) await fetchLiveFeeds(false);
-    // Pure nonstop hip-hop music rotation (shuffled fresh, zero AI voice breaks)
-    const shuffled = [...RADIO_MUSIC_ROTATION].sort(() => Math.random() - 0.5);
+    res.set("Cache-Control", "no-store, no-cache, must-revalidate");
+    const hour = new Date().getHours();
+    const vibe = hour < 11 ? "MORNING GRIND" : hour < 16 ? "MIDDAY HEAT" : hour < 21 ? "AFTERNOON DRIVE" : "LATE NIGHT TRAP & DRILL";
+    const shuffled = fisherYatesShuffle(RADIO_MUSIC_ROTATION);
     const queue = shuffled.map((track, idx) => ({
-      id: `track-${idx}-${track.ytId}`,
+      id: `track-${Date.now()}-${idx}-${track.ytId}`,
       type: "youtube",
       ytId: track.ytId,
       badge: `🎵 ${track.tag}`,
       title: `${track.artist} — ${track.title}`,
-      subtitle: "24/7 BEEF WIRE FM — Nonstop Hip-Hop Rotation"
+      subtitle: `24/7 BEEF WIRE FM // ${vibe}`
     }));
 
     res.json({
-      station: "BEEF WIRE 24/7 LIVE FM",
+      station: `BEEF WIRE 24/7 FM — ${vibe}`,
       updatedAt: new Date().toISOString(),
       queue
     });
