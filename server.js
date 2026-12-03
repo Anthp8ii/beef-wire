@@ -196,8 +196,56 @@ function readStore() {
   return JSON.parse(fs.readFileSync(STORE_PATH, "utf-8"));
 }
 
+const SUPABASE_URL = (process.env.SUPABASE_URL || "").replace(/\/+$/, "");
+const SUPABASE_KEY = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
+
+function syncStoreToSupabase(data) {
+  if (!SUPABASE_URL || !SUPABASE_KEY) return;
+  fetch(`${SUPABASE_URL}/rest/v1/beefwire_state?on_conflict=id`, {
+    method: "POST",
+    headers: {
+      "apikey": SUPABASE_KEY,
+      "Authorization": `Bearer ${SUPABASE_KEY}`,
+      "Content-Type": "application/json",
+      "Prefer": "resolution=merge-duplicates,return=minimal"
+    },
+    body: JSON.stringify({ id: "main", data, updated_at: new Date().toISOString() })
+  }).catch(err => console.error("[Supabase Sync Error]", err.message));
+}
+
+async function hydrateStoreFromSupabase() {
+  if (!SUPABASE_URL || !SUPABASE_KEY) return;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/beefwire_state?id=eq.main&select=data`, {
+      headers: { "apikey": SUPABASE_KEY, "Authorization": `Bearer ${SUPABASE_KEY}` }
+    });
+    if (!res.ok) return;
+    const rows = await res.json();
+    if (rows && rows[0] && rows[0].data) {
+      const local = readStore();
+      const remote = rows[0].data;
+      // Preserve any newly deployed beefs while restoring user comments, votes, pulse, tips, and FB history
+      const merged = {
+        ...local,
+        comments: remote.comments || local.comments || {},
+        storyComments: remote.storyComments || local.storyComments || {},
+        storyPulse: remote.storyPulse || local.storyPulse || {},
+        fbAutoPost: remote.fbAutoPost || local.fbAutoPost || { postedIds: [], lastPost: null },
+        contacts: remote.contacts || local.contacts || [],
+        tips: remote.tips || local.tips || []
+      };
+      fs.writeFileSync(STORE_PATH, JSON.stringify(merged, null, 2), "utf-8");
+      console.log("[Supabase] Hydrated persistent state on startup.");
+    }
+  } catch (err) {
+    console.error("[Supabase Hydrate Error]", err.message);
+  }
+}
+hydrateStoreFromSupabase();
+
 function writeStore(data) {
   fs.writeFileSync(STORE_PATH, JSON.stringify(data, null, 2), "utf-8");
+  syncStoreToSupabase(data);
 }
 
 // ==================== API ROUTES ====================
@@ -734,7 +782,7 @@ app.post("/api/rumors", requireAuth, (req, res) => {
 });
 
 // ==================== THREADED COMMENTS (SIGNED-IN USERS ONLY) ====================
-app.get("/api/beefs/:id/comments", requireAuth, (req, res) => {
+app.get("/api/beefs/:id/comments", (req, res) => {
   const store = readStore();
   const beef = store.beefs.find(b => b.id === req.params.id);
   if (!beef) return res.status(404).json({ error: "Beef not found" });
@@ -833,7 +881,7 @@ app.post("/api/tts", async (req, res) => {
 });
 
 // ==================== STORY DEEP-DIVE COMMENTS (SIGNED-IN ONLY) ====================
-app.get("/api/stories/:storyId/comments", requireAuth, (req, res) => {
+app.get("/api/stories/:storyId/comments", (req, res) => {
   const store = readStore();
   const list = (store.storyComments && store.storyComments[req.params.storyId]) || [];
   res.json({ comments: list });

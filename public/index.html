@@ -3497,34 +3497,25 @@
       const box = document.getElementById("dossier-comments-section");
       if (!box) return;
 
-      if (!currentUser) {
-        box.innerHTML = `
-          <div style="padding:20px; border-radius:14px; background:rgba(255,255,255,0.03); border:1px dashed var(--border-hover); text-align:center;">
-            <div class="font-mono text-red" style="font-size:11px; font-weight:800; letter-spacing:0.1em; margin-bottom:6px;">MEMBERS-ONLY DISCUSSION</div>
-            <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">Sign in with Google to view other members' comments, drop your take, and reply to subcomments.</p>
-            <button onclick="openAuthModal()" class="btn btn-light font-mono">Sign in with Google</button>
-          </div>
-        `;
-        return;
-      }
-
       const res = await fetch(`/api/beefs/${beefId}/comments`, { headers: authHeaders() });
-      if (res.status === 401) {
-        currentUser = null;
-        renderAuthControls();
-        loadDossierComments(beefId);
-        return;
-      }
-      const { comments } = await res.json();
+      const data = res.ok ? await res.json() : { comments: [] };
+      const comments = data.comments || [];
+
+      const composerHTML = currentUser
+        ? `<form onsubmit="submitComment(event, '${beefId}')" style="display:flex; gap:8px; margin-bottom:18px;">
+             <input id="new-comment-input" required placeholder="Drop your take on this beef..." style="flex:1;" />
+             <button type="submit" class="btn btn-red font-mono">Post</button>
+           </form>`
+        : `<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding:12px 14px; border-radius:12px; background:rgba(255,255,255,0.03); border:1px dashed var(--border-hover); margin-bottom:16px;">
+             <span style="font-size:12.5px; color:var(--muted);">Sign in with Google to drop your take or reply to comments.</span>
+             <button onclick="openAuthModal()" class="btn btn-light font-mono" style="padding:6px 12px; font-size:11px;">Sign in with Google</button>
+           </div>`;
 
       box.innerHTML = `
         <div class="font-mono text-red" style="font-size:11px; font-weight:800; letter-spacing:0.1em; margin-bottom:10px;">
           LIVE DISCUSSION (${comments.length} ${comments.length === 1 ? "THREAD" : "THREADS"})
         </div>
-        <form onsubmit="submitComment(event, '${beefId}')" style="display:flex; gap:8px; margin-bottom:18px;">
-          <input id="new-comment-input" required placeholder="Drop your take on this beef..." style="flex:1;" />
-          <button type="submit" class="btn btn-red font-mono">Post</button>
-        </form>
+        ${composerHTML}
         <div style="display:flex; flex-direction:column; gap:14px;">
           ${comments.length ? comments.map(c => `
             <div style="padding:14px; border-radius:14px; background:rgba(255,255,255,0.03); border:1px solid var(--border);">
@@ -3534,7 +3525,7 @@
                   <strong style="font-size:13px;">${escapeHTML(c.user.name)}</strong>
                   <span class="font-mono text-muted" style="font-size:10px;">${new Date(c.createdAt).toLocaleDateString()}</span>
                 </div>
-                <button onclick="toggleReplyForm('${c.id}', '${escapeHTML(c.user.name)}')" class="font-mono text-red" style="background:none; border:none; font-size:11px; font-weight:700; cursor:pointer;">↩ Reply</button>
+                ${currentUser ? `<button onclick="toggleReplyForm('${c.id}', '${escapeHTML(c.user.name)}')" class="font-mono text-red" style="background:none; border:none; font-size:11px; font-weight:700; cursor:pointer;">↩ Reply</button>` : `<button onclick="openAuthModal()" class="font-mono text-muted" style="background:none; border:none; font-size:11px; cursor:pointer;">↩ Sign in to reply</button>`}
               </div>
               <p style="font-size:13px; color:var(--fg);">${escapeHTML(c.text)}</p>
 
@@ -4569,34 +4560,25 @@
       const box = document.getElementById("story-comments-section");
       if (!box) return;
 
-      if (!currentUser) {
-        box.innerHTML = `
-          <div style="text-align:center; padding:12px;">
-            <div class="font-mono text-red" style="font-size:11px; font-weight:800; letter-spacing:0.1em; margin-bottom:6px;">MEMBERS-ONLY STORY DISCUSSION</div>
-            <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">Sign in with Google to view comments on this story, post your take, and reply to subcomments.</p>
-            <button onclick="openAuthModal()" class="btn btn-light font-mono">Sign in with Google</button>
-          </div>
-        `;
-        return;
-      }
-
       const res = await fetch(`/api/stories/${encodeURIComponent(storyId)}/comments`, { headers: authHeaders() });
-      if (res.status === 401) {
-        currentUser = null;
-        renderAuthControls();
-        loadStoryComments(storyId);
-        return;
-      }
-      const { comments } = await res.json();
+      const data = res.ok ? await res.json() : { comments: [] };
+      const comments = data.comments || [];
+
+      const composerHTML = currentUser
+        ? `<form onsubmit="submitStoryComment(event, '${storyId}')" style="display:flex; gap:8px; margin-bottom:18px;">
+             <input id="story-comment-input" required placeholder="Drop your reaction to this story..." style="flex:1;" />
+             <button type="submit" class="btn btn-red font-mono">Post</button>
+           </form>`
+        : `<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding:12px 14px; border-radius:12px; background:rgba(255,255,255,0.03); border:1px dashed var(--border-hover); margin-bottom:16px;">
+             <span style="font-size:12.5px; color:var(--muted);">Sign in with Google to comment or reply to subcomments.</span>
+             <button onclick="openAuthModal()" class="btn btn-light font-mono" style="padding:6px 12px; font-size:11px;">Sign in with Google</button>
+           </div>`;
 
       box.innerHTML = `
         <div class="font-mono text-red" style="font-size:11px; font-weight:800; letter-spacing:0.1em; margin-bottom:10px;">
           STORY DISCUSSION (${comments.length} ${comments.length === 1 ? "THREAD" : "THREADS"})
         </div>
-        <form onsubmit="submitStoryComment(event, '${storyId}')" style="display:flex; gap:8px; margin-bottom:18px;">
-          <input id="story-comment-input" required placeholder="Drop your reaction to this story..." style="flex:1;" />
-          <button type="submit" class="btn btn-red font-mono">Post</button>
-        </form>
+        ${composerHTML}
         <div style="display:flex; flex-direction:column; gap:14px;">
           ${comments.length ? comments.map(c => `
             <div style="padding:14px; border-radius:14px; background:rgba(255,255,255,0.03); border:1px solid var(--border);">
@@ -4606,7 +4588,7 @@
                   <strong style="font-size:13px;">${escapeHTML(c.user.name)}</strong>
                   <span class="font-mono text-muted" style="font-size:10px;">${new Date(c.createdAt).toLocaleDateString()}</span>
                 </div>
-                <button onclick="toggleStoryReplyForm('${c.id}', '${escapeHTML(c.user.name)}')" class="font-mono text-red" style="background:none; border:none; font-size:11px; font-weight:700; cursor:pointer;">↩ Reply</button>
+                ${currentUser ? `<button onclick="toggleStoryReplyForm('${c.id}', '${escapeHTML(c.user.name)}')" class="font-mono text-red" style="background:none; border:none; font-size:11px; font-weight:700; cursor:pointer;">↩ Reply</button>` : `<button onclick="openAuthModal()" class="font-mono text-muted" style="background:none; border:none; font-size:11px; cursor:pointer;">↩ Sign in to reply</button>`}
               </div>
               <p style="font-size:13px; color:var(--fg);">${escapeHTML(c.text)}</p>
 
