@@ -22,8 +22,36 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
-  <title>BEEF WIRE — Hip-Hop Beef &amp; Hater Radar</title>
-  <meta name="description" content="Live hip-hop beef news aggregator, origin stories, start-to-end timelines, drill scenes, local city rivalries, and Hater Radar." />
+  <!-- OG_META_START -->
+  <title>BEEF WIRE — Hip-Hop Beef Timelines, Court Docket &amp; Hater Radar</title>
+  <meta name="description" content="Independent hip-hop journalism: live beef timelines, drill scenes, court docket updates, Hater Radar, 24/7 radio, and neural audio briefings." />
+  <meta name="keywords" content="hip-hop beef, rap beef timelines, hip-hop news, drill scenes, court docket, hater radar, rap rivalries, hip-hop radio, Beef Wire" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://beef-wire.onrender.com/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="BEEF WIRE" />
+  <meta property="og:title" content="BEEF WIRE — Hip-Hop Beef Timelines, Court Docket &amp; Hater Radar" />
+  <meta property="og:description" content="Live hip-hop beef timelines, drill scenes, court docket updates, Hater Radar, and audio briefings where culture meets context." />
+  <meta property="og:url" content="https://beef-wire.onrender.com/" />
+  <meta property="og:image" content="https://beef-wire.onrender.com/images/beefwire_cover.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="BEEF WIRE — Hip-Hop Beef Timelines, Court Docket &amp; Hater Radar" />
+  <meta name="twitter:description" content="Live hip-hop beef timelines, drill scenes, court docket updates, Hater Radar, and audio briefings." />
+  <meta name="twitter:image" content="https://beef-wire.onrender.com/images/beefwire_cover.jpg" />
+  <!-- OG_META_END -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "NewsMediaOrganization",
+      "name": "BEEF WIRE",
+      "url": "https://beef-wire.onrender.com/",
+      "logo": "https://beef-wire.onrender.com/images/beefwire_logo.jpg",
+      "sameAs": [
+        "https://www.facebook.com/share/1DzrT8szfr/"
+      ],
+      "description": "Independent hip-hop journalism covering beef timelines, drill scenes, court dockets, and Hater Radar."
+    }
+  </script>
   <style>
     :root {
       --bg: #09090b;
@@ -4086,7 +4114,8 @@
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:18px;">
             <button onclick="closeStoryPage()" class="btn font-mono">← Back to BEEF WIRE</button>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button onclick="copyStoryLink('${story.id}')" class="btn font-mono">🔗 Copy Deep-Dive Link</button>
+              <button type="button" onclick="copyStorySocialPost(this)" class="btn font-mono" style="border-color:rgba(24,119,242,0.5); color:#93c5fd;">📲 Copy Social Post</button>
+              <button onclick="copyStoryLink('${story.id}')" class="btn font-mono">🔗 Copy Link</button>
               <a href="${story.link}" target="_blank" rel="noopener noreferrer" class="btn btn-red font-mono">Original Source ↗</a>
             </div>
           </div>
@@ -4432,6 +4461,19 @@
       const url = `${window.location.origin}/?story=${encodeURIComponent(storyId)}`;
       navigator.clipboard?.writeText(url);
       alert("Copied shareable story deep-dive link!");
+    }
+
+    function copyStorySocialPost(btn) {
+      if (!activeNarrationStory) return;
+      const s = activeNarrationStory;
+      const url = `${window.location.origin}/?story=${encodeURIComponent(s.id)}`;
+      const caption = `🎙️ ON BEEF WIRE: ${s.title}\n\n${s.snippet || "Culture meets context — read the full breakdown."}\n\nVia ${s.source || "BEEF WIRE"} • Listen to The Voice of BEEF WIRE & cast your blind vote:\n${url}\n\n#BeefWire #HipHopNews #HipHopCulture`;
+      navigator.clipboard?.writeText(caption);
+      if (btn) {
+        const orig = btn.textContent;
+        btn.textContent = "✓ Copied Social Post!";
+        setTimeout(() => { btn.textContent = orig; }, 2200);
+      }
     }
 
     const STORY_PULSE_META = {

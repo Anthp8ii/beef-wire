@@ -12,7 +12,7 @@ const PORT = process.env.PORT || 3000;
 const STORE_PATH = path.join(__dirname, "data", "store.json");
 
 app.use(express.json());
-app.use(express.static(path.join(__dirname, "public")));
+app.use(express.static(path.join(__dirname, "public"), { index: false }));
 
 const parser = new Parser({
   timeout: 8000,
@@ -1073,6 +1073,118 @@ setInterval(() => {
     });
   }
 }, 30 * 60 * 1000);
+
+// ==================== DYNAMIC OPEN GRAPH / SEO METADATA & SITEMAP ====================
+function escapeMeta(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+app.get("/", async (req, res) => {
+  try {
+    const htmlPath = path.join(__dirname, "public", "index.html");
+    let html = fs.readFileSync(htmlPath, "utf-8");
+    const proto = req.headers["x-forwarded-proto"] || req.protocol || "https";
+    const base = `${proto}://${req.get("host")}`;
+
+    let title = "BEEF WIRE — Hip-Hop Beef Timelines, Court Docket & Hater Radar";
+    let description = "Independent hip-hop journalism: live beef timelines, drill scenes, court docket updates, Hater Radar, 24/7 radio, and neural audio briefings.";
+    let image = `${base}/images/beefwire_cover.jpg`;
+    let url = `${base}/`;
+    let ogType = "website";
+
+    if (req.query.story) {
+      const feed = await fetchLiveFeeds(false);
+      const story = (feed.items || []).find(i => i.id === req.query.story);
+      if (story) {
+        title = `${story.title} — BEEF WIRE`;
+        description = story.snippet || description;
+        if (story.image && /^https?:\/\//i.test(story.image)) image = story.image;
+        url = `${base}/?story=${encodeURIComponent(story.id)}`;
+        ogType = "article";
+      }
+    } else if (req.query.beef) {
+      const store = readStore();
+      const beef = (store.beefs || []).find(b => b.id === req.query.beef);
+      if (beef) {
+        title = `${beef.artistA} vs. ${beef.artistB} — BEEF WIRE Dossier`;
+        description = beef.headline || beef.summary || description;
+        const img = beef.image || beef.imageA || beef.imageB;
+        if (img && /^https?:\/\//i.test(img)) image = img;
+        url = `${base}/?beef=${encodeURIComponent(beef.id)}`;
+        ogType = "article";
+      }
+    }
+
+    const metaBlock = `<!-- OG_META_START -->
+  <title>${escapeMeta(title)}</title>
+  <meta name="description" content="${escapeMeta(description)}" />
+  <meta name="keywords" content="hip-hop beef, rap beef timelines, hip-hop news, drill scenes, court docket, hater radar, rap rivalries, hip-hop radio, Beef Wire" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="${escapeMeta(url)}" />
+  <meta property="og:type" content="${ogType}" />
+  <meta property="og:site_name" content="BEEF WIRE" />
+  <meta property="og:title" content="${escapeMeta(title)}" />
+  <meta property="og:description" content="${escapeMeta(description)}" />
+  <meta property="og:url" content="${escapeMeta(url)}" />
+  <meta property="og:image" content="${escapeMeta(image)}" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="${escapeMeta(title)}" />
+  <meta name="twitter:description" content="${escapeMeta(description)}" />
+  <meta name="twitter:image" content="${escapeMeta(image)}" />
+  <!-- OG_META_END -->`;
+
+    html = html.replace(/<!-- OG_META_START -->[\s\S]*?<!-- OG_META_END -->/, metaBlock);
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.send(html);
+  } catch (err) {
+    res.sendFile(path.join(__dirname, "public", "index.html"));
+  }
+});
+
+app.get("/robots.txt", (req, res) => {
+  const proto = req.headers["x-forwarded-proto"] || req.protocol || "https";
+  const base = `${proto}://${req.get("host")}`;
+  res.type("text/plain").send(`User-agent: *\nAllow: /\nSitemap: ${base}/sitemap.xml\n`);
+});
+
+app.get("/sitemap.xml", async (req, res) => {
+  try {
+    const proto = req.headers["x-forwarded-proto"] || req.protocol || "https";
+    const base = `${proto}://${req.get("host")}`;
+    const store = readStore();
+    const feed = await fetchLiveFeeds(false).catch(() => ({ items: [] }));
+    const today = new Date().toISOString().split("T")[0];
+
+    const urls = [
+      { loc: `${base}/`, priority: "1.0", changefreq: "hourly" },
+      { loc: `${base}/about`, priority: "0.6", changefreq: "monthly" },
+      { loc: `${base}/privacy`, priority: "0.4", changefreq: "yearly" },
+      { loc: `${base}/terms`, priority: "0.4", changefreq: "yearly" },
+      { loc: `${base}/contact`, priority: "0.5", changefreq: "monthly" },
+      ...(store.beefs || []).map(b => ({
+        loc: `${base}/?beef=${encodeURIComponent(b.id)}`,
+        priority: "0.8",
+        changefreq: "weekly"
+      })),
+      ...(feed.items || []).slice(0, 40).map(s => ({
+        loc: `${base}/?story=${encodeURIComponent(s.id)}`,
+        priority: "0.7",
+        changefreq: "daily"
+      }))
+    ];
+
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+      urls.map(u => `  <url><loc>${escapeMeta(u.loc)}</loc><lastmod>${today}</lastmod><changefreq>${u.changefreq}</changefreq><priority>${u.priority}</priority></url>`).join("\n") +
+      `\n</urlset>\n`;
+    res.type("application/xml").send(xml);
+  } catch (err) {
+    res.status(500).send("Sitemap unavailable");
+  }
+});
 
 // ==================== OUTBOUND EMAIL FORWARDING (anthonypatejr@gmail.com) ====================
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || "anthonypatejr@gmail.com";
