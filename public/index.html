@@ -3834,7 +3834,7 @@
                   <div style="min-width:0;">
                     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                       <span class="wire-live-pill" style="font-size:10px;"><span class="wire-live-dot"></span>ON-AIR AUDIO EDITION</span>
-                      <span id="story-host-style-tag" style="font-size:11px; color:var(--amber); font-weight:700;">Boom-Bap Radio Bed</span>
+                      <span id="story-host-style-tag" style="font-size:11px; color:var(--amber); font-weight:700;">Street Wire Voice</span>
                     </div>
                     <div id="story-host-name" class="font-editorial" style="font-size:15px; margin-top:3px;">DJ Blaze — Late-Night Street Wire</div>
                   </div>
@@ -3848,14 +3848,13 @@
                     <option value="marcus">⚖️ Marcus Cole (Court Desk)</option>
                     <option value="bigtone">🔥 Big Tone (Podcast Drive)</option>
                   </select>
-                  <button type="button" id="story-beat-toggle" class="btn" style="padding:7px 11px; font-size:12px;" onclick="toggleStoryBeatBed()" title="Toggle Royalty-Free Background Beat">🎵 Beat: ON</button>
                 </div>
               </div>
               <div class="story-audio-progress-wrap">
                 <div id="story-audio-progress" class="story-audio-progress-fill"></div>
               </div>
               <div id="story-audio-status" style="font-size:11.5px; color:var(--muted);">
-                Click <strong>Listen to Article</strong> for a personalized radio host readout with royalty-free background music.
+                Click <strong>Listen to Article</strong> for a personalized radio host voice readout.
               </div>
             </div>
 
@@ -3942,17 +3941,15 @@
       switchTab(previousTabBeforeStory || "frontpage");
     }
 
-    // ==================== ON-AIR ARTICLE RADIO NARRATOR & ROYALTY-FREE BEAT ENGINE ====================
+    // ==================== ON-AIR ARTICLE RADIO NARRATOR (VOICE ONLY) ====================
     const STORY_RADIO_HOSTS = {
       blaze: {
         id: "blaze",
         name: "DJ Blaze — Late-Night Street Wire",
         avatar: "🎙️",
-        beatLabel: "Boom-Bap Radio Bed (88 BPM)",
-        beatStyle: "boombap",
-        bpm: 88,
-        rate: 1.04,
-        pitch: 0.94,
+        styleLabel: "Energetic Radio Host",
+        rate: 1.03,
+        pitch: 0.96,
         preferFemale: false,
         intro: (s) => `Yo, you're locked in to BEEF WIRE Radio, DJ Blaze on the mic. Let's get straight into the latest from ${s.source}: ${s.title}.`,
         outro: () => `That's the word on the wire. Stay locked to BEEF WIRE Radio for every response and update.`
@@ -3961,11 +3958,9 @@
         id: "sasha",
         name: "Sasha V — Hater Radar & Industry Tea",
         avatar: "✨",
-        beatLabel: "Midnight Lo-Fi Trap Bed (82 BPM)",
-        beatStyle: "lofi",
-        bpm: 82,
-        rate: 1.01,
-        pitch: 1.08,
+        styleLabel: "Smooth Industry Host",
+        rate: 1.0,
+        pitch: 1.04,
         preferFemale: true,
         intro: (s) => `Welcome back to the Hater Radar desk, it's Sasha V. Here's what everybody is talking about right now, courtesy of ${s.source}: ${s.title}.`,
         outro: () => `Keep your eyes on the Radar — Sasha V signing off on BEEF WIRE.`
@@ -3974,11 +3969,9 @@
         id: "marcus",
         name: "Marcus Cole — Court Docket & Deep Dive",
         avatar: "⚖️",
-        beatLabel: "Dark Investigative Tension Bed (72 BPM)",
-        beatStyle: "tension",
-        bpm: 72,
-        rate: 0.94,
-        pitch: 0.86,
+        styleLabel: "Investigative Broadcast",
+        rate: 0.95,
+        pitch: 0.9,
         preferFemale: false,
         intro: (s) => `This is Marcus Cole at the BEEF WIRE Investigative Desk. Here is the full breakdown via ${s.source}: ${s.title}.`,
         outro: () => `We will keep tracking every filing and development right here on BEEF WIRE.`
@@ -3987,11 +3980,9 @@
         id: "bigtone",
         name: "Big Tone — Afternoon Podcast Drive",
         avatar: "🔥",
-        beatLabel: "West Coast Groove Bed (92 BPM)",
-        beatStyle: "groove",
-        bpm: 92,
+        styleLabel: "Conversational Podcast Host",
         rate: 0.98,
-        pitch: 0.9,
+        pitch: 0.93,
         preferFemale: false,
         intro: (s) => `What's good everybody, Big Tone on the Afternoon Drive. Let's talk about this one from ${s.source}: ${s.title}.`,
         outro: () => `Drop your take in the comments below. Big Tone out — only on BEEF WIRE.`
@@ -4001,20 +3992,14 @@
     let activeNarrationStory = null;
     let activeNarrationHostId = "blaze";
     let narrationPlaying = false;
-    let narrationBeatEnabled = true;
     let narrationQueue = [];
     let narrationStepIdx = 0;
-    let beatAudioCtx = null;
-    let beatMasterGain = null;
-    let beatTimer = null;
-    let beatStep = 0;
 
     function pickDefaultHostForStory(story) {
       const text = `${story.category || ""} ${story.title || ""}`.toLowerCase();
       if (/\b(court|indict|arrest|trial|sentenc|verdict|lawsuit|prison|jail|charge|feds)\b/.test(text)) return "marcus";
       if ((story.category || "").toUpperCase() === "HATER RADAR") return "sasha";
       if ((story.category || "").toUpperCase() === "BEEF") return "blaze";
-      // Deterministic hash so each article gets its own consistent personality
       const keys = Object.keys(STORY_RADIO_HOSTS);
       let hash = 0;
       for (let i = 0; i < (story.id || "").length; i++) hash = (hash * 31 + story.id.charCodeAt(i)) >>> 0;
@@ -4026,9 +4011,9 @@
       const voices = window.speechSynthesis.getVoices() || [];
       const en = voices.filter(v => /^en/i.test(v.lang));
       if (!en.length) return voices[0] || null;
-      const femaleRe = /(aria|jenny|samantha|victoria|karen|zira|google us english|natural|neural|ava|allison|susan)/i;
-      const maleRe = /(guy|andrew|brian|christopher|alex|daniel|david|mark|matthew|natural|neural)/i;
-      const natural = en.filter(v => /(natural|neural|online|google|samantha|daniel|alex)/i.test(v.name));
+      const femaleRe = /(aria|jenny|samantha|victoria|karen|zira|google us english|ava|allison|susan)/i;
+      const maleRe = /(guy|andrew|brian|christopher|alex|daniel|david|mark|matthew|aaron)/i;
+      const natural = en.filter(v => /(natural|neural|online|google|samantha|daniel|alex|aria|guy|jenny)/i.test(v.name));
       const pool = natural.length ? natural : en;
       const preferred = pool.find(v => (preferFemale ? femaleRe : maleRe).test(v.name));
       return preferred || pool[0];
@@ -4050,7 +4035,7 @@
       const selectEl = document.getElementById("story-host-select");
       if (avatarEl) avatarEl.textContent = host.avatar;
       if (nameEl) nameEl.textContent = host.name;
-      if (tagEl) tagEl.textContent = host.beatLabel;
+      if (tagEl) tagEl.textContent = host.styleLabel;
       if (selectEl) selectEl.value = host.id;
     }
 
@@ -4061,113 +4046,6 @@
         stopStoryNarration();
         startStoryNarration();
       }
-    }
-
-    function toggleStoryBeatBed() {
-      narrationBeatEnabled = !narrationBeatEnabled;
-      const btn = document.getElementById("story-beat-toggle");
-      if (btn) btn.textContent = narrationBeatEnabled ? "🎵 Beat: ON" : "🔇 Beat: OFF";
-      if (beatMasterGain && beatAudioCtx) {
-        beatMasterGain.gain.setTargetAtTime(narrationBeatEnabled ? 0.14 : 0, beatAudioCtx.currentTime, 0.15);
-      }
-    }
-
-    function startRoyaltyFreeBeat(host) {
-      stopRoyaltyFreeBeat();
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      beatAudioCtx = new AudioCtx();
-      beatMasterGain = beatAudioCtx.createGain();
-      beatMasterGain.gain.value = narrationBeatEnabled ? 0.14 : 0;
-      beatMasterGain.connect(beatAudioCtx.destination);
-      beatStep = 0;
-
-      const stepMs = (60 / host.bpm / 4) * 1000; // 16th-note grid
-      const chords = host.beatStyle === "tension"
-        ? [[110, 130.8, 164.8], [98, 123.5, 146.8]]
-        : host.beatStyle === "lofi"
-        ? [[220, 261.6, 329.6, 392], [174.6, 220, 261.6, 329.6]]
-        : [[130.8, 155.6, 196, 233.1], [116.5, 146.8, 174.6, 220]];
-
-      beatTimer = setInterval(() => {
-        if (!beatAudioCtx || !beatMasterGain || !narrationBeatEnabled) return;
-        const t = beatAudioCtx.currentTime;
-        const s = beatStep % 16;
-
-        // Kick (subby 808/boom-bap)
-        const kickSteps = host.beatStyle === "tension" ? [0, 10] : host.beatStyle === "groove" ? [0, 6, 10] : [0, 7, 10];
-        if (kickSteps.includes(s)) {
-          const osc = beatAudioCtx.createOscillator();
-          const g = beatAudioCtx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(120, t);
-          osc.frequency.exponentialRampToValueAtTime(38, t + 0.14);
-          g.gain.setValueAtTime(0.65, t);
-          g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
-          osc.connect(g); g.connect(beatMasterGain);
-          osc.start(t); osc.stop(t + 0.23);
-        }
-
-        // Crisp snare / rimshot on 4 & 12
-        if (s === 4 || s === 12) {
-          const buf = beatAudioCtx.createBuffer(1, beatAudioCtx.sampleRate * 0.1, beatAudioCtx.sampleRate);
-          const data = buf.getChannelData(0);
-          for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (data.length * 0.25));
-          const noise = beatAudioCtx.createBufferSource();
-          noise.buffer = buf;
-          const filter = beatAudioCtx.createBiquadFilter();
-          filter.type = "highpass";
-          filter.frequency.value = host.beatStyle === "tension" ? 1800 : 950;
-          const g = beatAudioCtx.createGain();
-          g.gain.setValueAtTime(0.28, t);
-          g.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
-          noise.connect(filter); filter.connect(g); g.connect(beatMasterGain);
-          noise.start(t);
-        }
-
-        // Soft swung hi-hat
-        if (s % 2 === 0) {
-          const buf = beatAudioCtx.createBuffer(1, beatAudioCtx.sampleRate * 0.03, beatAudioCtx.sampleRate);
-          const data = buf.getChannelData(0);
-          for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (data.length * 0.2));
-          const hat = beatAudioCtx.createBufferSource();
-          hat.buffer = buf;
-          const hp = beatAudioCtx.createBiquadFilter();
-          hp.type = "highpass";
-          hp.frequency.value = 6500;
-          const g = beatAudioCtx.createGain();
-          g.gain.setValueAtTime(0.08, t);
-          hat.connect(hp); hp.connect(g); g.connect(beatMasterGain);
-          hat.start(t);
-        }
-
-        // Warm chord pad on beat 0
-        if (s === 0) {
-          const chord = chords[Math.floor(beatStep / 16) % chords.length];
-          chord.forEach(freq => {
-            const osc = beatAudioCtx.createOscillator();
-            const lp = beatAudioCtx.createBiquadFilter();
-            const g = beatAudioCtx.createGain();
-            osc.type = host.beatStyle === "groove" ? "triangle" : "sine";
-            osc.frequency.setValueAtTime(freq, t);
-            lp.type = "lowpass";
-            lp.frequency.value = 720;
-            g.gain.setValueAtTime(0.001, t);
-            g.gain.linearRampToValueAtTime(0.075, t + 0.08);
-            g.gain.exponentialRampToValueAtTime(0.001, t + (stepMs * 14) / 1000);
-            osc.connect(lp); lp.connect(g); g.connect(beatMasterGain);
-            osc.start(t); osc.stop(t + (stepMs * 15) / 1000);
-          });
-        }
-
-        beatStep++;
-      }, stepMs);
-    }
-
-    function stopRoyaltyFreeBeat() {
-      if (beatTimer) { clearInterval(beatTimer); beatTimer = null; }
-      if (beatAudioCtx) { beatAudioCtx.close().catch(() => {}); beatAudioCtx = null; }
-      beatMasterGain = null;
     }
 
     function clearParagraphHighlight() {
@@ -4206,7 +4084,6 @@
       if (playBtn) playBtn.textContent = "⏸ Pause Broadcast";
       if (stopBtn) stopBtn.classList.remove("hidden");
 
-      startRoyaltyFreeBeat(host);
       speakNextNarrationStep(host);
     }
 
@@ -4249,7 +4126,6 @@
     function stopStoryNarration(completed = false) {
       narrationPlaying = false;
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-      stopRoyaltyFreeBeat();
       clearParagraphHighlight();
       const playBtn = document.getElementById("story-play-btn");
       const stopBtn = document.getElementById("story-stop-btn");
@@ -4261,7 +4137,7 @@
       if (statusEl) {
         statusEl.innerHTML = completed
           ? `Broadcast complete. Click <strong>Listen to Article</strong> to replay or switch hosts above.`
-          : `Click <strong>Listen to Article</strong> for a personalized radio host readout with royalty-free background music.`;
+          : `Click <strong>Listen to Article</strong> for a personalized radio host voice readout.`;
       }
     }
 
