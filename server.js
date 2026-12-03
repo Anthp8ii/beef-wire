@@ -1324,6 +1324,123 @@ app.post("/api/newsletter/send-digest", async (req, res) => {
   res.json({ ok: true, sent, totalSubscribers: subs.length });
 });
 
+// ==================== AUTO-GENERATED ARTIST PROFILE API ====================
+const artistProfileCache = new Map();
+const ARTIST_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+
+app.get("/api/artists/:name", async (req, res) => {
+  try {
+    const rawName = decodeURIComponent(req.params.name || "").trim();
+    if (!rawName) return res.status(400).json({ error: "Artist name required" });
+    const needle = rawName.toLowerCase();
+
+    const store = readStore();
+    const matchedBeefs = (store.beefs || []).filter(b =>
+      String(b.artistA || "").toLowerCase().includes(needle) ||
+      String(b.artistB || "").toLowerCase().includes(needle)
+    );
+    const matchedRumors = (store.rumors || []).filter(r =>
+      String(r.suspect || "").toLowerCase().includes(needle) ||
+      String(r.target || "").toLowerCase().includes(needle)
+    );
+
+    let votesFor = 0;
+    let votesAgainst = 0;
+    let activeBeefs = 0;
+    const regions = new Set();
+    const eras = new Set();
+
+    matchedBeefs.forEach(b => {
+      if (b.status === "ACTIVE") activeBeefs++;
+      if (b.city) regions.add(b.city);
+      if (b.era) eras.add(b.era);
+      const isA = String(b.artistA || "").toLowerCase().includes(needle);
+      votesFor += isA ? (b.votesA || 0) : (b.votesB || 0);
+      votesAgainst += isA ? (b.votesB || 0) : (b.votesA || 0);
+    });
+    const totalVotes = votesFor + votesAgainst;
+    const winRatePct = totalVotes ? Math.round((votesFor / totalVotes) * 100) : 50;
+
+    // Cached external enrichment (Wikipedia bio + iTunes/Apple Music top tracks)
+    let external = artistProfileCache.get(needle);
+    if (!external || Date.now() - external.fetchedAt > ARTIST_CACHE_TTL_MS) {
+      let bio = null;
+      let portrait = null;
+      let wikiUrl = null;
+      let tracks = [];
+
+      try {
+        const wikiRes = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(rawName)}`, {
+          headers: { "User-Agent": "BeefWire/1.0 (+https://beef-wire.onrender.com)" }
+        });
+        if (wikiRes.ok) {
+          const w = await wikiRes.json();
+          if (w && w.type !== "disambiguation" && w.extract) {
+            bio = w.extract;
+            portrait = w.thumbnail?.source || null;
+            wikiUrl = w.content_urls?.desktop?.page || null;
+          }
+        }
+      } catch {}
+
+      try {
+        const itunesRes = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(rawName)}&entity=song&limit=6`);
+        if (itunesRes.ok) {
+          const it = await itunesRes.json();
+          tracks = (it.results || []).map(t => ({
+            title: t.trackName,
+            album: t.collectionName,
+            artist: t.artistName,
+            artwork: (t.artworkUrl100 || "").replace("100x100", "200x200"),
+            previewUrl: t.previewUrl || null,
+            releaseYear: t.releaseDate ? String(t.releaseDate).slice(0, 4) : "",
+            trackUrl: t.trackViewUrl || null
+          }));
+          if (!portrait && tracks[0]?.artwork) portrait = tracks[0].artwork;
+        }
+      } catch {}
+
+      external = { bio, portrait, wikiUrl, tracks, fetchedAt: Date.now() };
+      artistProfileCache.set(needle, external);
+    }
+
+    const q = encodeURIComponent(rawName);
+    res.json({
+      name: rawName,
+      bio: external.bio,
+      portrait: external.portrait,
+      wikiUrl: external.wikiUrl,
+      tracks: external.tracks,
+      streamingLinks: {
+        spotify: `https://open.spotify.com/search/${q}`,
+        appleMusic: `https://music.apple.com/us/search?term=${q}`,
+        youtube: `https://www.youtube.com/results?search_query=${q}+music`
+      },
+      stats: {
+        totalBeefs: matchedBeefs.length,
+        activeBeefs,
+        votesFor,
+        votesAgainst,
+        totalVotes,
+        winRatePct,
+        regions: Array.from(regions).slice(0, 3),
+        eras: Array.from(eras).slice(0, 3)
+      },
+      beefs: matchedBeefs.map(b => ({
+        id: b.id,
+        artistA: b.artistA,
+        artistB: b.artistB,
+        status: b.status,
+        headline: b.headline || b.summary,
+        era: b.era
+      })),
+      rumors: matchedRumors
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // ==================== OUTBOUND EMAIL FORWARDING (anthonypatejr@gmail.com) ====================
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || "anthonypatejr@gmail.com";
 
