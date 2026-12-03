@@ -2831,6 +2831,237 @@
       ],
       "votesA": 155,
       "votesB": 79
+    },
+    {
+      "id": "booba-kaaris-france",
+      "featured": false,
+      "era": "Global Scenes",
+      "city": "Paris, France",
+      "artistA": "Booba",
+      "artistB": "Kaaris",
+      "region": "France // European Rap",
+      "status": "COLD WAR",
+      "startDate": "2014",
+      "endDate": "Ongoing",
+      "startYear": 2014,
+      "endYear": 2026,
+      "headline": "From Mentor & Protégé to the Infamous Paris-Orly Airport Brawl",
+      "summary": "French hip-hop’s most explosive rivalry turned physical in 2018 when Booba and Kaaris clashed inside Paris-Orly Airport, halting flights and making global headlines.",
+      "backstory": "Booba helped launch Kaaris into French rap stardom on ‘Kalash’ before loyalty disputes fractured their alliance. Years of diss tracks and social media taunts boiled over in August 2018 when both entourages brawled in a duty-free shop at Paris-Orly Airport, leading to arrests, suspended sentences, and a permanent rift in European hip-hop.",
+      "tracks": [
+        "Kalash (Pre-Beef Classic)",
+        "Orly Airport Brawl (Aug 2018)",
+        "Octogone Fight Negotiations"
+      ],
+      "timeline": [
+        {
+          "date": "2014",
+          "tag": "ORIGIN",
+          "title": "Split after Kalash breakthrough",
+          "detail": "Tensions over loyalty and competing French rap camps end Booba and Kaaris’s alliance."
+        },
+        {
+          "date": "Aug 2018",
+          "tag": "ESCALATION",
+          "title": "Paris-Orly Airport brawl",
+          "detail": "Both artists and their crews clash in a duty-free terminal, shutting down part of the airport."
+        },
+        {
+          "date": "2019–2026",
+          "tag": "COLD WAR",
+          "title": "Cancelled MMA bout & ongoing shots",
+          "detail": "Talks of a Swiss cage match collapse while Booba continues trolling Kaaris online."
+        }
+      ],
+      "votesA": 184,
+      "votesB": 149
+    },
+    {
+      "id": "stormzy-wiley-uk",
+      "featured": false,
+      "era": "Global Scenes",
+      "city": "London, UK",
+      "artistA": "Stormzy",
+      "artistB": "Wiley",
+      "region": "London // UK Grime & Rap",
+      "status": "COLD WAR",
+      "startDate": "2020",
+      "endDate": "Ongoing",
+      "startYear": 2020,
+      "endYear": 2026,
+      "headline": "Godfather of Grime vs. UK Rap’s Biggest Star in Rapid-Fire Diss War",
+      "summary": "Wiley accused Stormzy of abandoning grime for pop crossover, triggering a fiery 2020 diss-track war that shook London.",
+      "backstory": "Grime pioneer Wiley publicly called out Stormzy over collaborating with Ed Sheeran and commercializing grime. Stormzy answered with ‘Disappointed’ and ‘Still Disappointed,’ while Wiley fired back with ‘Eediyat Skengman’ tracks—creating one of the most memorable lyrical clashes in modern UK rap history.",
+      "tracks": [
+        "Wiley — Eediyat Skengman 1–3",
+        "Stormzy — Disappointed",
+        "Stormzy — Still Disappointed"
+      ],
+      "timeline": [
+        {
+          "date": "Jan 2020",
+          "tag": "ORIGIN",
+          "title": "Wiley calls out Stormzy online",
+          "detail": "Wiley blasts Stormzy for pop crossovers and challenges his grime credentials."
+        },
+        {
+          "date": "Jan 2020",
+          "tag": "RESPONSE",
+          "title": "Back-to-back diss tracks drop within days",
+          "detail": "Stormzy’s ‘Disappointed’ and Wiley’s ‘Eediyat Skengman’ series dominate UK charts and radio."
+        }
+      ],
+      "votesA": 215,
+      "votesB": 168
+    },
+    {
+      "id": "onefour-sydney-drill",
+      "featured": false,
+      "era": "Global Scenes",
+      "city": "Sydney, Australia",
+      "artistA": "ONEFOUR",
+      "artistB": "Western Sydney Rivals & NSW Police",
+      "region": "Australia // Aus Drill",
+      "status": "ACTIVE",
+      "startDate": "2019",
+      "endDate": "Ongoing",
+      "startYear": 2019,
+      "endYear": 2026,
+      "headline": "Mount Druitt’s Drill Pioneers Battle Local Rivals & Nationwide Concert Bans",
+      "summary": "Australia’s biggest drill group ONEFOUR turned Western Sydney street rivalries into global viral hits while facing relentless police tour cancellations.",
+      "backstory": "Hailing from Mount Druitt in Western Sydney, ONEFOUR put Australian drill on the world map with ‘The Message’ and ‘Spot the Difference.’ Their rise collided with local postcode rivalries and intense NSW Police scrutiny that shut down their Australian shows—documented in their global Netflix feature.",
+      "tracks": [
+        "The Message",
+        "Spot the Difference",
+        "Netflix: Against All Odds"
+      ],
+      "timeline": [
+        {
+          "date": "2019",
+          "tag": "ORIGIN",
+          "title": "The Message sparks Aus Drill explosion",
+          "detail": "ONEFOUR goes viral worldwide while NSW Police begin cancelling venues."
+        },
+        {
+          "date": "2023–2026",
+          "tag": "GLOBAL",
+          "title": "Netflix documentary & international collabs",
+          "detail": "ONEFOUR expands globally alongside US and UK drill artists."
+        }
+      ],
+      "votesA": 192,
+      "votesB": 74
+    },
+    {
+      "id": "wizkid-davido-nigeria",
+      "featured": false,
+      "era": "Global Scenes",
+      "city": "Lagos, Nigeria",
+      "artistA": "Wizkid",
+      "artistB": "Davido",
+      "region": "Nigeria // Global Afrobeats",
+      "status": "ACTIVE",
+      "startDate": "2014",
+      "endDate": "Ongoing",
+      "startYear": 2014,
+      "endYear": 2026,
+      "headline": "Afrobeats’ Decade-Long Crown War Reignites Across Social Media & Charts",
+      "summary": "Lagos superstars Wizkid and Davido have traded subliminals, fan-base wars, and direct X/Twitter jabs for over a decade in Africa’s biggest music rivalry.",
+      "backstory": "As Afrobeats conquered global stadiums, Wizkid (FC) and Davido (30BG) became the defining twin titans of Nigerian music. Despite brief onstage peace moments, fresh 2024–2026 social media shots reignited the debate over streaming dominance, artistry, and cultural leadership.",
+      "tracks": [
+        "Decade of Subliminals",
+        "2024–2026 X/Twitter Shots",
+        "Global Stadium Era"
+      ],
+      "timeline": [
+        {
+          "date": "2014–2017",
+          "tag": "ORIGIN",
+          "title": "Early Lagos rivalry & brief peace",
+          "detail": "Fanbases clash over who leads Nigeria’s new wave before brief onstage reconciliations."
+        },
+        {
+          "date": "2024–2026",
+          "tag": "ESCALATION",
+          "title": "Direct social media shots reignite feud",
+          "detail": "Wizkid and Davido trade viral jabs online, splitting global Afrobeats fans."
+        }
+      ],
+      "votesA": 244,
+      "votesB": 231
+    },
+    {
+      "id": "aka-cassper-southafrica",
+      "featured": false,
+      "era": "Global Scenes",
+      "city": "Johannesburg, South Africa",
+      "artistA": "AKA",
+      "artistB": "Cassper Nyovest",
+      "region": "South Africa // SA Hip-Hop",
+      "status": "HISTORIC",
+      "startDate": "2014",
+      "endDate": "2023",
+      "startYear": 2014,
+      "endYear": 2023,
+      "headline": "South African Hip-Hop’s Defining Rivalry: Composure vs. Dust 2 Dust",
+      "summary": "AKA and Cassper Nyovest elevated South African hip-hop to stadium scale through a decade-long clash of classic diss tracks and chart battles.",
+      "backstory": "Sparked in 2014 over chart bragging rights, AKA and Cassper Nyovest’s feud produced SA hip-hop’s most famous diss records—AKA’s ‘Composure’ and Cassper’s ‘Dust 2 Dust.’ The rivalry ended tragically with AKA’s 2023 passing in Durban, leaving a permanent mark on African hip-hop history.",
+      "tracks": [
+        "AKA — Composure",
+        "Cassper Nyovest — Dust 2 Dust"
+      ],
+      "timeline": [
+        {
+          "date": "2015",
+          "tag": "DISS",
+          "title": "Composure & Dust 2 Dust drop",
+          "detail": "Back-to-back diss tracks cement the rivalry as South Africa’s biggest hip-hop clash."
+        },
+        {
+          "date": "Feb 2023",
+          "tag": "TRAGEDY",
+          "title": "AKA passes away in Durban",
+          "detail": "Cassper Nyovest and the global hip-hop community pay tribute to AKA’s legacy."
+        }
+      ],
+      "votesA": 179,
+      "votesB": 162
+    },
+    {
+      "id": "residente-jbalvin-latin",
+      "featured": false,
+      "era": "Global Scenes",
+      "city": "San Juan / Medellín",
+      "artistA": "Residente",
+      "artistB": "J Balvin",
+      "region": "Puerto Rico vs. Colombia // Latin Rap",
+      "status": "COLD WAR",
+      "startDate": "2021",
+      "endDate": "Ongoing",
+      "startYear": 2021,
+      "endYear": 2026,
+      "headline": "BZRP Music Sessions #49: Latin Hip-Hop’s Most Viral Lyrical Takedown",
+      "summary": "After a Latin Grammy boycott dispute, Puerto Rican lyricist Residente teamed with Bizarrap for an 8-minute diss track aimed squarely at Colombian star J Balvin.",
+      "backstory": "When J Balvin called for a boycott of the 2021 Latin Grammys, Calle 13 founder Residente compared Balvin’s music to a hot dog cart. Months later, Residente unleashed ‘BZRP Music Sessions #49’—an 8-minute lyrical surgical strike that racked up over 150 million views worldwide.",
+      "tracks": [
+        "Residente x Bizarrap — BZRP Music Sessions #49"
+      ],
+      "timeline": [
+        {
+          "date": "Sep 2021",
+          "tag": "ORIGIN",
+          "title": "Latin Grammys boycott clash",
+          "detail": "Residente publicly blasts J Balvin’s call to boycott the Latin Grammys."
+        },
+        {
+          "date": "Mar 2022",
+          "tag": "DISS",
+          "title": "BZRP Music Sessions #49 goes viral",
+          "detail": "Residente’s 8-minute diss track breaks global streaming records."
+        }
+      ],
+      "votesA": 268,
+      "votesB": 104
     }
   ],
   "rumors": [

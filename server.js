@@ -57,6 +57,16 @@ const RSS_SOURCES = [
   {
     name: "AllHipHop",
     url: "https://allhiphop.com/feed/"
+  },
+  {
+    name: "GRM Daily (UK)",
+    region: "GLOBAL",
+    url: "https://grmdaily.com/feed/"
+  },
+  {
+    name: "Global Hip-Hop & Drill Wire",
+    region: "GLOBAL",
+    url: "https://news.google.com/rss/search?q=(%22UK+drill%22+OR+%22French+rap%22+OR+%22Afrobeats+beef%22+OR+%22Australian+drill%22+OR+%22Latin+rap+beef%22)+AND+(diss+OR+feud+OR+beef+OR+arrested)&hl=en-US&gl=US&ceid=US:en"
   }
 ];
 
