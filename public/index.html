@@ -1705,7 +1705,10 @@
             </span>
             <h2 class="font-display" style="font-size:26px; line-height:1;">BEEF WIRE VIDEO WALL</h2>
           </div>
-          <span id="now-playing-label" class="font-mono text-muted" style="font-size:11px; text-transform:uppercase;">NOW PLAYING: DJ VLAD VS. BOOSIE FALLOUT</span>
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span id="now-playing-label" class="font-mono text-muted" style="font-size:11px; text-transform:uppercase;">NOW PLAYING: AUTO-ROTATING ARTISTS</span>
+            <button type="button" onclick="rotateVideoWallRandom(true)" class="btn font-mono" style="padding:5px 10px; font-size:11px;">🔀 Shuffle Artist</button>
+          </div>
         </div>
 
         <div class="video-wall-grid">
@@ -2364,11 +2367,44 @@
       `).join("");
     }
 
-    function playVideoWall(videoId) {
+    let videoWallRotateTimer = null;
+
+    function playVideoWall(videoId, autoplay = true) {
       activeVideoId = videoId;
-      document.getElementById("main-video-player").src = `https://www.youtube.com/embed/${videoId}?autoplay=1`;
+      const iframe = document.getElementById("main-video-player");
+      if (iframe) {
+        iframe.src = `https://www.youtube.com/embed/${videoId}${autoplay ? "?autoplay=1" : ""}`;
+      }
       renderVideoWall();
+      scheduleVideoWallRotation();
     }
+
+    function rotateVideoWallRandom(autoplay = false) {
+      if (!VIDEO_WALL_ITEMS.length) return;
+      const pool = VIDEO_WALL_ITEMS.filter(v => v.id !== activeVideoId);
+      const next = (pool.length ? pool : VIDEO_WALL_ITEMS)[Math.floor(Math.random() * (pool.length || VIDEO_WALL_ITEMS.length))];
+      playVideoWall(next.id, autoplay);
+    }
+
+    function scheduleVideoWallRotation() {
+      if (videoWallRotateTimer) clearTimeout(videoWallRotateTimer);
+      // Rotate to a different artist at random intervals between 4 and 9 minutes
+      const delayMs = (4 + Math.random() * 5) * 60 * 1000;
+      videoWallRotateTimer = setTimeout(() => {
+        rotateVideoWallRandom(false);
+      }, delayMs);
+    }
+
+    // Pick a fresh random artist on initial load and start random rotation
+    (function initVideoWallRotation() {
+      if (VIDEO_WALL_ITEMS.length > 1) {
+        const pick = VIDEO_WALL_ITEMS[Math.floor(Math.random() * VIDEO_WALL_ITEMS.length)];
+        activeVideoId = pick.id;
+        const iframe = document.getElementById("main-video-player");
+        if (iframe) iframe.src = `https://www.youtube.com/embed/${pick.id}`;
+      }
+      scheduleVideoWallRotation();
+    })();
 
     function renderTopHeadlinesDesk() {
       const desk = document.getElementById("top-headlines-desk");
