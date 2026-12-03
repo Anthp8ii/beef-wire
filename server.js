@@ -300,9 +300,51 @@ const DJ_TRANSITIONS = {
   8: { src: "/audio/breaks/break_drake_to_glo.mp3", host: "BEEF WIRE FM", title: "Station Drop — Drake Recap → Up Next: GloRilla" }
 };
 
+// Track RSS updates so 24/7 FM triggers a live bulletin whenever 2–4 new articles arrive (or at random intervals)
+let radioSeenLinks = new Set();
+let radioNextThreshold = 2 + Math.floor(Math.random() * 3); // 2 to 4 new articles
+let latestRadioBulletin = null;
+
+function checkRadioBreakingUpdate(items) {
+  if (!Array.isArray(items) || !items.length) return;
+  if (radioSeenLinks.size === 0) {
+    items.forEach(i => i.link && radioSeenLinks.add(i.link));
+    latestRadioBulletin = {
+      id: `bul_${Date.now()}`,
+      generatedAt: new Date().toISOString(),
+      newCount: Math.min(3, items.length),
+      headlines: items.slice(0, 3).map(i => i.title),
+      src: "/audio/briefing.mp3"
+    };
+    return;
+  }
+  const fresh = items.filter(i => i.link && !radioSeenLinks.has(i.link));
+  if (fresh.length >= radioNextThreshold) {
+    fresh.forEach(i => radioSeenLinks.add(i.link));
+    latestRadioBulletin = {
+      id: `bul_${Date.now()}`,
+      generatedAt: new Date().toISOString(),
+      newCount: fresh.length,
+      headlines: fresh.slice(0, 4).map(i => i.title),
+      src: "/audio/briefing.mp3"
+    };
+    radioNextThreshold = 2 + Math.floor(Math.random() * 3); // next random 2–4 article threshold
+    console.log(`[24/7 FM] Triggered Breaking News Bulletin (${fresh.length} new RSS articles)`);
+  }
+}
+
+// Background RSS check every 10 minutes for live radio breaking updates
+setInterval(async () => {
+  try {
+    const feed = await fetchLiveFeeds(true);
+    checkRadioBreakingUpdate(feed.items || []);
+  } catch {}
+}, 10 * 60 * 1000);
+
 app.get("/api/radio/playlist", async (req, res) => {
   try {
     if (!feedCache.items.length) await fetchLiveFeeds(false);
+    checkRadioBreakingUpdate(feedCache.items || []);
     const latestHeadline = feedCache.items?.[0]?.title || "Breaking hip-hop & court updates";
     const queue = [];
 
@@ -349,6 +391,7 @@ app.get("/api/radio/playlist", async (req, res) => {
     res.json({
       station: "BEEF WIRE 24/7 LIVE FM",
       updatedAt: new Date().toISOString(),
+      breakingUpdate: latestRadioBulletin,
       queue
     });
   } catch (err) {

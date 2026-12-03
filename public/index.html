@@ -4018,6 +4018,34 @@
       loadBracket();
     }
 
+    // ==================== AUTO-BREAKING RADIO UPDATES (2–4 NEW RSS ARTICLES OR RANDOM) ====================
+    let lastPlayedBulletinId = "";
+    setInterval(async () => {
+      try {
+        const res = await fetch("/api/radio/playlist");
+        const data = await res.json();
+        const bul = data.breakingUpdate;
+        if (bul && bul.id && bul.id !== lastPlayedBulletinId) {
+          const isFirstLoad = !lastPlayedBulletinId;
+          lastPlayedBulletinId = bul.id;
+          if (!isFirstLoad && radioQueue.length) {
+            const topHeadlines = (bul.headlines || []).slice(0, 2).join("  •  ");
+            const flashItem = {
+              id: bul.id,
+              type: "audio",
+              src: bul.src || "/audio/briefing.mp3",
+              badge: `🔴 BREAKING WIRE (${bul.newCount} NEW)`,
+              title: "Drex & Maya — Live Breaking Current Events Flash",
+              subtitle: `JUST IN: ${topHeadlines.slice(0, 110)}`
+            };
+            // Insert right after the currently playing song so it never cuts a track mid-song
+            radioQueue.splice(radioIdx + 1, 0, flashItem);
+            if (typeof updateRadioUpNext === "function") updateRadioUpNext();
+          }
+        }
+      } catch {}
+    }, 300000);
+
     // ==================== PWA SERVICE WORKER ====================
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
