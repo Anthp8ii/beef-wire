@@ -329,6 +329,108 @@ app.get("/api/videos", async (req, res) => {
   }
 });
 
+// ==================== AUTO-GROWING EXTENDED ARTICLES ENGINE ====================
+const ARTICLES_FILE = path.join(__dirname, "data", "articles.json");
+let lastAutoArticleAt = 0;
+
+function readExtendedArticles() {
+  try {
+    if (fs.existsSync(ARTICLES_FILE)) {
+      const parsed = JSON.parse(fs.readFileSync(ARTICLES_FILE, "utf8"));
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch {}
+  return [];
+}
+
+function writeExtendedArticles(articles) {
+  try {
+    fs.writeFileSync(ARTICLES_FILE, JSON.stringify(articles.slice(0, 60), null, 2));
+  } catch {}
+}
+
+async function generateExtendedArticleFromLiveFeed(force = false) {
+  const now = Date.now();
+  const articles = readExtendedArticles();
+  if (!force && now - lastAutoArticleAt < 3 * 60 * 60 * 1000 && articles.length > 0) {
+    return { articles, created: null };
+  }
+  lastAutoArticleAt = now;
+
+  try {
+    const feed = await fetchLiveNews(false);
+    const items = (feed && Array.isArray(feed.items)) ? feed.items : [];
+    const existingTitles = new Set(articles.map(a => (a.title || "").toLowerCase()));
+    const candidates = items.filter(it => it.title && !existingTitles.has(it.title.toLowerCase()));
+    if (!candidates.length) return { articles, created: null };
+
+    // Pick a random top story from the freshest 12 candidates
+    const pool = candidates.slice(0, 12);
+    const seed = pool[Math.floor(Math.random() * pool.length)];
+    const words = (seed.title || "").split(/\s+/).filter(w => w.length > 4).slice(0, 4);
+    const related = items
+      .filter(it => it.link !== seed.link && words.some(w => (it.title || "").toLowerCase().includes(w.toLowerCase())))
+      .slice(0, 3);
+
+    const slug = `auto-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+    const category = seed.category || "HIP-HOP WIRE";
+    const newArticle = {
+      id: slug,
+      featured: false,
+      category,
+      tag: (seed.source || category).toUpperCase().slice(0, 22),
+      source: seed.source || "Beef Wire Desk",
+      readTime: "3 min read",
+      publishedAt: seed.pubDate || new Date().toISOString(),
+      image: seed.image || "/images/beefwire_cover.jpg",
+      title: seed.title,
+      dek: seed.snippet || `Extended Beef Wire coverage of the latest breaking development in ${category.toLowerCase()}.`,
+      sections: [
+        {
+          heading: "The Breaking Story",
+          body: seed.snippet
+            ? `${seed.snippet} Reported by ${seed.source || "hip-hop media"}, this story is drawing rapid attention across hip-hop and drill circles as fans and commentators react in real time.`
+            : `Breaking coverage from ${seed.source || "the hip-hop wire"} has sparked immediate reaction across social media and rap commentary channels.`
+        },
+        {
+          heading: "Related Coverage & Context",
+          body: related.length
+            ? `Multiple outlets are tracking angles of this story, including ${related.map(r => `${r.source || "Wire"} ("${r.title}")`).join("; ")}. Check the related sources below for direct links to each report.`
+            : `Beef Wire's automated desk is monitoring follow-up developments, court filings, and artist responses connected to this headline as the story evolves.`
+        },
+        {
+          heading: "Why It Matters to the Scene",
+          body: `Stories like this continue to shape the 2026 hip-hop and drill landscape—bridging viral moments, music releases, and real-world industry shifts. Stay locked on the Article Wall as new dossiers publish automatically.`
+        }
+      ],
+      relatedSources: [
+        ...(seed.link ? [{ label: `${seed.source || "Original Report"} ↗`, url: seed.link }] : []),
+        ...related.filter(r => r.link).map(r => ({ label: `${r.source || "Related"}: ${r.title.slice(0, 42)}`, url: r.link }))
+      ]
+    };
+
+    const updated = [newArticle, ...articles].slice(0, 60);
+    writeExtendedArticles(updated);
+    return { articles: updated, created: newArticle };
+  } catch {
+    return { articles, created: null };
+  }
+}
+
+app.get("/api/articles", async (req, res) => {
+  try {
+    const forceGen = req.query.generate === "1";
+    const result = await generateExtendedArticleFromLiveFeed(forceGen);
+    res.json({ articles: result.articles, created: result.created, updatedAt: Date.now() });
+  } catch (err) {
+    res.status(500).json({ error: "Failed to load extended articles", details: err.message });
+  }
+});
+
+setInterval(() => {
+  generateExtendedArticleFromLiveFeed(true).catch(() => {});
+}, 4 * 60 * 60 * 1000);
+
 // ==================== 24/7 LIVE RADIO STATION ENGINE ====================
 const RADIO_MUSIC_ROTATION = [
   { ytId: "T6eK-2OQtew", artist: "Kendrick Lamar", title: "Not Like Us", tag: "WEST COAST" },

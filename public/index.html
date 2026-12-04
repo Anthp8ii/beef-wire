@@ -2486,6 +2486,10 @@
           <svg class="icon-anim bolt-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
           Live Wire
         </button>
+        <button class="nav-tab font-mono" data-tab="articles">
+          <svg class="icon-anim" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>
+          Articles
+        </button>
         <button class="nav-tab font-mono" data-tab="directory">
           <svg class="icon-anim" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>
           Archive
@@ -2846,6 +2850,48 @@
     </section>
 
     <!-- TAB 2: LIVE NEWS WIRE (RSS AGGREGATOR) -->
+    <!-- TAB: ARTICLE WALL -->
+    <section id="tab-articles" class="tab-panel hidden">
+      <div class="video-wall-wrap">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span class="stamp" style="background:var(--red-dark); color:#fff; display:inline-flex; align-items:center; gap:6px;">
+              📰 ON THE PRESS
+            </span>
+            <h2 class="font-display" style="font-size:26px; line-height:1;">BEEF WIRE ARTICLE WALL</h2>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span id="now-reading-label" class="font-mono text-muted" style="font-size:11px; text-transform:uppercase;">NOW READING: EXTENDED DOSSIERS</span>
+            <button type="button" onclick="rotateArticleWallRandom()" class="btn font-mono" style="padding:5px 10px; font-size:11px;">🎲 Random Read</button>
+            <button type="button" id="gen-article-btn" onclick="loadExtendedArticles(true)" class="btn btn-primary font-mono" style="padding:5px 10px; font-size:11px;">✨ Generate Fresh Article</button>
+          </div>
+        </div>
+
+        <div style="margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+          <div class="font-mono text-red" style="font-size:11px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase;">
+            🔥 TOP EXTENDED READS // HIP-HOP &amp; DRILL
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="font-mono text-muted" style="font-size:10px; text-transform:uppercase;">SWIPE OR CLICK TO READ</span>
+            <button type="button" class="video-focus-nav-btn" aria-label="Previous article" onclick="scrollArticleCarousel(-1)">‹</button>
+            <button type="button" class="video-focus-nav-btn" aria-label="Next article" onclick="scrollArticleCarousel(1)">›</button>
+          </div>
+        </div>
+        <div id="article-wall-spotlight" class="video-focus-grid"></div>
+        <div id="article-wall-dots" class="video-focus-dots" aria-label="Featured article slides"></div>
+
+        <div class="video-wall-grid">
+          <article id="main-article-stage" class="card" style="padding:0; overflow:hidden;"></article>
+          <div>
+            <div class="font-mono text-muted" style="font-size:11px; font-weight:700; letter-spacing:0.08em; margin-bottom:10px; text-transform:uppercase;">
+              ARTICLE WALL QUEUE // CLICK TO READ
+            </div>
+            <div id="article-wall-queue" class="video-playlist" style="max-height:680px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section id="tab-livewire" class="tab-panel hidden">
       <div class="section-head">
         <div>
@@ -3685,6 +3731,150 @@
         if (autoplay) awardWireCred(10, "Watched Video Wall", `vid:${videoId}`);
       };
     })();
+
+    // ==================== BEEF WIRE ARTICLE WALL ENGINE ====================
+    let ARTICLE_WALL_ITEMS = [];
+    let activeArticleWallId = null;
+
+    function scrollArticleCarousel(dir) {
+      const el = document.getElementById("article-wall-spotlight");
+      if (!el) return;
+      const card = el.querySelector(".video-focus-card");
+      const step = card ? card.offsetWidth + 16 : 320;
+      el.scrollBy({ left: dir * step, behavior: "smooth" });
+    }
+
+    function scrollArticleCarouselTo(index) {
+      const el = document.getElementById("article-wall-spotlight");
+      if (!el) return;
+      const cards = el.querySelectorAll(".video-focus-card");
+      if (cards[index]) cards[index].scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" });
+    }
+
+    function renderArticleWall() {
+      const stage = document.getElementById("main-article-stage");
+      const queue = document.getElementById("article-wall-queue");
+      const spotlight = document.getElementById("article-wall-spotlight");
+      const dots = document.getElementById("article-wall-dots");
+      const label = document.getElementById("now-reading-label");
+      if (!stage || !queue || !ARTICLE_WALL_ITEMS.length) return;
+
+      const current = ARTICLE_WALL_ITEMS.find(a => a.id === activeArticleWallId) || ARTICLE_WALL_ITEMS[0];
+      activeArticleWallId = current.id;
+      if (label) label.textContent = `NOW READING: ${current.category || "WIRE"} — ${current.source || "Beef Wire"}`;
+
+      if (spotlight) {
+        const top5 = ARTICLE_WALL_ITEMS.slice(0, 5);
+        spotlight.innerHTML = top5.map((a, idx) => `
+          <button type="button" class="video-focus-card focus-accent-${idx % 5} ${a.id === activeArticleWallId ? 'active' : ''}" onclick="openArticleWallItem('${a.id}')">
+            <div class="video-focus-thumb">
+              <span class="video-focus-badge font-mono">${a.tag || a.category || "EXTENDED"}</span>
+              <img src="${a.image || '/images/beefwire_cover.jpg'}" alt="${a.title}" loading="lazy" />
+              <span class="play-pill font-mono" style="z-index:2; bottom:10px; right:10px; padding:4px 9px; font-size:10px;">${a.id === activeArticleWallId ? '● READING' : '📖 READ'}</span>
+            </div>
+            <div class="video-focus-body">
+              <div class="font-editorial" style="font-size:17px; font-weight:700; line-height:1.25; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${a.title}</div>
+              <div style="font-size:12px; color:var(--muted); line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${a.dek || ""}</div>
+              <div class="video-focus-footer font-mono">
+                <span class="text-muted">${a.readTime || "3 min read"} • ${a.source || "Beef Wire"}</span>
+                <span style="color:var(--focus-color, var(--red)); font-weight:800;">${a.id === activeArticleWallId ? 'OPEN BELOW' : 'READ DOSSIER →'}</span>
+              </div>
+            </div>
+          </button>
+        `).join("");
+        attachEdgeHoverScroll(spotlight);
+
+        if (dots) {
+          dots.innerHTML = top5.map((a, idx) => `
+            <button type="button" class="video-focus-dot ${a.id === activeArticleWallId ? 'active' : ''}" aria-label="Go to article ${idx + 1}" onclick="scrollArticleCarouselTo(${idx}); openArticleWallItem('${a.id}')"></button>
+          `).join("");
+        }
+      }
+
+      const dateStr = current.publishedAt ? new Date(current.publishedAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "2026";
+      const sectionsHtml = (current.sections || []).map(sec => `
+        <div style="margin-top:18px;">
+          <h4 class="font-editorial" style="font-size:16px; color:var(--fg); margin-bottom:6px;">${sec.heading}</h4>
+          <p style="font-size:14px; color:var(--muted); line-height:1.7;">${sec.body}</p>
+        </div>
+      `).join("");
+
+      const sourcesHtml = (current.relatedSources || []).length
+        ? `<div style="margin-top:22px; padding-top:14px; border-top:1px solid rgba(255,255,255,0.12);">
+            <div class="font-mono text-red" style="font-size:10px; font-weight:800; letter-spacing:0.08em; margin-bottom:8px;">RELATED SOURCES &amp; COVERAGE</div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              ${current.relatedSources.map(s => `<a href="${s.url}" target="_blank" rel="noopener noreferrer" class="btn font-mono" style="padding:5px 11px; font-size:11px; text-decoration:none; color:var(--fg);">${s.label}</a>`).join("")}
+            </div>
+          </div>`
+        : "";
+
+      stage.innerHTML = `
+        <div style="position:relative; width:100%; height:260px; background:#000; overflow:hidden;">
+          <img src="${current.image || '/images/beefwire_cover.jpg'}" alt="${current.title}" style="width:100%; height:100%; object-fit:cover; display:block;" />
+          <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(8,10,16,0.92) 0%, rgba(8,10,16,0.25) 60%, transparent 100%);"></div>
+          <div class="hero-overlay" style="position:absolute; left:16px; right:16px; bottom:14px;">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+              <span class="stamp badge-red font-mono" style="font-size:10px;">${current.category || "EXTENDED"}</span>
+              <span class="font-mono text-muted" style="font-size:11px;">${current.source || "Beef Wire"} • ${dateStr} • ${current.readTime || "3 min read"}</span>
+            </div>
+            <h3 class="font-editorial" style="font-size:22px; line-height:1.25; color:#fff;">${current.title}</h3>
+          </div>
+        </div>
+        <div style="padding:20px 22px 24px;">
+          <p style="font-size:15px; font-weight:500; color:var(--fg); line-height:1.6;">${current.dek || ""}</p>
+          ${sectionsHtml}
+          ${sourcesHtml}
+        </div>
+      `;
+
+      queue.innerHTML = ARTICLE_WALL_ITEMS.map(a => `
+        <button type="button" class="video-tile ${a.id === activeArticleWallId ? 'active' : ''}" onclick="openArticleWallItem('${a.id}')">
+          <div class="video-tile-thumb">
+            <img src="${a.image || '/images/beefwire_cover.jpg'}" alt="${a.title}" loading="lazy" />
+            <span class="play-pill font-mono">${a.id === activeArticleWallId ? 'READING' : 'READ'}</span>
+          </div>
+          <div style="min-width:0;">
+            <div class="font-mono text-red" style="font-size:10px; font-weight:800; margin-bottom:2px;">${a.tag || a.category || "WIRE"} • ${a.readTime || "3m"}</div>
+            <div style="font-size:12px; font-weight:600; line-height:1.3; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${a.title}</div>
+          </div>
+        </button>
+      `).join("");
+    }
+
+    function openArticleWallItem(id) {
+      activeArticleWallId = id;
+      renderArticleWall();
+      awardWireCred(20, "Read Extended Article", `art:${id}`);
+    }
+
+    function rotateArticleWallRandom() {
+      if (ARTICLE_WALL_ITEMS.length < 2) return;
+      const pool = ARTICLE_WALL_ITEMS.filter(a => a.id !== activeArticleWallId);
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      openArticleWallItem(pick.id);
+    }
+
+    async function loadExtendedArticles(forceGenerate = false) {
+      const btn = document.getElementById("gen-article-btn");
+      if (btn && forceGenerate) { btn.disabled = true; btn.textContent = "⏳ Generating..."; }
+      try {
+        const res = await fetch(forceGenerate ? "/api/articles?generate=1" : "/api/articles");
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.articles) && data.articles.length) {
+            ARTICLE_WALL_ITEMS = data.articles;
+            if (forceGenerate && data.created) {
+              activeArticleWallId = data.created.id;
+              showCredToast("📰 New Extended Article Published!");
+            }
+            renderArticleWall();
+          }
+        }
+      } catch {}
+      if (btn && forceGenerate) { btn.disabled = false; btn.textContent = "✨ Generate Fresh Article"; }
+    }
+
+    loadExtendedArticles(false);
 
     function renderTopHeadlinesDesk() {
       const desk = document.getElementById("top-headlines-desk");
