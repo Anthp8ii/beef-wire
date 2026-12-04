@@ -329,8 +329,16 @@ app.get("/api/videos", async (req, res) => {
   }
 });
 
-// ==================== AUTO-GROWING EXTENDED ARTICLES ENGINE ====================
+// ==================== INDEPENDENT AUTO-GROWING ARTICLE WALL ENGINE ====================
 const ARTICLES_FILE = path.join(__dirname, "data", "articles.json");
+const ARTICLE_WALL_FEEDS = [
+  { name: "AllHipHop", category: "HIP-HOP NEWS", url: "https://allhiphop.com/feed/" },
+  { name: "XXL Magazine", category: "RAP & DRILL", url: "https://www.xxlmag.com/feed/" },
+  { name: "HipHopDX", category: "HIP-HOP WIRE", url: "https://hiphopdx.com/rss/news.xml" },
+  { name: "HotNewHipHop", category: "TRENDING RAP", url: "https://www.hotnewhiphop.com/rss/news.xml" },
+  { name: "GRM Daily", category: "UK DRILL", url: "https://grmdaily.com/feed/" },
+  { name: "The FADER", category: "CULTURE & SCENE", url: "https://www.thefader.com/rss.xml" }
+];
 let lastAutoArticleAt = 0;
 
 function readExtendedArticles() {
@@ -345,71 +353,95 @@ function readExtendedArticles() {
 
 function writeExtendedArticles(articles) {
   try {
-    fs.writeFileSync(ARTICLES_FILE, JSON.stringify(articles.slice(0, 60), null, 2));
+    fs.writeFileSync(ARTICLES_FILE, JSON.stringify(articles.slice(0, 80), null, 2));
   } catch {}
 }
 
-async function generateExtendedArticleFromLiveFeed(force = false) {
+async function fetchIndependentArticleFeeds() {
+  const settled = await Promise.allSettled(
+    ARTICLE_WALL_FEEDS.map(async (src) => {
+      const feed = await parser.parseURL(src.url);
+      return (feed.items || []).slice(0, 8).map(item => {
+        const rawSnippet = (item.contentSnippet || item.content || item.summary || "")
+          .replace(/<[^>]+>/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+        const imgMatch = (item.content || item["content:encoded"] || "").match(/<img[^>]+src=["']([^"']+)["']/i);
+        const image = (item.enclosure && item.enclosure.url) || (imgMatch && imgMatch[1]) || "/images/beefwire_cover.jpg";
+        return {
+          title: (item.title || "").trim(),
+          link: item.link || "",
+          source: src.name,
+          category: src.category,
+          pubDate: item.isoDate || item.pubDate || new Date().toISOString(),
+          snippet: rawSnippet.slice(0, 320),
+          image
+        };
+      }).filter(it => it.title);
+    })
+  );
+  return settled.filter(r => r.status === "fulfilled").flatMap(r => r.value);
+}
+
+async function generateIndependentArticle(force = false) {
   const now = Date.now();
   const articles = readExtendedArticles();
-  if (!force && now - lastAutoArticleAt < 3 * 60 * 60 * 1000 && articles.length > 0) {
+  if (!force && now - lastAutoArticleAt < 2 * 60 * 60 * 1000 && articles.length > 0) {
     return { articles, created: null };
   }
   lastAutoArticleAt = now;
 
   try {
-    const feed = await fetchLiveNews(false);
-    const items = (feed && Array.isArray(feed.items)) ? feed.items : [];
+    const items = await fetchIndependentArticleFeeds();
     const existingTitles = new Set(articles.map(a => (a.title || "").toLowerCase()));
     const candidates = items.filter(it => it.title && !existingTitles.has(it.title.toLowerCase()));
     if (!candidates.length) return { articles, created: null };
 
-    // Pick a random top story from the freshest 12 candidates
-    const pool = candidates.slice(0, 12);
+    // Randomly pick a fresh story from the independent feeds
+    const pool = candidates.slice(0, 24);
     const seed = pool[Math.floor(Math.random() * pool.length)];
-    const words = (seed.title || "").split(/\s+/).filter(w => w.length > 4).slice(0, 4);
+    const keywords = seed.title.split(/\s+/).filter(w => w.length > 4).slice(0, 4);
     const related = items
-      .filter(it => it.link !== seed.link && words.some(w => (it.title || "").toLowerCase().includes(w.toLowerCase())))
+      .filter(it => it.link !== seed.link && keywords.some(w => it.title.toLowerCase().includes(w.toLowerCase())))
       .slice(0, 3);
 
-    const slug = `auto-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
-    const category = seed.category || "HIP-HOP WIRE";
+    const slug = `art-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
     const newArticle = {
       id: slug,
-      featured: false,
-      category,
-      tag: (seed.source || category).toUpperCase().slice(0, 22),
-      source: seed.source || "Beef Wire Desk",
+      featured: true,
+      category: seed.category,
+      tag: seed.source.toUpperCase().slice(0, 22),
+      source: seed.source,
       readTime: "3 min read",
-      publishedAt: seed.pubDate || new Date().toISOString(),
-      image: seed.image || "/images/beefwire_cover.jpg",
+      publishedAt: seed.pubDate,
+      image: seed.image,
       title: seed.title,
-      dek: seed.snippet || `Extended Beef Wire coverage of the latest breaking development in ${category.toLowerCase()}.`,
+      dek: seed.snippet || `Independent extended coverage from ${seed.source} on the latest in ${seed.category.toLowerCase()}.`,
       sections: [
         {
-          heading: "The Breaking Story",
+          heading: "The Story",
           body: seed.snippet
-            ? `${seed.snippet} Reported by ${seed.source || "hip-hop media"}, this story is drawing rapid attention across hip-hop and drill circles as fans and commentators react in real time.`
-            : `Breaking coverage from ${seed.source || "the hip-hop wire"} has sparked immediate reaction across social media and rap commentary channels.`
+            ? `${seed.snippet} First reported by ${seed.source}, the story is making waves across hip-hop and drill circles today.`
+            : `${seed.source} broke this latest development in ${seed.category.toLowerCase()}, drawing immediate reaction from fans and artists.`
         },
         {
-          heading: "Related Coverage & Context",
+          heading: "Across the Scene",
           body: related.length
-            ? `Multiple outlets are tracking angles of this story, including ${related.map(r => `${r.source || "Wire"} ("${r.title}")`).join("; ")}. Check the related sources below for direct links to each report.`
-            : `Beef Wire's automated desk is monitoring follow-up developments, court filings, and artist responses connected to this headline as the story evolves.`
+            ? `Related coverage across independent hip-hop and drill outlets includes ${related.map(r => `${r.source} ("${r.title}")`).join("; ")}.`
+            : `The Article Wall's autonomous feed is tracking follow-up angles, artist reactions, and scene-wide ripple effects around this headline.`
         },
         {
-          heading: "Why It Matters to the Scene",
-          body: `Stories like this continue to shape the 2026 hip-hop and drill landscape—bridging viral moments, music releases, and real-world industry shifts. Stay locked on the Article Wall as new dossiers publish automatically.`
+          heading: "Why It Matters",
+          body: `From regional drill movements to mainstream rap shifts, stories like this capture where hip-hop culture is heading next. New extended articles publish here automatically from independent sources.`
         }
       ],
       relatedSources: [
-        ...(seed.link ? [{ label: `${seed.source || "Original Report"} ↗`, url: seed.link }] : []),
-        ...related.filter(r => r.link).map(r => ({ label: `${r.source || "Related"}: ${r.title.slice(0, 42)}`, url: r.link }))
+        ...(seed.link ? [{ label: `${seed.source} Original ↗`, url: seed.link }] : []),
+        ...related.filter(r => r.link).map(r => ({ label: `${r.source}: ${r.title.slice(0, 40)}`, url: r.link }))
       ]
     };
 
-    const updated = [newArticle, ...articles].slice(0, 60);
+    const updated = [newArticle, ...articles].slice(0, 80);
     writeExtendedArticles(updated);
     return { articles: updated, created: newArticle };
   } catch {
@@ -420,16 +452,17 @@ async function generateExtendedArticleFromLiveFeed(force = false) {
 app.get("/api/articles", async (req, res) => {
   try {
     const forceGen = req.query.generate === "1";
-    const result = await generateExtendedArticleFromLiveFeed(forceGen);
+    const result = await generateIndependentArticle(forceGen);
     res.json({ articles: result.articles, created: result.created, updatedAt: Date.now() });
   } catch (err) {
     res.status(500).json({ error: "Failed to load extended articles", details: err.message });
   }
 });
 
+// Autonomous background publishing every 2 hours
 setInterval(() => {
-  generateExtendedArticleFromLiveFeed(true).catch(() => {});
-}, 4 * 60 * 60 * 1000);
+  generateIndependentArticle(true).catch(() => {});
+}, 2 * 60 * 60 * 1000);
 
 // ==================== 24/7 LIVE RADIO STATION ENGINE ====================
 const RADIO_MUSIC_ROTATION = [

@@ -3875,6 +3875,7 @@
     }
 
     loadExtendedArticles(false);
+    setInterval(() => loadExtendedArticles(false), 5 * 60 * 1000);
 
     function renderTopHeadlinesDesk() {
       const desk = document.getElementById("top-headlines-desk");
