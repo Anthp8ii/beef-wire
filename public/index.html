@@ -3396,6 +3396,56 @@
       }, 4500);
     })();
 
+    // ==================== EDGE-HOVER AUTO-SCROLL MOUSE GESTURES ====================
+    function attachEdgeHoverScroll(el, { edgeZone = 0.18, maxSpeed = 9 } = {}) {
+      if (!el || el.dataset.edgeScrollBound || window.matchMedia("(pointer: coarse)").matches) return;
+      el.dataset.edgeScrollBound = "1";
+      let velocity = 0;
+      let rafId = null;
+
+      function tick() {
+        if (Math.abs(velocity) < 0.2) {
+          rafId = null;
+          el.style.scrollSnapType = "";
+          return;
+        }
+        el.style.scrollSnapType = "none";
+        el.scrollLeft += velocity;
+        rafId = requestAnimationFrame(tick);
+      }
+
+      el.addEventListener("mousemove", (e) => {
+        const rect = el.getBoundingClientRect();
+        if (!rect.width) return;
+        const ratio = (e.clientX - rect.left) / rect.width;
+        if (ratio < edgeZone) {
+          const strength = (edgeZone - ratio) / edgeZone;
+          velocity = -maxSpeed * strength;
+        } else if (ratio > 1 - edgeZone) {
+          const strength = (ratio - (1 - edgeZone)) / edgeZone;
+          velocity = maxSpeed * strength;
+        } else {
+          velocity = 0;
+        }
+        if (velocity !== 0 && !rafId) {
+          rafId = requestAnimationFrame(tick);
+        }
+      });
+
+      el.addEventListener("mouseleave", () => {
+        velocity = 0;
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        el.style.scrollSnapType = "";
+      });
+    }
+
+    (function initEdgeHoverGestures() {
+      document.querySelectorAll("#video-wall-spotlight, .video-focus-grid").forEach(el => attachEdgeHoverScroll(el));
+    })();
+
     function renderTopHeadlinesDesk() {
       const desk = document.getElementById("top-headlines-desk");
       const items = liveFeed.items || [];
