@@ -1058,13 +1058,37 @@ function extractYouTubePlaylistId(input = "") {
 }
 
 async function fetchYouTubePlaylistTracks(playlistId) {
+  const apiKey = (process.env.YOUTUBE_API_KEY || "").trim();
+  if (apiKey) {
+    try {
+      const tracks = [];
+      let pageToken = "";
+      for (let page = 0; page < 4; page++) {
+        const url = `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=50&playlistId=${encodeURIComponent(playlistId)}&key=${encodeURIComponent(apiKey)}${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ""}`;
+        const res = await fetch(url);
+        if (!res.ok) break;
+        const data = await res.json();
+        for (const item of (data.items || [])) {
+          const sn = item.snippet || {};
+          const ytId = sn.resourceId?.videoId || "";
+          const title = (sn.title || "").trim();
+          if (!ytId || title === "Deleted video" || title === "Private video") continue;
+          const artist = (sn.videoOwnerChannelTitle || "YouTube").replace(/\s*-\s*Topic$/i, "").trim();
+          tracks.push({ ytId, artist, title: decodeHtmlEntities(title), tag: "YT PLAYLIST" });
+        }
+        pageToken = data.nextPageToken || "";
+        if (!pageToken) break;
+      }
+      if (tracks.length) return { playlistTitle: "", tracks };
+    } catch {}
+  }
   try {
     const feed = await parser.parseURL(`https://www.youtube.com/feeds/videos.xml?playlist_id=${encodeURIComponent(playlistId)}`);
     const tracks = (feed.items || []).map(item => {
       const ytId = (item.id || "").replace("yt:video:", "") || (item.link || "").split("v=")[1]?.split("&")[0] || "";
       return {
         ytId,
-        artist: (item.author || feed.title || "YouTube").trim(),
+        artist: (item.author || feed.title || "YouTube").replace(/\s*-\s*Topic$/i, "").trim(),
         title: decodeHtmlEntities(item.title || "Playlist Track"),
         tag: "YT PLAYLIST"
       };
