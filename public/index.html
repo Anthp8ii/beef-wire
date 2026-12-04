@@ -2865,6 +2865,215 @@
       border: 1px solid rgba(255, 255, 255, 0.16);
       box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
     }
+
+    /* ==================== FULL-SCREEN 24/7 LIVE FM RADIO APP ==================== */
+    .radio-fs-app {
+      position: fixed;
+      inset: 0;
+      z-index: 9995;
+      display: flex;
+      flex-direction: column;
+      background: #06070c;
+      color: var(--fg);
+      overflow: hidden;
+      animation: radioAppOpen 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .radio-fs-app.hidden { display: none !important; }
+    @keyframes radioAppOpen {
+      from { opacity: 0; transform: scale(0.97) translateY(14px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .radio-fs-bg {
+      position: absolute;
+      inset: -12%;
+      z-index: 0;
+      background-size: cover;
+      background-position: center;
+      filter: blur(56px) saturate(185%) brightness(0.42);
+      transform: scale(1.12);
+      transition: background-image 0.6s ease;
+      pointer-events: none;
+    }
+    .radio-fs-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: radial-gradient(circle at 25% 20%, rgba(239, 68, 68, 0.22), transparent 55%),
+                  linear-gradient(180deg, rgba(6, 7, 12, 0.52) 0%, rgba(6, 7, 12, 0.86) 100%);
+      pointer-events: none;
+    }
+    .radio-fs-inner {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 18px 24px 24px;
+      overflow-y: auto;
+    }
+    @media (max-width: 640px) {
+      .radio-fs-inner { padding: 14px 14px 20px; }
+    }
+    .radio-fs-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .radio-fs-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.95fr);
+      gap: 24px;
+      align-items: start;
+      flex: 1;
+      min-height: 0;
+    }
+    @media (max-width: 920px) {
+      .radio-fs-body { grid-template-columns: 1fr; }
+    }
+    .radio-fs-stage-card {
+      padding: 22px;
+      border-radius: 24px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.10) 0%, rgba(16, 18, 28, 0.65) 100%);
+      backdrop-filter: blur(32px) saturate(185%);
+      -webkit-backdrop-filter: blur(32px) saturate(185%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 24px 54px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .radio-fs-media {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #080a10;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .radio-fs-media #radio-yt-deck {
+      width: 100% !important;
+      height: 100% !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+    }
+    .radio-fs-media #radio-yt-deck iframe {
+      width: 100% !important;
+      height: 100% !important;
+    }
+    .radio-fs-artwork {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity 0.35s ease;
+    }
+    .radio-fs-viz {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 5px;
+      height: 28px;
+    }
+    .radio-fs-viz span {
+      width: 4px;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(to top, #ef4444, #fbbf24);
+      opacity: 0.45;
+      transition: height 0.2s ease;
+    }
+    .radio-fs-viz.playing span {
+      opacity: 1;
+      animation: fsVizBounce 0.9s ease-in-out infinite alternate;
+    }
+    .radio-fs-viz.playing span:nth-child(2n) { animation-duration: 0.65s; animation-delay: 0.15s; }
+    .radio-fs-viz.playing span:nth-child(3n) { animation-duration: 0.8s; animation-delay: 0.3s; }
+    .radio-fs-viz.playing span:nth-child(4n) { animation-duration: 0.55s; animation-delay: 0.08s; }
+    @keyframes fsVizBounce {
+      0% { height: 6px; }
+      100% { height: 26px; }
+    }
+    .radio-fs-transport {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .radio-fs-play-circle {
+      width: 60px;
+      height: 60px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+      color: #fff;
+      font-size: 22px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 10px 28px rgba(220, 38, 38, 0.48);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .radio-fs-play-circle:hover {
+      transform: scale(1.06);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 14px 34px rgba(220, 38, 38, 0.62);
+    }
+    .radio-fs-queue-card {
+      padding: 18px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.055);
+      backdrop-filter: blur(26px) saturate(175%);
+      -webkit-backdrop-filter: blur(26px) saturate(175%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: calc(100vh - 130px);
+    }
+    .radio-fs-queue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .radio-fs-track-row {
+      display: grid;
+      grid-template-columns: 52px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: var(--fg);
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .radio-fs-track-row:hover {
+      background: rgba(255, 255, 255, 0.10);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+    .radio-fs-track-row.active {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.28) 0%, rgba(255, 255, 255, 0.08) 100%);
+      border-color: rgba(239, 68, 68, 0.72);
+    }
   </style>
 </head>
 <body>
@@ -3194,7 +3403,7 @@
       <!-- 24/7 BEEF WIRE LIVE RADIO STATION -->
       <div class="card" style="margin-bottom: 34px; gap: 14px; background: linear-gradient(135deg, rgba(220,38,38,0.18) 0%, rgba(16,16,22,0.92) 65%);">
         <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px;">
-          <div style="display:flex; align-items:center; gap:14px; min-width:0; flex:1;">
+          <div onclick="openRadioFullscreenApp(true)" style="display:flex; align-items:center; gap:14px; min-width:0; flex:1; cursor:pointer;" title="Click to open 24/7 Live FM Full-Screen Radio App">
             <span id="radio-mode-badge" class="stamp" style="background:var(--red-dark); color:#fff; font-size:11px; padding:6px 12px; flex-shrink:0;">
               🎙️ 24/7 LIVE FM
             </span>
@@ -3213,6 +3422,7 @@
 
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
             <button id="audio-play-btn" onclick="toggleAudioBriefing()" class="btn btn-red font-mono">▶ Tune In 24/7</button>
+            <button type="button" onclick="openRadioFullscreenApp(true)" class="btn btn-primary font-mono" style="padding:9px 12px;" title="Expand into Full-Screen 24/7 Radio App">⛶ Full-Screen App</button>
             <button onclick="nextRadioItem()" class="btn font-mono" style="padding:9px 12px;" title="Next Track / Break">⏭ Next</button>
             <button id="audio-mute-btn" onclick="toggleRadioMute()" class="btn font-mono" style="padding:9px 12px;" title="Mute / Unmute">🔊</button>
             <button onclick="openWireChat()" class="btn font-mono" style="padding:9px 12px;" title="Open Live Wire Chat">💬 Chat</button>
@@ -3232,8 +3442,10 @@
 
         <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding-top:8px; border-top:1px solid var(--border);">
           <span id="radio-up-next" class="font-mono text-muted" style="font-size:11px;">UP NEXT: Loading 24/7 rotation...</span>
-          <div id="radio-yt-deck" class="hidden" style="width:220px; height:124px; border-radius:10px; overflow:hidden; border:1px solid var(--border); background:#000;">
-            <div id="radio-yt-player"></div>
+          <div id="radio-yt-home-slot">
+            <div id="radio-yt-deck" class="hidden" style="width:220px; height:124px; border-radius:10px; overflow:hidden; border:1px solid var(--border); background:#000;">
+              <div id="radio-yt-player"></div>
+            </div>
           </div>
         </div>
 
@@ -8176,6 +8388,228 @@
     }
 
     loadSiteBroadcastBanner();
+  </script>
+
+  <!-- ==================== FULL-SCREEN 24/7 LIVE FM RADIO APP ==================== -->
+  <div id="radio-fullscreen-app" class="radio-fs-app hidden" role="dialog" aria-modal="true" aria-label="BEEF WIRE 24/7 Live FM Full-Screen Radio App">
+    <div id="radio-fs-bg" class="radio-fs-bg" style="background-image:url('/images/beefwire_logo.jpg');"></div>
+    <div class="radio-fs-vignette"></div>
+
+    <div class="radio-fs-inner">
+      <div class="radio-fs-topbar">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <span class="slim-logo-emblem" style="width:36px; height:36px;">
+            <img src="/images/beefwire_logo.jpg" alt="BEEF WIRE FM" class="slim-logo-img" />
+          </span>
+          <div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span id="radio-fs-badge" class="stamp badge-red font-mono" style="font-size:10px;">🎙️ 24/7 LIVE FM</span>
+              <span class="font-mono text-muted" style="font-size:10.5px;">BEEF WIRE RADIO APP</span>
+            </div>
+            <div class="font-display" style="font-size:20px; line-height:1.1; margin-top:2px;">NONSTOP HIP-HOP &amp; DRILL STATION</div>
+          </div>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <button type="button" id="radio-fs-native-btn" onclick="toggleNativeRadioFullscreen()" class="btn font-mono" style="padding:7px 12px; font-size:11px;">⛶ Browser Fullscreen</button>
+          <button type="button" onclick="closeRadioFullscreenApp()" class="btn btn-primary font-mono" style="padding:7px 14px; font-size:11px;">✕ Minimize App</button>
+        </div>
+      </div>
+
+      <div class="radio-fs-body">
+        <div class="radio-fs-stage-card">
+          <div id="radio-fs-media-slot" class="radio-fs-media">
+            <img id="radio-fs-artwork" class="radio-fs-artwork" src="/images/beefwire_logo.jpg" alt="Now Playing Artwork" />
+          </div>
+
+          <div style="text-align:center;">
+            <div id="radio-fs-viz" class="radio-fs-viz" aria-hidden="true" style="margin-bottom:10px;">
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <h2 id="radio-fs-title" class="font-editorial" style="font-size:24px; line-height:1.22; color:#fff;">BEEF WIRE 24/7 FM — Nonstop Hip-Hop Radio</h2>
+            <p id="radio-fs-subtitle" class="font-mono text-muted" style="font-size:12px; margin-top:5px;">Tap play or pick any track from the live rotation queue.</p>
+          </div>
+
+          <div class="radio-progress-wrap">
+            <span id="radio-fs-cur" class="font-mono text-muted" style="font-size:11px; min-width:36px;">0:00</span>
+            <div class="radio-scrubber" onclick="seekRadioAudio(event)" style="height:8px;">
+              <div id="radio-fs-fill" class="radio-scrubber-fill"></div>
+            </div>
+            <span id="radio-fs-dur" class="font-mono text-muted" style="font-size:11px; min-width:36px;">0:00</span>
+          </div>
+
+          <div class="radio-fs-transport">
+            <button type="button" onclick="shuffleRadioItem()" class="btn font-mono" style="padding:9px 13px; font-size:12px;" title="Shuffle Station">🔀</button>
+            <button type="button" onclick="prevRadioItem()" class="btn font-mono" style="padding:9px 14px; font-size:14px;" title="Previous Track">⏮</button>
+            <button type="button" id="radio-fs-play-btn" onclick="toggleAudioBriefing()" class="radio-fs-play-circle" title="Play / Pause">▶</button>
+            <button type="button" onclick="nextRadioItem()" class="btn font-mono" style="padding:9px 14px; font-size:14px;" title="Next Track">⏭</button>
+            <button type="button" id="radio-fs-mute-btn" onclick="toggleRadioMute(); syncRadioFullscreenUI();" class="btn font-mono" style="padding:9px 13px; font-size:13px;" title="Mute / Unmute">🔊</button>
+          </div>
+
+          <div style="display:flex; justify-content:center; flex-wrap:wrap; gap:8px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.10);">
+            <button type="button" onclick="closeRadioFullscreenApp(); openWireChat();" class="btn font-mono" style="padding:6px 12px; font-size:11px;">💬 Live Chat</button>
+            <button type="button" onclick="closeRadioFullscreenApp(); openSongRequestModal();" class="btn font-mono" style="padding:6px 12px; font-size:11px;">🎵 Request Song</button>
+            <button type="button" onclick="closeRadioFullscreenApp(); openBracketModal();" class="btn font-mono" style="padding:6px 12px; font-size:11px;">🏆 Beef Bracket</button>
+            <a href="/audio/briefing.mp3" download="beefwire-radio-briefing.mp3" class="btn font-mono" style="padding:6px 12px; font-size:11px; text-decoration:none; color:var(--fg);">⬇ Download MP3</a>
+          </div>
+        </div>
+
+        <aside class="radio-fs-queue-card" aria-label="24/7 Live FM Station Rotation Queue">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <span class="font-mono text-red" style="font-size:11px; font-weight:800; letter-spacing:0.08em;">📻 LIVE STATION ROTATION</span>
+            <span id="radio-fs-queue-count" class="font-mono text-muted" style="font-size:10px;">0 TRACKS</span>
+          </div>
+          <div id="radio-fs-queue-list" class="radio-fs-queue-list"></div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== FULL-SCREEN 24/7 RADIO APP CONTROLLER ====================
+    let radioFullscreenOpen = false;
+    let radioFsSyncTimer = null;
+
+    function getRadioItemArt(item) {
+      if (item && item.type === "youtube" && item.ytId) {
+        return `https://i.ytimg.com/vi/${item.ytId}/hqdefault.jpg`;
+      }
+      return "/images/beefwire_logo.jpg";
+    }
+
+    function prevRadioItem() {
+      if (!radioQueue.length) return;
+      const prevIdx = (radioIdx - 1 + radioQueue.length) % radioQueue.length;
+      playRadioIndex(prevIdx);
+      syncRadioFullscreenUI();
+    }
+
+    function shuffleRadioItem() {
+      if (radioQueue.length < 2) return;
+      let pick = radioIdx;
+      while (pick === radioIdx) {
+        pick = Math.floor(Math.random() * radioQueue.length);
+      }
+      playRadioIndex(pick);
+      syncRadioFullscreenUI();
+    }
+
+    function renderRadioFullscreenQueue() {
+      const list = document.getElementById("radio-fs-queue-list");
+      const countEl = document.getElementById("radio-fs-queue-count");
+      if (!list) return;
+      if (countEl) countEl.textContent = `${radioQueue.length} IN ROTATION`;
+      if (!radioQueue.length) {
+        list.innerHTML = `<div class="font-mono text-muted" style="padding:18px; text-align:center; font-size:11px;">Loading 24/7 hip-hop rotation...</div>`;
+        return;
+      }
+      list.innerHTML = radioQueue.map((item, idx) => {
+        const isCurrent = idx === radioIdx;
+        const art = getRadioItemArt(item);
+        return `
+          <button type="button" class="radio-fs-track-row ${isCurrent ? 'active' : ''}" onclick="playRadioIndex(${idx}); syncRadioFullscreenUI();">
+            <img src="${art}" alt="${escapeHTML(item.title || '')}" style="width:52px; height:38px; border-radius:8px; object-fit:cover; display:block;" loading="lazy" />
+            <div style="min-width:0;">
+              <div class="font-mono text-red" style="font-size:9.5px; font-weight:800;">${escapeHTML(item.badge || 'LIVE FM')}</div>
+              <div style="font-size:12.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHTML(item.title || 'Track')}</div>
+            </div>
+            <span class="font-mono text-muted" style="font-size:10px; font-weight:700;">${isCurrent && radioActive ? '● ON AIR' : '▶'}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function syncRadioFullscreenUI() {
+      if (!radioFullscreenOpen) return;
+      const item = radioQueue[radioIdx] || null;
+      const art = getRadioItemArt(item);
+      const bg = document.getElementById("radio-fs-bg");
+      const artImg = document.getElementById("radio-fs-artwork");
+      if (bg) bg.style.backgroundImage = `url('${art}')`;
+      if (artImg) {
+        artImg.src = art;
+        const showVideo = Boolean(item && item.type === "youtube" && radioActive);
+        artImg.style.opacity = showVideo ? "0" : "1";
+        artImg.style.pointerEvents = showVideo ? "none" : "auto";
+      }
+
+      const badge = document.getElementById("radio-mode-badge")?.textContent || "🎙️ 24/7 LIVE FM";
+      const title = document.getElementById("radio-now-title")?.textContent || "BEEF WIRE 24/7 FM";
+      const sub = document.getElementById("audio-status")?.textContent || "";
+      const cur = document.getElementById("audio-cur-time")?.textContent || "0:00";
+      const dur = document.getElementById("audio-dur-time")?.textContent || "0:00";
+      const fillW = document.getElementById("radio-scrubber-fill")?.style.width || "0%";
+
+      document.getElementById("radio-fs-badge").textContent = badge;
+      document.getElementById("radio-fs-title").textContent = title;
+      document.getElementById("radio-fs-subtitle").textContent = sub;
+      document.getElementById("radio-fs-cur").textContent = cur;
+      document.getElementById("radio-fs-dur").textContent = dur;
+      document.getElementById("radio-fs-fill").style.width = fillW;
+      document.getElementById("radio-fs-play-btn").textContent = radioActive ? "⏸" : "▶";
+      document.getElementById("radio-fs-mute-btn").textContent = radioMuted ? "🔇" : "🔊";
+      document.getElementById("radio-fs-viz").classList.toggle("playing", Boolean(radioActive));
+      renderRadioFullscreenQueue();
+    }
+
+    async function openRadioFullscreenApp(autoPlay = false) {
+      const app = document.getElementById("radio-fullscreen-app");
+      const ytDeck = document.getElementById("radio-yt-deck");
+      const fsSlot = document.getElementById("radio-fs-media-slot");
+      if (!app) return;
+
+      radioFullscreenOpen = true;
+      app.classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+
+      // Seamlessly move live YouTube player into Full-Screen App without interrupting playback
+      if (ytDeck && fsSlot && ytDeck.parentElement !== fsSlot) {
+        fsSlot.appendChild(ytDeck);
+      }
+
+      if (!radioQueue.length) await loadRadioPlaylist();
+      if (autoPlay && !radioActive) {
+        await toggleAudioBriefing();
+      }
+      syncRadioFullscreenUI();
+
+      if (radioFsSyncTimer) clearInterval(radioFsSyncTimer);
+      radioFsSyncTimer = setInterval(syncRadioFullscreenUI, 500);
+    }
+
+    function closeRadioFullscreenApp() {
+      const app = document.getElementById("radio-fullscreen-app");
+      const ytDeck = document.getElementById("radio-yt-deck");
+      const homeSlot = document.getElementById("radio-yt-home-slot");
+      radioFullscreenOpen = false;
+      if (radioFsSyncTimer) { clearInterval(radioFsSyncTimer); radioFsSyncTimer = null; }
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+      // Move live YouTube player back cleanly without stopping music
+      if (ytDeck && homeSlot && ytDeck.parentElement !== homeSlot) {
+        homeSlot.appendChild(ytDeck);
+      }
+      if (app) app.classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
+    function toggleNativeRadioFullscreen() {
+      const app = document.getElementById("radio-fullscreen-app");
+      const btn = document.getElementById("radio-fs-native-btn");
+      if (!app) return;
+      if (!document.fullscreenElement) {
+        (app.requestFullscreen || app.webkitRequestFullscreen)?.call(app)?.catch?.(() => {});
+        if (btn) btn.textContent = "🗗 Exit Fullscreen";
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+        if (btn) btn.textContent = "⛶ Browser Fullscreen";
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && radioFullscreenOpen) closeRadioFullscreenApp();
+    });
   </script>
 </body>
 </html>
