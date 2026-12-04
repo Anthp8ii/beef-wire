@@ -1145,6 +1145,7 @@ app.post("/api/radio/resolve-youtube", async (req, res) => {
   }
 });
 
+const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, "data");
 const CUSTOM_RADIO_TRACKS_FILE = path.join(DATA_DIR, "radio_tracks.json");
 
 function readCustomRadioTracks() {
