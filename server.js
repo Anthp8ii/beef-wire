@@ -459,10 +459,69 @@ app.get("/api/articles", async (req, res) => {
   }
 });
 
-// Autonomous background publishing every 2 hours
+// ==================== 30-MINUTE AUTOMATED NEWS SOURCE CHECKER ====================
+const CHECKER_INTERVAL_MS = 30 * 60 * 1000;
+let newsCheckerStatus = {
+  intervalMinutes: 30,
+  running: false,
+  runsCount: 0,
+  lastRunAt: null,
+  nextRunAt: new Date(Date.now() + CHECKER_INTERVAL_MS).toISOString(),
+  liveFeedCount: 0,
+  videoCount: 0,
+  articleCount: readExtendedArticles().length,
+  lastArticleCreated: null,
+  lastError: null
+};
+
+async function runNewsSourceChecker() {
+  if (newsCheckerStatus.running) return newsCheckerStatus;
+  newsCheckerStatus.running = true;
+  newsCheckerStatus.lastError = null;
+  try {
+    const [liveRes, videoRes, articleRes] = await Promise.allSettled([
+      typeof fetchLiveNews === "function" ? fetchLiveNews(true) : Promise.resolve(null),
+      fetchPodcastVideos(true),
+      generateIndependentArticle(true)
+    ]);
+
+    if (liveRes.status === "fulfilled" && liveRes.value && Array.isArray(liveRes.value.items)) {
+      newsCheckerStatus.liveFeedCount = liveRes.value.items.length;
+    }
+    if (videoRes.status === "fulfilled" && videoRes.value && Array.isArray(videoRes.value.videos)) {
+      newsCheckerStatus.videoCount = videoRes.value.videos.length;
+    }
+    if (articleRes.status === "fulfilled" && articleRes.value) {
+      newsCheckerStatus.articleCount = (articleRes.value.articles || []).length;
+      if (articleRes.value.created) {
+        newsCheckerStatus.lastArticleCreated = {
+          id: articleRes.value.created.id,
+          title: articleRes.value.created.title,
+          source: articleRes.value.created.source,
+          at: new Date().toISOString()
+        };
+        console.log(`[NewsChecker] Auto-posted new article: ${articleRes.value.created.title}`);
+      }
+    }
+    newsCheckerStatus.runsCount += 1;
+    newsCheckerStatus.lastRunAt = new Date().toISOString();
+    newsCheckerStatus.nextRunAt = new Date(Date.now() + CHECKER_INTERVAL_MS).toISOString();
+  } catch (err) {
+    newsCheckerStatus.lastError = err.message;
+  } finally {
+    newsCheckerStatus.running = false;
+  }
+  return newsCheckerStatus;
+}
+
+app.get("/api/checker-status", (req, res) => {
+  res.json(newsCheckerStatus);
+});
+
+setTimeout(() => runNewsSourceChecker().catch(() => {}), 10 * 1000);
 setInterval(() => {
-  generateIndependentArticle(true).catch(() => {});
-}, 2 * 60 * 60 * 1000);
+  runNewsSourceChecker().catch(() => {});
+}, CHECKER_INTERVAL_MS);
 
 // ==================== 24/7 LIVE RADIO STATION ENGINE ====================
 const RADIO_MUSIC_ROTATION = [
