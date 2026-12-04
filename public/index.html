@@ -3840,6 +3840,7 @@
         <a href="/terms" style="color:var(--muted);">Terms of Service</a>
         <a href="/contact" style="color:var(--muted);">Contact</a>
         <a href="javascript:void(0)" onclick="openCookieSettings()" style="color:var(--muted);">Cookie Settings</a>
+        <a href="javascript:void(0)" onclick="openVisitorReportModal()" style="color:#fca5a5; font-weight:700;">🚩 Report Issue / User</a>
       </nav>
     </div>
   </footer>
@@ -8049,6 +8050,7 @@
         <button type="button" class="btn btn-primary font-mono admin-page-tab" data-admtab="overview" onclick="switchAdminPageTab('overview')" style="padding:7px 14px; font-size:11px;">📊 Overview &amp; Alerts</button>
         <button type="button" class="btn font-mono admin-page-tab" data-admtab="radio" onclick="switchAdminPageTab('radio')" style="padding:7px 14px; font-size:11px;">📻 Radio &amp; Local Artists</button>
         <button type="button" class="btn font-mono admin-page-tab" data-admtab="articles" onclick="switchAdminPageTab('articles')" style="padding:7px 14px; font-size:11px;">📝 Articles &amp; Social Manager</button>
+        <button type="button" class="btn font-mono admin-page-tab" data-admtab="reports" onclick="switchAdminPageTab('reports')" style="padding:7px 14px; font-size:11px;">🚩 Visitor Reports</button>
       </div>
 
       <!-- TAB 1: OVERVIEW & ALERTS -->
@@ -8110,6 +8112,15 @@
           <button type="button" class="btn admin-pill-btn font-mono" onclick="closeAdminModal('admin-hub-modal'); openAdminArticleModal()" style="padding:8px 14px; font-size:11px;">✨ Generate Fresh Article</button>
         </div>
         <div id="adm-articles-manager-list" style="display:flex; flex-direction:column; gap:8px; max-height:58vh; overflow-y:auto;"></div>
+      </div>
+
+      <!-- TAB 4: VISITOR REPORTS INBOX -->
+      <div id="adm-tab-reports" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div class="font-mono text-red" style="font-size:11px; font-weight:800; letter-spacing:0.06em;">🚩 APP ISSUES &amp; USER REPORTS INBOX</div>
+          <button type="button" class="btn font-mono" onclick="renderAdminReportsInbox()" style="padding:6px 12px; font-size:11px;">🔄 Refresh Reports</button>
+        </div>
+        <div id="adm-reports-inbox-list" style="display:flex; flex-direction:column; gap:10px; max-height:62vh; overflow-y:auto;"></div>
       </div>
     </div>
   </div>
@@ -8268,7 +8279,7 @@
 
     function switchAdminPageTab(tabName) {
       if (!isOwnerAdminClient()) return;
-      ["overview", "radio", "articles"].forEach(t => {
+      ["overview", "radio", "articles", "reports"].forEach(t => {
         document.getElementById(`adm-tab-${t}`)?.classList.toggle("hidden", t !== tabName);
       });
       document.querySelectorAll(".admin-page-tab").forEach(btn => {
@@ -8276,6 +8287,60 @@
       });
       if (tabName === "radio") renderAdminRadioManager();
       if (tabName === "articles") renderAdminArticlesManager();
+      if (tabName === "reports") renderAdminReportsInbox();
+    }
+
+    async function renderAdminReportsInbox() {
+      const box = document.getElementById("adm-reports-inbox-list");
+      if (!box) return;
+      box.innerHTML = `<div class="font-mono text-muted" style="font-size:11px;">Loading visitor reports...</div>`;
+      try {
+        const res = await fetch("/api/admin/reports", { headers: authHeaders() });
+        const data = res.ok ? await res.json() : { reports: [] };
+        const list = data.reports || [];
+        if (!list.length) {
+          box.innerHTML = `<div class="font-mono text-muted" style="font-size:12px; padding:18px; text-align:center;">No visitor reports yet. Everything is clear!</div>`;
+          return;
+        }
+        box.innerHTML = list.map(r => {
+          const isResolved = r.status === "resolved";
+          const typeLabel = r.type === "user_report" ? "🚩 USER REPORT" : "🐛 APP ISSUE";
+          return `
+            <div style="padding:12px 14px; border-radius:14px; background:rgba(255,255,255,0.04); border:1px solid ${isResolved ? 'rgba(34,197,94,0.35)' : 'rgba(239,68,68,0.35)'}; display:flex; flex-direction:column; gap:6px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <span class="stamp ${isResolved ? 'badge-muted' : 'badge-red'} font-mono" style="font-size:9.5px;">${typeLabel} • ${escapeHTML(r.category || "General")}</span>
+                  ${r.targetUser ? `<span class="font-mono" style="font-size:11px; color:#fca5a5;">Reported User: <strong>${escapeHTML(r.targetUser)}</strong></span>` : ""}
+                  <span class="font-mono text-muted" style="font-size:10px;">${isResolved ? "✓ RESOLVED" : "● OPEN"}</span>
+                </div>
+                <div style="display:flex; gap:6px;">
+                  <button type="button" class="btn font-mono" style="padding:4px 9px; font-size:10.5px;" onclick="adminToggleReportStatus('${r.id}', '${isResolved ? 'open' : 'resolved'}')">${isResolved ? "Reopen" : "✓ Resolve"}</button>
+                  <button type="button" class="btn font-mono" style="padding:4px 9px; font-size:10.5px; color:#fca5a5;" onclick="adminDeleteReport('${r.id}')">🗑️</button>
+                </div>
+              </div>
+              <div style="font-size:13px; line-height:1.45; color:var(--fg);">${escapeHTML(r.details)}</div>
+              <div class="font-mono text-muted" style="font-size:10px;">From: ${escapeHTML(r.reporterName || "Visitor")}${r.contactEmail ? ` (${escapeHTML(r.contactEmail)})` : ""} • ${new Date(r.createdAt).toLocaleString()}</div>
+            </div>
+          `;
+        }).join("");
+      } catch {}
+    }
+
+    async function adminToggleReportStatus(id, status) {
+      if (!isOwnerAdminClient()) return;
+      const res = await fetch(`/api/admin/reports/${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        headers: authHeaders(),
+        body: JSON.stringify({ status })
+      });
+      if (res.ok) renderAdminReportsInbox();
+    }
+
+    async function adminDeleteReport(id) {
+      if (!isOwnerAdminClient()) return;
+      if (!confirm("Delete this report permanently?")) return;
+      const res = await fetch(`/api/admin/reports/${encodeURIComponent(id)}`, { method: "DELETE", headers: authHeaders() });
+      if (res.ok) renderAdminReportsInbox();
     }
 
     async function renderAdminRadioManager() {
@@ -9460,6 +9525,116 @@
     });
 
     loadRadioStationsList();
+  </script>
+
+  <!-- VISITOR REPORT MODAL (APP ISSUES & USER REPORTS) -->
+  <div id="visitor-report-modal" class="admin-modal-overlay hidden" onclick="if(event.target===this) document.getElementById('visitor-report-modal').classList.add('hidden')">
+    <div class="admin-modal-card" style="max-width:520px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
+        <div>
+          <span class="stamp badge-red font-mono" style="font-size:10px;">🚩 BEEF WIRE SAFETY &amp; SUPPORT</span>
+          <h3 class="font-display" style="font-size:24px; margin-top:4px;">SUBMIT A REPORT</h3>
+        </div>
+        <button type="button" class="btn font-mono" onclick="document.getElementById('visitor-report-modal').classList.add('hidden')" style="padding:5px 11px;">✕</button>
+      </div>
+
+      <form onsubmit="submitVisitorReport(event)" style="display:flex; flex-direction:column; gap:12px;">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <label style="display:flex; flex-direction:column; gap:4px;">
+            <span class="font-mono text-muted" style="font-size:10px; font-weight:800;">REPORT TYPE</span>
+            <select id="rpt-type" onchange="onVisitorReportTypeChange()" style="padding:9px 10px; border-radius:10px; background:rgba(15,15,22,0.9); color:#fff; border:1px solid rgba(255,255,255,0.18); font-size:12.5px;">
+              <option value="app_issue">🐛 App Issue / Bug</option>
+              <option value="user_report">🚩 Report a User</option>
+            </select>
+          </label>
+          <label style="display:flex; flex-direction:column; gap:4px;">
+            <span class="font-mono text-muted" style="font-size:10px; font-weight:800;">CATEGORY</span>
+            <select id="rpt-category" style="padding:9px 10px; border-radius:10px; background:rgba(15,15,22,0.9); color:#fff; border:1px solid rgba(255,255,255,0.18); font-size:12.5px;">
+              <option value="Radio / Playback Bug">Radio / Playback Bug</option>
+              <option value="Broken Link / Page Error">Broken Link / Page Error</option>
+              <option value="Harassment / Abuse">Harassment / Abuse</option>
+              <option value="Spam / Bot Account">Spam / Bot Account</option>
+              <option value="Impersonation">Impersonation</option>
+              <option value="Other">Other</option>
+            </select>
+          </label>
+        </div>
+
+        <label id="rpt-target-wrap" class="hidden" style="display:flex; flex-direction:column; gap:4px;">
+          <span class="font-mono text-muted" style="font-size:10px; font-weight:800;">REPORTED USERNAME / PROFILE</span>
+          <input id="rpt-target-user" type="text" placeholder="Enter the user's name or handle..." style="padding:9px 12px; color:var(--fg); font-size:13px;" />
+        </label>
+
+        <label style="display:flex; flex-direction:column; gap:4px;">
+          <span class="font-mono text-muted" style="font-size:10px; font-weight:800;">WHAT HAPPENED?</span>
+          <textarea id="rpt-details" required rows="4" placeholder="Describe the issue or problem in detail..." style="padding:10px 12px; color:var(--fg); font-size:13px; border-radius:10px; background:rgba(15,15,22,0.75); border:1px solid rgba(255,255,255,0.16); resize:vertical;"></textarea>
+        </label>
+
+        <label style="display:flex; flex-direction:column; gap:4px;">
+          <span class="font-mono text-muted" style="font-size:10px; font-weight:800;">YOUR EMAIL (OPTIONAL, FOR FOLLOW-UP)</span>
+          <input id="rpt-email" type="email" placeholder="you@example.com" style="padding:9px 12px; color:var(--fg); font-size:12.5px;" />
+        </label>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-top:4px;">
+          <span id="rpt-status" class="font-mono text-muted" style="font-size:11px;"></span>
+          <button type="submit" id="rpt-submit-btn" class="btn btn-red font-mono" style="padding:9px 16px; font-size:11.5px;">🚩 Submit Report</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    function openVisitorReportModal(defaultType = "app_issue", prefillUser = "") {
+      const modal = document.getElementById("visitor-report-modal");
+      if (!modal) return;
+      document.getElementById("rpt-type").value = defaultType;
+      document.getElementById("rpt-target-user").value = prefillUser || "";
+      document.getElementById("rpt-details").value = "";
+      document.getElementById("rpt-email").value = (typeof currentUser !== "undefined" && currentUser?.email) ? currentUser.email : "";
+      document.getElementById("rpt-status").textContent = "";
+      onVisitorReportTypeChange();
+      modal.classList.remove("hidden");
+    }
+
+    function onVisitorReportTypeChange() {
+      const isUser = document.getElementById("rpt-type")?.value === "user_report";
+      const wrap = document.getElementById("rpt-target-wrap");
+      if (wrap) wrap.classList.toggle("hidden", !isUser);
+    }
+
+    async function submitVisitorReport(e) {
+      e.preventDefault();
+      const btn = document.getElementById("rpt-submit-btn");
+      const statusEl = document.getElementById("rpt-status");
+      const type = document.getElementById("rpt-type").value;
+      const category = document.getElementById("rpt-category").value;
+      const targetUser = document.getElementById("rpt-target-user").value.trim();
+      const details = document.getElementById("rpt-details").value.trim();
+      const contactEmail = document.getElementById("rpt-email").value.trim();
+
+      if (type === "user_report" && !targetUser) {
+        statusEl.textContent = "⚠️ Please enter the username you are reporting.";
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = "⏳ Submitting...";
+      try {
+        const res = await fetch("/api/reports", {
+          method: "POST",
+          headers: typeof authHeaders === "function" ? authHeaders() : { "Content-Type": "application/json" },
+          body: JSON.stringify({ type, category, targetUser, details, contactEmail, pageUrl: window.location.href })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Could not submit report");
+        document.getElementById("visitor-report-modal").classList.add("hidden");
+        if (typeof showCredToast === "function") showCredToast("✅ Report submitted — thank you for keeping BEEF WIRE safe!");
+      } catch (err) {
+        statusEl.textContent = `⚠️ ${err.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🚩 Submit Report";
+      }
+    }
   </script>
 </body>
 </html>

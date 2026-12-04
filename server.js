@@ -1230,6 +1230,85 @@ app.delete("/api/admin/radio/tracks/:id", requireOwnerAdmin, (req, res) => {
   res.json({ ok: true });
 });
 
+// ==================== VISITOR REPORTS (APP ISSUES & USER REPORTS) ====================
+const REPORTS_FILE = path.join(DATA_DIR, "reports.json");
+
+function readReports() {
+  try {
+    if (!fs.existsSync(REPORTS_FILE)) return [];
+    const parsed = JSON.parse(fs.readFileSync(REPORTS_FILE, "utf8"));
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeReports(list) {
+  try {
+    if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+    fs.writeFileSync(REPORTS_FILE, JSON.stringify(list.slice(0, 300), null, 2), "utf8");
+  } catch (err) {
+    console.warn("Failed to write reports:", err.message);
+  }
+}
+
+app.post("/api/reports", (req, res) => {
+  try {
+    const { type = "app_issue", category = "General", targetUser = "", details = "", contactEmail = "", pageUrl = "" } = req.body || {};
+    const cleanDetails = String(details || "").trim().slice(0, 1200);
+    if (cleanDetails.length < 5) {
+      return res.status(400).json({ error: "Please provide a brief description (at least 5 characters)." });
+    }
+    const cleanType = type === "user_report" ? "user_report" : "app_issue";
+    const cleanTarget = String(targetUser || "").trim().slice(0, 80);
+    if (cleanType === "user_report" && !cleanTarget) {
+      return res.status(400).json({ error: "Please enter the username or profile you are reporting." });
+    }
+    const authUser = getAuthUser(req);
+    const report = {
+      id: `rpt-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+      type: cleanType,
+      category: String(category || "General").trim().slice(0, 60),
+      targetUser: cleanTarget,
+      details: cleanDetails,
+      contactEmail: String(contactEmail || authUser?.email || "").trim().slice(0, 120),
+      reporterName: authUser?.name || "Visitor",
+      pageUrl: String(pageUrl || "").trim().slice(0, 240),
+      status: "open",
+      createdAt: new Date().toISOString()
+    };
+    const reports = readReports();
+    reports.unshift(report);
+    writeReports(reports);
+    res.json({ ok: true, reportId: report.id });
+  } catch (err) {
+    res.status(500).json({ error: "Failed to submit report", details: err.message });
+  }
+});
+
+app.get("/api/admin/reports", requireOwnerAdmin, (req, res) => {
+  res.json({ reports: readReports() });
+});
+
+app.patch("/api/admin/reports/:id", requireOwnerAdmin, (req, res) => {
+  const reports = readReports();
+  const item = reports.find(r => r.id === req.params.id);
+  if (!item) return res.status(404).json({ error: "Report not found" });
+  const nextStatus = req.body?.status === "open" ? "open" : "resolved";
+  item.status = nextStatus;
+  item.updatedAt = new Date().toISOString();
+  writeReports(reports);
+  res.json({ ok: true, report: item });
+});
+
+app.delete("/api/admin/reports/:id", requireOwnerAdmin, (req, res) => {
+  const reports = readReports();
+  const filtered = reports.filter(r => r.id !== req.params.id);
+  if (filtered.length === reports.length) return res.status(404).json({ error: "Report not found" });
+  writeReports(filtered);
+  res.json({ ok: true });
+});
+
 app.post("/api/admin/radio/stations", requireOwnerAdmin, async (req, res) => {
   try {
     const { url, playlistId: rawId, name, icon, vibe, region, sub } = req.body || {};
