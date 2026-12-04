@@ -577,6 +577,57 @@
       margin-bottom: 32px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
     }
+    .video-focus-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 780px) {
+      .video-focus-grid { grid-template-columns: 1fr; }
+    }
+    .video-focus-card {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 14px;
+      align-items: center;
+      padding: 12px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(220, 38, 38, 0.14) 0%, rgba(255, 255, 255, 0.03) 70%);
+      border: 1px solid rgba(239, 68, 68, 0.32);
+      cursor: pointer;
+      text-align: left;
+      color: var(--fg);
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+    }
+    @media (max-width: 520px) {
+      .video-focus-card { grid-template-columns: 112px 1fr; gap: 10px; padding: 10px; }
+    }
+    .video-focus-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(239, 68, 68, 0.7);
+      background: linear-gradient(135deg, rgba(220, 38, 38, 0.22) 0%, rgba(255, 255, 255, 0.06) 75%);
+    }
+    .video-focus-card.active {
+      border-color: var(--red);
+      box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.45), 0 8px 24px rgba(220, 38, 38, 0.22);
+      background: linear-gradient(135deg, rgba(220, 38, 38, 0.28) 0%, rgba(16, 16, 22, 0.92) 80%);
+    }
+    .video-focus-thumb {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #000;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .video-focus-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
     .video-wall-grid {
       display: grid;
       grid-template-columns: 1.65fr 1fr;
@@ -1955,10 +2006,18 @@
           </div>
         </div>
 
+        <div style="margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+          <div class="font-mono text-red" style="font-size:11px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase;">
+            🔥 FEATURED BEEF FOCUS // TWO MAIN STORIES
+          </div>
+          <span class="font-mono text-muted" style="font-size:10px; text-transform:uppercase;">CLICK EITHER FOCUS CARD OR BROWSE THE QUEUE BELOW</span>
+        </div>
+        <div id="video-wall-spotlight" class="video-focus-grid"></div>
+
         <div class="video-wall-grid">
           <div>
             <div class="video-stage">
-              <iframe id="main-video-player" src="https://www.youtube.com/embed/h91ycVyUFMA" title="BEEF WIRE Broadcast Video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+              <iframe id="main-video-player" src="https://www.youtube.com/embed/JkzVEN70Hio" title="BEEF WIRE Broadcast Video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
             </div>
             <div id="main-video-meta" style="margin-top:12px;"></div>
           </div>
@@ -2556,60 +2615,98 @@
     let rumors = [];
     let liveFeed = { items: [], sourcesStatus: [], updatedAt: 0 };
     let activeFrontEra = "ALL";
-    let activeVideoId = "h91ycVyUFMA";
+    let activeVideoId = "JkzVEN70Hio";
 
     const VIDEO_WALL_ITEMS = [
       {
+        id: "JkzVEN70Hio",
+        featured: true,
+        focusLabel: "FOCUS #1 • VLAD VS BOOSIE",
+        tag: "VLAD VS BOOSIE",
+        source: "VladTV",
+        title: "Vlad Responds to Boosie's Threat & Shows Boosie's Snitch Paperwork",
+        summary: "DJ Vlad breaks down the escalating fallout with Boosie Badazz after their business split turned into a full-blown public beef."
+      },
+      {
+        id: "J0SzB6Uy7qU",
+        featured: true,
+        focusLabel: "FOCUS #2 • CHRISEAN VS BLUEFACE",
+        tag: "CHRISEAN VS BLUEFACE",
+        source: "TMZ / Viral Wire",
+        title: "Chrisean Rock Calls Blueface Gay in Heated Confrontation Video",
+        summary: "Blueface posted explosive footage of Chrisean Rock repeatedly calling him gay during a heated argument outside her home.",
+        sourceUrl: "https://www.tmz.com/2026/12/03/chrisean-rock-claims-blueface-is-gay/",
+        sourceLabel: "Watch / Read on TMZ"
+      },
+      {
         id: "h91ycVyUFMA",
-        tag: "TOP STORY",
+        tag: "VLAD VS BOOSIE",
         source: "VladTV",
         title: "DJ Vlad Responds to Boosie Quitting VladTV Interviews Over $5K Dispute",
         summary: "DJ Vlad breaks down the exact business fallout after Boosie Badazz walked away from VladTV."
       },
       {
-        id: "nYd27e4TvvA",
-        tag: "CLAPBACK",
-        source: "VladTV",
-        title: "DJ Vlad Responds to Boosie About Charleston White & Cash Payment Tweets",
-        summary: "Vlad addresses Boosie's viral comments about Charleston White and paying guests in cash."
+        id: "1uW2UjK_n-M",
+        tag: "CHRISEAN VS BLUEFACE",
+        source: "Viral Commentary",
+        title: "Chrisean Rock & Blueface Sexuality Claims Spark Internet Firestorm",
+        summary: "Reactions pour in as Chrisean Rock's viral allegations about Blueface take over hip-hop social media."
       },
       {
-        id: "pVbcuwza4DY",
-        tag: "REACTION",
-        source: "Joe Budden TV",
-        title: "Joe Budden Reacts to DJ Vlad & Boosie's Heated Fallout",
-        summary: "The Joe Budden Podcast unpacks who has the leverage between VladTV and Boosie Badazz."
-      },
-      {
-        id: "bkivyJbpWWM",
-        tag: "BOOSIE'S SIDE",
-        source: "Hip-Hop Media",
-        title: "Boosie Calls Out DJ Vlad Over Charleston White & Culture Exploitation",
-        summary: "Boosie fires back at VladTV, accusing the platform of fueling street beefs for views."
-      },
-      {
-        id: "6CghzEm4g6c",
+        id: "Vcr894MnPN0",
         tag: "BREAKDOWN",
-        source: "Teflon Media",
-        title: "Vlad vs. Boosie Gets Personal — Where Did Business Turn Into Beef?",
-        summary: "Full timeline breakdown of how a $5K negotiation turned into hip-hop's biggest 2026 media feud."
+        source: "Hip-Hop Media",
+        title: "Boosie Badazz vs. DJ Vlad: From $25,000 Interviews to a Full-Blown Beef",
+        summary: "Full timeline breakdown of how a $5K–$10K negotiation turned into hip-hop's biggest 2026 media feud."
       },
       {
-        id: "RlTCDnh1ZRs",
-        tag: "LATEST",
-        source: "Commentary",
-        title: "Boosie Issues Warning to Artists Doing VladTV Interviews",
-        summary: "Boosie warns fellow hip-hop artists against sitting down with DJ Vlad after the Yella Beezy verdict."
+        id: "ORzKu0muycY",
+        tag: "REACTION",
+        source: "Hip-Hop Commentary",
+        title: "Chrisean Rock Says Blueface Is Gay — Full Viral Breakdown",
+        summary: "Panel unpacks Chrisean Rock's ongoing claims about Blueface and the viral fallout between the two."
       }
     ];
+
+    function getVideoEmbedUrl(video, autoplay = false) {
+      if (video.embedUrl) {
+        if (!autoplay) return video.embedUrl;
+        return video.embedUrl + (video.embedUrl.includes("?") ? "&" : "?") + "autoplay=1";
+      }
+      return `https://www.youtube.com/embed/${video.id}${autoplay ? "?autoplay=1" : ""}`;
+    }
+
+    function getVideoThumbUrl(video) {
+      return video.thumb || `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`;
+    }
 
     function renderVideoWall() {
       const current = VIDEO_WALL_ITEMS.find(v => v.id === activeVideoId) || VIDEO_WALL_ITEMS[0];
       document.getElementById("now-playing-label").textContent = `NOW PLAYING: ${current.source} — ${current.tag}`;
+
+      const spotlightEl = document.getElementById("video-wall-spotlight");
+      if (spotlightEl) {
+        const featuredItems = VIDEO_WALL_ITEMS.filter(v => v.featured).slice(0, 2);
+        spotlightEl.innerHTML = featuredItems.map(v => `
+          <button type="button" class="video-focus-card ${v.id === activeVideoId ? 'active' : ''}" onclick="playVideoWall('${v.id}')">
+            <div class="video-focus-thumb">
+              <img src="${getVideoThumbUrl(v)}" alt="${v.title}" loading="lazy" />
+              <span class="play-pill font-mono">${v.id === activeVideoId ? 'ON AIR' : '▶ FOCUS'}</span>
+            </div>
+            <div style="min-width:0;">
+              <div class="font-mono text-red" style="font-size:10px; font-weight:800; letter-spacing:0.06em; margin-bottom:4px;">${v.focusLabel || v.tag}</div>
+              <div class="font-editorial" style="font-size:15px; font-weight:700; line-height:1.25; margin-bottom:4px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${v.title}</div>
+              <div style="font-size:11px; color:var(--muted); line-height:1.35; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${v.summary}</div>
+            </div>
+          </button>
+        `).join("");
+      }
+
       document.getElementById("main-video-meta").innerHTML = `
-        <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
           <span class="stamp badge-red">${current.tag}</span>
           <span class="font-mono text-muted" style="font-size:11px;">${current.source}</span>
+          ${current.sourceUrl ? `<a href="${current.sourceUrl}" target="_blank" rel="noopener noreferrer" class="font-mono" style="font-size:11px; color:var(--red); text-decoration:underline; margin-left:auto;">${current.sourceLabel || "Original Source ↗"}</a>` : ""}
         </div>
         <h3 class="font-editorial" style="font-size:20px; line-height:1.3;">${current.title}</h3>
         <p style="font-size:13px; color:var(--muted); margin-top:4px;">${current.summary}</p>
@@ -2618,7 +2715,7 @@
       document.getElementById("video-wall-playlist").innerHTML = VIDEO_WALL_ITEMS.map(v => `
         <button class="video-tile ${v.id === activeVideoId ? 'active' : ''}" onclick="playVideoWall('${v.id}')">
           <div class="video-tile-thumb">
-            <img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="${v.title}" loading="lazy" />
+            <img src="${getVideoThumbUrl(v)}" alt="${v.title}" loading="lazy" />
             <span class="play-pill font-mono">${v.id === activeVideoId ? 'LIVE' : '▶ PLAY'}</span>
           </div>
           <div style="min-width:0;">
@@ -2633,9 +2730,10 @@
 
     function playVideoWall(videoId, autoplay = true) {
       activeVideoId = videoId;
+      const current = VIDEO_WALL_ITEMS.find(v => v.id === videoId) || VIDEO_WALL_ITEMS[0];
       const iframe = document.getElementById("main-video-player");
-      if (iframe) {
-        iframe.src = `https://www.youtube.com/embed/${videoId}${autoplay ? "?autoplay=1" : ""}`;
+      if (iframe && current) {
+        iframe.src = getVideoEmbedUrl(current, autoplay);
       }
       renderVideoWall();
       scheduleVideoWallRotation();
@@ -2657,13 +2755,15 @@
       }, delayMs);
     }
 
-    // Pick a fresh random artist on initial load and start random rotation
+    // Start on one of the two Featured Beef Focus stories on initial load
     (function initVideoWallRotation() {
-      if (VIDEO_WALL_ITEMS.length > 1) {
-        const pick = VIDEO_WALL_ITEMS[Math.floor(Math.random() * VIDEO_WALL_ITEMS.length)];
+      const featuredPool = VIDEO_WALL_ITEMS.filter(v => v.featured);
+      const sourcePool = featuredPool.length ? featuredPool : VIDEO_WALL_ITEMS;
+      if (sourcePool.length) {
+        const pick = sourcePool[Math.floor(Math.random() * sourcePool.length)];
         activeVideoId = pick.id;
         const iframe = document.getElementById("main-video-player");
-        if (iframe) iframe.src = `https://www.youtube.com/embed/${pick.id}`;
+        if (iframe) iframe.src = getVideoEmbedUrl(pick, false);
       }
       scheduleVideoWallRotation();
     })();
