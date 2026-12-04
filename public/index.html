@@ -2915,10 +2915,20 @@
       overflow: hidden;
     }
     @media (max-width: 920px) {
-      .radio-fs-inner { overflow-y: auto; }
+      .radio-fs-inner { overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
     }
     @media (max-width: 640px) {
-      .radio-fs-inner { padding: 14px 14px 20px; }
+      .radio-fs-inner { padding: 12px 12px calc(24px + env(safe-area-inset-bottom, 0px)); }
+      .radio-fs-topbar { padding-bottom: 10px; margin-bottom: 10px; gap: 8px; }
+      .radio-fs-topbar .font-display { font-size: 16px !important; }
+      .radio-fs-stage-card { padding: 14px; border-radius: 18px; gap: 12px; }
+      .radio-fs-media { max-height: 210px; border-radius: 14px; }
+      #radio-fs-title { font-size: 18px !important; }
+      #radio-fs-subtitle { font-size: 11px !important; }
+      .radio-fs-play-circle { width: 52px; height: 52px; font-size: 19px; }
+      .radio-fs-queue-card { padding: 12px; border-radius: 18px; max-height: none; height: auto; }
+      .radio-fs-queue-list { max-height: 320px; }
+      #radio-fs-native-btn { display: none; }
     }
     .radio-fs-topbar {
       display: flex;
@@ -2941,7 +2951,7 @@
       overflow: hidden;
     }
     @media (max-width: 920px) {
-      .radio-fs-body { grid-template-columns: 1fr; align-items: start; overflow: visible; }
+      .radio-fs-body { grid-template-columns: 1fr; align-items: start; overflow: visible; gap: 16px; }
     }
     .radio-fs-stage-card {
       padding: 20px;
@@ -3283,7 +3293,7 @@
         </div>
         <div id="auth-controls" style="display:flex; align-items:center; gap:6px;"></div>
         <div id="fb-login-slot" class="hidden" style="display:none; align-items:center;"></div>
-        <button id="header-radio-btn" onclick="toggleAudioBriefing()" class="btn btn-red font-mono slim-btn">
+        <button id="header-radio-btn" onclick="openRadioFullscreenApp(true)" class="btn btn-red font-mono slim-btn">
           <svg class="icon-anim" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <rect class="wave-bar" x="3" y="10" width="3.5" height="10" rx="1.5"/>
             <rect class="wave-bar" x="10.25" y="4" width="3.5" height="16" rx="1.5"/>
@@ -3490,7 +3500,7 @@
           </div>
 
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <button id="audio-play-btn" onclick="toggleAudioBriefing()" class="btn btn-red font-mono">▶ Tune In 24/7</button>
+            <button id="audio-play-btn" onclick="openRadioFullscreenApp(true)" class="btn btn-red font-mono">▶ Tune In 24/7</button>
             <button type="button" onclick="openRadioFullscreenApp(true)" class="btn btn-primary font-mono" style="padding:9px 12px;" title="Expand into Full-Screen 24/7 Radio App">⛶ Full-Screen App</button>
             <button onclick="nextRadioItem()" class="btn admin-only font-mono" style="padding:9px 12px;" title="Admin: Skip Track">⏭ Next</button>
             <button id="audio-mute-btn" onclick="toggleRadioMute()" class="btn font-mono" style="padding:9px 12px;" title="Mute / Unmute">🔊</button>
@@ -7370,7 +7380,6 @@
       const item = radioQueue[radioIdx];
       const bar = document.getElementById("mini-radio-bar");
       if (bar && item) {
-        bar.classList.remove("hidden");
         document.getElementById("mini-radio-title").textContent = item.title;
         document.getElementById("mini-radio-play").textContent = "⏸";
         document.getElementById("mini-radio-eq").classList.add("playing");
