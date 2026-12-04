@@ -8624,12 +8624,17 @@
         </div>
       </div>
 
-      <!-- STATION DIAL STRIP -->
-      <div id="radio-fs-station-strip" class="radio-station-strip" style="margin-bottom:6px; padding-bottom:4px;" aria-label="Radio Stations Dial"></div>
-
-      <!-- REGION / AREA & SUB-CATEGORY TUNER -->
-      <div id="radio-fs-region-strip" class="radio-station-strip" style="margin-bottom:4px; padding-bottom:4px;" aria-label="Filter Radio by Region"></div>
-      <div id="radio-fs-sub-strip" class="radio-station-strip hidden" style="margin-bottom:10px; padding-bottom:4px;" aria-label="Filter Radio by Sub-Category"></div>
+      <!-- SIMPLIFIED TUNER BAR (STATION + REGION / CITY) -->
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px; padding:10px 14px; border-radius:16px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); flex-shrink:0;">
+        <label style="display:flex; align-items:center; gap:8px; flex:1; min-width:200px;">
+          <span class="font-mono text-muted" style="font-size:10.5px; font-weight:800; letter-spacing:0.06em; white-space:nowrap;">📻 STATION</span>
+          <select id="radio-fs-station-select" onchange="onRadioStationSelectChange(this.value)" style="flex:1; padding:8px 12px; border-radius:10px; background:rgba(12,14,22,0.88); color:#fff; border:1px solid rgba(255,255,255,0.18); font-size:12.5px; font-weight:600; cursor:pointer;"></select>
+        </label>
+        <label style="display:flex; align-items:center; gap:8px; flex:1; min-width:200px;">
+          <span class="font-mono text-muted" style="font-size:10.5px; font-weight:800; letter-spacing:0.06em; white-space:nowrap;">🌎 REGION / CITY</span>
+          <select id="radio-fs-region-select" onchange="onRadioRegionSelectChange(this.value)" style="flex:1; padding:8px 12px; border-radius:10px; background:rgba(12,14,22,0.88); color:#fff; border:1px solid rgba(255,255,255,0.18); font-size:12.5px; font-weight:600; cursor:pointer;"></select>
+        </label>
+      </div>
 
       <!-- ADMIN-ONLY ARTIST & LOCAL TRACK MANAGER -->
       <div id="radio-track-add-panel" class="radio-yt-add-panel hidden">
@@ -8825,51 +8830,51 @@
     }
 
     function renderRadioRegionTuner() {
-      const regionStrip = document.getElementById("radio-fs-region-strip");
-      const subStrip = document.getElementById("radio-fs-sub-strip");
-      if (!regionStrip) return;
-
-      regionStrip.innerHTML = `<span class="font-mono text-muted" style="font-size:10px; font-weight:800; letter-spacing:0.06em; padding:0 4px;">REGION:</span>` + RADIO_REGIONS.map(r => `
-        <button type="button" class="radio-station-pill font-mono ${activeRadioRegion === r.id ? 'active' : ''}" onclick="selectRadioRegion('${r.id}')" style="padding:5px 11px; font-size:10.5px;">
-          ${r.label}
-        </button>
-      `).join("");
-
-      if (subStrip) {
-        const currentRegion = RADIO_REGIONS.find(r => r.id === activeRadioRegion);
-        const subs = currentRegion ? getRegionSubs(currentRegion) : [];
-        if (currentRegion && subs.length) {
-          subStrip.classList.remove("hidden");
-          subStrip.innerHTML = `<span class="font-mono text-muted" style="font-size:10px; font-weight:800; letter-spacing:0.06em; padding:0 4px;">SUB-GENRE:</span>` + subs.map(s => `
-            <button type="button" class="radio-station-pill font-mono ${activeRadioSub === s.id ? 'active' : ''}" onclick="selectRadioSubCategory('${s.id}')" style="padding:4px 10px; font-size:10px;">
-              ${escapeHTML(s.label)}
-            </button>
-          `).join("");
-        } else {
-          subStrip.classList.add("hidden");
-          subStrip.innerHTML = "";
+      const sel = document.getElementById("radio-fs-region-select");
+      if (!sel) return;
+      const currentVal = activeRadioRegion === "ALL" ? "ALL::ALL" : `${activeRadioRegion}::${activeRadioSub || "ALL"}`;
+      let html = `<option value="ALL::ALL" ${currentVal === "ALL::ALL" ? "selected" : ""}>🌎 All Regions (Use Selected Station)</option>`;
+      for (const r of RADIO_REGIONS) {
+        if (r.id === "ALL") continue;
+        const subs = getRegionSubs(r);
+        html += `<optgroup label="${escapeHTML(r.label)}">`;
+        for (const s of subs) {
+          const val = `${r.id}::${s.id}`;
+          html += `<option value="${val}" ${currentVal === val ? "selected" : ""}>${escapeHTML(s.label)}</option>`;
         }
+        html += `</optgroup>`;
+      }
+      sel.innerHTML = html;
+    }
+
+    async function onRadioRegionSelectChange(val) {
+      const [regId, subId] = String(val || "ALL::ALL").split("::");
+      activeRadioRegion = regId || "ALL";
+      activeRadioSub = subId || "ALL";
+      renderRadioStationStrips();
+      renderRadioRegionTuner();
+      await loadRadioPlaylist(activeRadioStationId, activeRadioDirectPlaylistId, activeRadioRegion, activeRadioSub);
+      playRadioIndex(0);
+      syncRadioFullscreenUI();
+      if (activeRadioRegion === "ALL") {
+        showCredToast("📻 Switched back to Station Broadcast");
+      } else {
+        showCredToast(`📡 Tuned: ${activeRadioSub !== "ALL" ? activeRadioSub : activeRadioRegion}`);
       }
     }
 
+    async function onRadioStationSelectChange(stationId) {
+      if (!stationId || stationId === "__REGIONAL__") return;
+      const st = getAllRadioStations().find(s => s.id === stationId);
+      await selectRadioStation(stationId, st?.playlistId || "", false);
+    }
+
     async function selectRadioRegion(regionId) {
-      activeRadioRegion = regionId || "ALL";
-      activeRadioSub = "ALL";
-      renderRadioRegionTuner();
-      await loadRadioPlaylist(activeRadioStationId, activeRadioDirectPlaylistId, activeRadioRegion, activeRadioSub);
-      playRadioIndex(0);
-      syncRadioFullscreenUI();
-      const reg = RADIO_REGIONS.find(r => r.id === activeRadioRegion);
-      if (reg) showCredToast(`📡 Tuned Region: ${reg.label}`);
+      await onRadioRegionSelectChange(`${regionId || "ALL"}::ALL`);
     }
 
     async function selectRadioSubCategory(subId) {
-      activeRadioSub = subId || "ALL";
-      renderRadioRegionTuner();
-      await loadRadioPlaylist(activeRadioStationId, activeRadioDirectPlaylistId, activeRadioRegion, activeRadioSub);
-      playRadioIndex(0);
-      syncRadioFullscreenUI();
-      showCredToast(`🎯 Tuned Sub-Category: ${activeRadioSub}`);
+      await onRadioRegionSelectChange(`${activeRadioRegion || "ALL"}::${subId || "ALL"}`);
     }
 
     function getPersonalRadioStations() {
@@ -8925,12 +8930,18 @@
         `;
       }).join("");
 
-      const fsStrip = document.getElementById("radio-fs-station-strip");
-      const cardStrip = document.getElementById("radio-card-station-strip");
-      if (fsStrip) {
-        fsStrip.innerHTML = makeHtml(false);
-        if (typeof attachEdgeHoverScroll === "function") attachEdgeHoverScroll(fsStrip);
+      const fsSelect = document.getElementById("radio-fs-station-select");
+      if (fsSelect) {
+        const isRegionalMode = activeRadioRegion && activeRadioRegion !== "ALL";
+        let opts = isRegionalMode ? `<option value="__REGIONAL__" selected>📡 Regional Filter Active</option>` : "";
+        opts += stations.map(st => {
+          const isSelected = !isRegionalMode && (st.id === activeRadioStationId || (st.playlistId && st.playlistId === activeRadioDirectPlaylistId));
+          return `<option value="${escapeHTML(st.id)}" ${isSelected ? "selected" : ""}>${escapeHTML(st.icon || "📻")} ${escapeHTML(st.name)}</option>`;
+        }).join("");
+        fsSelect.innerHTML = opts;
       }
+
+      const cardStrip = document.getElementById("radio-card-station-strip");
       if (cardStrip) {
         cardStrip.innerHTML = makeHtml(true);
         if (typeof attachEdgeHoverScroll === "function") attachEdgeHoverScroll(cardStrip);
