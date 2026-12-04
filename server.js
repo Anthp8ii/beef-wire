@@ -1879,18 +1879,20 @@ app.post("/api/admin/social/compose", requireOwnerAdmin, async (req, res) => {
     return res.json({ ok: true, provider: "smart-template", posts: fallback });
   }
 
+  const targetLink = url || "https://beef-wire.onrender.com";
   const prompt = `You are the Social Media Director for BEEF WIRE (hip-hop beefs, drill scene & court docket media brand).
 Turn this ${kind} into platform-optimized social media posts in the requested tone ("${tone}").
 Title: ${title}
 Summary: ${summary}
 Tag: ${tag}
-Link: ${url || "https://beef-wire.onrender.com"}
+BEEF WIRE Link: ${targetLink}
 Custom CTA: ${customCta || "Tap the link for the full BEEF WIRE dossier."}
 
 Return ONLY valid JSON with keys: "instagram", "x", "tiktok", "facebook", "youtube", "hashtags".
-- "x" must be <= 270 characters.
-- "tiktok" should be a short 25-second spoken script with [HOOK], [BODY], [CTA].
-- "youtube" should be a YouTube Community post with a Poll question.`;
+- ALWAYS include the exact BEEF WIRE Link (${targetLink}) inside "x", "facebook", "youtube", and "instagram" (e.g. "Read the full story on BEEF WIRE: ${targetLink}").
+- "x" must be <= 270 characters including the link.
+- "tiktok" should be a short 25-second spoken script with [HOOK], [BODY], [CTA] mentioning BEEF WIRE.
+- "youtube" should be a YouTube Community post with a Poll question and the BEEF WIRE link.`;
 
   try {
     let raw = "";

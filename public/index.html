@@ -8353,26 +8353,28 @@
     function openSocialStudioFromArticle(id) {
       const a = ARTICLE_WALL_ITEMS.find(x => x.id === id) || ARTICLE_WALL_ITEMS[0];
       if (!a) return;
+      const beefWireArticleUrl = `${window.location.origin}/?article=${encodeURIComponent(a.id)}#articles`;
       openSocialStudioWithSource({
         kind: "article",
         title: a.title,
         summary: a.dek || (a.sections?.[0]?.body || "").slice(0, 240),
         tag: a.tag || a.category || "EXTENDED",
         image: a.image || "/images/beefwire_cover.jpg",
-        url: window.location.origin
+        url: beefWireArticleUrl
       });
     }
 
     function openSocialStudioFromVideo(id) {
       const v = VIDEO_WALL_ITEMS.find(x => x.id === id) || VIDEO_WALL_ITEMS[0];
       if (!v) return;
+      const beefWireVideoUrl = `${window.location.origin}/?video=${encodeURIComponent(v.id)}#videos`;
       openSocialStudioWithSource({
         kind: "video",
         title: v.title,
         summary: v.summary || "",
         tag: v.tag || v.source || "VIDEO WALL",
         image: getVideoThumbUrl(v),
-        url: v.sourceUrl || `https://www.youtube.com/watch?v=${v.id}`
+        url: beefWireVideoUrl
       });
     }
 
@@ -8380,6 +8382,28 @@
       if (ARTICLE_WALL_ITEMS.length) openSocialStudioFromArticle(activeArticleWallId || ARTICLE_WALL_ITEMS[0].id);
       else if (VIDEO_WALL_ITEMS.length) openSocialStudioFromVideo(activeVideoId || VIDEO_WALL_ITEMS[0].id);
     }
+
+    // Auto-open shared BEEF WIRE deep links (?article=<id> or ?video=<id>)
+    (function handleBeefWireDeepLinks() {
+      const params = new URLSearchParams(window.location.search);
+      const artId = params.get("article");
+      const vidId = params.get("video");
+      if (!artId && !vidId) return;
+      setTimeout(() => {
+        if (artId && typeof switchTab === "function") {
+          switchTab("articles");
+          setTimeout(() => {
+            if (typeof focusArticleWall === "function") focusArticleWall(artId);
+            if (typeof openArticleReader === "function") openArticleReader(artId);
+          }, 500);
+        } else if (vidId && typeof switchTab === "function") {
+          switchTab("videos");
+          setTimeout(() => {
+            if (typeof focusVideoWall === "function") focusVideoWall(vidId);
+          }, 500);
+        }
+      }, 700);
+    })();
 
     async function generateSocialStudioCopy() {
       if (!isOwnerAdminClient()) return;
