@@ -1608,6 +1608,65 @@ app.get("/api/stories/:storyId", async (req, res) => {
 
 const OWNER_ADMIN_EMAIL = "anthonypatejr@gmail.com";
 
+const SESSION_TTL_MS = Math.max(1, Number(process.env.SESSION_TTL_HOURS || 24 * 14)) * 60 * 60 * 1000; // Default: 14 days
+const SESSION_SECRET = process.env.SESSION_SECRET || crypto.createHash("sha256").update(`beefwire-session-v1:${GOOGLE_CLIENT_ID || OWNER_ADMIN_EMAIL}`).digest("hex");
+const revokedSessionTokens = new Set();
+
+function signSessionToken(user) {
+  const now = Date.now();
+  const exp = now + SESSION_TTL_MS;
+  const payloadObj = {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    picture: user.picture || "",
+    iat: now,
+    exp
+  };
+  const payloadB64 = Buffer.from(JSON.stringify(payloadObj), "utf8").toString("base64url");
+  const sig = crypto.createHmac("sha256", SESSION_SECRET).update(payloadB64).digest("base64url");
+  const token = `${payloadB64}.${sig}`;
+  sessions.set(token, { ...user, isAdmin: isOwnerAdmin(user), expiresAt: exp });
+  return { token, expiresAt: exp };
+}
+
+function verifySessionToken(token) {
+  if (!token || revokedSessionTokens.has(token)) return null;
+  const parts = String(token).split(".");
+  if (parts.length === 2) {
+    const [payloadB64, sig] = parts;
+    const expected = crypto.createHmac("sha256", SESSION_SECRET).update(payloadB64).digest("base64url");
+    if (sig.length === expected.length && crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) {
+      try {
+        const parsed = JSON.parse(Buffer.from(payloadB64, "base64url").toString("utf8"));
+        if (!parsed.exp || Date.now() >= Number(parsed.exp)) {
+          sessions.delete(token);
+          return null;
+        }
+        const user = {
+          id: parsed.id,
+          name: parsed.name,
+          email: parsed.email,
+          picture: parsed.picture || "",
+          isAdmin: isOwnerAdmin(parsed),
+          expiresAt: Number(parsed.exp)
+        };
+        return user;
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  }
+  const legacy = sessions.get(token) || null;
+  if (!legacy) return null;
+  if (legacy.expiresAt && Date.now() >= legacy.expiresAt) {
+    sessions.delete(token);
+    return null;
+  }
+  return { ...legacy, isAdmin: isOwnerAdmin(legacy) };
+}
+
 function isOwnerAdmin(user) {
   return Boolean(user && user.email && String(user.email).trim().toLowerCase() === OWNER_ADMIN_EMAIL);
 }
@@ -1615,9 +1674,7 @@ function isOwnerAdmin(user) {
 function getAuthUser(req) {
   const hdr = req.headers.authorization || "";
   const token = hdr.startsWith("Bearer ") ? hdr.slice(7).trim() : "";
-  const user = token ? sessions.get(token) || null : null;
-  if (!user) return null;
-  return { ...user, isAdmin: isOwnerAdmin(user) };
+  return verifySessionToken(token);
 }
 
 function requireAuth(req, res, next) {
@@ -1639,12 +1696,12 @@ function requireOwnerAdmin(req, res, next) {
 
 // ==================== AUTH ROUTES ====================
 app.get("/api/auth/config", (req, res) => {
-  res.json({ googleClientId: GOOGLE_CLIENT_ID || null });
+  res.json({ googleClientId: GOOGLE_CLIENT_ID || null, sessionTtlMs: SESSION_TTL_MS });
 });
 
 app.get("/api/auth/me", (req, res) => {
   const user = getAuthUser(req);
-  res.json({ user });
+  res.json({ user, expiresAt: user?.expiresAt || null });
 });
 
 app.post("/api/auth/google", async (req, res) => {
@@ -1664,9 +1721,8 @@ app.post("/api/auth/google", async (req, res) => {
       picture: payload.picture || ""
     };
     const user = { ...baseUser, isAdmin: isOwnerAdmin(baseUser) };
-    const token = crypto.randomBytes(24).toString("hex");
-    sessions.set(token, user);
-    res.json({ token, user });
+    const { token, expiresAt } = signSessionToken(user);
+    res.json({ token, user: { ...user, expiresAt }, expiresAt });
   } catch (err) {
     res.status(500).json({ error: "Google auth failed", details: err.message });
   }
@@ -1687,15 +1743,17 @@ app.post("/api/auth/demo", (req, res) => {
     picture: `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}&background=dc2626&color=fff&bold=true`
   };
   const user = { ...baseUser, isAdmin: isOwnerAdmin(baseUser) };
-  const token = crypto.randomBytes(24).toString("hex");
-  sessions.set(token, user);
-  res.json({ token, user });
+  const { token, expiresAt } = signSessionToken(user);
+  res.json({ token, user: { ...user, expiresAt }, expiresAt });
 });
 
 app.post("/api/auth/logout", (req, res) => {
   const hdr = req.headers.authorization || "";
   const token = hdr.startsWith("Bearer ") ? hdr.slice(7).trim() : "";
-  if (token) sessions.delete(token);
+  if (token) {
+    sessions.delete(token);
+    revokedSessionTokens.add(token);
+  }
   res.json({ ok: true });
 });
 

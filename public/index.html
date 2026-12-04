@@ -5928,6 +5928,44 @@
       }
     }
 
+    let sessionAutoLogoutTimer = null;
+    const DEFAULT_SESSION_TTL_MS = 14 * 24 * 60 * 60 * 1000; // 14 days
+
+    function persistAuthSession(token, user, expiresAt) {
+      const exp = Number(expiresAt) || (Date.now() + DEFAULT_SESSION_TTL_MS);
+      authToken = token || "";
+      currentUser = user || null;
+      if (authToken && currentUser) {
+        localStorage.setItem("beefwire_token", authToken);
+        localStorage.setItem("beefwire_user", JSON.stringify(currentUser));
+        localStorage.setItem("beefwire_token_exp", String(exp));
+        scheduleSessionAutoLogout(exp);
+      }
+    }
+
+    function clearLocalAuthSession() {
+      if (sessionAutoLogoutTimer) { clearInterval(sessionAutoLogoutTimer); sessionAutoLogoutTimer = null; }
+      authToken = "";
+      currentUser = null;
+      localStorage.removeItem("beefwire_token");
+      localStorage.removeItem("beefwire_user");
+      localStorage.removeItem("beefwire_token_exp");
+    }
+
+    function scheduleSessionAutoLogout(expiresAt) {
+      if (sessionAutoLogoutTimer) { clearInterval(sessionAutoLogoutTimer); sessionAutoLogoutTimer = null; }
+      const exp = Number(expiresAt || localStorage.getItem("beefwire_token_exp") || 0);
+      if (!exp) return;
+      const checkExpiry = () => {
+        if (!authToken) return;
+        if (Date.now() >= exp) {
+          logoutUser(true);
+        }
+      };
+      checkExpiry();
+      sessionAutoLogoutTimer = setInterval(checkExpiry, 60 * 1000);
+    }
+
     async function handleGoogleCredential(response) {
       const res = await fetch("/api/auth/google", {
         method: "POST",
@@ -5936,9 +5974,7 @@
       });
       if (!res.ok) return alert("Google sign-in failed.");
       const data = await res.json();
-      authToken = data.token;
-      currentUser = data.user;
-      localStorage.setItem("beefwire_token", authToken);
+      persistAuthSession(data.token, data.user, data.expiresAt);
       document.getElementById("auth-modal").classList.add("hidden");
       renderAuthControls();
       if (activeDossierId) loadDossierComments(activeDossierId);
@@ -5954,31 +5990,53 @@
         body: JSON.stringify({ name, email })
       });
       const data = await res.json();
-      authToken = data.token;
-      currentUser = data.user;
-      localStorage.setItem("beefwire_token", authToken);
+      persistAuthSession(data.token, data.user, data.expiresAt);
       document.getElementById("auth-modal").classList.add("hidden");
       renderAuthControls();
       if (activeDossierId) loadDossierComments(activeDossierId);
     });
 
-    async function logoutUser() {
-      await fetch("/api/auth/logout", { method: "POST", headers: authHeaders() });
-      authToken = "";
-      currentUser = null;
-      localStorage.removeItem("beefwire_token");
+    async function logoutUser(isAutoExpired = false) {
+      try {
+        if (authToken) await fetch("/api/auth/logout", { method: "POST", headers: authHeaders() });
+      } catch {}
+      clearLocalAuthSession();
       renderAuthControls();
       if (activeDossierId) loadDossierComments(activeDossierId);
+      if (isAutoExpired && typeof showCredToast === "function") {
+        showCredToast("🔒 Session expired — please sign in again");
+      }
     }
 
     async function initAuth() {
+      // Immediately restore cached session so page refreshes stay logged in with zero flicker
+      const savedExp = Number(localStorage.getItem("beefwire_token_exp") || 0);
+      if (authToken && savedExp && Date.now() >= savedExp) {
+        clearLocalAuthSession();
+      } else if (authToken) {
+        try {
+          const cachedUser = JSON.parse(localStorage.getItem("beefwire_user") || "null");
+          if (cachedUser) {
+            currentUser = cachedUser;
+            renderAuthControls();
+            scheduleSessionAutoLogout(savedExp || (Date.now() + DEFAULT_SESSION_TTL_MS));
+          }
+        } catch {}
+      }
+
       try {
         const cfg = await (await fetch("/api/auth/config")).json();
         googleClientId = cfg.googleClientId;
         if (authToken) {
-          const me = await (await fetch("/api/auth/me", { headers: authHeaders() })).json();
-          currentUser = me.user || null;
-          if (!currentUser) { authToken = ""; localStorage.removeItem("beefwire_token"); }
+          const meRes = await fetch("/api/auth/me", { headers: authHeaders() });
+          if (meRes.ok) {
+            const me = await meRes.json();
+            if (me.user) {
+              persistAuthSession(authToken, me.user, me.expiresAt || savedExp);
+            } else {
+              clearLocalAuthSession();
+            }
+          }
         }
       } catch {}
       renderAuthControls();
