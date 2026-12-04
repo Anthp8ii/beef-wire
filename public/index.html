@@ -2379,6 +2379,389 @@
       background: linear-gradient(180deg, rgba(239, 68, 68, 0.94) 0%, rgba(185, 28, 28, 0.94) 100%) !important;
       border-color: rgba(255, 255, 255, 0.42) !important;
     }
+
+    /* ==================== STYLISH EDITORIAL ARTICLE WALL ==================== */
+    .article-wall-wrap {
+      position: relative;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.028) 100%);
+      backdrop-filter: blur(28px) saturate(185%);
+      -webkit-backdrop-filter: blur(28px) saturate(185%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 24px;
+      padding: 24px;
+      margin-bottom: 34px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 22px 52px rgba(0, 0, 0, 0.48);
+    }
+    @media (max-width: 640px) {
+      .article-wall-wrap { padding: 16px; border-radius: 20px; }
+    }
+    .article-wall-masthead {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding-bottom: 16px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+    }
+    .article-filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .article-cat-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .article-cat-pill:hover {
+      color: var(--fg);
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.30);
+    }
+    .article-cat-pill.active {
+      color: #fff;
+      background: linear-gradient(180deg, rgba(239, 68, 68, 0.9) 0%, rgba(185, 28, 28, 0.9) 100%);
+      border-color: rgba(255, 255, 255, 0.36);
+      box-shadow: 0 6px 18px rgba(220, 38, 38, 0.30);
+    }
+
+    /* Independent Reading Focus Deck (Editorial Cards) */
+    .article-focus-deck {
+      display: flex;
+      gap: 16px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      padding: 4px 2px 12px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .article-focus-deck::-webkit-scrollbar { display: none; }
+    .article-focus-card {
+      position: relative;
+      flex: 0 0 38%;
+      min-width: 295px;
+      scroll-snap-align: start;
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      border-radius: 20px;
+      overflow: hidden;
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.10) 0%, rgba(18, 20, 30, 0.72) 100%);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1.5px solid var(--art-border, rgba(255, 255, 255, 0.16));
+      color: var(--fg);
+      text-align: left;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 12px 28px rgba(0, 0, 0, 0.36);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    @media (max-width: 900px) {
+      .article-focus-card { flex: 0 0 82%; min-width: 260px; }
+    }
+    .article-focus-card.art-theme-0 { --art-accent: #f87171; --art-border: rgba(248, 113, 113, 0.38); --art-pill: rgba(220, 38, 38, 0.88); }
+    .article-focus-card.art-theme-1 { --art-accent: #fbbf24; --art-border: rgba(251, 191, 36, 0.38); --art-pill: rgba(217, 119, 6, 0.88); }
+    .article-focus-card.art-theme-2 { --art-accent: #c084fc; --art-border: rgba(192, 132, 252, 0.38); --art-pill: rgba(126, 34, 206, 0.88); }
+    .article-focus-card.art-theme-3 { --art-accent: #38bdf8; --art-border: rgba(56, 189, 248, 0.38); --art-pill: rgba(2, 132, 199, 0.88); }
+    .article-focus-card.art-theme-4 { --art-accent: #34d399; --art-border: rgba(52, 211, 153, 0.38); --art-pill: rgba(5, 150, 105, 0.88); }
+    .article-focus-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--art-accent, #f87171);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 16px 34px rgba(0, 0, 0, 0.48);
+    }
+    .article-focus-card.active {
+      border-color: var(--art-accent, #f87171);
+      box-shadow: 0 0 0 2px var(--art-border, rgba(248, 113, 113, 0.5)), 0 16px 36px rgba(0, 0, 0, 0.5);
+    }
+    .article-focus-cover {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 175px;
+      overflow: hidden;
+      background: #0a0c12;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .article-focus-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+    .article-focus-card:hover .article-focus-cover img {
+      transform: scale(1.05);
+    }
+    .article-focus-cover::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(8, 10, 16, 0.88) 0%, rgba(8, 10, 16, 0.15) 55%, transparent 100%);
+      pointer-events: none;
+    }
+    .article-focus-cat {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 2;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: var(--art-pill, rgba(220, 38, 38, 0.9));
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(12px);
+    }
+    .article-focus-readpill {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      z-index: 2;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 700;
+      background: rgba(10, 12, 20, 0.65);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fff;
+    }
+    .article-focus-content {
+      padding: 14px 16px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex: 1;
+    }
+    .article-focus-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 9px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* Main Reader + Editorial Reading Queue Split */
+    .article-wall-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.75fr) minmax(290px, 1fr);
+      gap: 22px;
+      align-items: start;
+      margin-top: 14px;
+    }
+    @media (max-width: 980px) {
+      .article-wall-grid { grid-template-columns: 1fr; }
+    }
+    .article-reader-shell {
+      position: relative;
+      border-radius: 22px;
+      overflow: hidden;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.07) 0%, rgba(12, 14, 22, 0.78) 100%);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 18px 44px rgba(0, 0, 0, 0.44);
+    }
+    .article-read-progress {
+      position: sticky;
+      top: 0;
+      z-index: 6;
+      height: 3px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .article-read-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ef4444 0%, #f59e0b 60%, #fde047 100%);
+      transition: width 0.1s linear;
+    }
+    .article-reader-hero {
+      position: relative;
+      width: 100%;
+      height: 310px;
+      background: #080a10;
+      overflow: hidden;
+    }
+    @media (max-width: 640px) {
+      .article-reader-hero { height: 240px; }
+    }
+    .article-reader-hero img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .article-reader-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 24px;
+      background: rgba(255, 255, 255, 0.035);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+    }
+    .article-reader-body {
+      padding: 24px 28px 30px;
+      font-size: var(--article-font-size, 15.5px);
+      line-height: 1.82;
+      color: rgba(241, 245, 249, 0.88);
+    }
+    @media (max-width: 640px) {
+      .article-reader-toolbar { padding: 10px 16px; }
+      .article-reader-body { padding: 18px 16px 24px; }
+    }
+    .article-dek {
+      font-size: 1.12em;
+      font-weight: 500;
+      line-height: 1.6;
+      color: #f8fafc;
+      margin-bottom: 20px;
+    }
+    .article-takeaways {
+      padding: 16px 18px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      margin-bottom: 24px;
+    }
+    .article-takeaways ul {
+      margin: 8px 0 0 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.92em;
+      color: rgba(226, 232, 240, 0.86);
+    }
+    .article-section-block {
+      margin-top: 24px;
+    }
+    .article-section-block h4 {
+      font-size: 1.24em;
+      color: #fff;
+      margin-bottom: 10px;
+      letter-spacing: -0.01em;
+    }
+    .article-section-block p {
+      margin-bottom: 14px;
+    }
+    .article-lead-p::first-letter {
+      float: left;
+      font-family: "Syne", "Space Grotesk", serif;
+      font-size: 3.1em;
+      line-height: 0.86;
+      font-weight: 800;
+      padding-right: 10px;
+      padding-top: 4px;
+      color: var(--red);
+    }
+    .article-pull-quote {
+      margin: 26px 0;
+      padding: 18px 22px;
+      border-left: 3px solid var(--red);
+      border-radius: 0 16px 16px 0;
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.12) 0%, rgba(255, 255, 255, 0.04) 100%);
+      border-top: 1px solid rgba(255, 255, 255, 0.10);
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-family: "Syne", "Space Grotesk", sans-serif;
+      font-size: 1.15em;
+      font-weight: 700;
+      line-height: 1.48;
+      color: #fff;
+    }
+    .article-reader-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 26px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    /* Editorial Reading Queue Sidebar */
+    .article-queue-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 16px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      position: sticky;
+      top: 84px;
+    }
+    .article-queue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 760px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .article-queue-item {
+      display: grid;
+      grid-template-columns: 76px 1fr;
+      gap: 10px;
+      align-items: center;
+      padding: 9px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      color: var(--fg);
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .article-queue-item:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.25);
+      transform: translateX(2px);
+    }
+    .article-queue-item.active {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.22) 0%, rgba(255, 255, 255, 0.06) 100%);
+      border-color: rgba(239, 68, 68, 0.65);
+    }
+    .article-queue-thumb {
+      position: relative;
+      width: 76px;
+      height: 58px;
+      border-radius: 9px;
+      overflow: hidden;
+      background: #090b10;
+    }
+    .article-queue-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
   </style>
 </head>
 <body>
@@ -2852,42 +3235,57 @@
     <!-- TAB 2: LIVE NEWS WIRE (RSS AGGREGATOR) -->
     <!-- TAB: ARTICLE WALL -->
     <section id="tab-articles" class="tab-panel hidden">
-      <div class="video-wall-wrap">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <span class="stamp" style="background:var(--red-dark); color:#fff; display:inline-flex; align-items:center; gap:6px;">
-              📰 ON THE PRESS
-            </span>
-            <h2 class="font-display" style="font-size:26px; line-height:1;">BEEF WIRE ARTICLE WALL</h2>
+      <div class="article-wall-wrap">
+        <div class="article-wall-masthead">
+          <div>
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:6px;">
+              <span class="stamp badge-red font-mono" style="font-size:10px;">📰 EXTENDED EDITION</span>
+              <span id="article-archive-count" class="font-mono text-muted" style="font-size:11px;">50 LONGFORM STORIES • AUTO-UPDATED EVERY 30M</span>
+            </div>
+            <h2 class="font-display" style="font-size:32px; line-height:1;">BEEF WIRE ARTICLE WALL</h2>
+            <p id="now-reading-label" style="font-size:12px; color:var(--muted); margin-top:4px;">Independent hip-hop, court docket &amp; drill longform reporting synthesized across live sources.</p>
           </div>
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <span id="now-reading-label" class="font-mono text-muted" style="font-size:11px; text-transform:uppercase;">NOW READING: EXTENDED DOSSIERS</span>
-            <button type="button" onclick="rotateArticleWallRandom()" class="btn font-mono" style="padding:5px 10px; font-size:11px;">🎲 Random Read</button>
-            <button type="button" id="gen-article-btn" onclick="loadExtendedArticles(true)" class="btn btn-primary font-mono" style="padding:5px 10px; font-size:11px;">✨ Generate Fresh Article</button>
+            <button type="button" id="article-autocycle-btn" onclick="toggleArticleFocusAutoCycle()" class="btn font-mono" style="padding:6px 12px; font-size:11px;">🔄 Auto-Focus: ON</button>
+            <button type="button" onclick="rotateArticleWallRandom()" class="btn font-mono" style="padding:6px 12px; font-size:11px;">🎲 Shuffle Reads</button>
+            <button type="button" id="gen-article-btn" onclick="loadExtendedArticles(true)" class="btn btn-primary font-mono" style="padding:6px 12px; font-size:11px;">✨ Research &amp; Write New</button>
           </div>
+        </div>
+
+        <div id="article-category-pills" class="article-filter-bar" aria-label="Filter articles by category">
+          <button type="button" class="article-cat-pill font-mono active" data-cat="ALL" onclick="setArticleCategory('ALL')">All Stories</button>
+          <button type="button" class="article-cat-pill font-mono" data-cat="BEEF" onclick="setArticleCategory('BEEF')">Beef Dossiers</button>
+          <button type="button" class="article-cat-pill font-mono" data-cat="COURT" onclick="setArticleCategory('COURT')">Court Docket</button>
+          <button type="button" class="article-cat-pill font-mono" data-cat="DRILL" onclick="setArticleCategory('DRILL')">Drill Scene</button>
+          <button type="button" class="article-cat-pill font-mono" data-cat="ARTIST" onclick="setArticleCategory('ARTIST')">Artist Updates</button>
+          <button type="button" class="article-cat-pill font-mono" data-cat="SAVED" onclick="setArticleCategory('SAVED')">🔖 Saved (<span id="saved-articles-count">0</span>)</button>
         </div>
 
         <div style="margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
           <div class="font-mono text-red" style="font-size:11px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase;">
-            🔥 TOP EXTENDED READS // HIP-HOP &amp; DRILL
+            📖 FEATURED READING DECK // INDEPENDENT CURATION
           </div>
           <div style="display:flex; align-items:center; gap:8px;">
-            <span class="font-mono text-muted" style="font-size:10px; text-transform:uppercase;">SWIPE OR CLICK TO READ</span>
-            <button type="button" class="video-focus-nav-btn" aria-label="Previous article" onclick="scrollArticleCarousel(-1)">‹</button>
-            <button type="button" class="video-focus-nav-btn" aria-label="Next article" onclick="scrollArticleCarousel(1)">›</button>
+            <span class="font-mono text-muted" style="font-size:10px; text-transform:uppercase;">HOVER EDGES OR SWIPE</span>
+            <button type="button" class="video-focus-nav-btn" aria-label="Previous featured article" onclick="scrollArticleCarousel(-1)">‹</button>
+            <button type="button" class="video-focus-nav-btn" aria-label="Next featured article" onclick="scrollArticleCarousel(1)">›</button>
           </div>
         </div>
-        <div id="article-wall-spotlight" class="video-focus-grid"></div>
-        <div id="article-wall-dots" class="video-focus-dots" aria-label="Featured article slides"></div>
+        <div id="article-wall-spotlight" class="article-focus-deck" onmouseenter="pauseArticleFocusDeck(true)" onmouseleave="pauseArticleFocusDeck(false)"></div>
+        <div id="article-wall-dots" class="video-focus-dots" aria-label="Reading deck slides"></div>
 
-        <div class="video-wall-grid">
-          <article id="main-article-stage" class="card" style="padding:0; overflow:hidden;"></article>
-          <div>
-            <div class="font-mono text-muted" style="font-size:11px; font-weight:700; letter-spacing:0.08em; margin-bottom:10px; text-transform:uppercase;">
-              ARTICLE WALL QUEUE // CLICK TO READ
+        <div class="article-wall-grid">
+          <article id="main-article-stage" class="article-reader-shell"></article>
+          <aside class="article-queue-panel" aria-label="Article Reading Queue">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+              <div class="font-mono text-red" style="font-size:11px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase;">
+                📚 READING ARCHIVE
+              </div>
+              <span id="article-queue-count" class="font-mono text-muted" style="font-size:10px;">0 STORIES</span>
             </div>
-            <div id="article-wall-queue" class="video-playlist" style="max-height:680px;"></div>
-          </div>
+            <input id="article-queue-search" type="search" placeholder="Search 50 articles, artists, scenes..." oninput="setArticleSearch(this.value)" style="width:100%; padding:8px 12px; font-size:12px; color:var(--fg);" />
+            <div id="article-wall-queue" class="article-queue-list"></div>
+          </aside>
         </div>
       </div>
     </section>
@@ -3699,6 +4097,10 @@
         } else if (uniqueKey.startsWith("tab:")) {
           if (state.tabs.includes(uniqueKey)) return;
           state.tabs.push(uniqueKey);
+        } else if (uniqueKey.startsWith("art:")) {
+          state.articles = state.articles || [];
+          if (state.articles.includes(uniqueKey)) return;
+          state.articles.push(uniqueKey);
         }
       }
       const prevRank = getRankForXp(state.xp).current.name;
@@ -3732,14 +4134,122 @@
       };
     })();
 
-    // ==================== BEEF WIRE ARTICLE WALL ENGINE ====================
+    // ==================== INDEPENDENT BEEF WIRE ARTICLE WALL ENGINE ====================
     let ARTICLE_WALL_ITEMS = [];
     let activeArticleWallId = null;
     let articleSpotlightIds = [];
+    let articleCategoryFilter = "ALL";
+    let articleSearchQuery = "";
+    let articleFocusAutoCycle = true;
+    let articleFocusPaused = false;
+    let articleFontSize = Number(localStorage.getItem("beefwire_article_font") || 15.5);
+    let articleSpeakingId = null;
 
-    function pickRandomArticleSpotlight(ensureId = null) {
-      if (!ARTICLE_WALL_ITEMS.length) return [];
-      const shuffled = [...ARTICLE_WALL_ITEMS].sort(() => Math.random() - 0.5);
+    function getSavedArticleIds() {
+      try { return JSON.parse(localStorage.getItem("beefwire_saved_articles") || "[]"); } catch { return []; }
+    }
+    function getReadArticleIds() {
+      try { return JSON.parse(localStorage.getItem("beefwire_read_articles") || "[]"); } catch { return []; }
+    }
+    function markArticleRead(id) {
+      if (!id) return;
+      const list = getReadArticleIds();
+      if (!list.includes(id)) {
+        list.push(id);
+        try { localStorage.setItem("beefwire_read_articles", JSON.stringify(list.slice(-100))); } catch {}
+      }
+    }
+    function toggleSaveArticle(id) {
+      const list = getSavedArticleIds();
+      const idx = list.indexOf(id);
+      if (idx >= 0) {
+        list.splice(idx, 1);
+        showCredToast("Removed from Saved Reads");
+      } else {
+        list.push(id);
+        showCredToast("🔖 Saved to your Reading List");
+      }
+      try { localStorage.setItem("beefwire_saved_articles", JSON.stringify(list)); } catch {}
+      renderArticleWall();
+    }
+
+    function adjustArticleFontSize(delta) {
+      articleFontSize = Math.max(13.5, Math.min(20, +(articleFontSize + delta).toFixed(1)));
+      try { localStorage.setItem("beefwire_article_font", String(articleFontSize)); } catch {}
+      const body = document.querySelector(".article-reader-body");
+      if (body) body.style.setProperty("--article-font-size", `${articleFontSize}px`);
+    }
+
+    function toggleArticleReadAloud(id) {
+      if (!("speechSynthesis" in window)) {
+        showCredToast("Audio read-aloud not supported in this browser");
+        return;
+      }
+      if (articleSpeakingId === id && window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+        articleSpeakingId = null;
+        renderArticleWall();
+        return;
+      }
+      const art = ARTICLE_WALL_ITEMS.find(a => a.id === id);
+      if (!art) return;
+      window.speechSynthesis.cancel();
+      const text = [art.title, art.dek, ...(art.sections || []).map(s => `${s.heading}. ${s.body}`)].join(". ");
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.rate = 1.02;
+      utter.onend = () => { articleSpeakingId = null; renderArticleWall(); };
+      utter.onerror = () => { articleSpeakingId = null; renderArticleWall(); };
+      articleSpeakingId = id;
+      window.speechSynthesis.speak(utter);
+      renderArticleWall();
+    }
+
+    function getFilteredArticleItems() {
+      const savedSet = new Set(getSavedArticleIds());
+      const q = (articleSearchQuery || "").trim().toLowerCase();
+      return ARTICLE_WALL_ITEMS.filter(a => {
+        if (articleCategoryFilter === "SAVED" && !savedSet.has(a.id)) return false;
+        if (articleCategoryFilter !== "ALL" && articleCategoryFilter !== "SAVED") {
+          const hay = `${a.category || ""} ${a.tag || ""}`.toUpperCase();
+          if (!hay.includes(articleCategoryFilter)) return false;
+        }
+        if (q) {
+          const text = `${a.title || ""} ${a.dek || ""} ${a.tag || ""} ${a.category || ""} ${a.source || ""}`.toLowerCase();
+          if (!text.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function setArticleCategory(cat) {
+      articleCategoryFilter = cat;
+      document.querySelectorAll("#article-category-pills .article-cat-pill").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.cat === cat);
+      });
+      pickRandomArticleSpotlight(null, true);
+      renderArticleWall();
+    }
+
+    function setArticleSearch(val) {
+      articleSearchQuery = val || "";
+      renderArticleWall();
+    }
+
+    function toggleArticleFocusAutoCycle() {
+      articleFocusAutoCycle = !articleFocusAutoCycle;
+      const btn = document.getElementById("article-autocycle-btn");
+      if (btn) btn.textContent = articleFocusAutoCycle ? "🔄 Auto-Focus: ON" : "⏸ Auto-Focus: OFF";
+    }
+
+    function pauseArticleFocusDeck(paused) {
+      articleFocusPaused = paused;
+    }
+
+    function pickRandomArticleSpotlight(ensureId = null, useFiltered = false) {
+      const base = useFiltered ? getFilteredArticleItems() : ARTICLE_WALL_ITEMS;
+      const pool = base.length ? base : ARTICLE_WALL_ITEMS;
+      if (!pool.length) return [];
+      const shuffled = [...pool].sort(() => Math.random() - 0.5);
       const picked = shuffled.slice(0, 5);
       if (ensureId && !picked.some(a => a.id === ensureId)) {
         const target = ARTICLE_WALL_ITEMS.find(a => a.id === ensureId);
@@ -3752,7 +4262,7 @@
     function scrollArticleCarousel(dir) {
       const el = document.getElementById("article-wall-spotlight");
       if (!el) return;
-      const card = el.querySelector(".video-focus-card");
+      const card = el.querySelector(".article-focus-card");
       const step = card ? card.offsetWidth + 16 : 320;
       el.scrollBy({ left: dir * step, behavior: "smooth" });
     }
@@ -3760,9 +4270,20 @@
     function scrollArticleCarouselTo(index) {
       const el = document.getElementById("article-wall-spotlight");
       if (!el) return;
-      const cards = el.querySelectorAll(".video-focus-card");
+      const cards = el.querySelectorAll(".article-focus-card");
       if (cards[index]) cards[index].scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" });
     }
+
+    function updateArticleReadProgress() {
+      const stage = document.getElementById("main-article-stage");
+      const bar = document.getElementById("article-read-progress-bar");
+      if (!stage || !bar) return;
+      const rect = stage.getBoundingClientRect();
+      const total = Math.max(1, stage.offsetHeight - window.innerHeight * 0.65);
+      const progressed = Math.min(total, Math.max(0, -rect.top + 110));
+      bar.style.width = `${Math.round((progressed / total) * 100)}%`;
+    }
+    window.addEventListener("scroll", updateArticleReadProgress, { passive: true });
 
     function renderArticleWall() {
       const stage = document.getElementById("main-article-stage");
@@ -3770,7 +4291,19 @@
       const spotlight = document.getElementById("article-wall-spotlight");
       const dots = document.getElementById("article-wall-dots");
       const label = document.getElementById("now-reading-label");
+      const archiveCount = document.getElementById("article-archive-count");
+      const queueCount = document.getElementById("article-queue-count");
+      const savedCountEl = document.getElementById("saved-articles-count");
       if (!stage || !queue || !ARTICLE_WALL_ITEMS.length) return;
+
+      const savedIds = getSavedArticleIds();
+      const readIds = getReadArticleIds();
+      if (savedCountEl) savedCountEl.textContent = String(savedIds.length);
+      if (archiveCount) archiveCount.textContent = `${ARTICLE_WALL_ITEMS.length} LONGFORM STORIES • AUTO-UPDATED EVERY 30M`;
+
+      const filtered = getFilteredArticleItems();
+      const queuePool = filtered.length ? filtered : ARTICLE_WALL_ITEMS;
+      if (queueCount) queueCount.textContent = `${filtered.length} ${filtered.length === 1 ? "STORY" : "STORIES"}`;
 
       if (!articleSpotlightIds.length) {
         pickRandomArticleSpotlight(activeArticleWallId);
@@ -3778,24 +4311,26 @@
       const top5 = articleSpotlightIds
         .map(id => ARTICLE_WALL_ITEMS.find(a => a.id === id))
         .filter(Boolean);
-      const current = ARTICLE_WALL_ITEMS.find(a => a.id === activeArticleWallId) || top5[0] || ARTICLE_WALL_ITEMS[0];
+      const current = ARTICLE_WALL_ITEMS.find(a => a.id === activeArticleWallId) || queuePool[0] || ARTICLE_WALL_ITEMS[0];
       activeArticleWallId = current.id;
-      if (label) label.textContent = `NOW READING: ${current.category || "WIRE"} — ${current.source || "Beef Wire"}`;
+      if (label) {
+        label.textContent = `NOW READING: ${current.category || "EXTENDED"} • ${current.readTime || "5 min read"} • ${current.wordCount ? current.wordCount + " words" : "Longform Feature"}`;
+      }
 
       if (spotlight) {
         spotlight.innerHTML = top5.map((a, idx) => `
-          <button type="button" class="video-focus-card focus-accent-${idx % 5} ${a.id === activeArticleWallId ? 'active' : ''}" onclick="openArticleWallItem('${a.id}')">
-            <div class="video-focus-thumb">
-              <span class="video-focus-badge font-mono">${a.tag || a.category || "EXTENDED"}</span>
+          <button type="button" class="article-focus-card art-theme-${idx % 5} ${a.id === activeArticleWallId ? 'active' : ''}" onclick="openArticleWallItem('${a.id}', true)">
+            <div class="article-focus-cover">
+              <span class="article-focus-cat font-mono">${a.tag || a.category || "EXTENDED"}</span>
               <img src="${a.image || '/images/beefwire_cover.jpg'}" alt="${a.title}" loading="lazy" />
-              <span class="play-pill font-mono" style="z-index:2; bottom:10px; right:10px; padding:4px 9px; font-size:10px;">${a.id === activeArticleWallId ? '● READING' : '📖 READ'}</span>
+              <span class="article-focus-readpill font-mono">${a.id === activeArticleWallId ? '● READING NOW' : `📖 ${a.readTime || '5 min read'}`}</span>
             </div>
-            <div class="video-focus-body">
-              <div class="font-editorial" style="font-size:17px; font-weight:700; line-height:1.25; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${a.title}</div>
-              <div style="font-size:12px; color:var(--muted); line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${a.dek || ""}</div>
-              <div class="video-focus-footer font-mono">
-                <span class="text-muted">${a.readTime || "3 min read"} • ${a.source || "Beef Wire"}</span>
-                <span style="color:var(--focus-color, var(--red)); font-weight:800;">${a.id === activeArticleWallId ? 'OPEN BELOW' : 'READ DOSSIER →'}</span>
+            <div class="article-focus-content">
+              <div class="font-editorial" style="font-size:17px; font-weight:700; line-height:1.26; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${a.title}</div>
+              <div style="font-size:12px; color:var(--muted); line-height:1.42; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${a.dek || ""}</div>
+              <div class="article-focus-foot font-mono">
+                <span class="text-muted">${a.wordCount ? `${a.wordCount} WORDS` : (a.source || 'BEEF WIRE')}</span>
+                <span style="color:var(--art-accent, var(--red)); font-weight:800;">${a.id === activeArticleWallId ? 'OPEN IN READER' : 'READ FEATURE →'}</span>
               </div>
             </div>
           </button>
@@ -3804,78 +4339,143 @@
 
         if (dots) {
           dots.innerHTML = top5.map((a, idx) => `
-            <button type="button" class="video-focus-dot ${a.id === activeArticleWallId ? 'active' : ''}" aria-label="Go to article ${idx + 1}" onclick="scrollArticleCarouselTo(${idx}); openArticleWallItem('${a.id}')"></button>
+            <button type="button" class="video-focus-dot ${a.id === activeArticleWallId ? 'active' : ''}" aria-label="Read featured article ${idx + 1}" onclick="scrollArticleCarouselTo(${idx}); openArticleWallItem('${a.id}', true)"></button>
           `).join("");
         }
       }
 
-      const dateStr = current.publishedAt ? new Date(current.publishedAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "2026";
-      const sectionsHtml = (current.sections || []).map(sec => `
-        <div style="margin-top:18px;">
-          <h4 class="font-editorial" style="font-size:16px; color:var(--fg); margin-bottom:6px;">${sec.heading}</h4>
-          <p style="font-size:14px; color:var(--muted); line-height:1.7;">${sec.body}</p>
-        </div>
-      `).join("");
+      const dateStr = current.publishedAt ? new Date(current.publishedAt).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" }) : "2026";
+      const isSaved = savedIds.includes(current.id);
+      const isSpeaking = articleSpeakingId === current.id;
+
+      const takeawaysHtml = (current.keyTakeaways || []).length
+        ? `<div class="article-takeaways">
+            <div class="font-mono text-red" style="font-size:10px; font-weight:800; letter-spacing:0.08em;">⚡ KEY TAKEAWAYS</div>
+            <ul>${current.keyTakeaways.map(t => `<li>${t}</li>`).join("")}</ul>
+          </div>`
+        : "";
+
+      const sectionsHtml = (current.sections || []).map((sec, sIdx) => {
+        const paras = String(sec.body || "")
+          .split(/\n\n+/)
+          .filter(Boolean)
+          .map((p, pIdx) => `<p class="${sIdx === 0 && pIdx === 0 ? 'article-lead-p' : ''}">${p}</p>`)
+          .join("");
+        const quoteInsert = (sIdx === 1 && current.pullQuote)
+          ? `<blockquote class="article-pull-quote">“${current.pullQuote}”</blockquote>`
+          : "";
+        return `
+          <div class="article-section-block">
+            <h4 class="font-editorial">${sec.heading}</h4>
+            ${paras}
+          </div>
+          ${quoteInsert}
+        `;
+      }).join("");
 
       const sourcesHtml = (current.relatedSources || []).length
-        ? `<div style="margin-top:22px; padding-top:14px; border-top:1px solid rgba(255,255,255,0.12);">
-            <div class="font-mono text-red" style="font-size:10px; font-weight:800; letter-spacing:0.08em; margin-bottom:8px;">RELATED SOURCES &amp; COVERAGE</div>
+        ? `<div style="margin-top:26px; padding-top:16px; border-top:1px solid rgba(255,255,255,0.12);">
+            <div class="font-mono text-red" style="font-size:10px; font-weight:800; letter-spacing:0.08em; margin-bottom:10px;">🔗 VERIFIED &amp; RELATED SOURCES</div>
             <div style="display:flex; flex-wrap:wrap; gap:8px;">
-              ${current.relatedSources.map(s => `<a href="${s.url}" target="_blank" rel="noopener noreferrer" class="btn font-mono" style="padding:5px 11px; font-size:11px; text-decoration:none; color:var(--fg);">${s.label}</a>`).join("")}
+              ${current.relatedSources.map(s => `<a href="${s.url}" target="_blank" rel="noopener noreferrer" class="btn font-mono" style="padding:5px 12px; font-size:11px; text-decoration:none; color:var(--fg);">${s.label}</a>`).join("")}
             </div>
           </div>`
         : "";
 
+      const curIdx = queuePool.findIndex(a => a.id === current.id);
+      const prevArt = queuePool[(curIdx - 1 + queuePool.length) % queuePool.length];
+      const nextArt = queuePool[(curIdx + 1) % queuePool.length];
+
       stage.innerHTML = `
-        <div style="position:relative; width:100%; height:260px; background:#000; overflow:hidden;">
-          <img src="${current.image || '/images/beefwire_cover.jpg'}" alt="${current.title}" style="width:100%; height:100%; object-fit:cover; display:block;" />
-          <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(8,10,16,0.92) 0%, rgba(8,10,16,0.25) 60%, transparent 100%);"></div>
-          <div class="hero-overlay" style="position:absolute; left:16px; right:16px; bottom:14px;">
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+        <div class="article-read-progress"><div id="article-read-progress-bar" class="article-read-progress-bar"></div></div>
+        <div class="article-reader-hero">
+          <img src="${current.image || '/images/beefwire_cover.jpg'}" alt="${current.title}" />
+          <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(8,10,16,0.95) 0%, rgba(8,10,16,0.32) 58%, transparent 100%);"></div>
+          <div class="hero-overlay" style="position:absolute; left:18px; right:18px; bottom:16px;">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:7px;">
               <span class="stamp badge-red font-mono" style="font-size:10px;">${current.category || "EXTENDED"}</span>
-              <span class="font-mono text-muted" style="font-size:11px;">${current.source || "Beef Wire"} • ${dateStr} • ${current.readTime || "3 min read"}</span>
+              <span class="font-mono text-muted" style="font-size:11px;">${current.byline || current.source || "BEEF WIRE Editorial"} • ${dateStr}</span>
             </div>
-            <h3 class="font-editorial" style="font-size:22px; line-height:1.25; color:#fff;">${current.title}</h3>
+            <h3 class="font-editorial" style="font-size:24px; line-height:1.22; color:#fff;">${current.title}</h3>
           </div>
         </div>
-        <div style="padding:20px 22px 24px;">
-          <p style="font-size:15px; font-weight:500; color:var(--fg); line-height:1.6;">${current.dek || ""}</p>
+        <div class="article-reader-toolbar">
+          <div class="font-mono text-muted" style="font-size:11px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span>⏱ ${current.readTime || "5 min read"}</span>
+            ${current.wordCount ? `<span>• 📝 ${current.wordCount} words</span>` : ""}
+          </div>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn font-mono" style="padding:4px 9px; font-size:11px;" onclick="adjustArticleFontSize(-1)" title="Decrease text size">A-</button>
+            <button type="button" class="btn font-mono" style="padding:4px 9px; font-size:11px;" onclick="adjustArticleFontSize(1)" title="Increase text size">A+</button>
+            <button type="button" class="btn font-mono" style="padding:4px 10px; font-size:11px;" onclick="toggleArticleReadAloud('${current.id}')">${isSpeaking ? '⏹ Stop Audio' : '🔊 Listen'}</button>
+            <button type="button" class="btn font-mono" style="padding:4px 10px; font-size:11px;" onclick="toggleSaveArticle('${current.id}')">${isSaved ? '🔖 Saved' : '🔖 Save'}</button>
+          </div>
+        </div>
+        <div class="article-reader-body" style="--article-font-size:${articleFontSize}px;">
+          <p class="article-dek">${current.dek || ""}</p>
+          ${takeawaysHtml}
           ${sectionsHtml}
           ${sourcesHtml}
+          <div class="article-reader-nav">
+            ${prevArt && prevArt.id !== current.id ? `<button type="button" class="btn font-mono" style="padding:7px 13px; font-size:11px;" onclick="openArticleWallItem('${prevArt.id}', true)">← Prev Feature</button>` : `<span></span>`}
+            ${nextArt && nextArt.id !== current.id ? `<button type="button" class="btn btn-primary font-mono" style="padding:7px 14px; font-size:11px;" onclick="openArticleWallItem('${nextArt.id}', true)">Next Feature →</button>` : ""}
+          </div>
         </div>
       `;
 
-      queue.innerHTML = ARTICLE_WALL_ITEMS.map(a => `
-        <button type="button" class="video-tile ${a.id === activeArticleWallId ? 'active' : ''}" onclick="openArticleWallItem('${a.id}')">
-          <div class="video-tile-thumb">
-            <img src="${a.image || '/images/beefwire_cover.jpg'}" alt="${a.title}" loading="lazy" />
-            <span class="play-pill font-mono">${a.id === activeArticleWallId ? 'READING' : 'READ'}</span>
-          </div>
-          <div style="min-width:0;">
-            <div class="font-mono text-red" style="font-size:10px; font-weight:800; margin-bottom:2px;">${a.tag || a.category || "WIRE"} • ${a.readTime || "3m"}</div>
-            <div style="font-size:12px; font-weight:600; line-height:1.3; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${a.title}</div>
-          </div>
-        </button>
-      `).join("");
+      queue.innerHTML = filtered.length
+        ? filtered.map(a => {
+            const isActive = a.id === activeArticleWallId;
+            const isRead = readIds.includes(a.id);
+            const statusPill = isActive ? "READING" : (isRead ? "✓ READ" : (a.readTime || "5m"));
+            return `
+              <button type="button" class="article-queue-item ${isActive ? 'active' : ''}" onclick="openArticleWallItem('${a.id}', true)">
+                <div class="article-queue-thumb">
+                  <img src="${a.image || '/images/beefwire_cover.jpg'}" alt="${a.title}" loading="lazy" />
+                </div>
+                <div style="min-width:0;">
+                  <div class="font-mono" style="display:flex; justify-content:space-between; gap:6px; font-size:9.5px; font-weight:800; margin-bottom:3px;">
+                    <span class="text-red" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${a.tag || a.category || "WIRE"}</span>
+                    <span class="text-muted" style="flex-shrink:0;">${statusPill}</span>
+                  </div>
+                  <div style="font-size:12.5px; font-weight:600; line-height:1.32; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${a.title}</div>
+                </div>
+              </button>
+            `;
+          }).join("")
+        : `<div class="font-mono text-muted" style="padding:18px; text-align:center; font-size:11px;">No matching articles. Try another filter or click Research &amp; Write New.</div>`;
+
+      updateArticleReadProgress();
     }
 
-    function openArticleWallItem(id) {
+    function openArticleWallItem(id, scrollToReader = false) {
+      if (articleSpeakingId && articleSpeakingId !== id && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        articleSpeakingId = null;
+      }
       activeArticleWallId = id;
+      markArticleRead(id);
       renderArticleWall();
-      awardWireCred(20, "Read Extended Article", `art:${id}`);
+      awardWireCred(20, "Read Extended Feature", `art:${id}`);
+      if (scrollToReader) {
+        const stage = document.getElementById("main-article-stage");
+        if (stage) stage.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
     }
 
     function rotateArticleWallRandom() {
-      if (ARTICLE_WALL_ITEMS.length < 2) return;
-      const pool = ARTICLE_WALL_ITEMS.filter(a => a.id !== activeArticleWallId);
-      const pick = pool[Math.floor(Math.random() * pool.length)];
-      pickRandomArticleSpotlight(pick.id);
-      openArticleWallItem(pick.id);
+      const pool = getFilteredArticleItems();
+      const source = pool.length > 1 ? pool : ARTICLE_WALL_ITEMS;
+      if (source.length < 2) return;
+      const others = source.filter(a => a.id !== activeArticleWallId);
+      const pick = others[Math.floor(Math.random() * others.length)];
+      pickRandomArticleSpotlight(pick.id, pool.length >= 5);
+      openArticleWallItem(pick.id, true);
     }
 
     async function loadExtendedArticles(forceGenerate = false) {
       const btn = document.getElementById("gen-article-btn");
-      if (btn && forceGenerate) { btn.disabled = true; btn.textContent = "⏳ Generating..."; }
+      if (btn && forceGenerate) { btn.disabled = true; btn.textContent = "⏳ Researching & Writing..."; }
       try {
         const res = await fetch(forceGenerate ? "/api/articles?generate=1" : "/api/articles");
         if (res.ok) {
@@ -3885,23 +4485,27 @@
             if (forceGenerate && data.created) {
               activeArticleWallId = data.created.id;
               pickRandomArticleSpotlight(data.created.id);
-              showCredToast("📰 New Extended Article Published!");
+              showCredToast(`📰 Published (${data.created.wordCount || 600} words): ${data.created.title.slice(0, 40)}…`);
             }
             renderArticleWall();
           }
         }
       } catch {}
-      if (btn && forceGenerate) { btn.disabled = false; btn.textContent = "✨ Generate Fresh Article"; }
+      if (btn && forceGenerate) { btn.disabled = false; btn.textContent = "✨ Research & Write New"; }
     }
 
     loadExtendedArticles(false);
     setInterval(() => loadExtendedArticles(false), 5 * 60 * 1000);
+    // Independent Reading Focus Deck auto-curation (every 45s gently refreshes the featured deck unless paused)
     setInterval(() => {
-      if (ARTICLE_WALL_ITEMS.length > 5) {
-        pickRandomArticleSpotlight(activeArticleWallId);
-        renderArticleWall();
+      if (articleFocusAutoCycle && !articleFocusPaused && ARTICLE_WALL_ITEMS.length > 5) {
+        const tab = document.getElementById("tab-articles");
+        if (tab && !tab.classList.contains("hidden")) {
+          pickRandomArticleSpotlight(activeArticleWallId, articleCategoryFilter !== "ALL");
+          renderArticleWall();
+        }
       }
-    }, 6 * 60 * 1000);
+    }, 45 * 1000);
 
     function renderTopHeadlinesDesk() {
       const desk = document.getElementById("top-headlines-desk");

@@ -329,7 +329,7 @@ app.get("/api/videos", async (req, res) => {
   }
 });
 
-// ==================== INDEPENDENT AUTO-GROWING ARTICLE WALL ENGINE ====================
+// ==================== INDEPENDENT LONGFORM ARTICLE WALL BOT ====================
 const ARTICLES_FILE = path.join(__dirname, "data", "articles.json");
 const ARTICLE_WALL_FEEDS = [
   { name: "AllHipHop", category: "HIP-HOP NEWS", url: "https://allhiphop.com/feed/" },
@@ -339,6 +339,12 @@ const ARTICLE_WALL_FEEDS = [
   { name: "GRM Daily", category: "UK DRILL", url: "https://grmdaily.com/feed/" },
   { name: "The FADER", category: "CULTURE & SCENE", url: "https://www.thefader.com/rss.xml" }
 ];
+const STOP_WORDS = new Set([
+  "about", "after", "again", "against", "before", "being", "between", "could", "during",
+  "first", "found", "their", "there", "these", "thing", "think", "those", "through",
+  "under", "watch", "where", "which", "while", "whose", "would", "years", "rapper",
+  "music", "video", "report", "says", "said", "with", "from", "into", "over", "that", "this"
+]);
 let lastAutoArticleAt = 0;
 
 function readExtendedArticles() {
@@ -357,24 +363,321 @@ function writeExtendedArticles(articles) {
   } catch {}
 }
 
+function decodeHtmlEntities(str = "") {
+  return String(str)
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#8217;|&#x2019;|&rsquo;|&#39;/gi, "'")
+    .replace(/&#8216;|&#x2018;|&lsquo;/gi, "'")
+    .replace(/&#8220;|&#8221;|&ldquo;|&rdquo;/gi, '"')
+    .replace(/&#8211;|&ndash;/gi, "–")
+    .replace(/&#8212;|&mdash;/gi, "—")
+    .replace(/&#8230;|&hellip;/gi, "…")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function extractArticleKeywords(title = "") {
+  return title
+    .replace(/[^a-zA-Z0-9\s'-]/g, " ")
+    .split(/\s+/)
+    .filter(w => w.length >= 4 && !STOP_WORDS.has(w.toLowerCase()))
+    .slice(0, 5);
+}
+
+async function extractFullArticle(url) {
+  if (!url || !/^https?:\/\//i.test(url)) return { paragraphs: [], fullText: "", ogImage: "" };
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8500);
+  try {
+    const res = await fetch(url, {
+      signal: controller.signal,
+      redirect: "follow",
+      headers: {
+        "User-Agent": "Mozilla/5.0 (compatible; BeefWireBot/2.0; +https://beef-wire.onrender.com)",
+        "Accept": "text/html,application/xhtml+xml"
+      }
+    });
+    if (!res.ok) return { paragraphs: [], fullText: "", ogImage: "" };
+    const html = await res.text();
+
+    const ogMatch =
+      html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i) ||
+      html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
+    const ogImage = ogMatch ? ogMatch[1] : "";
+
+    // Narrow to <article> or <main> when available
+    const articleBlock =
+      (html.match(/<article\b[^>]*>([\s\S]*?)<\/article>/i) || [])[1] ||
+      (html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i) || [])[1] ||
+      html;
+
+    const cleaned = articleBlock
+      .replace(/<(script|style|noscript|svg|nav|footer|header|aside|form|iframe)[^>]*>[\s\S]*?<\/\1>/gi, " ");
+
+    const rawParas = [...cleaned.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)]
+      .map(m => decodeHtmlEntities(m[1].replace(/<[^>]+>/g, " ")))
+      .filter(p => {
+        if (p.length < 55) return false;
+        const low = p.toLowerCase();
+        if (
+          low.includes("subscribe") ||
+          low.includes("newsletter") ||
+          low.includes("cookie") ||
+          low.includes("privacy policy") ||
+          low.includes("all rights reserved") ||
+          low.includes("advertisement") ||
+          low.includes("sign up for") ||
+          low.startsWith("read more:") ||
+          low.startsWith("related:")
+        ) return false;
+        return true;
+      });
+
+    // Deduplicate paragraphs
+    const seen = new Set();
+    const paragraphs = [];
+    for (const p of rawParas) {
+      const key = p.slice(0, 60).toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        paragraphs.push(p);
+      }
+      if (paragraphs.length >= 16) break;
+    }
+
+    return {
+      paragraphs,
+      fullText: paragraphs.join("\n\n").slice(0, 6500),
+      ogImage
+    };
+  } catch {
+    return { paragraphs: [], fullText: "", ogImage: "" };
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+async function searchGoogleNewsRelated(title, excludeUrl = "") {
+  try {
+    const keywords = extractArticleKeywords(title);
+    if (!keywords.length) return [];
+    const q = `${keywords.slice(0, 4).join(" ")} hip hop OR rap OR drill`;
+    const url = `https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=en-US&gl=US&ceid=US:en`;
+    const feed = await parser.parseURL(url);
+    return (feed.items || [])
+      .filter(it => it.link && it.link !== excludeUrl && it.title)
+      .slice(0, 5)
+      .map(it => {
+        const parts = decodeHtmlEntities(it.title).split(" - ");
+        const srcName = parts.length > 1 ? parts.pop().trim() : "Google News";
+        const cleanTitle = parts.join(" - ").trim() || decodeHtmlEntities(it.title);
+        return {
+          title: cleanTitle,
+          source: srcName,
+          link: it.link,
+          pubDate: it.isoDate || it.pubDate || new Date().toISOString(),
+          snippet: decodeHtmlEntities((it.contentSnippet || it.content || "").replace(/<[^>]+>/g, " ")).slice(0, 260)
+        };
+      });
+  } catch {
+    return [];
+  }
+}
+
+function findStoreDossierContext(title = "") {
+  try {
+    const store = readStore();
+    const lowTitle = title.toLowerCase();
+    const beefs = Array.isArray(store.beefs) ? store.beefs : [];
+    const matched = beefs.filter(b => {
+      const names = [b.title, b.artistA, b.artistB, b.region, ...(b.tags || [])].filter(Boolean);
+      return names.some(n => n.length >= 4 && lowTitle.includes(String(n).toLowerCase()));
+    }).slice(0, 2);
+    if (!matched.length) return null;
+    return matched.map(b => ({
+      title: b.title,
+      summary: b.summary || b.backstory || "",
+      timeline: (b.timeline || []).slice(-3).map(t => `${t.date || ""}: ${t.event || t.detail || ""}`).filter(Boolean)
+    }));
+  } catch {
+    return null;
+  }
+}
+
+function countArticleWords(article) {
+  const parts = [
+    article.title || "",
+    article.dek || "",
+    article.pullQuote || "",
+    ...(article.keyTakeaways || []),
+    ...((article.sections || []).flatMap(s => [s.heading || "", s.body || ""]))
+  ];
+  return parts.join(" ").trim().split(/\s+/).filter(Boolean).length;
+}
+
+async function rewriteArticleWithAI({ seed, primaryExtract, relatedExtracts, googleRelated, storeContext }) {
+  const geminiKey = (process.env.GEMINI_API_KEY || "").trim();
+  const openaiKey = (process.env.OPENAI_API_KEY || "").trim();
+  if (!geminiKey && !openaiKey) return null;
+
+  const sourceBundle = [
+    `PRIMARY HEADLINE: ${seed.title}`,
+    `PRIMARY SOURCE: ${seed.source} (${seed.category})`,
+    `PRIMARY FULL TEXT:\n${primaryExtract.fullText || seed.snippet || seed.title}`,
+    relatedExtracts.length
+      ? `ADDITIONAL FULL ARTICLES:\n${relatedExtracts.map((r, i) => `[Source ${i + 2}: ${r.source}] ${r.title}\n${r.text}`).join("\n\n")}`
+      : "",
+    googleRelated.length
+      ? `GOOGLE NEWS CROSS-COVERAGE:\n${googleRelated.map(g => `- ${g.source}: "${g.title}" (${g.snippet})`).join("\n")}`
+      : "",
+    storeContext
+      ? `BEEF WIRE ARCHIVE CONTEXT:\n${storeContext.map(c => `- ${c.title}: ${c.summary} | Milestones: ${c.timeline.join(" ; ")}`).join("\n")}`
+      : ""
+  ].filter(Boolean).join("\n\n");
+
+  const prompt = `You are the Senior Managing Editor of BEEF WIRE, an independent hip-hop, rap beef, court docket, and drill journalism magazine.
+Read the source research bundle below and write a COMPLETELY ORIGINAL, deeply reported longform magazine article (800 to 1,100 words) rewritten entirely in BEEF WIRE's authoritative editorial voice.
+Rules:
+- Never copy sentences verbatim from sources; synthesize, expand, and attribute facts naturally (e.g., "According to...", "Reports from...").
+- Structure with 5 to 6 rich sections, each containing 2 substantial paragraphs separated by \\n\\n.
+- Include sharp hip-hop/drill cultural context, legal or business angles where relevant, and what to watch next.
+- Return ONLY valid JSON with this exact schema:
+{
+  "title": "Punchy original magazine headline",
+  "dek": "2-sentence editorial subheadline summarizing the stakes",
+  "pullQuote": "One standout 1-sentence editorial takeaway or highlight",
+  "keyTakeaways": ["Takeaway 1", "Takeaway 2", "Takeaway 3", "Takeaway 4"],
+  "sections": [
+    { "heading": "Section Heading", "body": "Paragraph 1...\\n\\nParagraph 2..." }
+  ]
+}
+
+RESEARCH BUNDLE:
+${sourceBundle.slice(0, 12000)}`;
+
+  try {
+    let rawText = "";
+    if (geminiKey) {
+      const model = (process.env.GEMINI_MODEL || "gemini-2.0-flash").trim();
+      const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(geminiKey)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.72, responseMimeType: "application/json" }
+        })
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      }
+    } else if (openaiKey) {
+      const model = (process.env.OPENAI_MODEL || "gpt-4o-mini").trim();
+      const resp = await fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${openaiKey}`
+        },
+        body: JSON.stringify({
+          model,
+          temperature: 0.72,
+          response_format: { type: "json_object" },
+          messages: [{ role: "user", content: prompt }]
+        })
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        rawText = data?.choices?.[0]?.message?.content || "";
+      }
+    }
+
+    if (!rawText) return null;
+    const cleanedJson = rawText.replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/\s*```$/i, "").trim();
+    const parsed = JSON.parse(cleanedJson);
+    if (!parsed || !Array.isArray(parsed.sections) || parsed.sections.length < 3) return null;
+    return { ...parsed, rewrittenBy: geminiKey ? "Gemini Longform Bot" : "OpenAI Longform Bot" };
+  } catch (err) {
+    console.error("[ArticleBot AI Rewrite Error]", err.message);
+    return null;
+  }
+}
+
+function synthesizeLongformFallback({ seed, primaryExtract, relatedExtracts, googleRelated, storeContext }) {
+  const paras = primaryExtract.paragraphs || [];
+  const lead = paras[0] || seed.snippet || `${seed.source} has surfaced a major new headline across the ${seed.category.toLowerCase()} landscape.`;
+  const detailGroupA = paras.slice(1, 4).join("\n\n");
+  const detailGroupB = paras.slice(4, 8).join("\n\n");
+
+  const crossOutlets = [...relatedExtracts, ...googleRelated].slice(0, 4);
+  const crossSummary = crossOutlets.length
+    ? crossOutlets.map(r => `${r.source} highlighted the story under "${r.title}"${r.snippet ? ` — noting that ${r.snippet}` : "."}`).join("\n\n")
+    : `Across hip-hop forums, streaming dashboards, and podcast desks, commentators are already dissecting the implications of ${seed.source}'s report and tracking responses from peers across the scene.`;
+
+  const archiveContext = storeContext && storeContext.length
+    ? storeContext.map(c => `BEEF WIRE's archive on ${c.title} adds essential history here: ${c.summary}${c.timeline.length ? ` Recent recorded milestones include ${c.timeline.join(" • ")}.` : ""}`).join("\n\n")
+    : `In the 2026 hip-hop and drill ecosystem, breaking headlines rarely exist in a vacuum. Between independent distribution shifts, livestream-driven rivalries, and heightened scrutiny from labels and courtrooms, a single story from ${seed.source} can quickly reshape conversations across Atlanta, Chicago, New York, Los Angeles, and London.\n\nObservers watching ${seed.category.toLowerCase()} point out that fans now expect real-time receipts—cross-referencing interviews, social uploads, and legal filings within minutes of a story breaking.`;
+
+  const sections = [
+    {
+      heading: "The Breaking Development",
+      body: `${lead}\n\nInitially surfaced by ${seed.source}, the development has quickly gained traction across hip-hop news wires, prompting fans and industry voices to revisit the bigger picture behind the headline.`
+    },
+    {
+      heading: "Inside the Full Report",
+      body: detailGroupA
+        ? `${detailGroupA}\n\nTaken together, these details underscore why the story has moved far beyond routine social chatter and into the center of this week's rap news cycle.`
+        : `According to early reporting tied to ${seed.source}, key details continue to emerge around the timeline, players involved, and immediate fallout. Industry insiders note that how both artists and management respond over the next 48 hours will determine whether the moment cools off or turns into a defining chapter of the year.`
+    },
+    {
+      heading: "Cross-Wire & Google News Coverage",
+      body: detailGroupB ? `${detailGroupB}\n\n${crossSummary}` : crossSummary
+    },
+    {
+      heading: "Background & Scene Context",
+      body: archiveContext
+    },
+    {
+      heading: "What to Watch Next",
+      body: `As follow-up interviews, studio responses, and additional reporting hit the wire, BEEF WIRE's automated 30-minute news desk is monitoring ${seed.source} and Google News for verified updates.\n\nBookmark this dossier or explore the linked primary sources below to trace every angle of the story as it develops across the hip-hop and drill landscape.`
+    }
+  ];
+
+  const keyTakeaways = [
+    `Primary report surfaced via ${seed.source} under ${seed.category}.`,
+    crossOutlets.length ? `Cross-referenced against ${crossOutlets.length} additional outlets via Google News & hip-hop feeds.` : `Tracked across hip-hop and drill monitoring channels for follow-up statements.`,
+    storeContext && storeContext.length ? `Connected to BEEF WIRE archive dossier: ${storeContext[0].title}.` : `Analyzed for broader cultural, streaming, and regional rap impact.`,
+    `Auto-monitored every 30 minutes for breaking updates and new receipts.`
+  ];
+
+  return {
+    title: seed.title,
+    dek: seed.snippet || lead.slice(0, 220),
+    pullQuote: (paras[1] || lead).slice(0, 175),
+    keyTakeaways,
+    sections,
+    rewrittenBy: "Multi-Source Longform Engine"
+  };
+}
+
 async function fetchIndependentArticleFeeds() {
   const settled = await Promise.allSettled(
     ARTICLE_WALL_FEEDS.map(async (src) => {
       const feed = await parser.parseURL(src.url);
       return (feed.items || []).slice(0, 8).map(item => {
-        const rawSnippet = (item.contentSnippet || item.content || item.summary || "")
-          .replace(/<[^>]+>/g, " ")
-          .replace(/\s+/g, " ")
-          .trim();
+        const rawSnippet = decodeHtmlEntities((item.contentSnippet || item.content || item.summary || "").replace(/<[^>]+>/g, " "));
         const imgMatch = (item.content || item["content:encoded"] || "").match(/<img[^>]+src=["']([^"']+)["']/i);
         const image = (item.enclosure && item.enclosure.url) || (imgMatch && imgMatch[1]) || "/images/beefwire_cover.jpg";
         return {
-          title: (item.title || "").trim(),
+          title: decodeHtmlEntities(item.title || ""),
           link: item.link || "",
           source: src.name,
           category: src.category,
           pubDate: item.isoDate || item.pubDate || new Date().toISOString(),
-          snippet: rawSnippet.slice(0, 320),
+          snippet: rawSnippet.slice(0, 360),
           image
         };
       }).filter(it => it.title);
@@ -386,7 +689,7 @@ async function fetchIndependentArticleFeeds() {
 async function generateIndependentArticle(force = false) {
   const now = Date.now();
   const articles = readExtendedArticles();
-  if (!force && now - lastAutoArticleAt < 2 * 60 * 60 * 1000 && articles.length > 0) {
+  if (!force && now - lastAutoArticleAt < 30 * 60 * 1000 && articles.length > 0) {
     return { articles, created: null };
   }
   lastAutoArticleAt = now;
@@ -397,54 +700,70 @@ async function generateIndependentArticle(force = false) {
     const candidates = items.filter(it => it.title && !existingTitles.has(it.title.toLowerCase()));
     if (!candidates.length) return { articles, created: null };
 
-    // Randomly pick a fresh story from the independent feeds
     const pool = candidates.slice(0, 24);
     const seed = pool[Math.floor(Math.random() * pool.length)];
-    const keywords = seed.title.split(/\s+/).filter(w => w.length > 4).slice(0, 4);
-    const related = items
+
+    // Step 1 & 2: Read full source page + run Google News research + check BEEF WIRE archive in parallel
+    const keywords = extractArticleKeywords(seed.title);
+    const feedRelated = items
       .filter(it => it.link !== seed.link && keywords.some(w => it.title.toLowerCase().includes(w.toLowerCase())))
-      .slice(0, 3);
+      .slice(0, 2);
+
+    const [primaryExtract, googleRelated] = await Promise.all([
+      extractFullArticle(seed.link),
+      searchGoogleNewsRelated(seed.title, seed.link)
+    ]);
+
+    // Also extract full text from up to 2 related RSS/Google links
+    const relatedToRead = [...feedRelated, ...googleRelated].slice(0, 2);
+    const relatedExtracts = (await Promise.all(
+      relatedToRead.map(async (r) => {
+        const ex = await extractFullArticle(r.link);
+        return ex.fullText ? { source: r.source, title: r.title, link: r.link, text: ex.fullText.slice(0, 2200), snippet: r.snippet } : null;
+      })
+    )).filter(Boolean);
+
+    const storeContext = findStoreDossierContext(seed.title);
+
+    // Step 3: Rewrite & extend via AI (Gemini/OpenAI) if key present, else rich multi-source longform engine
+    const composed =
+      (await rewriteArticleWithAI({ seed, primaryExtract, relatedExtracts, googleRelated, storeContext })) ||
+      synthesizeLongformFallback({ seed, primaryExtract, relatedExtracts, googleRelated, storeContext });
+
+    const allSourcesMap = new Map();
+    if (seed.link) allSourcesMap.set(seed.link, { label: `${seed.source} Original ↗`, url: seed.link });
+    for (const r of [...feedRelated, ...googleRelated]) {
+      if (r.link && !allSourcesMap.has(r.link)) {
+        allSourcesMap.set(r.link, { label: `${r.source}: ${r.title.slice(0, 42)}`, url: r.link });
+      }
+    }
 
     const slug = `art-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
-    const newArticle = {
+    const draft = {
       id: slug,
       featured: true,
       category: seed.category,
       tag: seed.source.toUpperCase().slice(0, 22),
       source: seed.source,
-      readTime: "3 min read",
+      byline: composed.rewrittenBy || "Beef Wire Desk",
       publishedAt: seed.pubDate,
-      image: seed.image,
-      title: seed.title,
-      dek: seed.snippet || `Independent extended coverage from ${seed.source} on the latest in ${seed.category.toLowerCase()}.`,
-      sections: [
-        {
-          heading: "The Story",
-          body: seed.snippet
-            ? `${seed.snippet} First reported by ${seed.source}, the story is making waves across hip-hop and drill circles today.`
-            : `${seed.source} broke this latest development in ${seed.category.toLowerCase()}, drawing immediate reaction from fans and artists.`
-        },
-        {
-          heading: "Across the Scene",
-          body: related.length
-            ? `Related coverage across independent hip-hop and drill outlets includes ${related.map(r => `${r.source} ("${r.title}")`).join("; ")}.`
-            : `The Article Wall's autonomous feed is tracking follow-up angles, artist reactions, and scene-wide ripple effects around this headline.`
-        },
-        {
-          heading: "Why It Matters",
-          body: `From regional drill movements to mainstream rap shifts, stories like this capture where hip-hop culture is heading next. New extended articles publish here automatically from independent sources.`
-        }
-      ],
-      relatedSources: [
-        ...(seed.link ? [{ label: `${seed.source} Original ↗`, url: seed.link }] : []),
-        ...related.filter(r => r.link).map(r => ({ label: `${r.source}: ${r.title.slice(0, 40)}`, url: r.link }))
-      ]
+      image: (seed.image && seed.image !== "/images/beefwire_cover.jpg") ? seed.image : (primaryExtract.ogImage || "/images/beefwire_cover.jpg"),
+      title: composed.title || seed.title,
+      dek: composed.dek || seed.snippet,
+      pullQuote: composed.pullQuote || "",
+      keyTakeaways: composed.keyTakeaways || [],
+      sections: composed.sections || [],
+      relatedSources: [...allSourcesMap.values()].slice(0, 6)
     };
+    const wordCount = countArticleWords(draft);
+    draft.wordCount = wordCount;
+    draft.readTime = `${Math.max(4, Math.ceil(wordCount / 200))} min read`;
 
-    const updated = [newArticle, ...articles].slice(0, 50);
+    const updated = [draft, ...articles].slice(0, 50);
     writeExtendedArticles(updated);
-    return { articles: updated, created: newArticle };
-  } catch {
+    return { articles: updated, created: draft };
+  } catch (err) {
+    console.error("[ArticleBot Error]", err.message);
     return { articles, created: null };
   }
 }
@@ -453,7 +772,16 @@ app.get("/api/articles", async (req, res) => {
   try {
     const forceGen = req.query.generate === "1";
     const result = await generateIndependentArticle(forceGen);
-    res.json({ articles: result.articles, created: result.created, updatedAt: Date.now() });
+    res.json({
+      articles: result.articles,
+      created: result.created,
+      aiProvider: (process.env.GEMINI_API_KEY || "").trim()
+        ? "gemini"
+        : (process.env.OPENAI_API_KEY || "").trim()
+          ? "openai"
+          : "multi-source-synthesizer",
+      updatedAt: Date.now()
+    });
   } catch (err) {
     res.status(500).json({ error: "Failed to load extended articles", details: err.message });
   }
@@ -467,6 +795,11 @@ let newsCheckerStatus = {
   runsCount: 0,
   lastRunAt: null,
   nextRunAt: new Date(Date.now() + CHECKER_INTERVAL_MS).toISOString(),
+  aiProvider: (process.env.GEMINI_API_KEY || "").trim()
+    ? "gemini"
+    : (process.env.OPENAI_API_KEY || "").trim()
+      ? "openai"
+      : "multi-source-synthesizer",
   liveFeedCount: 0,
   videoCount: 0,
   articleCount: readExtendedArticles().length,
@@ -480,7 +813,7 @@ async function runNewsSourceChecker() {
   newsCheckerStatus.lastError = null;
   try {
     const [liveRes, videoRes, articleRes] = await Promise.allSettled([
-      typeof fetchLiveNews === "function" ? fetchLiveNews(true) : Promise.resolve(null),
+      typeof fetchLiveFeeds === "function" ? fetchLiveFeeds(true) : Promise.resolve(null),
       fetchPodcastVideos(true),
       generateIndependentArticle(true)
     ]);
@@ -498,9 +831,11 @@ async function runNewsSourceChecker() {
           id: articleRes.value.created.id,
           title: articleRes.value.created.title,
           source: articleRes.value.created.source,
+          wordCount: articleRes.value.created.wordCount,
+          byline: articleRes.value.created.byline,
           at: new Date().toISOString()
         };
-        console.log(`[NewsChecker] Auto-posted new article: ${articleRes.value.created.title}`);
+        console.log(`[NewsChecker] Auto-posted longform article (${articleRes.value.created.wordCount} words): ${articleRes.value.created.title}`);
       }
     }
     newsCheckerStatus.runsCount += 1;
