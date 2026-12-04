@@ -686,10 +686,11 @@ async function fetchIndependentArticleFeeds() {
   return settled.filter(r => r.status === "fulfilled").flatMap(r => r.value);
 }
 
-async function generateIndependentArticle(force = false) {
+async function generateIndependentArticle(force = false, opts = {}) {
   const now = Date.now();
   const articles = readExtendedArticles();
-  if (!force && now - lastAutoArticleAt < 30 * 60 * 1000 && articles.length > 0) {
+  const hasCustomOpts = Boolean((opts.topic || "").trim() || (opts.sourceUrl || "").trim());
+  if (!force && !hasCustomOpts && now - lastAutoArticleAt < 30 * 60 * 1000 && articles.length > 0) {
     return { articles, created: null };
   }
   lastAutoArticleAt = now;
@@ -697,33 +698,70 @@ async function generateIndependentArticle(force = false) {
   try {
     const items = await fetchIndependentArticleFeeds();
     const existingTitles = new Set(articles.map(a => (a.title || "").toLowerCase()));
-    const candidates = items.filter(it => it.title && !existingTitles.has(it.title.toLowerCase()));
-    if (!candidates.length) return { articles, created: null };
+    let seed = null;
 
-    const pool = candidates.slice(0, 24);
-    const seed = pool[Math.floor(Math.random() * pool.length)];
+    if ((opts.sourceUrl || "").trim()) {
+      const customUrl = opts.sourceUrl.trim();
+      let host = "External Source";
+      try { host = new URL(customUrl).hostname.replace(/^www\./, ""); } catch {}
+      seed = {
+        title: (opts.topic || "").trim() || `Extended Report via ${host}`,
+        link: customUrl,
+        source: host,
+        category: (opts.category || "HIP-HOP NEWS").toUpperCase(),
+        pubDate: new Date().toISOString(),
+        snippet: "",
+        image: "/images/beefwire_cover.jpg"
+      };
+    } else if ((opts.topic || "").trim()) {
+      const q = opts.topic.trim();
+      const matched = items.find(it => it.title.toLowerCase().includes(q.toLowerCase()));
+      if (matched) {
+        seed = { ...matched, category: opts.category ? opts.category.toUpperCase() : matched.category };
+      } else {
+        const gRes = await searchGoogleNewsRelated(q, "");
+        const topG = gRes[0];
+        seed = {
+          title: topG ? topG.title : `${q}: Extended Hip-Hop & Culture Breakdown`,
+          link: topG ? topG.link : "",
+          source: topG ? topG.source : "Google News Research",
+          category: (opts.category || "HIP-HOP NEWS").toUpperCase(),
+          pubDate: topG ? topG.pubDate : new Date().toISOString(),
+          snippet: topG ? topG.snippet : `Deep-dive BEEF WIRE report examining the latest developments surrounding ${q}.`,
+          image: "/images/beefwire_cover.jpg"
+        };
+      }
+    } else {
+      const candidates = items.filter(it => it.title && !existingTitles.has(it.title.toLowerCase()));
+      if (!candidates.length) return { articles, created: null };
+      const pool = candidates.slice(0, 24);
+      seed = pool[Math.floor(Math.random() * pool.length)];
+      if (opts.category) seed = { ...seed, category: opts.category.toUpperCase() };
+    }
+
+    if (opts.tone) seed.tone = opts.tone;
+    if (opts.length) seed.length = opts.length;
 
     // Step 1 & 2: Read full source page + run Google News research + check BEEF WIRE archive in parallel
-    const keywords = extractArticleKeywords(seed.title);
+    const keywords = extractArticleKeywords((opts.topic || "") + " " + seed.title);
     const feedRelated = items
       .filter(it => it.link !== seed.link && keywords.some(w => it.title.toLowerCase().includes(w.toLowerCase())))
       .slice(0, 2);
 
     const [primaryExtract, googleRelated] = await Promise.all([
       extractFullArticle(seed.link),
-      searchGoogleNewsRelated(seed.title, seed.link)
+      searchGoogleNewsRelated((opts.topic || "").trim() || seed.title, seed.link)
     ]);
 
-    // Also extract full text from up to 2 related RSS/Google links
     const relatedToRead = [...feedRelated, ...googleRelated].slice(0, 2);
     const relatedExtracts = (await Promise.all(
       relatedToRead.map(async (r) => {
         const ex = await extractFullArticle(r.link);
-        return ex.fullText ? { source: r.source, title: r.title, link: r.link, text: ex.fullText.slice(0, 2200), snippet: r.snippet } : null;
+        return ex.fullText ? { source: r.source, title: r.title, link: r.link, text: ex.fullText.slice(0, 2400), snippet: r.snippet } : null;
       })
     )).filter(Boolean);
 
-    const storeContext = findStoreDossierContext(seed.title);
+    const storeContext = findStoreDossierContext((opts.topic || "") + " " + seed.title);
 
     // Step 3: Rewrite & extend via AI (Gemini/OpenAI) if key present, else rich multi-source longform engine
     const composed =
@@ -741,11 +779,11 @@ async function generateIndependentArticle(force = false) {
     const slug = `art-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
     const draft = {
       id: slug,
-      featured: true,
+      featured: opts.pinFeatured !== false,
       category: seed.category,
-      tag: seed.source.toUpperCase().slice(0, 22),
+      tag: ((opts.topic || "").trim() || seed.source).toUpperCase().slice(0, 22),
       source: seed.source,
-      byline: composed.rewrittenBy || "Beef Wire Desk",
+      byline: `${composed.rewrittenBy || "Beef Wire Desk"}${opts.tone ? ` • ${opts.tone}` : ""}`,
       publishedAt: seed.pubDate,
       image: (seed.image && seed.image !== "/images/beefwire_cover.jpg") ? seed.image : (primaryExtract.ogImage || "/images/beefwire_cover.jpg"),
       title: composed.title || seed.title,
@@ -770,8 +808,11 @@ async function generateIndependentArticle(force = false) {
 
 app.get("/api/articles", async (req, res) => {
   try {
-    const forceGen = req.query.generate === "1";
-    const result = await generateIndependentArticle(forceGen);
+    const wantsGen = req.query.generate === "1";
+    if (wantsGen && !isOwnerAdmin(getAuthUser(req))) {
+      return res.status(403).json({ error: "Admin permission required to generate articles" });
+    }
+    const result = await generateIndependentArticle(wantsGen);
     res.json({
       articles: result.articles,
       created: result.created,
@@ -1173,15 +1214,33 @@ app.get("/api/stories/:storyId", async (req, res) => {
   }
 });
 
+const OWNER_ADMIN_EMAIL = "anthonypatejr@gmail.com";
+
+function isOwnerAdmin(user) {
+  return Boolean(user && user.email && String(user.email).trim().toLowerCase() === OWNER_ADMIN_EMAIL);
+}
+
 function getAuthUser(req) {
   const hdr = req.headers.authorization || "";
   const token = hdr.startsWith("Bearer ") ? hdr.slice(7).trim() : "";
-  return token ? sessions.get(token) || null : null;
+  const user = token ? sessions.get(token) || null : null;
+  if (!user) return null;
+  return { ...user, isAdmin: isOwnerAdmin(user) };
 }
 
 function requireAuth(req, res, next) {
   const user = getAuthUser(req);
   if (!user) return res.status(401).json({ error: "Sign in with Google required" });
+  req.user = user;
+  next();
+}
+
+function requireOwnerAdmin(req, res, next) {
+  const user = getAuthUser(req);
+  if (!user) return res.status(401).json({ error: "Sign in required" });
+  if (!isOwnerAdmin(user)) {
+    return res.status(403).json({ error: "Owner admin permission required" });
+  }
   req.user = user;
   next();
 }
@@ -1206,12 +1265,13 @@ app.post("/api/auth/google", async (req, res) => {
     if (GOOGLE_CLIENT_ID && payload.aud !== GOOGLE_CLIENT_ID) {
       return res.status(401).json({ error: "Token audience mismatch" });
     }
-    const user = {
+    const baseUser = {
       id: payload.sub,
       name: payload.name || payload.email,
       email: payload.email,
       picture: payload.picture || ""
     };
+    const user = { ...baseUser, isAdmin: isOwnerAdmin(baseUser) };
     const token = crypto.randomBytes(24).toString("hex");
     sessions.set(token, user);
     res.json({ token, user });
@@ -1228,12 +1288,13 @@ app.post("/api/auth/demo", (req, res) => {
   const { name, email } = req.body || {};
   const displayName = (name || "HipHop Fan").trim().slice(0, 40);
   const userEmail = (email || `${displayName.toLowerCase().replace(/[^a-z0-9]/g, "")}@gmail.com`).trim();
-  const user = {
+  const baseUser = {
     id: "demo-" + crypto.createHash("md5").update(userEmail).digest("hex").slice(0, 10),
     name: displayName,
     email: userEmail,
     picture: `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}&background=dc2626&color=fff&bold=true`
   };
+  const user = { ...baseUser, isAdmin: isOwnerAdmin(baseUser) };
   const token = crypto.randomBytes(24).toString("hex");
   sessions.set(token, user);
   res.json({ token, user });
@@ -1244,6 +1305,212 @@ app.post("/api/auth/logout", (req, res) => {
   const token = hdr.startsWith("Bearer ") ? hdr.slice(7).trim() : "";
   if (token) sessions.delete(token);
   res.json({ ok: true });
+});
+
+// ==================== OWNER ADMIN & SOCIAL STUDIO ROUTES (anthonypatejr@gmail.com ONLY) ====================
+let siteBroadcastBanner = null;
+
+app.get("/api/broadcast", (req, res) => {
+  res.json({ broadcast: siteBroadcastBanner });
+});
+
+app.post("/api/admin/broadcast", requireOwnerAdmin, (req, res) => {
+  const { message, link, active } = req.body || {};
+  if (active === false || !(message || "").trim()) {
+    siteBroadcastBanner = null;
+    return res.json({ ok: true, broadcast: null });
+  }
+  siteBroadcastBanner = {
+    message: String(message).trim().slice(0, 220),
+    link: (link || "").trim().slice(0, 300),
+    updatedAt: new Date().toISOString()
+  };
+  res.json({ ok: true, broadcast: siteBroadcastBanner });
+});
+
+app.get("/api/admin/overview", requireOwnerAdmin, (req, res) => {
+  const store = readStore();
+  res.json({
+    adminEmail: OWNER_ADMIN_EMAIL,
+    articlesCount: readExtendedArticles().length,
+    beefsCount: (store.beefs || []).length,
+    rumorsCount: (store.rumors || []).length,
+    liveStoriesCount: (feedCache.items || []).length,
+    videosCount: (videoCache.videos || []).length,
+    activeSessions: sessions.size,
+    facebookReady: Boolean((process.env.FB_PAGE_ID || "").trim() && (process.env.FB_PAGE_ACCESS_TOKEN || "").trim()),
+    aiProvider: (process.env.GEMINI_API_KEY || "").trim()
+      ? "gemini"
+      : (process.env.OPENAI_API_KEY || "").trim()
+        ? "openai"
+        : "multi-source-synthesizer",
+    checker: newsCheckerStatus,
+    broadcast: siteBroadcastBanner
+  });
+});
+
+app.post("/api/admin/articles/generate", requireOwnerAdmin, async (req, res) => {
+  try {
+    const { topic, sourceUrl, category, tone, length, pinFeatured } = req.body || {};
+    const result = await generateIndependentArticle(true, {
+      topic,
+      sourceUrl,
+      category,
+      tone,
+      length,
+      pinFeatured
+    });
+    res.json({ ok: true, articles: result.articles, created: result.created });
+  } catch (err) {
+    res.status(500).json({ error: "Admin article generation failed", details: err.message });
+  }
+});
+
+app.patch("/api/admin/articles/:id/pin", requireOwnerAdmin, (req, res) => {
+  const articles = readExtendedArticles();
+  const idx = articles.findIndex(a => a.id === req.params.id);
+  if (idx < 0) return res.status(404).json({ error: "Article not found" });
+  const [item] = articles.splice(idx, 1);
+  item.featured = true;
+  articles.unshift(item);
+  writeExtendedArticles(articles);
+  res.json({ ok: true, articles, pinned: item });
+});
+
+app.delete("/api/admin/articles/:id", requireOwnerAdmin, (req, res) => {
+  const articles = readExtendedArticles();
+  const filtered = articles.filter(a => a.id !== req.params.id);
+  if (filtered.length === articles.length) return res.status(404).json({ error: "Article not found" });
+  writeExtendedArticles(filtered);
+  res.json({ ok: true, articles: filtered });
+});
+
+app.post("/api/admin/checker/run", requireOwnerAdmin, async (req, res) => {
+  try {
+    const status = await runNewsSourceChecker();
+    res.json({ ok: true, status });
+  } catch (err) {
+    res.status(500).json({ error: "News checker failed", details: err.message });
+  }
+});
+
+function buildFallbackSocialPosts({ kind, title, summary, tag, url, tone, customCta }) {
+  const cleanTitle = (title || "Breaking Hip-Hop Update").trim();
+  const cleanSummary = (summary || "").trim().slice(0, 260);
+  const siteLink = url || (process.env.SITE_URL || "https://beef-wire.onrender.com");
+  const cleanTag = (tag || "HipHop").replace(/[^a-zA-Z0-9]/g, "");
+  const hashtags = `#BeefWire #HipHopNews #RapBeef #DrillScene ${cleanTag ? "#" + cleanTag : ""} #HipHop2026`.trim();
+  const cta = (customCta || "Full breakdown & receipts live now on BEEF WIRE 🔥👇").trim();
+
+  const toneHooks = {
+    "Breaking News": "🚨 BREAKING ON BEEF WIRE:",
+    "Viral / Hype": "🔥 THIS JUST BLEW UP THE TIMELINE:",
+    "Debate Starter": "🗣️ BE HONEST — WHO'S RIGHT HERE?",
+    "Editorial / Clean": "📰 EXTENDED DOSSIER:"
+  };
+  const hook = toneHooks[tone] || toneHooks["Breaking News"];
+
+  return {
+    instagram: `${hook}\n\n${cleanTitle}\n\n${cleanSummary}\n\n${cta}\n🔗 Link in bio (${siteLink})\n\nDrop your take in the comments 👇\n\n${hashtags}`,
+    x: `${hook} ${cleanTitle}\n\n${cleanSummary.slice(0, 115)}${cleanSummary.length > 115 ? "…" : ""}\n\n${cta}\n${siteLink}\n\n#BeefWire #HipHopNews`,
+    tiktok: `[0-3s HOOK ON SCREEN]: "${cleanTitle.toUpperCase()}"\n\n[VOICEOVER]: Yo, tap in real quick because hip-hop Twitter is going crazy over this. ${cleanTitle}. ${cleanSummary}\n\n[MID-CLIP B-ROLL]: Show headline overlay + key receipts from BEEF WIRE.\n\n[OUTRO CTA]: Who side are you on? Drop it in the comments and hit the link in bio for the full breakdown on BEEF WIRE.\n\nCAPTION: ${cleanTitle} 👀🔥 ${hashtags}`,
+    facebook: `${hook} ${cleanTitle}\n\n${cleanSummary}\n\n${cta}\nRead & watch the full coverage on BEEF WIRE: ${siteLink}\n\nWhat's your honest take on this situation? Sound off below 👇\n\n${hashtags}`,
+    youtube: `🔥 ${cleanTitle}\n\n${cleanSummary}\n\nPOLL QUESTION: Who's taking the W in this situation?\n• Option 1: Side A / Artist\n• Option 2: Side B / Counter-Response\n• Option 3: Both sides are doing it for clout\n• Option 4: Waiting on more receipts\n\n${cta} ${siteLink}`,
+    hashtags
+  };
+}
+
+app.post("/api/admin/social/compose", requireOwnerAdmin, async (req, res) => {
+  const { kind = "article", title = "", summary = "", tag = "", url = "", tone = "Breaking News", customCta = "" } = req.body || {};
+  const fallback = buildFallbackSocialPosts({ kind, title, summary, tag, url, tone, customCta });
+  const geminiKey = (process.env.GEMINI_API_KEY || "").trim();
+  const openaiKey = (process.env.OPENAI_API_KEY || "").trim();
+  if (!geminiKey && !openaiKey) {
+    return res.json({ ok: true, provider: "smart-template", posts: fallback });
+  }
+
+  const prompt = `You are the Social Media Director for BEEF WIRE (hip-hop beefs, drill scene & court docket media brand).
+Turn this ${kind} into platform-optimized social media posts in the requested tone ("${tone}").
+Title: ${title}
+Summary: ${summary}
+Tag: ${tag}
+Link: ${url || "https://beef-wire.onrender.com"}
+Custom CTA: ${customCta || "Tap the link for the full BEEF WIRE dossier."}
+
+Return ONLY valid JSON with keys: "instagram", "x", "tiktok", "facebook", "youtube", "hashtags".
+- "x" must be <= 270 characters.
+- "tiktok" should be a short 25-second spoken script with [HOOK], [BODY], [CTA].
+- "youtube" should be a YouTube Community post with a Poll question.`;
+
+  try {
+    let raw = "";
+    if (geminiKey) {
+      const model = (process.env.GEMINI_MODEL || "gemini-2.0-flash").trim();
+      const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(geminiKey)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.8, responseMimeType: "application/json" }
+        })
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      }
+    } else if (openaiKey) {
+      const model = (process.env.OPENAI_MODEL || "gpt-4o-mini").trim();
+      const resp = await fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${openaiKey}` },
+        body: JSON.stringify({
+          model,
+          temperature: 0.8,
+          response_format: { type: "json_object" },
+          messages: [{ role: "user", content: prompt }]
+        })
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        raw = data?.choices?.[0]?.message?.content || "";
+      }
+    }
+    if (raw) {
+      const parsed = JSON.parse(raw.replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/\s*```$/i, "").trim());
+      if (parsed && parsed.instagram && parsed.x) {
+        return res.json({ ok: true, provider: geminiKey ? "gemini" : "openai", posts: { ...fallback, ...parsed } });
+      }
+    }
+  } catch (err) {
+    console.error("[Social Studio AI Error]", err.message);
+  }
+  res.json({ ok: true, provider: "smart-template", posts: fallback });
+});
+
+app.post("/api/admin/social/publish-facebook", requireOwnerAdmin, async (req, res) => {
+  const pageId = (process.env.FB_PAGE_ID || "").trim();
+  const accessToken = (process.env.FB_PAGE_ACCESS_TOKEN || "").trim();
+  if (!pageId || !accessToken) {
+    return res.status(400).json({ error: "FB_PAGE_ID and FB_PAGE_ACCESS_TOKEN are not configured on the server yet." });
+  }
+  const { message, link } = req.body || {};
+  if (!(message || "").trim()) return res.status(400).json({ error: "Post message is required" });
+  try {
+    const params = new URLSearchParams({ message: message.trim(), access_token: accessToken });
+    if (link && /^https?:\/\//i.test(link)) params.set("link", link);
+    const fbRes = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(pageId)}/feed`, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: params.toString()
+    });
+    const fbData = await fbRes.json();
+    if (!fbRes.ok || fbData.error) {
+      return res.status(502).json({ error: fbData?.error?.message || "Facebook publish failed" });
+    }
+    res.json({ ok: true, postId: fbData.id });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 // ==================== STORE & PROTECTED POST ROUTES ====================

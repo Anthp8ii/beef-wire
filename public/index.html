@@ -2762,6 +2762,109 @@
       object-fit: cover;
       display: block;
     }
+
+    /* ==================== OWNER ADMIN & SOCIAL STUDIO ==================== */
+    .admin-only { display: none !important; }
+    body.is-owner-admin .admin-only { display: inline-flex !important; }
+    body.is-owner-admin .admin-only-block { display: block !important; }
+
+    .site-broadcast-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 16px;
+      margin-bottom: 14px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(220, 38, 38, 0.34) 0%, rgba(16, 12, 20, 0.78) 100%);
+      backdrop-filter: blur(22px) saturate(185%);
+      -webkit-backdrop-filter: blur(22px) saturate(185%);
+      border: 1px solid rgba(248, 113, 113, 0.55);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 10px 28px rgba(220, 38, 38, 0.22);
+    }
+    .admin-pill-btn {
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.92) 0%, rgba(180, 83, 9, 0.92) 100%) !important;
+      color: #fff !important;
+      border: 1px solid rgba(254, 243, 199, 0.45) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 6px 18px rgba(217, 119, 6, 0.32) !important;
+      font-weight: 800;
+    }
+    .admin-modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9990;
+      background: rgba(4, 6, 12, 0.74);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .admin-modal-overlay.hidden { display: none !important; }
+    .admin-modal-card {
+      width: 100%;
+      max-width: 860px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 24px;
+      padding: 22px 24px;
+      background: linear-gradient(155deg, rgba(28, 32, 46, 0.92) 0%, rgba(12, 14, 22, 0.96) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 28px 64px rgba(0, 0, 0, 0.65);
+      color: var(--fg);
+    }
+    .admin-stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      margin: 14px 0 18px;
+    }
+    .admin-stat-box {
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .social-platform-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .social-platform-tab {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .social-platform-tab.active {
+      color: #fff;
+      background: linear-gradient(180deg, rgba(239, 68, 68, 0.92) 0%, rgba(185, 28, 28, 0.92) 100%);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+    .social-studio-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 780px) {
+      .social-studio-grid { grid-template-columns: 1fr; }
+    }
+    .social-preview-card {
+      border-radius: 18px;
+      overflow: hidden;
+      background: #0b0d14;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+    }
   </style>
 </head>
 <body>
@@ -2916,6 +3019,7 @@
   </header>
 
   <main class="container" style="padding-top: 18px;">
+    <div id="site-broadcast-banner" class="site-broadcast-banner hidden" role="status"></div>
     <!-- AUTO-SLIDING MULTI-ARTIST NEWS CAROUSEL -->
     <div id="artist-news-carousel" class="artist-news-strip" aria-label="Latest Artist News Carousel" onmouseenter="pauseArtistNewsCarousel(true)" onmouseleave="pauseArtistNewsCarousel(false)">
       <div id="artist-news-viewport" class="artist-news-viewport"></div>
@@ -3248,7 +3352,7 @@
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
             <button type="button" id="article-autocycle-btn" onclick="toggleArticleFocusAutoCycle()" class="btn font-mono" style="padding:6px 12px; font-size:11px;">🔄 Auto-Focus: ON</button>
             <button type="button" onclick="rotateArticleWallRandom()" class="btn font-mono" style="padding:6px 12px; font-size:11px;">🎲 Shuffle Reads</button>
-            <button type="button" id="gen-article-btn" onclick="loadExtendedArticles(true)" class="btn btn-primary font-mono" style="padding:6px 12px; font-size:11px;">✨ Research &amp; Write New</button>
+            <button type="button" id="gen-article-btn" onclick="openAdminArticleModal()" class="btn admin-pill-btn admin-only font-mono" style="padding:6px 12px; font-size:11px;">✨ Admin: Write Article</button>
           </div>
         </div>
 
@@ -3856,7 +3960,8 @@
         <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
           <span class="stamp badge-red">${current.tag}</span>
           <span class="font-mono text-muted" style="font-size:11px;">${current.source}</span>
-          ${current.sourceUrl ? `<a href="${current.sourceUrl}" target="_blank" rel="noopener noreferrer" class="font-mono" style="font-size:11px; color:var(--red); text-decoration:underline; margin-left:auto;">${current.sourceLabel || "Original Source ↗"}</a>` : ""}
+          ${current.sourceUrl ? `<a href="${current.sourceUrl}" target="_blank" rel="noopener noreferrer" class="font-mono" style="font-size:11px; color:var(--red); text-decoration:underline;">${current.sourceLabel || "Original Source ↗"}</a>` : ""}
+          <button type="button" onclick="openSocialStudioFromVideo('${current.id}')" class="btn admin-pill-btn admin-only font-mono" style="margin-left:auto; padding:4px 10px; font-size:10.5px;">📣 Turn Into Social Post</button>
         </div>
         <h3 class="font-editorial" style="font-size:20px; line-height:1.3;">${current.title}</h3>
         <p style="font-size:13px; color:var(--muted); margin-top:4px;">${current.summary}</p>
@@ -4409,6 +4514,9 @@
             <button type="button" class="btn font-mono" style="padding:4px 9px; font-size:11px;" onclick="adjustArticleFontSize(1)" title="Increase text size">A+</button>
             <button type="button" class="btn font-mono" style="padding:4px 10px; font-size:11px;" onclick="toggleArticleReadAloud('${current.id}')">${isSpeaking ? '⏹ Stop Audio' : '🔊 Listen'}</button>
             <button type="button" class="btn font-mono" style="padding:4px 10px; font-size:11px;" onclick="toggleSaveArticle('${current.id}')">${isSaved ? '🔖 Saved' : '🔖 Save'}</button>
+            <button type="button" class="btn admin-pill-btn admin-only font-mono" style="padding:4px 10px; font-size:11px;" onclick="openSocialStudioFromArticle('${current.id}')">📣 Social Post</button>
+            <button type="button" class="btn admin-only font-mono" style="padding:4px 9px; font-size:11px;" onclick="adminPinArticle('${current.id}')" title="Pin to top of archive">📌 Pin Top</button>
+            <button type="button" class="btn admin-only font-mono" style="padding:4px 9px; font-size:11px; color:#fca5a5;" onclick="adminDeleteArticle('${current.id}')" title="Delete article">🗑️</button>
           </div>
         </div>
         <div class="article-reader-body" style="--article-font-size:${articleFontSize}px;">
@@ -5486,10 +5594,23 @@
       return authToken ? { "Authorization": `Bearer ${authToken}`, "Content-Type": "application/json" } : { "Content-Type": "application/json" };
     }
 
+    const OWNER_ADMIN_EMAIL_CLIENT = "anthonypatejr@gmail.com";
+
+    function isOwnerAdminClient() {
+      return Boolean(
+        currentUser &&
+        currentUser.isAdmin === true &&
+        String(currentUser.email || "").trim().toLowerCase() === OWNER_ADMIN_EMAIL_CLIENT
+      );
+    }
+
     function renderAuthControls() {
       const box = document.getElementById("auth-controls");
+      const isAdmin = isOwnerAdminClient();
+      document.body.classList.toggle("is-owner-admin", isAdmin);
       if (currentUser) {
         box.innerHTML = `
+          ${isAdmin ? `<button type="button" onclick="openAdminHubModal()" class="btn admin-pill-btn font-mono slim-btn" style="padding:5px 10px; font-size:11px;" title="Owner Admin Command Center">🛡️ Admin</button>` : ""}
           <div style="display:flex; align-items:center; gap:8px; padding:5px 10px; border-radius:999px; background:var(--surface-elevated); border:1px solid var(--border);">
             <img src="${currentUser.picture}" alt="${currentUser.name}" style="width:24px; height:24px; border-radius:999px; object-fit:cover;" />
             <span class="font-mono" style="font-size:11px; font-weight:700; max-width:110px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${currentUser.name}</span>
@@ -5498,6 +5619,12 @@
         `;
       } else {
         box.innerHTML = `<button onclick="openAuthModal()" class="btn btn-light google-signin-btn font-mono slim-btn" aria-label="Sign in with Google" style="display:inline-flex; align-items:center; gap:7px;"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.65z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.44 1.15-4.06 1.15-3.12 0-5.77-2.11-6.71-4.95H1.29v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.29 14.29A7.19 7.19 0 0 1 4.91 12c0-.8.14-1.57.38-2.29v-3.1H1.29A12 12 0 0 0 0 12c0 1.94.46 3.77 1.29 5.39l4-3.1z"/><path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.29 6.61l4 3.1C6.23 6.87 8.88 4.76 12 4.76z"/></svg><span>Sign in</span></button>`;
+      }
+      if (!isAdmin) {
+        ["admin-hub-modal", "admin-article-modal", "social-studio-modal"].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.add("hidden");
+        });
       }
     }
 
@@ -7509,6 +7636,546 @@
         navigator.serviceWorker.register("/sw.js").catch(() => {});
       });
     }
+  </script>
+
+  <!-- ==================== OWNER ADMIN MODALS (anthonypatejr@gmail.com ONLY) ==================== -->
+  <!-- 1. ADMIN COMMAND CENTER -->
+  <div id="admin-hub-modal" class="admin-modal-overlay hidden" onclick="if(event.target===this) closeAdminModal('admin-hub-modal')">
+    <div class="admin-modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+        <div>
+          <span class="stamp badge-red font-mono" style="font-size:10px;">🛡️ OWNER ADMIN • anthonypatejr@gmail.com</span>
+          <h3 class="font-display" style="font-size:28px; margin-top:4px;">BEEF WIRE ADMIN COMMAND CENTER</h3>
+        </div>
+        <button type="button" class="btn font-mono" onclick="closeAdminModal('admin-hub-modal')" style="padding:5px 11px;">✕</button>
+      </div>
+
+      <div id="admin-overview-stats" class="admin-stat-grid">
+        <div class="admin-stat-box"><div class="font-mono text-muted" style="font-size:10px;">ARTICLES</div><div class="font-display" style="font-size:24px;" id="adm-stat-articles">--</div></div>
+        <div class="admin-stat-box"><div class="font-mono text-muted" style="font-size:10px;">LIVE RSS</div><div class="font-display" style="font-size:24px;" id="adm-stat-rss">--</div></div>
+        <div class="admin-stat-box"><div class="font-mono text-muted" style="font-size:10px;">VIDEOS</div><div class="font-display" style="font-size:24px;" id="adm-stat-videos">--</div></div>
+        <div class="admin-stat-box"><div class="font-mono text-muted" style="font-size:10px;">AI WRITER</div><div class="font-mono" style="font-size:12px; font-weight:800; color:#fbbf24; margin-top:6px;" id="adm-stat-ai">--</div></div>
+        <div class="admin-stat-box"><div class="font-mono text-muted" style="font-size:10px;">CHECKER RUNS</div><div class="font-display" style="font-size:24px;" id="adm-stat-runs">--</div></div>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:20px;">
+        <button type="button" class="btn admin-pill-btn font-mono" onclick="closeAdminModal('admin-hub-modal'); openAdminArticleModal()" style="padding:8px 14px; font-size:11px;">✨ Upgraded Article Publisher</button>
+        <button type="button" class="btn btn-primary font-mono" onclick="closeAdminModal('admin-hub-modal'); openSocialStudioBlank()" style="padding:8px 14px; font-size:11px;">📣 Social Media Post Studio</button>
+        <button type="button" id="adm-run-checker-btn" class="btn font-mono" onclick="adminRunNewsCheckerNow()" style="padding:8px 14px; font-size:11px;">🔄 Run 30-Min Checker Now</button>
+        <button type="button" class="btn font-mono" onclick="adminExportArticlesJson()" style="padding:8px 14px; font-size:11px;">📥 Export Articles JSON</button>
+      </div>
+
+      <div style="padding:16px; border-radius:16px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.12);">
+        <div class="font-mono text-red" style="font-size:11px; font-weight:800; letter-spacing:0.08em; margin-bottom:8px;">🚨 LIVE SITE BREAKING ALERT BANNER</div>
+        <div style="display:grid; gap:8px;">
+          <input id="adm-broadcast-msg" type="text" placeholder="Type breaking alert for all BEEF WIRE visitors..." style="width:100%; padding:9px 12px; color:var(--fg); font-size:13px;" />
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input id="adm-broadcast-link" type="url" placeholder="Optional link URL (https://...)" style="flex:1; min-width:200px; padding:8px 12px; color:var(--fg); font-size:12px;" />
+            <button type="button" class="btn btn-primary font-mono" onclick="adminPublishBroadcast(true)" style="padding:8px 14px; font-size:11px;">📡 Go Live</button>
+            <button type="button" class="btn font-mono" onclick="adminPublishBroadcast(false)" style="padding:8px 12px; font-size:11px;">Clear Alert</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="adm-checker-meta" class="font-mono text-muted" style="font-size:11px; margin-top:14px;"></div>
+    </div>
+  </div>
+
+  <!-- 2. UPGRADED ADMIN ARTICLE PUBLISHER MODAL -->
+  <div id="admin-article-modal" class="admin-modal-overlay hidden" onclick="if(event.target===this) closeAdminModal('admin-article-modal')">
+    <div class="admin-modal-card" style="max-width:640px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
+        <div>
+          <span class="stamp badge-red font-mono" style="font-size:10px;">✨ UPGRADED ADMIN ARTICLE STUDIO</span>
+          <h3 class="font-display" style="font-size:26px; margin-top:4px;">RESEARCH, REWRITE &amp; PUBLISH</h3>
+        </div>
+        <button type="button" class="btn font-mono" onclick="closeAdminModal('admin-article-modal')" style="padding:5px 11px;">✕</button>
+      </div>
+
+      <p style="font-size:12.5px; color:var(--muted); margin-bottom:14px;">
+        Reads the full source webpage, searches Google News for additional hip-hop &amp; drill outlets, weaves in BEEF WIRE archive history, and publishes a full-length feature.
+      </p>
+
+      <form id="admin-article-form" onsubmit="submitAdminArticleGenerate(event)" style="display:grid; gap:12px;">
+        <div>
+          <label class="font-mono text-muted" style="font-size:10.5px; display:block; margin-bottom:4px;">CUSTOM TOPIC OR ARTIST (LEAVE BLANK FOR RANDOM TRENDING STORY)</label>
+          <input id="adm-art-topic" type="text" placeholder="e.g. Lil Durk bond update, UK Drill 2026, Boosie vs Vlad..." style="width:100%; padding:10px 12px; color:var(--fg); font-size:13px;" />
+        </div>
+        <div>
+          <label class="font-mono text-muted" style="font-size:10.5px; display:block; margin-bottom:4px;">DIRECT SOURCE ARTICLE URL (OPTIONAL — BOT WILL READ FULL PAGE)</label>
+          <input id="adm-art-url" type="url" placeholder="https://www.tmz.com/... or https://allhiphop.com/..." style="width:100%; padding:10px 12px; color:var(--fg); font-size:13px;" />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div>
+            <label class="font-mono text-muted" style="font-size:10.5px; display:block; margin-bottom:4px;">CATEGORY</label>
+            <select id="adm-art-cat" style="width:100%; padding:9px 10px; color:var(--fg); font-size:12px;">
+              <option value="BEEF DOSSIER">Beef Dossier</option>
+              <option value="COURT DOCKET">Court Docket</option>
+              <option value="DRILL SCENE">Drill Scene</option>
+              <option value="ARTIST UPDATE">Artist Update</option>
+              <option value="HIP-HOP NEWS" selected>Hip-Hop News</option>
+              <option value="VIRAL WIRE">Viral Wire</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-mono text-muted" style="font-size:10.5px; display:block; margin-bottom:4px;">EDITORIAL TONE</label>
+            <select id="adm-art-tone" style="width:100%; padding:9px 10px; color:var(--fg); font-size:12px;">
+              <option value="Investigative Magazine">Investigative Magazine</option>
+              <option value="Breaking Wire">Breaking Wire</option>
+              <option value="Culture & Commentary">Culture &amp; Commentary</option>
+              <option value="Courtroom Analysis">Courtroom Analysis</option>
+            </select>
+          </div>
+        </div>
+        <label style="display:flex; align-items:center; gap:8px; font-size:12px; color:var(--muted); cursor:pointer;">
+          <input id="adm-art-pin" type="checkbox" checked /> Pin newly published feature to #1 in the Article Wall
+        </label>
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:4px;">
+          <button type="button" class="btn font-mono" onclick="closeAdminModal('admin-article-modal')" style="padding:8px 14px; font-size:11px;">Cancel</button>
+          <button type="submit" id="adm-art-submit-btn" class="btn admin-pill-btn font-mono" style="padding:8px 16px; font-size:11.5px;">🚀 Research &amp; Publish Longform Feature</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. MULTI-PLATFORM SOCIAL MEDIA POST STUDIO -->
+  <div id="social-studio-modal" class="admin-modal-overlay hidden" onclick="if(event.target===this) closeAdminModal('social-studio-modal')">
+    <div class="admin-modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+        <div>
+          <span class="stamp badge-red font-mono" style="font-size:10px;">📣 OWNER SOCIAL STUDIO</span>
+          <h3 class="font-display" style="font-size:26px; margin-top:4px;">TURN CONTENT INTO SOCIAL MEDIA POSTS</h3>
+        </div>
+        <button type="button" class="btn font-mono" onclick="closeAdminModal('social-studio-modal')" style="padding:5px 11px;">✕</button>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr auto; gap:8px; margin-bottom:10px;">
+        <select id="soc-tone" onchange="generateSocialStudioCopy()" style="padding:8px 10px; color:var(--fg); font-size:12px;">
+          <option value="Breaking News">🚨 Tone: Breaking News</option>
+          <option value="Viral / Hype">🔥 Tone: Viral / Hype</option>
+          <option value="Debate Starter">🗣️ Tone: Debate Starter</option>
+          <option value="Editorial / Clean">📰 Tone: Editorial / Clean</option>
+        </select>
+        <input id="soc-cta" type="text" placeholder="Custom CTA (e.g. Link in bio for receipts!)" style="padding:8px 10px; color:var(--fg); font-size:12px;" />
+        <button type="button" id="soc-regen-btn" class="btn admin-pill-btn font-mono" onclick="generateSocialStudioCopy()" style="padding:8px 12px; font-size:11px;">✨ Regenerate</button>
+      </div>
+
+      <div class="social-platform-tabs" id="social-platform-tabs">
+        <button type="button" class="social-platform-tab font-mono active" data-plat="instagram" onclick="selectSocialPlatform('instagram')">📸 Instagram</button>
+        <button type="button" class="social-platform-tab font-mono" data-plat="x" onclick="selectSocialPlatform('x')">𝕏 X / Twitter</button>
+        <button type="button" class="social-platform-tab font-mono" data-plat="tiktok" onclick="selectSocialPlatform('tiktok')">🎵 TikTok / Reels Script</button>
+        <button type="button" class="social-platform-tab font-mono" data-plat="facebook" onclick="selectSocialPlatform('facebook')">📘 Facebook</button>
+        <button type="button" class="social-platform-tab font-mono" data-plat="youtube" onclick="selectSocialPlatform('youtube')">▶️ YouTube Community</button>
+      </div>
+
+      <div class="social-studio-grid">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span id="soc-platform-label" class="font-mono text-red" style="font-size:10.5px; font-weight:800;">INSTAGRAM CAPTION</span>
+            <span id="soc-char-count" class="font-mono text-muted" style="font-size:10.5px;">0 chars</span>
+          </div>
+          <textarea id="soc-editor" rows="11" oninput="syncSocialEditorChange()" style="width:100%; padding:12px; color:var(--fg); font-size:13px; line-height:1.55; resize:vertical;"></textarea>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+            <button type="button" class="btn btn-primary font-mono" onclick="copySocialStudioPost()" style="padding:8px 14px; font-size:11px;">📋 Copy Post</button>
+            <button type="button" class="btn font-mono" onclick="downloadSocialGraphicCard()" style="padding:8px 14px; font-size:11px;">🖼️ Download Graphic Card PNG</button>
+            <button type="button" id="soc-fb-publish-btn" class="btn admin-pill-btn font-mono hidden" onclick="publishSocialToFacebook()" style="padding:8px 14px; font-size:11px;">📘 Publish to Facebook Page</button>
+          </div>
+        </div>
+
+        <div class="social-preview-card">
+          <div style="position:relative; width:100%; aspect-ratio:1/1; background:#090b10; overflow:hidden;">
+            <img id="soc-preview-img" src="/images/beefwire_cover.jpg" alt="Social preview" style="width:100%; height:100%; object-fit:cover; display:block;" />
+            <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(6,8,14,0.96) 0%, rgba(6,8,14,0.35) 55%, rgba(6,8,14,0.2) 100%);"></div>
+            <div style="position:absolute; top:12px; left:12px; display:flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px; background:rgba(220,38,38,0.92); color:#fff; font-size:10px; font-weight:800;" class="font-mono">
+              <span id="soc-preview-tag">BEEF WIRE</span>
+            </div>
+            <div style="position:absolute; left:14px; right:14px; bottom:14px;">
+              <div id="soc-preview-title" class="font-editorial" style="font-size:18px; line-height:1.22; color:#fff; text-shadow:0 2px 10px rgba(0,0,0,0.8);">Headline Preview</div>
+              <div class="font-mono" style="font-size:9.5px; color:#fca5a5; margin-top:8px; letter-spacing:0.08em;">BEEF WIRE • HIP-HOP &amp; DRILL JOURNALISM</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== OWNER ADMIN & SOCIAL STUDIO CONTROLLER ====================
+    let socialStudioSource = { kind: "article", title: "", summary: "", tag: "BEEF WIRE", image: "/images/beefwire_cover.jpg", url: window.location.origin };
+    let socialStudioPosts = { instagram: "", x: "", tiktok: "", facebook: "", youtube: "" };
+    let activeSocialPlatform = "instagram";
+
+    function closeAdminModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add("hidden");
+    }
+
+    async function loadSiteBroadcastBanner() {
+      try {
+        const res = await fetch("/api/broadcast");
+        if (!res.ok) return;
+        const { broadcast } = await res.json();
+        const el = document.getElementById("site-broadcast-banner");
+        if (!el) return;
+        if (broadcast && broadcast.message) {
+          el.classList.remove("hidden");
+          el.innerHTML = `
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <span class="stamp badge-red font-mono" style="font-size:10px;">🚨 BREAKING</span>
+              <span style="font-size:13px; font-weight:700; color:#fff;">${escapeHTML(broadcast.message)}</span>
+            </div>
+            ${broadcast.link ? `<a href="${escapeHTML(broadcast.link)}" target="_blank" rel="noopener noreferrer" class="btn font-mono" style="padding:4px 10px; font-size:10.5px; text-decoration:none; color:#fff;">Read More ↗</a>` : ""}
+          `;
+        } else {
+          el.classList.add("hidden");
+          el.innerHTML = "";
+        }
+      } catch {}
+    }
+
+    async function openAdminHubModal() {
+      if (!isOwnerAdminClient()) return;
+      document.getElementById("admin-hub-modal").classList.remove("hidden");
+      try {
+        const res = await fetch("/api/admin/overview", { headers: authHeaders() });
+        if (!res.ok) return;
+        const d = await res.json();
+        document.getElementById("adm-stat-articles").textContent = d.articlesCount;
+        document.getElementById("adm-stat-rss").textContent = d.liveStoriesCount;
+        document.getElementById("adm-stat-videos").textContent = d.videosCount;
+        document.getElementById("adm-stat-ai").textContent = (d.aiProvider || "synthesizer").toUpperCase();
+        document.getElementById("adm-stat-runs").textContent = d.checker ? d.checker.runsCount : 0;
+        if (d.broadcast) {
+          document.getElementById("adm-broadcast-msg").value = d.broadcast.message || "";
+          document.getElementById("adm-broadcast-link").value = d.broadcast.link || "";
+        }
+        const meta = document.getElementById("adm-checker-meta");
+        if (meta && d.checker) {
+          meta.textContent = `30-Min Checker: Last run ${d.checker.lastRunAt ? new Date(d.checker.lastRunAt).toLocaleTimeString() : "pending"} • Next run ${new Date(d.checker.nextRunAt).toLocaleTimeString()} • Facebook Page API: ${d.facebookReady ? "CONNECTED" : "NOT SET"}`;
+        }
+      } catch {}
+    }
+
+    function openAdminArticleModal() {
+      if (!isOwnerAdminClient()) return;
+      document.getElementById("admin-article-modal").classList.remove("hidden");
+    }
+
+    async function submitAdminArticleGenerate(e) {
+      e.preventDefault();
+      if (!isOwnerAdminClient()) return;
+      const btn = document.getElementById("adm-art-submit-btn");
+      btn.disabled = true;
+      btn.textContent = "⏳ Reading Full Sources & Writing...";
+      try {
+        const res = await fetch("/api/admin/articles/generate", {
+          method: "POST",
+          headers: authHeaders(),
+          body: JSON.stringify({
+            topic: document.getElementById("adm-art-topic").value.trim(),
+            sourceUrl: document.getElementById("adm-art-url").value.trim(),
+            category: document.getElementById("adm-art-cat").value,
+            tone: document.getElementById("adm-art-tone").value,
+            pinFeatured: document.getElementById("adm-art-pin").checked
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed to generate article");
+        if (Array.isArray(data.articles)) {
+          ARTICLE_WALL_ITEMS = data.articles;
+          if (data.created) {
+            activeArticleWallId = data.created.id;
+            pickRandomArticleSpotlight(data.created.id);
+          }
+          renderArticleWall();
+          closeAdminModal("admin-article-modal");
+          switchTab("articles");
+          showCredToast(`📰 Published (${data.created?.wordCount || 550} words)!`);
+        }
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🚀 Research & Publish Longform Feature";
+      }
+    }
+
+    async function adminPinArticle(id) {
+      if (!isOwnerAdminClient()) return;
+      const res = await fetch(`/api/admin/articles/${encodeURIComponent(id)}/pin`, { method: "PATCH", headers: authHeaders() });
+      if (res.ok) {
+        const data = await res.json();
+        ARTICLE_WALL_ITEMS = data.articles;
+        pickRandomArticleSpotlight(id);
+        renderArticleWall();
+        showCredToast("📌 Article pinned to #1");
+      }
+    }
+
+    async function adminDeleteArticle(id) {
+      if (!isOwnerAdminClient()) return;
+      if (!confirm("Delete this article from the Article Wall?")) return;
+      const res = await fetch(`/api/admin/articles/${encodeURIComponent(id)}`, { method: "DELETE", headers: authHeaders() });
+      if (res.ok) {
+        const data = await res.json();
+        ARTICLE_WALL_ITEMS = data.articles;
+        activeArticleWallId = ARTICLE_WALL_ITEMS[0]?.id || null;
+        pickRandomArticleSpotlight(activeArticleWallId);
+        renderArticleWall();
+        showCredToast("🗑️ Article deleted");
+      }
+    }
+
+    async function adminRunNewsCheckerNow() {
+      if (!isOwnerAdminClient()) return;
+      const btn = document.getElementById("adm-run-checker-btn");
+      btn.disabled = true;
+      btn.textContent = "⏳ Checking All Sources...";
+      try {
+        const res = await fetch("/api/admin/checker/run", { method: "POST", headers: authHeaders() });
+        if (res.ok) {
+          showCredToast("🔄 All news sources refreshed!");
+          loadExtendedArticles(false);
+          openAdminHubModal();
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🔄 Run 30-Min Checker Now";
+      }
+    }
+
+    async function adminPublishBroadcast(active) {
+      if (!isOwnerAdminClient()) return;
+      const message = document.getElementById("adm-broadcast-msg").value.trim();
+      const link = document.getElementById("adm-broadcast-link").value.trim();
+      const res = await fetch("/api/admin/broadcast", {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify({ active, message, link })
+      });
+      if (res.ok) {
+        await loadSiteBroadcastBanner();
+        showCredToast(active ? "🚨 Live Alert Banner published!" : "Alert banner cleared");
+      }
+    }
+
+    function adminExportArticlesJson() {
+      if (!isOwnerAdminClient()) return;
+      const blob = new Blob([JSON.stringify(ARTICLE_WALL_ITEMS, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `beefwire-articles-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function openSocialStudioWithSource(src) {
+      if (!isOwnerAdminClient()) return;
+      socialStudioSource = src;
+      document.getElementById("soc-preview-img").src = src.image || "/images/beefwire_cover.jpg";
+      document.getElementById("soc-preview-tag").textContent = (src.tag || "BEEF WIRE").toUpperCase();
+      document.getElementById("soc-preview-title").textContent = src.title || "BEEF WIRE Story";
+      document.getElementById("social-studio-modal").classList.remove("hidden");
+      generateSocialStudioCopy();
+    }
+
+    function openSocialStudioFromArticle(id) {
+      const a = ARTICLE_WALL_ITEMS.find(x => x.id === id) || ARTICLE_WALL_ITEMS[0];
+      if (!a) return;
+      openSocialStudioWithSource({
+        kind: "article",
+        title: a.title,
+        summary: a.dek || (a.sections?.[0]?.body || "").slice(0, 240),
+        tag: a.tag || a.category || "EXTENDED",
+        image: a.image || "/images/beefwire_cover.jpg",
+        url: window.location.origin
+      });
+    }
+
+    function openSocialStudioFromVideo(id) {
+      const v = VIDEO_WALL_ITEMS.find(x => x.id === id) || VIDEO_WALL_ITEMS[0];
+      if (!v) return;
+      openSocialStudioWithSource({
+        kind: "video",
+        title: v.title,
+        summary: v.summary || "",
+        tag: v.tag || v.source || "VIDEO WALL",
+        image: getVideoThumbUrl(v),
+        url: v.sourceUrl || `https://www.youtube.com/watch?v=${v.id}`
+      });
+    }
+
+    function openSocialStudioBlank() {
+      if (ARTICLE_WALL_ITEMS.length) openSocialStudioFromArticle(activeArticleWallId || ARTICLE_WALL_ITEMS[0].id);
+      else if (VIDEO_WALL_ITEMS.length) openSocialStudioFromVideo(activeVideoId || VIDEO_WALL_ITEMS[0].id);
+    }
+
+    async function generateSocialStudioCopy() {
+      if (!isOwnerAdminClient()) return;
+      const btn = document.getElementById("soc-regen-btn");
+      btn.disabled = true;
+      btn.textContent = "⏳ Composing...";
+      try {
+        const res = await fetch("/api/admin/social/compose", {
+          method: "POST",
+          headers: authHeaders(),
+          body: JSON.stringify({
+            ...socialStudioSource,
+            tone: document.getElementById("soc-tone").value,
+            customCta: document.getElementById("soc-cta").value.trim()
+          })
+        });
+        const data = await res.json();
+        if (res.ok && data.posts) {
+          socialStudioPosts = data.posts;
+          selectSocialPlatform(activeSocialPlatform);
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✨ Regenerate";
+      }
+    }
+
+    function selectSocialPlatform(plat) {
+      activeSocialPlatform = plat;
+      document.querySelectorAll("#social-platform-tabs .social-platform-tab").forEach(b => {
+        b.classList.toggle("active", b.dataset.plat === plat);
+      });
+      const labels = {
+        instagram: "INSTAGRAM CAPTION & HASHTAGS",
+        x: "X / TWITTER POST (280 CHAR LIMIT)",
+        tiktok: "TIKTOK / REELS 30-SEC VOICEOVER SCRIPT",
+        facebook: "FACEBOOK PAGE POST",
+        youtube: "YOUTUBE COMMUNITY POST & POLL"
+      };
+      document.getElementById("soc-platform-label").textContent = labels[plat] || plat.toUpperCase();
+      document.getElementById("soc-editor").value = socialStudioPosts[plat] || "";
+      document.getElementById("soc-fb-publish-btn").classList.toggle("hidden", plat !== "facebook");
+      syncSocialEditorChange();
+    }
+
+    function syncSocialEditorChange() {
+      const val = document.getElementById("soc-editor").value;
+      socialStudioPosts[activeSocialPlatform] = val;
+      const counter = document.getElementById("soc-char-count");
+      counter.textContent = `${val.length} chars${activeSocialPlatform === "x" ? " / 280" : ""}`;
+      counter.style.color = (activeSocialPlatform === "x" && val.length > 280) ? "#f87171" : "var(--muted)";
+    }
+
+    async function copySocialStudioPost() {
+      const text = document.getElementById("soc-editor").value;
+      try {
+        await navigator.clipboard.writeText(text);
+        showCredToast("📋 Post copied to clipboard!");
+      } catch {
+        document.getElementById("soc-editor").select();
+        document.execCommand("copy");
+        showCredToast("📋 Post copied!");
+      }
+    }
+
+    async function publishSocialToFacebook() {
+      if (!isOwnerAdminClient()) return;
+      const btn = document.getElementById("soc-fb-publish-btn");
+      btn.disabled = true;
+      btn.textContent = "⏳ Publishing...";
+      try {
+        const res = await fetch("/api/admin/social/publish-facebook", {
+          method: "POST",
+          headers: authHeaders(),
+          body: JSON.stringify({
+            message: document.getElementById("soc-editor").value,
+            link: socialStudioSource.url
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Facebook publish failed");
+        showCredToast("📘 Published live to BEEF WIRE Facebook Page!");
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "📘 Publish to Facebook Page";
+      }
+    }
+
+    function downloadSocialGraphicCard() {
+      const canvas = document.createElement("canvas");
+      canvas.width = 1080;
+      canvas.height = 1080;
+      const ctx = canvas.getContext("2d");
+
+      // Background gradient
+      const bg = ctx.createLinearGradient(0, 0, 1080, 1080);
+      bg.addColorStop(0, "#1c090e");
+      bg.addColorStop(0.55, "#0b0d15");
+      bg.addColorStop(1, "#180a10");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 1080, 1080);
+
+      const finishCard = () => {
+        // Dark cinematic overlay
+        const ov = ctx.createLinearGradient(0, 260, 0, 1080);
+        ov.addColorStop(0, "rgba(8,10,16,0.18)");
+        ov.addColorStop(0.55, "rgba(8,10,16,0.72)");
+        ov.addColorStop(1, "rgba(6,8,12,0.97)");
+        ctx.fillStyle = ov;
+        ctx.fillRect(0, 0, 1080, 1080);
+
+        // Top crimson badge
+        const tagText = (socialStudioSource.tag || "BEEF WIRE").toUpperCase();
+        ctx.fillStyle = "#dc2626";
+        ctx.fillRect(64, 64, Math.min(440, tagText.length * 20 + 64), 56);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 24px 'JetBrains Mono', monospace";
+        ctx.fillText(tagText, 92, 101);
+
+        // Headline wrapped text
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 58px 'Syne', 'Space Grotesk', sans-serif";
+        const words = (socialStudioSource.title || "BEEF WIRE EXCLUSIVE").split(" ");
+        let lines = [], cur = "";
+        for (const w of words) {
+          const test = cur ? cur + " " + w : w;
+          if (ctx.measureText(test).width > 940 && cur) { lines.push(cur); cur = w; }
+          else cur = test;
+        }
+        if (cur) lines.push(cur);
+        lines = lines.slice(0, 4);
+        let y = 890 - (lines.length - 1) * 72;
+        for (const ln of lines) {
+          ctx.fillText(ln, 64, y);
+          y += 72;
+        }
+
+        // Bottom branding bar
+        ctx.fillStyle = "rgba(255,255,255,0.18)";
+        ctx.fillRect(64, 965, 952, 2);
+        ctx.fillStyle = "#f87171";
+        ctx.font = "800 26px 'JetBrains Mono', monospace";
+        ctx.fillText("BEEF WIRE  •  HIP-HOP BEEFS, COURT DOCKET & DRILL", 64, 1018);
+
+        const a = document.createElement("a");
+        a.download = `beefwire-${activeSocialPlatform}-card.png`;
+        a.href = canvas.toDataURL("image/png");
+        a.click();
+        showCredToast("🖼️ Downloaded 1080×1080 Graphic Card!");
+      };
+
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        const scale = Math.max(1080 / img.width, 1080 / img.height);
+        const w = img.width * scale, h = img.height * scale;
+        ctx.drawImage(img, (1080 - w) / 2, (1080 - h) / 2, w, h);
+        finishCard();
+      };
+      img.onerror = () => finishCard();
+      img.src = socialStudioSource.image || "/images/beefwire_cover.jpg";
+    }
+
+    loadSiteBroadcastBanner();
   </script>
 </body>
 </html>
