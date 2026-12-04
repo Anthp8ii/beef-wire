@@ -1145,20 +1145,108 @@ app.post("/api/radio/resolve-youtube", async (req, res) => {
   }
 });
 
+const CUSTOM_RADIO_TRACKS_FILE = path.join(DATA_DIR, "radio_tracks.json");
+
+function readCustomRadioTracks() {
+  try {
+    if (!fs.existsSync(CUSTOM_RADIO_TRACKS_FILE)) return [];
+    const parsed = JSON.parse(fs.readFileSync(CUSTOM_RADIO_TRACKS_FILE, "utf8"));
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeCustomRadioTracks(tracks) {
+  try {
+    if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+    fs.writeFileSync(CUSTOM_RADIO_TRACKS_FILE, JSON.stringify(tracks, null, 2), "utf8");
+  } catch (err) {
+    console.warn("Failed to write custom radio tracks:", err.message);
+  }
+}
+
+function extractYouTubeVideoId(input) {
+  const raw = String(input || "").trim();
+  if (!raw) return "";
+  if (/^[a-zA-Z0-9_-]{11}$/.test(raw)) return raw;
+  const m = raw.match(/(?:v=|youtu\.be\/|\/embed\/|\/shorts\/)([a-zA-Z0-9_-]{11})/);
+  return m ? m[1] : "";
+}
+
+app.get("/api/radio/tracks", (req, res) => {
+  const tracks = readCustomRadioTracks();
+  const customSubsByRegion = {};
+  for (const t of tracks) {
+    const reg = String(t.region || "LOCAL").toUpperCase();
+    const sub = String(t.sub || "").trim().toUpperCase();
+    if (!sub || sub === "ALL") continue;
+    if (!customSubsByRegion[reg]) customSubsByRegion[reg] = [];
+    if (!customSubsByRegion[reg].includes(sub)) customSubsByRegion[reg].push(sub);
+  }
+  res.json({ tracks, customSubsByRegion });
+});
+
+app.post("/api/admin/radio/tracks", requireOwnerAdmin, (req, res) => {
+  try {
+    const { url, ytId: rawYtId, artist, title, region, sub, isLocal } = req.body || {};
+    const ytId = extractYouTubeVideoId(url || rawYtId || "");
+    if (!ytId) {
+      return res.status(400).json({ error: "Please paste a valid YouTube video URL or 11-character video ID." });
+    }
+    const cleanArtist = String(artist || "").trim().slice(0, 60);
+    const cleanTitle = String(title || "").trim().slice(0, 90);
+    if (!cleanArtist || !cleanTitle) {
+      return res.status(400).json({ error: "Artist name and track title are required." });
+    }
+    const cleanRegion = String(region || (isLocal ? "LOCAL" : "SOUTH")).trim().toUpperCase();
+    const cleanSub = String(sub || "ALL").trim().toUpperCase().slice(0, 32);
+    const tracks = readCustomRadioTracks();
+    const newTrack = {
+      id: `trk-${Date.now().toString(36)}`,
+      ytId,
+      artist: cleanArtist,
+      title: cleanTitle,
+      region: cleanRegion,
+      sub: cleanSub,
+      isLocal: Boolean(isLocal || cleanRegion === "LOCAL"),
+      tag: `${cleanRegion}${cleanSub && cleanSub !== "ALL" ? ` • ${cleanSub}` : ""}`,
+      createdAt: new Date().toISOString()
+    };
+    const updated = [newTrack, ...tracks.filter(t => t.ytId !== ytId)];
+    writeCustomRadioTracks(updated);
+    res.json({ ok: true, track: newTrack });
+  } catch (err) {
+    res.status(500).json({ error: "Failed to save track", details: err.message });
+  }
+});
+
+app.delete("/api/admin/radio/tracks/:id", requireOwnerAdmin, (req, res) => {
+  const tracks = readCustomRadioTracks();
+  const filtered = tracks.filter(t => t.id !== req.params.id);
+  if (filtered.length === tracks.length) return res.status(404).json({ error: "Track not found" });
+  writeCustomRadioTracks(filtered);
+  res.json({ ok: true });
+});
+
 app.post("/api/admin/radio/stations", requireOwnerAdmin, async (req, res) => {
   try {
-    const { url, playlistId: rawId, name, icon, vibe } = req.body || {};
+    const { url, playlistId: rawId, name, icon, vibe, region, sub } = req.body || {};
     const playlistId = extractYouTubePlaylistId(url || rawId || "");
     if (!playlistId) {
       return res.status(400).json({ error: "Valid YouTube playlist URL (?list=...) or playlist ID required." });
     }
     const { playlistTitle, tracks } = await fetchYouTubePlaylistTracks(playlistId);
     const custom = readCustomRadioStations();
+    const cleanRegion = String(region || "ALL").trim().toUpperCase();
+    const cleanSub = String(sub || "ALL").trim().toUpperCase().slice(0, 32);
     const newStation = {
       id: `yt-${Date.now().toString(36)}`,
       name: (name || playlistTitle || "Custom YouTube FM").trim().slice(0, 48),
       icon: (icon || "🎧").trim().slice(0, 4),
       vibe: (vibe || "Official BEEF WIRE YouTube Station").trim().slice(0, 80),
+      region: cleanRegion,
+      sub: cleanSub,
       playlistId,
       tracks,
       createdAt: new Date().toISOString()
@@ -1195,23 +1283,41 @@ app.get("/api/radio/playlist", async (req, res) => {
     let sourceTracks = [];
     let fallbackPlaylistId = "";
 
-    const ALL_BUILTIN_TRACKS = [];
+    const customTracks = readCustomRadioTracks();
+    const customStations = readCustomRadioStations();
+
+    const ALL_POOL_TRACKS = [];
     const seenIds = new Set();
+    for (const tr of customTracks) {
+      if (tr.ytId && !seenIds.has(tr.ytId)) {
+        seenIds.add(tr.ytId);
+        ALL_POOL_TRACKS.push(tr);
+      }
+    }
+    for (const st of customStations) {
+      for (const tr of (st.tracks || [])) {
+        if (tr.ytId && !seenIds.has(tr.ytId)) {
+          seenIds.add(tr.ytId);
+          ALL_POOL_TRACKS.push({ ...tr, region: st.region || "ALL", sub: st.sub || "ALL", tag: tr.tag || st.name });
+        }
+      }
+    }
     for (const st of RADIO_STATIONS_BUILTIN) {
       for (const tr of st.tracks) {
         if (!seenIds.has(tr.ytId)) {
           seenIds.add(tr.ytId);
-          ALL_BUILTIN_TRACKS.push(tr);
+          ALL_POOL_TRACKS.push(tr);
         }
       }
     }
 
     const REGION_KEYWORDS = {
-      SOUTH: ["ATLANTA", "HOUSTON", "MEMPHIS", "BATON ROUGE", "SOUTH", "FLORIDA"],
-      EAST: ["NEW YORK", "NY DRILL", "BRONX", "BROOKLYN", "QUEENS", "STATEN ISLAND", "NYC", "G-UNIT"],
+      SOUTH: ["ATLANTA", "ATL", "HOUSTON", "MEMPHIS", "BATON ROUGE", "SOUTH", "FLORIDA"],
+      EAST: ["NEW YORK", "NY DRILL", "BRONX", "BROOKLYN", "QUEENS", "STATEN ISLAND", "NYC", "G-UNIT", "EAST"],
       MIDWEST: ["CHICAGO", "DETROIT", "MIDWEST"],
-      WEST: ["WEST COAST", "LA", "COMPTON", "BAY", "90S CLASSIC", "DRAKE BEEF"],
-      GLOBAL: ["UK DRILL", "TORONTO", "KENDRICK BEEF"]
+      WEST: ["WEST COAST", "LA", "COMPTON", "BAY", "90S CLASSIC", "DRAKE BEEF", "WEST"],
+      GLOBAL: ["UK DRILL", "TORONTO", "KENDRICK BEEF", "GLOBAL"],
+      LOCAL: ["LOCAL", "UNDERGROUND", "INDIE"]
     };
 
     if (directPlaylistId) {
@@ -1222,16 +1328,24 @@ app.get("/api/radio/playlist", async (req, res) => {
       fallbackPlaylistId = directPlaylistId;
     } else if (region !== "ALL" && REGION_KEYWORDS[region]) {
       const kws = sub !== "ALL" ? [sub] : REGION_KEYWORDS[region];
-      const matched = ALL_BUILTIN_TRACKS.filter(t => {
-        const hay = `${t.tag || ""} ${t.artist || ""} ${t.title || ""}`.toUpperCase();
+      const matched = ALL_POOL_TRACKS.filter(t => {
+        if (region === "LOCAL" && t.isLocal) {
+          if (sub === "ALL") return true;
+          return `${t.sub || ""} ${t.tag || ""} ${t.artist || ""}`.toUpperCase().includes(sub);
+        }
+        if (t.region && String(t.region).toUpperCase() === region) {
+          if (sub === "ALL") return true;
+          return `${t.sub || ""} ${t.tag || ""}`.toUpperCase().includes(sub);
+        }
+        const hay = `${t.tag || ""} ${t.sub || ""} ${t.artist || ""} ${t.title || ""}`.toUpperCase();
         return kws.some(k => hay.includes(k));
       });
-      sourceTracks = matched.length ? matched : ALL_BUILTIN_TRACKS;
+      sourceTracks = matched.length ? matched : ALL_POOL_TRACKS;
       stationName = sub !== "ALL" ? `📍 ${region} FM — ${sub}` : `📍 ${region} REGIONAL FM`;
       stationVibe = `LIVE REGIONAL BROADCAST // ${sub !== "ALL" ? sub : region}`;
     } else {
       const builtin = RADIO_STATIONS_BUILTIN.find(s => s.id === stationId);
-      const custom = readCustomRadioStations().find(s => s.id === stationId);
+      const custom = customStations.find(s => s.id === stationId);
       if (custom) {
         stationName = `${custom.icon || "🎧"} ${custom.name}`;
         stationVibe = custom.vibe || "OFFICIAL YOUTUBE STATION";
@@ -1242,7 +1356,7 @@ app.get("/api/radio/playlist", async (req, res) => {
         const chosen = builtin || RADIO_STATIONS_BUILTIN[0];
         stationName = `${chosen.icon} ${chosen.name}`;
         stationVibe = chosen.vibe;
-        sourceTracks = chosen.tracks;
+        sourceTracks = chosen.id === "main-fm" ? [...customTracks, ...chosen.tracks] : chosen.tracks;
       }
     }
 
@@ -1251,9 +1365,11 @@ app.get("/api/radio/playlist", async (req, res) => {
       const shuffled = fisherYatesShuffle(sourceTracks);
       queue = shuffled.map((track, idx) => ({
         id: `track-${Date.now()}-${idx}-${track.ytId}`,
+        customTrackId: track.id || null,
+        isLocal: Boolean(track.isLocal),
         type: "youtube",
         ytId: track.ytId,
-        badge: `🎵 ${track.tag || "LIVE FM"}`,
+        badge: track.isLocal ? `📍 LOCAL ARTIST • ${track.sub && track.sub !== "ALL" ? track.sub : "INDIE"}` : `🎵 ${track.tag || "LIVE FM"}`,
         title: track.artist && !track.title.toLowerCase().includes(track.artist.toLowerCase())
           ? `${track.artist} — ${track.title}`
           : track.title,

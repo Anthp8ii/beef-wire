@@ -3828,7 +3828,7 @@
       <button onclick="nextRadioItem()" class="btn admin-only font-mono" style="padding:6px 10px; font-size:11px;" title="Admin: Next Track">⏭</button>
       <button id="mini-radio-mute" onclick="toggleRadioMute()" class="btn font-mono" style="padding:6px 10px; font-size:11px;" title="Mute">🔊</button>
       <button type="button" onclick="openRadioFullscreenApp(false)" class="btn btn-primary font-mono" style="padding:6px 10px; font-size:11px;" title="Expand Full-Screen Radio App">⛶</button>
-      <button onclick="document.getElementById('mini-radio-bar').classList.add('hidden')" class="btn font-mono" style="padding:6px 8px; font-size:11px;" title="Hide Mini Player">✕</button>
+      <button type="button" onclick="stopAndHideMiniRadio()" class="btn font-mono" style="padding:6px 8px; font-size:11px;" title="Stop Radio & Close Mini Player">✕</button>
     </div>
   </div>
 
@@ -8491,9 +8491,10 @@
         </div>
 
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <button type="button" onclick="toggleAddArtistTrackPanel()" class="btn admin-pill-btn admin-only font-mono" style="padding:7px 12px; font-size:11px;">🎤 + Add Artist / Local Track</button>
           <button type="button" onclick="toggleAddYouTubeStationPanel()" class="btn admin-pill-btn admin-only font-mono" style="padding:7px 12px; font-size:11px;">🛡️ + Add YouTube Playlist</button>
           <button type="button" id="radio-fs-native-btn" onclick="toggleNativeRadioFullscreen()" class="btn font-mono" style="padding:7px 12px; font-size:11px;">⛶ Fullscreen</button>
-          <button type="button" onclick="closeRadioFullscreenApp()" class="btn btn-primary font-mono" style="padding:7px 14px; font-size:11px;">✕ Minimize</button>
+          <button type="button" onclick="closeRadioFullscreenApp()" class="btn btn-primary font-mono" style="padding:7px 14px; font-size:11px;">⬇ Minimize to Mini Player</button>
         </div>
       </div>
 
@@ -8504,6 +8505,41 @@
       <div id="radio-fs-region-strip" class="radio-station-strip" style="margin-bottom:4px; padding-bottom:4px;" aria-label="Filter Radio by Region"></div>
       <div id="radio-fs-sub-strip" class="radio-station-strip hidden" style="margin-bottom:10px; padding-bottom:4px;" aria-label="Filter Radio by Sub-Category"></div>
 
+      <!-- ADMIN-ONLY ARTIST & LOCAL TRACK MANAGER -->
+      <div id="radio-track-add-panel" class="radio-yt-add-panel hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+          <div>
+            <span class="stamp badge-red font-mono" style="font-size:9.5px;">🎤 ADMIN ADD ARTIST / LOCAL TRACK</span>
+            <div style="font-size:12px; color:var(--muted); margin-top:3px;">Paste any YouTube video URL for a major or local artist. Tag by region and city/sub-genre so it enters live rotation immediately.</div>
+          </div>
+          <button type="button" class="btn font-mono" onclick="toggleAddArtistTrackPanel(false)" style="padding:4px 9px; font-size:11px;">✕</button>
+        </div>
+        <div style="display:grid; grid-template-columns:1.5fr 1fr 1fr; gap:8px; margin-bottom:8px;">
+          <input id="radio-trk-url-input" type="text" placeholder="YouTube Video URL (https://youtu.be/... or ?v=...)" style="padding:9px 12px; color:var(--fg); font-size:12.5px;" />
+          <input id="radio-trk-artist-input" type="text" placeholder="Artist Name (e.g. Local Artist)" style="padding:9px 12px; color:var(--fg); font-size:12.5px;" />
+          <input id="radio-trk-title-input" type="text" placeholder="Track Title" style="padding:9px 12px; color:var(--fg); font-size:12.5px;" />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr auto; gap:8px; align-items:center; margin-bottom:10px;">
+          <select id="radio-trk-region-input" style="padding:9px 12px; color:var(--fg); font-size:12px; background:rgba(15,15,22,0.85); border:1px solid rgba(255,255,255,0.16); border-radius:10px;">
+            <option value="LOCAL">📍 Local / Underground</option>
+            <option value="SOUTH">🔥 Down South</option>
+            <option value="EAST">🗽 East Coast</option>
+            <option value="MIDWEST">❄️ Midwest</option>
+            <option value="WEST">🌴 West Coast</option>
+            <option value="GLOBAL">🌐 International</option>
+          </select>
+          <input id="radio-trk-sub-input" type="text" placeholder="City / Sub-Category (e.g. ATL, Houston, Dallas)" style="padding:9px 12px; color:var(--fg); font-size:12px;" />
+          <label class="font-mono" style="display:flex; align-items:center; gap:6px; font-size:11px; cursor:pointer; padding:0 6px;">
+            <input id="radio-trk-local-chk" type="checkbox" checked />
+            <span>📍 Local Artist Badge</span>
+          </label>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <button type="button" onclick="addCustomArtistTrack()" class="btn admin-pill-btn font-mono" style="padding:7px 14px; font-size:11px;">🎤 Add Artist Track to Live Rotation</button>
+          <span id="radio-trk-add-status" class="font-mono text-muted" style="font-size:11px;"></span>
+        </div>
+      </div>
+
       <!-- ADMIN-ONLY YOUTUBE PLAYLIST IMPORTER (BOTH PERSONAL TEST & OFFICIAL OPTIONS) -->
       <div id="radio-yt-add-panel" class="radio-yt-add-panel hidden">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
@@ -8513,10 +8549,22 @@
           </div>
           <button type="button" class="btn font-mono" onclick="toggleAddYouTubeStationPanel(false)" style="padding:4px 9px; font-size:11px;">✕</button>
         </div>
-        <div style="display:grid; grid-template-columns:1.6fr 1fr 74px; gap:8px; margin-bottom:10px;">
+        <div style="display:grid; grid-template-columns:1.4fr 1fr 74px; gap:8px; margin-bottom:8px;">
           <input id="radio-yt-url-input" type="text" placeholder="https://www.youtube.com/playlist?list=PL..." style="padding:9px 12px; color:var(--fg); font-size:12.5px;" />
           <input id="radio-yt-name-input" type="text" placeholder="Station Name (optional)" style="padding:9px 12px; color:var(--fg); font-size:12.5px;" />
           <input id="radio-yt-icon-input" type="text" value="🎧" maxlength="4" style="padding:9px 10px; color:var(--fg); font-size:14px; text-align:center;" title="Station Emoji" />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+          <select id="radio-yt-region-input" style="padding:8px 12px; color:var(--fg); font-size:12px; background:rgba(15,15,22,0.85); border:1px solid rgba(255,255,255,0.16); border-radius:10px;">
+            <option value="ALL">🌎 Region Tag: All Regions (Optional)</option>
+            <option value="LOCAL">📍 Local / Underground</option>
+            <option value="SOUTH">🔥 Down South</option>
+            <option value="EAST">🗽 East Coast</option>
+            <option value="MIDWEST">❄️ Midwest</option>
+            <option value="WEST">🌴 West Coast</option>
+            <option value="GLOBAL">🌐 International</option>
+          </select>
+          <input id="radio-yt-sub-input" type="text" placeholder="Sub-Category / City Tag (optional)" style="padding:8px 12px; color:var(--fg); font-size:12px;" />
         </div>
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <button type="button" id="radio-yt-add-personal-btn" onclick="addYouTubePlaylistStation(false)" class="btn font-mono" style="padding:7px 14px; font-size:11px;">🎧 Add Personal / Test Station</button>
@@ -8627,8 +8675,28 @@
           { id: "UK", label: "UK Drill" },
           { id: "TORONTO", label: "Toronto" }
         ]
+      },
+      {
+        id: "LOCAL",
+        label: "📍 Local / Underground",
+        subs: [
+          { id: "ALL", label: "All Local Artists" }
+        ]
       }
     ];
+
+    let customRadioSubsByRegion = {};
+
+    function getRegionSubs(regionObj) {
+      const base = [...(regionObj.subs || [])];
+      const extras = customRadioSubsByRegion[regionObj.id] || [];
+      for (const sub of extras) {
+        if (!base.some(b => b.id.toUpperCase() === sub.toUpperCase())) {
+          base.push({ id: sub.toUpperCase(), label: sub });
+        }
+      }
+      return base;
+    }
 
     function renderRadioRegionTuner() {
       const regionStrip = document.getElementById("radio-fs-region-strip");
@@ -8643,11 +8711,12 @@
 
       if (subStrip) {
         const currentRegion = RADIO_REGIONS.find(r => r.id === activeRadioRegion);
-        if (currentRegion && currentRegion.subs.length) {
+        const subs = currentRegion ? getRegionSubs(currentRegion) : [];
+        if (currentRegion && subs.length) {
           subStrip.classList.remove("hidden");
-          subStrip.innerHTML = `<span class="font-mono text-muted" style="font-size:10px; font-weight:800; letter-spacing:0.06em; padding:0 4px;">SUB-GENRE:</span>` + currentRegion.subs.map(s => `
+          subStrip.innerHTML = `<span class="font-mono text-muted" style="font-size:10px; font-weight:800; letter-spacing:0.06em; padding:0 4px;">SUB-GENRE:</span>` + subs.map(s => `
             <button type="button" class="radio-station-pill font-mono ${activeRadioSub === s.id ? 'active' : ''}" onclick="selectRadioSubCategory('${s.id}')" style="padding:4px 10px; font-size:10px;">
-              ${s.label}
+              ${escapeHTML(s.label)}
             </button>
           `).join("");
         } else {
@@ -8695,10 +8764,19 @@
 
     async function loadRadioStationsList() {
       try {
-        const res = await fetch("/api/radio/stations");
-        if (res.ok) {
-          const data = await res.json();
+        const [stRes, trkRes] = await Promise.all([
+          fetch("/api/radio/stations"),
+          fetch("/api/radio/tracks")
+        ]);
+        if (stRes.ok) {
+          const data = await stRes.json();
           if (Array.isArray(data.stations)) serverRadioStations = data.stations;
+        }
+        if (trkRes.ok) {
+          const tData = await trkRes.json();
+          if (tData.customSubsByRegion && typeof tData.customSubsByRegion === "object") {
+            customRadioSubsByRegion = tData.customSubsByRegion;
+          }
         }
       } catch {}
       renderRadioStationStrips();
@@ -8756,13 +8834,82 @@
       if (st) showCredToast(`📻 Tuned into ${st.icon || ""} ${st.name}`);
     }
 
+    function toggleAddArtistTrackPanel(forceState) {
+      if (typeof isOwnerAdminClient !== "function" || !isOwnerAdminClient()) return;
+      const panel = document.getElementById("radio-track-add-panel");
+      if (!panel) return;
+      const shouldShow = typeof forceState === "boolean" ? forceState : panel.classList.contains("hidden");
+      panel.classList.toggle("hidden", !shouldShow);
+      if (shouldShow) {
+        document.getElementById("radio-yt-add-panel")?.classList.add("hidden");
+        document.getElementById("radio-trk-url-input")?.focus();
+      }
+    }
+
+    async function addCustomArtistTrack() {
+      if (typeof isOwnerAdminClient !== "function" || !isOwnerAdminClient()) return;
+      const urlInput = document.getElementById("radio-trk-url-input");
+      const artistInput = document.getElementById("radio-trk-artist-input");
+      const titleInput = document.getElementById("radio-trk-title-input");
+      const regionInput = document.getElementById("radio-trk-region-input");
+      const subInput = document.getElementById("radio-trk-sub-input");
+      const localChk = document.getElementById("radio-trk-local-chk");
+      const statusEl = document.getElementById("radio-trk-add-status");
+
+      const url = (urlInput?.value || "").trim();
+      const artist = (artistInput?.value || "").trim();
+      const title = (titleInput?.value || "").trim();
+      const region = (regionInput?.value || "LOCAL").trim();
+      const sub = (subInput?.value || "ALL").trim() || "ALL";
+      const isLocal = Boolean(localChk?.checked);
+
+      if (!url || !artist || !title) {
+        if (statusEl) statusEl.textContent = "Enter YouTube URL, Artist Name, and Track Title.";
+        return;
+      }
+      if (statusEl) statusEl.textContent = "⏳ Adding track to live rotation...";
+      try {
+        const res = await fetch("/api/admin/radio/tracks", {
+          method: "POST",
+          headers: authHeaders(),
+          body: JSON.stringify({ url, artist, title, region, sub, isLocal })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed to add artist track");
+        urlInput.value = ""; artistInput.value = ""; titleInput.value = ""; subInput.value = "";
+        if (statusEl) statusEl.textContent = "";
+        toggleAddArtistTrackPanel(false);
+        await loadRadioStationsList();
+        await selectRadioRegion(region);
+        showCredToast(`🎤 Added to Live Rotation: ${artist} — ${title}`);
+      } catch (err) {
+        if (statusEl) statusEl.textContent = `⚠️ ${err.message}`;
+      }
+    }
+
+    async function adminDeleteCustomTrack(trackId, ev) {
+      if (ev) ev.stopPropagation();
+      if (typeof isOwnerAdminClient !== "function" || !isOwnerAdminClient()) return;
+      if (!confirm("Remove this custom artist track from live radio rotation?")) return;
+      const res = await fetch(`/api/admin/radio/tracks/${encodeURIComponent(trackId)}`, { method: "DELETE", headers: authHeaders() });
+      if (res.ok) {
+        await loadRadioStationsList();
+        await loadRadioPlaylist(activeRadioStationId, activeRadioDirectPlaylistId, activeRadioRegion, activeRadioSub);
+        syncRadioFullscreenUI();
+        showCredToast("🗑️ Removed artist track");
+      }
+    }
+
     function toggleAddYouTubeStationPanel(forceState) {
       if (typeof isOwnerAdminClient !== "function" || !isOwnerAdminClient()) return;
       const panel = document.getElementById("radio-yt-add-panel");
       if (!panel) return;
       const shouldShow = typeof forceState === "boolean" ? forceState : panel.classList.contains("hidden");
       panel.classList.toggle("hidden", !shouldShow);
-      if (shouldShow) document.getElementById("radio-yt-url-input")?.focus();
+      if (shouldShow) {
+        document.getElementById("radio-track-add-panel")?.classList.add("hidden");
+        document.getElementById("radio-yt-url-input")?.focus();
+      }
     }
 
     async function addYouTubePlaylistStation(saveOfficial = false) {
@@ -8770,10 +8917,14 @@
       const urlInput = document.getElementById("radio-yt-url-input");
       const nameInput = document.getElementById("radio-yt-name-input");
       const iconInput = document.getElementById("radio-yt-icon-input");
+      const regionInput = document.getElementById("radio-yt-region-input");
+      const subInput = document.getElementById("radio-yt-sub-input");
       const statusEl = document.getElementById("radio-yt-add-status");
       const url = (urlInput?.value || "").trim();
       const customName = (nameInput?.value || "").trim();
       const icon = (iconInput?.value || "🎧").trim() || "🎧";
+      const region = (regionInput?.value || "ALL").trim();
+      const sub = (subInput?.value || "ALL").trim() || "ALL";
       if (!url) {
         if (statusEl) statusEl.textContent = "Paste a YouTube playlist URL (?list=...) first.";
         return;
@@ -8785,13 +8936,13 @@
           const res = await fetch("/api/admin/radio/stations", {
             method: "POST",
             headers: authHeaders(),
-            body: JSON.stringify({ url, name: customName, icon })
+            body: JSON.stringify({ url, name: customName, icon, region, sub })
           });
           const data = await res.json();
           if (!res.ok) throw new Error(data.error || "Failed to save official station");
           await loadRadioStationsList();
           toggleAddYouTubeStationPanel(false);
-          urlInput.value = ""; nameInput.value = "";
+          urlInput.value = ""; nameInput.value = ""; if (subInput) subInput.value = "";
           if (statusEl) statusEl.textContent = "";
           await selectRadioStation(data.station.id, "", false);
           showCredToast(`🛡️ Official Station Added: ${data.station.name}`);
@@ -8847,6 +8998,13 @@
       }
     }
 
+    function stopAndHideMiniRadio() {
+      if (radioActive && typeof toggleAudioBriefing === "function") {
+        toggleAudioBriefing();
+      }
+      document.getElementById("mini-radio-bar")?.classList.add("hidden");
+    }
+
     function getRadioItemArt(item) {
       if (item && item.type === "youtube" && item.ytId) {
         return `https://i.ytimg.com/vi/${item.ytId}/hqdefault.jpg`;
@@ -8888,6 +9046,9 @@
         const art = getRadioItemArt(item);
         const statusText = isCurrent && radioActive ? "● ON AIR" : (isAdmin ? "▶" : "UP NEXT");
         if (isAdmin) {
+          const delBtn = item.customTrackId
+            ? `<span onclick="adminDeleteCustomTrack('${item.customTrackId}', event)" title="Remove custom track" style="margin-left:6px; cursor:pointer; opacity:0.8;">🗑️</span>`
+            : "";
           return `
             <button type="button" class="radio-fs-track-row ${isCurrent ? 'active' : ''}" onclick="playRadioIndex(${idx}); syncRadioFullscreenUI();">
               <img src="${art}" alt="${escapeHTML(item.title || '')}" style="width:52px; height:38px; border-radius:8px; object-fit:cover; display:block;" loading="lazy" />
@@ -8895,7 +9056,7 @@
                 <div class="font-mono text-red" style="font-size:9.5px; font-weight:800;">${escapeHTML(item.badge || 'LIVE FM')}</div>
                 <div style="font-size:12.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHTML(item.title || 'Track')}</div>
               </div>
-              <span class="font-mono text-muted" style="font-size:10px; font-weight:700;">${statusText}</span>
+              <span class="font-mono text-muted" style="font-size:10px; font-weight:700; display:flex; align-items:center;">${statusText}${delBtn}</span>
             </button>
           `;
         }
@@ -8953,6 +9114,7 @@
 
       radioFullscreenOpen = true;
       app.classList.remove("hidden");
+      document.getElementById("mini-radio-bar")?.classList.add("hidden");
       document.body.style.overflow = "hidden";
 
       if (ytDeck && fsSlot && ytDeck.parentElement !== fsSlot) {
@@ -8986,6 +9148,9 @@
       }
       if (app) app.classList.add("hidden");
       document.body.style.overflow = "";
+      if (radioActive) {
+        document.getElementById("mini-radio-bar")?.classList.remove("hidden");
+      }
     }
 
     function toggleNativeRadioFullscreen() {
