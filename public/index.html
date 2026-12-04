@@ -9464,6 +9464,56 @@
     });
 
     loadRadioStationsList();
+
+    // ==================== GPU-ACCELERATED LIQUID GLASS PARALLAX ENGINE ====================
+    (function initBeefWireParallax() {
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      let scrollTicking = false;
+      let pointerTicking = false;
+      let mouseX = 0, mouseY = 0;
+
+      function applyScrollParallax() {
+        scrollTicking = false;
+        const y = window.scrollY || 0;
+        const hero = document.querySelector(".hero-banner, .video-wall-stage, .article-wall-stage");
+        if (hero && y < 900) {
+          hero.style.transform = `translate3d(0, ${(y * 0.06).toFixed(1)}px, 0)`;
+        }
+        document.querySelectorAll(".video-focus-card.active img, .article-focus-card.active img").forEach(img => {
+          const rect = img.getBoundingClientRect();
+          const centerOffset = (rect.top + rect.height / 2 - window.innerHeight / 2) / window.innerHeight;
+          img.style.transform = `scale(1.06) translate3d(0, ${(centerOffset * -18).toFixed(1)}px, 0)`;
+        });
+      }
+
+      function applyPointerParallax() {
+        pointerTicking = false;
+        const fsBg = document.getElementById("radio-fs-bg");
+        if (radioFullscreenOpen && fsBg) {
+          fsBg.style.transform = `scale(1.12) translate3d(${(mouseX * -18).toFixed(1)}px, ${(mouseY * -14).toFixed(1)}px, 0)`;
+        }
+        const activeArt = document.getElementById("radio-fs-artwork");
+        if (radioFullscreenOpen && activeArt && activeArt.style.opacity !== "0") {
+          activeArt.style.transform = `scale(1.04) translate3d(${(mouseX * 8).toFixed(1)}px, ${(mouseY * 6).toFixed(1)}px, 0)`;
+        }
+      }
+
+      window.addEventListener("scroll", () => {
+        if (!scrollTicking) {
+          scrollTicking = true;
+          requestAnimationFrame(applyScrollParallax);
+        }
+      }, { passive: true });
+
+      window.addEventListener("pointermove", (e) => {
+        mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+        mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+        if (!pointerTicking) {
+          pointerTicking = true;
+          requestAnimationFrame(applyPointerParallax);
+        }
+      }, { passive: true });
+    })();
   </script>
 </body>
 </html>
