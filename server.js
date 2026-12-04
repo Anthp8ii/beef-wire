@@ -960,7 +960,22 @@ const RADIO_STATIONS_BUILTIN = [
       { ytId: "_VuJA-VQRcY", artist: "Central Cee", title: "Doja", tag: "UK DRILL" },
       { ytId: "HH3ethA07cQ", artist: "Ice Spice", title: "Munch (Feelin' U)", tag: "BRONX DRILL" },
       { ytId: "AQ-3aRhvFwU", artist: "Fivio Foreign", title: "Big Drip", tag: "BROOKLYN DRILL" },
-      { ytId: "gGTUz4OndiM", artist: "Polo G ft. Lil Tjay", title: "Pop Out", tag: "CHICAGO" }
+      { ytId: "gGTUz4OndiM", artist: "Polo G ft. Lil Tjay", title: "Pop Out", tag: "CHICAGO" },
+      { ytId: "-jEShhcnxIM", artist: "Lil Durk", title: "F*ck U Thought", tag: "CHICAGO DRILL" },
+      { ytId: "yYiOKWX9Q1w", artist: "G Herbo", title: "Thug", tag: "CHICAGO DRILL" },
+      { ytId: "IpffX4rqGAA", artist: "Lil Durk", title: "Monitoring Me", tag: "CHICAGO DRILL" },
+      { ytId: "DOcVSCICTLU", artist: "Chief Keef", title: "Harry Potter", tag: "CHICAGO DRILL" },
+      { ytId: "CtasJUQ5A1A", artist: "Yung Gravy", title: "BAEWATCH", tag: "DRILL FM" },
+      { ytId: "HuAfl76f7y4", artist: "Polo G ft. King Von", title: "95 Bulls", tag: "CHICAGO DRILL" },
+      { ytId: "f1poeZFKBRo", artist: "G Herbo", title: "Reason", tag: "CHICAGO DRILL" },
+      { ytId: "2seS3W2VQ_Y", artist: "Chief Keef ft. Ballout", title: "Talking Ish", tag: "CHICAGO DRILL" },
+      { ytId: "_q6go0G49A0", artist: "Lil Durk", title: "AHHH HA", tag: "CHICAGO DRILL" },
+      { ytId: "lO7T9KLI7qA", artist: "King Von ft. Lil Durk", title: "Crazy Story (Remix)", tag: "CHICAGO DRILL" },
+      { ytId: "2WcRXJ4piHg", artist: "Chief Keef ft. Lil Reese", title: "I Don't Like", tag: "CHICAGO DRILL" },
+      { ytId: "8wmwWou2OW0", artist: "King Von", title: "2 A.M.", tag: "CHICAGO DRILL" },
+      { ytId: "VJafhIzVvBk", artist: "Lil Zay Osama & Lil Durk", title: "F*** My Cousin Pt. II", tag: "CHICAGO DRILL" },
+      { ytId: "XRNjRcKZc1A", artist: "King Von", title: "Grandson for President (Remix)", tag: "CHICAGO DRILL" },
+      { ytId: "L9C9WiBBeRk", artist: "MIRA", title: "Love Again", tag: "DRILL FM" }
     ]
   },
   {
