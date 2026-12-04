@@ -9467,54 +9467,90 @@
 
     loadRadioStationsList();
 
-    // ==================== GPU-ACCELERATED LIQUID GLASS PARALLAX ENGINE ====================
-    (function initBeefWireParallax() {
+    // ==================== SITE-WIDE SCROLL PARALLAX & JIGGLE REVEAL ENGINE ====================
+    (function initBeefWireSiteParallax() {
       if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      let scrollTicking = false;
-      let pointerTicking = false;
-      let mouseX = 0, mouseY = 0;
 
-      function applyScrollParallax() {
-        scrollTicking = false;
-        const y = window.scrollY || 0;
-        const hero = document.querySelector(".hero-banner, .video-wall-stage, .article-wall-stage");
-        if (hero && y < 900) {
-          hero.style.transform = `translate3d(0, ${(y * 0.06).toFixed(1)}px, 0)`;
+      // Inject lightweight CSS for the ambient parallax background & tactile scroll-jiggle
+      const style = document.createElement("style");
+      style.textContent = `
+        #bw-parallax-bg {
+          position: fixed;
+          inset: -18vh -10vw;
+          z-index: -1;
+          pointer-events: none;
+          background:
+            radial-gradient(640px 480px at 14% 18%, rgba(220, 38, 38, 0.16), transparent 65%),
+            radial-gradient(560px 460px at 86% 28%, rgba(245, 158, 11, 0.11), transparent 65%),
+            radial-gradient(700px 520px at 50% 82%, rgba(99, 102, 241, 0.12), transparent 68%);
+          will-change: transform;
         }
+        @keyframes bwScrollJiggle {
+          0%   { opacity: 0.72; transform: translate3d(0, 14px, 0) scale(0.985) rotate(-0.35deg); }
+          55%  { opacity: 1;    transform: translate3d(0, -3px, 0) scale(1.008) rotate(0.28deg); }
+          80%  { opacity: 1;    transform: translate3d(0, 1.5px, 0) scale(0.998) rotate(-0.12deg); }
+          100% { opacity: 1;    transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+        }
+        .bw-jiggle-in {
+          animation: bwScrollJiggle 0.58s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+      `;
+      document.head.appendChild(style);
+
+      // Mount ambient background parallax layer
+      const bgLayer = document.createElement("div");
+      bgLayer.id = "bw-parallax-bg";
+      bgLayer.setAttribute("aria-hidden", "true");
+      document.body.prepend(bgLayer);
+
+      // Scroll parallax for background layer & featured media (never touches full-screen radio)
+      let scrollTicking = false;
+      function applySiteScrollParallax() {
+        scrollTicking = false;
+        if (radioFullscreenOpen) return;
+        const y = window.scrollY || 0;
+        const driftY = Math.max(-180, Math.min(180, -(y * 0.12)));
+        const driftX = Math.sin(y * 0.0022) * 18;
+        bgLayer.style.transform = `translate3d(${driftX.toFixed(1)}px, ${driftY.toFixed(1)}px, 0)`;
+
         document.querySelectorAll(".video-focus-card.active img, .article-focus-card.active img").forEach(img => {
           const rect = img.getBoundingClientRect();
-          const centerOffset = (rect.top + rect.height / 2 - window.innerHeight / 2) / window.innerHeight;
-          img.style.transform = `scale(1.06) translate3d(0, ${(centerOffset * -18).toFixed(1)}px, 0)`;
+          const offset = (rect.top + rect.height / 2 - window.innerHeight / 2) / window.innerHeight;
+          img.style.transform = `scale(1.06) translate3d(0, ${(offset * -16).toFixed(1)}px, 0)`;
         });
-      }
-
-      function applyPointerParallax() {
-        pointerTicking = false;
-        const fsBg = document.getElementById("radio-fs-bg");
-        if (radioFullscreenOpen && fsBg) {
-          fsBg.style.transform = `scale(1.12) translate3d(${(mouseX * -18).toFixed(1)}px, ${(mouseY * -14).toFixed(1)}px, 0)`;
-        }
-        const activeArt = document.getElementById("radio-fs-artwork");
-        if (radioFullscreenOpen && activeArt && activeArt.style.opacity !== "0") {
-          activeArt.style.transform = `scale(1.04) translate3d(${(mouseX * 8).toFixed(1)}px, ${(mouseY * 6).toFixed(1)}px, 0)`;
-        }
       }
 
       window.addEventListener("scroll", () => {
         if (!scrollTicking) {
           scrollTicking = true;
-          requestAnimationFrame(applyScrollParallax);
+          requestAnimationFrame(applySiteScrollParallax);
         }
       }, { passive: true });
 
-      window.addEventListener("pointermove", (e) => {
-        mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
-        mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
-        if (!pointerTicking) {
-          pointerTicking = true;
-          requestAnimationFrame(applyPointerParallax);
-        }
-      }, { passive: true });
+      // Tactile scroll-jiggle as sections, cards, and headlines enter the viewport
+      if ("IntersectionObserver" in window) {
+        const io = new IntersectionObserver((entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              const el = entry.target;
+              el.classList.remove("bw-jiggle-in");
+              void el.offsetWidth;
+              el.classList.add("bw-jiggle-in");
+            }
+          }
+        }, { threshold: 0.14, rootMargin: "0px 0px -24px 0px" });
+
+        const observeTargets = () => {
+          document.querySelectorAll("main section, main .card, main h2.font-display, main h3.font-editorial").forEach(el => {
+            if (!el.dataset.bwParallaxObserved && !el.closest("#radio-fullscreen-app")) {
+              el.dataset.bwParallaxObserved = "1";
+              io.observe(el);
+            }
+          });
+        };
+        observeTargets();
+        setTimeout(observeTargets, 1500);
+      }
     })();
   </script>
 </body>
