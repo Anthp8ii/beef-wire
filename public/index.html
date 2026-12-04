@@ -3763,12 +3763,12 @@
 
   <!-- FLOATING MINI RADIO PLAYER (PERSISTENT ACROSS TABS & SCROLL) -->
   <div id="mini-radio-bar" class="mini-radio-bar hidden" role="region" aria-label="24/7 Mini Radio Player">
-    <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
+    <div onclick="openRadioFullscreenApp(false)" style="display:flex; align-items:center; gap:10px; min-width:0; flex:1; cursor:pointer;" title="Tap to expand Full-Screen 24/7 Radio App">
       <div id="mini-radio-eq" class="eq-bars playing" aria-hidden="true" style="flex-shrink:0;">
         <span></span><span></span><span></span><span></span>
       </div>
       <div style="min-width:0;">
-        <div class="font-mono" style="font-size:10px; color:var(--red); font-weight:700; letter-spacing:0.08em;">24/7 BEEF WIRE FM</div>
+        <div class="font-mono" style="font-size:10px; color:var(--red); font-weight:700; letter-spacing:0.08em;">24/7 BEEF WIRE FM • TAP TO EXPAND</div>
         <div id="mini-radio-title" class="font-editorial" style="font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Drex &amp; Maya — Live Station</div>
       </div>
     </div>
@@ -3776,6 +3776,7 @@
       <button id="mini-radio-play" onclick="toggleAudioBriefing()" class="btn btn-red font-mono" style="padding:6px 10px; font-size:11px;">⏸</button>
       <button onclick="nextRadioItem()" class="btn font-mono" style="padding:6px 10px; font-size:11px;" title="Next Track">⏭</button>
       <button id="mini-radio-mute" onclick="toggleRadioMute()" class="btn font-mono" style="padding:6px 10px; font-size:11px;" title="Mute">🔊</button>
+      <button type="button" onclick="openRadioFullscreenApp(false)" class="btn btn-primary font-mono" style="padding:6px 10px; font-size:11px;" title="Expand Full-Screen Radio App">⛶</button>
       <button onclick="document.getElementById('mini-radio-bar').classList.add('hidden')" class="btn font-mono" style="padding:6px 8px; font-size:11px;" title="Hide Mini Player">✕</button>
     </div>
   </div>
