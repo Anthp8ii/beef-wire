@@ -4531,6 +4531,11 @@
 
       const _origPlayVideo = playVideoWall;
       playVideoWall = function(videoId, autoplay = true) {
+        if (autoplay && typeof radioActive !== "undefined" && radioActive && typeof toggleAudioBriefing === "function") {
+          window.radioPausedByVideo = true;
+          toggleAudioBriefing();
+          if (typeof showCredToast === "function") showCredToast("⏸ Radio paused for video — tap Radio top-right to resume");
+        }
         _origPlayVideo(videoId, autoplay);
         if (autoplay) awardWireCred(10, "Watched Video Wall", `vid:${videoId}`);
       };
@@ -6702,8 +6707,8 @@
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:18px;">
             <button onclick="closeStoryPage()" class="btn font-mono">← Back to BEEF WIRE</button>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button type="button" onclick="copyStorySocialPost(this)" class="btn font-mono" style="border-color:rgba(24,119,242,0.5); color:#93c5fd;">📲 Copy Social Post</button>
-              <button onclick="copyStoryLink('${story.id}')" class="btn font-mono">🔗 Copy Link</button>
+              <button type="button" onclick="copyStorySocialPost(this)" class="btn admin-only font-mono" style="border-color:rgba(24,119,242,0.5); color:#93c5fd;">📲 Copy Social Post</button>
+              <button onclick="copyStoryLink('${story.id}')" class="btn font-mono">🔗 Share Link</button>
               <a href="${story.link}" target="_blank" rel="noopener noreferrer" class="btn btn-red font-mono">Original Source ↗</a>
             </div>
           </div>
@@ -8022,45 +8027,88 @@
   </script>
 
   <!-- ==================== OWNER ADMIN MODALS (anthonypatejr@gmail.com ONLY) ==================== -->
-  <!-- 1. ADMIN COMMAND CENTER -->
-  <div id="admin-hub-modal" class="admin-modal-overlay hidden" onclick="if(event.target===this) closeAdminModal('admin-hub-modal')">
-    <div class="admin-modal-card">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+  <!-- 1. FULL-SCREEN ADMIN COMMAND CENTER PAGE (OWNER ONLY) -->
+  <div id="admin-hub-modal" class="admin-modal-overlay hidden" style="padding:0; background:rgba(6,8,14,0.96); backdrop-filter:blur(24px);">
+    <div class="admin-modal-card" style="width:100vw; height:100vh; max-width:100vw; max-height:100vh; border-radius:0; border:none; padding:20px 28px; display:flex; flex-direction:column; gap:16px; overflow-y:auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding-bottom:14px; border-bottom:1px solid rgba(255,255,255,0.12);">
         <div>
-          <span class="stamp badge-red font-mono" style="font-size:10px;">🛡️ OWNER ADMIN • anthonypatejr@gmail.com</span>
-          <h3 class="font-display" style="font-size:28px; margin-top:4px;">BEEF WIRE ADMIN COMMAND CENTER</h3>
+          <span class="stamp badge-red font-mono" style="font-size:10px;">🛡️ OWNER ADMIN PAGE • anthonypatejr@gmail.com</span>
+          <h3 class="font-display" style="font-size:28px; margin-top:4px; line-height:1.1;">BEEF WIRE ADMIN COMMAND CENTER</h3>
         </div>
-        <button type="button" class="btn font-mono" onclick="closeAdminModal('admin-hub-modal')" style="padding:5px 11px;">✕</button>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn admin-pill-btn font-mono" onclick="closeAdminModal('admin-hub-modal'); openAdminArticleModal()" style="padding:7px 13px; font-size:11px;">✨ New Article</button>
+          <button type="button" class="btn btn-primary font-mono" onclick="closeAdminModal('admin-hub-modal'); openSocialStudioBlank()" style="padding:7px 13px; font-size:11px;">📣 Social Studio</button>
+          <button type="button" class="btn font-mono" onclick="closeAdminModal('admin-hub-modal')" style="padding:7px 14px; font-size:11px;">✕ Exit Admin</button>
+        </div>
       </div>
 
-      <div id="admin-overview-stats" class="admin-stat-grid">
-        <div class="admin-stat-box"><div class="font-mono text-muted" style="font-size:10px;">ARTICLES</div><div class="font-display" style="font-size:24px;" id="adm-stat-articles">--</div></div>
-        <div class="admin-stat-box"><div class="font-mono text-muted" style="font-size:10px;">LIVE RSS</div><div class="font-display" style="font-size:24px;" id="adm-stat-rss">--</div></div>
-        <div class="admin-stat-box"><div class="font-mono text-muted" style="font-size:10px;">VIDEOS</div><div class="font-display" style="font-size:24px;" id="adm-stat-videos">--</div></div>
-        <div class="admin-stat-box"><div class="font-mono text-muted" style="font-size:10px;">AI WRITER</div><div class="font-mono" style="font-size:12px; font-weight:800; color:#fbbf24; margin-top:6px;" id="adm-stat-ai">--</div></div>
-        <div class="admin-stat-box"><div class="font-mono text-muted" style="font-size:10px;">CHECKER RUNS</div><div class="font-display" style="font-size:24px;" id="adm-stat-runs">--</div></div>
+      <!-- FULL-SCREEN ADMIN TAB BAR -->
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary font-mono admin-page-tab" data-admtab="overview" onclick="switchAdminPageTab('overview')" style="padding:7px 14px; font-size:11px;">📊 Overview &amp; Alerts</button>
+        <button type="button" class="btn font-mono admin-page-tab" data-admtab="radio" onclick="switchAdminPageTab('radio')" style="padding:7px 14px; font-size:11px;">📻 Radio &amp; Local Artists</button>
+        <button type="button" class="btn font-mono admin-page-tab" data-admtab="articles" onclick="switchAdminPageTab('articles')" style="padding:7px 14px; font-size:11px;">📝 Articles &amp; Social Manager</button>
       </div>
 
-      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:20px;">
-        <button type="button" class="btn admin-pill-btn font-mono" onclick="closeAdminModal('admin-hub-modal'); openAdminArticleModal()" style="padding:8px 14px; font-size:11px;">✨ Upgraded Article Publisher</button>
-        <button type="button" class="btn btn-primary font-mono" onclick="closeAdminModal('admin-hub-modal'); openSocialStudioBlank()" style="padding:8px 14px; font-size:11px;">📣 Social Media Post Studio</button>
-        <button type="button" id="adm-run-checker-btn" class="btn font-mono" onclick="adminRunNewsCheckerNow()" style="padding:8px 14px; font-size:11px;">🔄 Run 30-Min Checker Now</button>
-        <button type="button" class="btn font-mono" onclick="adminExportArticlesJson()" style="padding:8px 14px; font-size:11px;">📥 Export Articles JSON</button>
+      <!-- TAB 1: OVERVIEW & ALERTS -->
+      <div id="adm-tab-overview" style="display:flex; flex-direction:column; gap:16px;">
+        <div id="admin-overview-stats" class="admin-stat-grid">
+          <div class="admin-stat-box"><div class="font-mono text-muted" style="font-size:10px;">ARTICLES</div><div class="font-display" style="font-size:24px;" id="adm-stat-articles">--</div></div>
+          <div class="admin-stat-box"><div class="font-mono text-muted" style="font-size:10px;">LIVE RSS</div><div class="font-display" style="font-size:24px;" id="adm-stat-rss">--</div></div>
+          <div class="admin-stat-box"><div class="font-mono text-muted" style="font-size:10px;">VIDEOS</div><div class="font-display" style="font-size:24px;" id="adm-stat-videos">--</div></div>
+          <div class="admin-stat-box"><div class="font-mono text-muted" style="font-size:10px;">AI WRITER</div><div class="font-mono" style="font-size:12px; font-weight:800; color:#fbbf24; margin-top:6px;" id="adm-stat-ai">--</div></div>
+          <div class="admin-stat-box"><div class="font-mono text-muted" style="font-size:10px;">CHECKER RUNS</div><div class="font-display" style="font-size:24px;" id="adm-stat-runs">--</div></div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:10px;">
+          <button type="button" id="adm-run-checker-btn" class="btn btn-primary font-mono" onclick="adminRunNewsCheckerNow()" style="padding:8px 14px; font-size:11px;">🔄 Run 30-Min News Checker Now</button>
+          <button type="button" class="btn font-mono" onclick="adminExportArticlesJson()" style="padding:8px 14px; font-size:11px;">📥 Export Articles JSON Backup</button>
+          <button type="button" class="btn font-mono" onclick="closeAdminModal('admin-hub-modal'); openRadioFullscreenApp(false)" style="padding:8px 14px; font-size:11px;">📻 Open Full-Screen Radio App</button>
+        </div>
+
+        <div style="padding:18px; border-radius:16px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.12);">
+          <div class="font-mono text-red" style="font-size:11px; font-weight:800; letter-spacing:0.08em; margin-bottom:8px;">🚨 LIVE SITE BREAKING ALERT BANNER</div>
+          <div style="display:grid; gap:8px;">
+            <input id="adm-broadcast-msg" type="text" placeholder="Type breaking alert for all BEEF WIRE visitors..." style="width:100%; padding:10px 12px; color:var(--fg); font-size:13px;" />
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input id="adm-broadcast-link" type="url" placeholder="Optional link URL (https://...)" style="flex:1; min-width:200px; padding:9px 12px; color:var(--fg); font-size:12px;" />
+              <button type="button" class="btn btn-primary font-mono" onclick="adminPublishBroadcast(true)" style="padding:8px 14px; font-size:11px;">📡 Go Live</button>
+              <button type="button" class="btn font-mono" onclick="adminPublishBroadcast(false)" style="padding:8px 12px; font-size:11px;">Clear Alert</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="adm-checker-meta" class="font-mono text-muted" style="font-size:11px;"></div>
       </div>
 
-      <div style="padding:16px; border-radius:16px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.12);">
-        <div class="font-mono text-red" style="font-size:11px; font-weight:800; letter-spacing:0.08em; margin-bottom:8px;">🚨 LIVE SITE BREAKING ALERT BANNER</div>
-        <div style="display:grid; gap:8px;">
-          <input id="adm-broadcast-msg" type="text" placeholder="Type breaking alert for all BEEF WIRE visitors..." style="width:100%; padding:9px 12px; color:var(--fg); font-size:13px;" />
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <input id="adm-broadcast-link" type="url" placeholder="Optional link URL (https://...)" style="flex:1; min-width:200px; padding:8px 12px; color:var(--fg); font-size:12px;" />
-            <button type="button" class="btn btn-primary font-mono" onclick="adminPublishBroadcast(true)" style="padding:8px 14px; font-size:11px;">📡 Go Live</button>
-            <button type="button" class="btn font-mono" onclick="adminPublishBroadcast(false)" style="padding:8px 12px; font-size:11px;">Clear Alert</button>
+      <!-- TAB 2: RADIO & LOCAL ARTISTS MANAGER -->
+      <div id="adm-tab-radio" class="hidden" style="display:flex; flex-direction:column; gap:16px;">
+        <div style="display:flex; flex-wrap:wrap; gap:8px; padding:14px; border-radius:16px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.12);">
+          <button type="button" class="btn btn-red font-mono" onclick="toggleAudioBriefing()" style="padding:8px 14px; font-size:11px;">▶ / ⏸ Live Radio</button>
+          <button type="button" class="btn font-mono" onclick="nextRadioItem()" style="padding:8px 14px; font-size:11px;">⏭ Skip Track</button>
+          <button type="button" class="btn font-mono" onclick="shuffleRadioItem()" style="padding:8px 14px; font-size:11px;">🔀 Shuffle Rotation</button>
+          <button type="button" class="btn admin-pill-btn font-mono" onclick="closeAdminModal('admin-hub-modal'); openRadioFullscreenApp(false); setTimeout(() => toggleAddArtistTrackPanel(true), 200)" style="padding:8px 14px; font-size:11px;">🎤 + Add Artist / Local Track</button>
+          <button type="button" class="btn admin-pill-btn font-mono" onclick="closeAdminModal('admin-hub-modal'); openRadioFullscreenApp(false); setTimeout(() => toggleAddYouTubeStationPanel(true), 200)" style="padding:8px 14px; font-size:11px;">🛡️ + Add YouTube Playlist</button>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:16px;">
+          <div style="padding:16px; border-radius:16px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.12);">
+            <div class="font-mono text-red" style="font-size:11px; font-weight:800; margin-bottom:10px;">🎧 OFFICIAL YOUTUBE STATIONS</div>
+            <div id="adm-radio-stations-list" style="display:flex; flex-direction:column; gap:8px; max-height:360px; overflow-y:auto;"></div>
+          </div>
+          <div style="padding:16px; border-radius:16px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.12);">
+            <div class="font-mono text-red" style="font-size:11px; font-weight:800; margin-bottom:10px;">📍 CUSTOM &amp; LOCAL ARTIST TRACKS</div>
+            <div id="adm-radio-tracks-list" style="display:flex; flex-direction:column; gap:8px; max-height:360px; overflow-y:auto;"></div>
           </div>
         </div>
       </div>
 
-      <div id="adm-checker-meta" class="font-mono text-muted" style="font-size:11px; margin-top:14px;"></div>
+      <!-- TAB 3: ARTICLES & SOCIAL MANAGER -->
+      <div id="adm-tab-articles" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <input id="adm-articles-search" type="text" oninput="renderAdminArticlesManager()" placeholder="Search articles by title or tag..." style="flex:1; min-width:220px; padding:9px 12px; color:var(--fg); font-size:12.5px;" />
+          <button type="button" class="btn admin-pill-btn font-mono" onclick="closeAdminModal('admin-hub-modal'); openAdminArticleModal()" style="padding:8px 14px; font-size:11px;">✨ Generate Fresh Article</button>
+        </div>
+        <div id="adm-articles-manager-list" style="display:flex; flex-direction:column; gap:8px; max-height:58vh; overflow-y:auto;"></div>
+      </div>
     </div>
   </div>
 
@@ -8216,9 +8264,76 @@
       } catch {}
     }
 
+    function switchAdminPageTab(tabName) {
+      if (!isOwnerAdminClient()) return;
+      ["overview", "radio", "articles"].forEach(t => {
+        document.getElementById(`adm-tab-${t}`)?.classList.toggle("hidden", t !== tabName);
+      });
+      document.querySelectorAll(".admin-page-tab").forEach(btn => {
+        btn.classList.toggle("btn-primary", btn.dataset.admtab === tabName);
+      });
+      if (tabName === "radio") renderAdminRadioManager();
+      if (tabName === "articles") renderAdminArticlesManager();
+    }
+
+    async function renderAdminRadioManager() {
+      const stBox = document.getElementById("adm-radio-stations-list");
+      const trkBox = document.getElementById("adm-radio-tracks-list");
+      if (!stBox || !trkBox) return;
+      stBox.innerHTML = `<div class="font-mono text-muted" style="font-size:11px;">Loading stations...</div>`;
+      trkBox.innerHTML = `<div class="font-mono text-muted" style="font-size:11px;">Loading tracks...</div>`;
+      try {
+        const [stRes, trkRes] = await Promise.all([fetch("/api/radio/stations"), fetch("/api/radio/tracks")]);
+        const stData = stRes.ok ? await stRes.json() : { stations: [] };
+        const trkData = trkRes.ok ? await trkRes.json() : { tracks: [] };
+        const officialCustom = (stData.stations || []).filter(s => !s.builtin);
+        stBox.innerHTML = officialCustom.length ? officialCustom.map(s => `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border-radius:10px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08);">
+            <div style="min-width:0;">
+              <div style="font-size:12.5px; font-weight:700;">${escapeHTML(s.icon || "🎧")} ${escapeHTML(s.name)}</div>
+              <div class="font-mono text-muted" style="font-size:10px;">${escapeHTML(s.region || "ALL")} ${s.sub && s.sub !== "ALL" ? "• " + escapeHTML(s.sub) : ""}</div>
+            </div>
+            <button type="button" class="btn font-mono" style="padding:4px 9px; font-size:10.5px; color:#fca5a5;" onclick="adminDeleteOfficialStation('${s.id}', event).then(() => renderAdminRadioManager())">🗑️</button>
+          </div>
+        `).join("") : `<div class="font-mono text-muted" style="font-size:11px;">No custom official YouTube stations added yet.</div>`;
+
+        const tracks = trkData.tracks || [];
+        trkBox.innerHTML = tracks.length ? tracks.map(t => `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border-radius:10px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08);">
+            <div style="min-width:0;">
+              <div style="font-size:12.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHTML(t.artist)} — ${escapeHTML(t.title)}</div>
+              <div class="font-mono text-muted" style="font-size:10px;">${t.isLocal ? "📍 LOCAL • " : ""}${escapeHTML(t.region || "LOCAL")}${t.sub && t.sub !== "ALL" ? " • " + escapeHTML(t.sub) : ""}</div>
+            </div>
+            <button type="button" class="btn font-mono" style="padding:4px 9px; font-size:10.5px; color:#fca5a5;" onclick="adminDeleteCustomTrack('${t.id}', event).then(() => renderAdminRadioManager())">🗑️</button>
+          </div>
+        `).join("") : `<div class="font-mono text-muted" style="font-size:11px;">No custom or local artist tracks added yet.</div>`;
+      } catch {}
+    }
+
+    function renderAdminArticlesManager() {
+      const box = document.getElementById("adm-articles-manager-list");
+      if (!box) return;
+      const q = (document.getElementById("adm-articles-search")?.value || "").trim().toLowerCase();
+      const items = (ARTICLE_WALL_ITEMS || []).filter(a => !q || `${a.title} ${a.tag || ""} ${a.category || ""}`.toLowerCase().includes(q));
+      box.innerHTML = items.slice(0, 40).map(a => `
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 12px; border-radius:12px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.09);">
+          <div style="min-width:0; flex:1;">
+            <div class="font-mono text-red" style="font-size:9.5px; font-weight:800;">${escapeHTML(a.tag || a.category || "ARTICLE")}</div>
+            <div style="font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHTML(a.title)}</div>
+          </div>
+          <div style="display:flex; gap:6px; flex-shrink:0;">
+            <button type="button" class="btn admin-pill-btn font-mono" style="padding:4px 9px; font-size:10.5px;" onclick="closeAdminModal('admin-hub-modal'); openSocialStudioFromArticle('${a.id}')">📣 Social</button>
+            <button type="button" class="btn font-mono" style="padding:4px 9px; font-size:10.5px;" onclick="adminPinArticle('${a.id}')">📌 Pin</button>
+            <button type="button" class="btn font-mono" style="padding:4px 9px; font-size:10.5px; color:#fca5a5;" onclick="adminDeleteArticle('${a.id}').then(() => renderAdminArticlesManager())">🗑️</button>
+          </div>
+        </div>
+      `).join("") || `<div class="font-mono text-muted" style="font-size:11px; padding:12px;">No matching articles.</div>`;
+    }
+
     async function openAdminHubModal() {
       if (!isOwnerAdminClient()) return;
       document.getElementById("admin-hub-modal").classList.remove("hidden");
+      switchAdminPageTab("overview");
       try {
         const res = await fetch("/api/admin/overview", { headers: authHeaders() });
         if (!res.ok) return;
@@ -9264,6 +9379,12 @@
       document.body.style.overflow = "hidden";
       document.documentElement.style.overflow = "hidden";
 
+      // Pause any playing front-page YouTube video so it never overlaps with 24/7 Radio
+      const mainVidFrame = document.querySelector("#main-video-player iframe");
+      if (mainVidFrame && mainVidFrame.src && mainVidFrame.src.includes("autoplay=1")) {
+        mainVidFrame.src = mainVidFrame.src.replace("autoplay=1", "autoplay=0");
+      }
+
       if (ytDeck && fsSlot && ytDeck.parentElement !== fsSlot) {
         fsSlot.appendChild(ytDeck);
       }
@@ -9272,7 +9393,8 @@
       renderRadioStationStrips();
       renderRadioRegionTuner();
       if (!radioQueue.length) await loadRadioPlaylist();
-      if (autoPlay && !radioActive) {
+      if ((autoPlay || window.radioPausedByVideo) && !radioActive) {
+        window.radioPausedByVideo = false;
         await toggleAudioBriefing();
       }
       syncRadioFullscreenUI();
