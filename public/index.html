@@ -578,58 +578,59 @@
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
     }
     .video-focus-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
-      margin-bottom: 22px;
+      display: flex;
+      gap: 16px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      padding: 4px 2px 10px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
     }
-    @media (max-width: 780px) {
-      .video-focus-grid { grid-template-columns: 1fr; }
-    }
+    .video-focus-grid::-webkit-scrollbar { display: none; }
     .video-focus-card {
       position: relative;
+      flex: 0 0 calc(50% - 8px);
+      scroll-snap-align: start;
       display: flex;
       flex-direction: column;
       padding: 0;
       border-radius: 16px;
       overflow: hidden;
       background: linear-gradient(160deg, rgba(24, 18, 22, 0.96) 0%, rgba(12, 12, 16, 0.98) 100%);
-      border: 1.5px solid rgba(239, 68, 68, 0.38);
+      border: 1.5px solid var(--focus-border, rgba(239, 68, 68, 0.38));
       cursor: pointer;
       text-align: left;
       color: var(--fg);
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
       transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    .video-focus-card.focus-alt {
-      border-color: rgba(245, 158, 11, 0.38);
+    @media (max-width: 780px) {
+      .video-focus-card {
+        flex: 0 0 86%;
+      }
     }
+    .video-focus-card.focus-accent-0 { --focus-color: #ef4444; --focus-border: rgba(239, 68, 68, 0.42); --focus-glow: rgba(220, 38, 38, 0.30); --focus-badge: rgba(220, 38, 38, 0.92); }
+    .video-focus-card.focus-accent-1 { --focus-color: #f59e0b; --focus-border: rgba(245, 158, 11, 0.42); --focus-glow: rgba(245, 158, 11, 0.28); --focus-badge: rgba(217, 119, 6, 0.94); }
+    .video-focus-card.focus-accent-2 { --focus-color: #a855f7; --focus-border: rgba(168, 85, 247, 0.42); --focus-glow: rgba(147, 51, 234, 0.28); --focus-badge: rgba(126, 34, 206, 0.94); }
+    .video-focus-card.focus-accent-3 { --focus-color: #06b6d4; --focus-border: rgba(6, 182, 212, 0.42); --focus-glow: rgba(6, 182, 212, 0.26); --focus-badge: rgba(8, 145, 178, 0.94); }
+    .video-focus-card.focus-accent-4 { --focus-color: #f43f5e; --focus-border: rgba(244, 63, 94, 0.42); --focus-glow: rgba(225, 29, 72, 0.28); --focus-badge: rgba(190, 18, 60, 0.94); }
     .video-focus-card::after {
       content: "";
       position: absolute;
       inset: 0;
       pointer-events: none;
-      background: linear-gradient(135deg, rgba(239, 68, 68, 0.12) 0%, transparent 45%);
-    }
-    .video-focus-card.focus-alt::after {
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.12) 0%, transparent 45%);
+      background: linear-gradient(135deg, color-mix(in srgb, var(--focus-color, #ef4444) 14%, transparent) 0%, transparent 48%);
     }
     .video-focus-card:hover {
       transform: translateY(-3px);
-      border-color: rgba(239, 68, 68, 0.85);
-      box-shadow: 0 14px 34px rgba(220, 38, 38, 0.24);
-    }
-    .video-focus-card.focus-alt:hover {
-      border-color: rgba(245, 158, 11, 0.85);
-      box-shadow: 0 14px 34px rgba(245, 158, 11, 0.22);
+      border-color: var(--focus-color, #ef4444);
+      box-shadow: 0 14px 34px var(--focus-glow, rgba(220, 38, 38, 0.24));
     }
     .video-focus-card.active {
-      border-color: var(--red);
-      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.45), 0 14px 36px rgba(220, 38, 38, 0.32);
-    }
-    .video-focus-card.focus-alt.active {
-      border-color: #f59e0b;
-      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.45), 0 14px 36px rgba(245, 158, 11, 0.28);
+      border-color: var(--focus-color, #ef4444);
+      box-shadow: 0 0 0 2px var(--focus-border, rgba(239, 68, 68, 0.45)), 0 14px 36px var(--focus-glow, rgba(220, 38, 38, 0.32));
     }
     .video-focus-thumb {
       position: relative;
@@ -667,12 +668,9 @@
       font-size: 10px;
       font-weight: 800;
       letter-spacing: 0.08em;
-      background: rgba(220, 38, 38, 0.92);
+      background: var(--focus-badge, rgba(220, 38, 38, 0.92));
       color: #fff;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-    }
-    .video-focus-card.focus-alt .video-focus-badge {
-      background: rgba(217, 119, 6, 0.94);
     }
     .video-focus-body {
       padding: 14px 16px 15px;
@@ -692,6 +690,46 @@
       font-size: 10px;
       letter-spacing: 0.06em;
       text-transform: uppercase;
+    }
+    .video-focus-nav-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--fg);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      line-height: 1;
+      transition: all 0.15s ease;
+    }
+    .video-focus-nav-btn:hover {
+      border-color: var(--red);
+      background: rgba(220, 38, 38, 0.2);
+    }
+    .video-focus-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      margin-bottom: 18px;
+    }
+    .video-focus-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      border: 0;
+      padding: 0;
+      background: rgba(255, 255, 255, 0.22);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .video-focus-dot.active {
+      width: 24px;
+      background: var(--red);
     }
     .video-wall-grid {
       display: grid;
@@ -2073,11 +2111,16 @@
 
         <div style="margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
           <div class="font-mono text-red" style="font-size:11px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase;">
-            🔥 FEATURED BEEF FOCUS // TWO MAIN STORIES
+            🔥 FEATURED BEEF FOCUS // TOP 5 STORIES
           </div>
-          <span class="font-mono text-muted" style="font-size:10px; text-transform:uppercase;">CLICK EITHER FOCUS CARD OR BROWSE THE QUEUE BELOW</span>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="font-mono text-muted" style="font-size:10px; text-transform:uppercase;">SWIPE OR CLICK TO WATCH</span>
+            <button type="button" class="video-focus-nav-btn" aria-label="Previous focus story" onclick="scrollVideoFocusCarousel(-1)">‹</button>
+            <button type="button" class="video-focus-nav-btn" aria-label="Next focus story" onclick="scrollVideoFocusCarousel(1)">›</button>
+          </div>
         </div>
         <div id="video-wall-spotlight" class="video-focus-grid"></div>
+        <div id="video-wall-dots" class="video-focus-dots" aria-label="Featured focus slides"></div>
 
         <div class="video-wall-grid">
           <div>
@@ -2704,6 +2747,33 @@
         sourceLabel: "Watch / Read on TMZ"
       },
       {
+        id: "JFn99zJEtEw",
+        featured: true,
+        focusLabel: "FOCUS #3 • DRAKE VS KENDRICK",
+        tag: "DRAKE VS KENDRICK",
+        source: "Hip-Hop Legal Wire",
+        title: "Drake's UMG Lawsuit & 2026 Appeal Over Kendrick Lamar Beef Explained",
+        summary: "Inside the latest courtroom chapter of hip-hop's biggest modern rivalry as Drake's legal battle over 'Not Like Us' heads to appeal."
+      },
+      {
+        id: "neVLV16Vcjo",
+        featured: true,
+        focusLabel: "FOCUS #4 • 50 CENT VS RICK ROSS",
+        tag: "50 CENT VS RICK ROSS",
+        source: "HipHopHistoryYT",
+        title: "Inside The 2026 Beef Of 50 Cent And Rick Ross",
+        summary: "Over 16 years later, 50 Cent and Rick Ross are still trading shots in one of hip-hop's longest-running, most expensive rivalries."
+      },
+      {
+        id: "ZXa3FuaLJFQ",
+        featured: true,
+        focusLabel: "FOCUS #5 • 50 CENT VS T.I.",
+        tag: "50 CENT VS T.I.",
+        source: "DiverseMentality",
+        title: "T.I. Says The 50 Cent Beef Went Too Far In New Interview",
+        summary: "T.I. opens up about his heated 2026 feud with 50 Cent and the exact moment he realized the tension crossed the line."
+      },
+      {
         id: "h91ycVyUFMA",
         tag: "VLAD VS BOOSIE",
         source: "VladTV",
@@ -2745,15 +2815,33 @@
       return video.thumb || `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`;
     }
 
+    function scrollVideoFocusCarousel(dir) {
+      const el = document.getElementById("video-wall-spotlight");
+      if (!el) return;
+      const card = el.querySelector(".video-focus-card");
+      const step = card ? card.offsetWidth + 16 : 320;
+      el.scrollBy({ left: dir * step, behavior: "smooth" });
+    }
+
+    function scrollVideoFocusTo(index) {
+      const el = document.getElementById("video-wall-spotlight");
+      if (!el) return;
+      const cards = el.querySelectorAll(".video-focus-card");
+      if (cards[index]) {
+        cards[index].scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" });
+      }
+    }
+
     function renderVideoWall() {
       const current = VIDEO_WALL_ITEMS.find(v => v.id === activeVideoId) || VIDEO_WALL_ITEMS[0];
       document.getElementById("now-playing-label").textContent = `NOW PLAYING: ${current.source} — ${current.tag}`;
 
       const spotlightEl = document.getElementById("video-wall-spotlight");
+      const dotsEl = document.getElementById("video-wall-dots");
       if (spotlightEl) {
-        const featuredItems = VIDEO_WALL_ITEMS.filter(v => v.featured).slice(0, 2);
+        const featuredItems = VIDEO_WALL_ITEMS.filter(v => v.featured).slice(0, 5);
         spotlightEl.innerHTML = featuredItems.map((v, idx) => `
-          <button type="button" class="video-focus-card ${idx === 1 ? 'focus-alt' : ''} ${v.id === activeVideoId ? 'active' : ''}" onclick="playVideoWall('${v.id}')">
+          <button type="button" class="video-focus-card focus-accent-${idx % 5} ${v.id === activeVideoId ? 'active' : ''}" onclick="playVideoWall('${v.id}')">
             <div class="video-focus-thumb">
               <span class="video-focus-badge font-mono">${v.focusLabel || v.tag}</span>
               <img src="${getVideoThumbUrl(v)}" alt="${v.title}" loading="lazy" />
@@ -2764,11 +2852,17 @@
               <div style="font-size:12px; color:var(--muted); line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${v.summary}</div>
               <div class="video-focus-footer font-mono">
                 <span class="text-muted">${v.source}</span>
-                <span style="color:${idx === 1 ? '#f59e0b' : 'var(--red)'}; font-weight:800;">${v.id === activeVideoId ? 'NOW PLAYING ON STAGE' : 'LOAD ON STAGE →'}</span>
+                <span style="color:var(--focus-color, var(--red)); font-weight:800;">${v.id === activeVideoId ? 'NOW PLAYING ON STAGE' : 'LOAD ON STAGE →'}</span>
               </div>
             </div>
           </button>
         `).join("");
+
+        if (dotsEl) {
+          dotsEl.innerHTML = featuredItems.map((v, idx) => `
+            <button type="button" class="video-focus-dot ${v.id === activeVideoId ? 'active' : ''}" aria-label="Go to focus story ${idx + 1}" onclick="scrollVideoFocusTo(${idx}); playVideoWall('${v.id}')"></button>
+          `).join("");
+        }
       }
 
       document.getElementById("main-video-meta").innerHTML = `
