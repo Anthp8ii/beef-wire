@@ -2095,6 +2095,73 @@
       background: rgba(255, 255, 255, 0.06) !important;
       border: 1px solid rgba(255, 255, 255, 0.14) !important;
     }
+
+    /* Auto-Sliding Multi-Artist News Carousel */
+    .artist-news-strip {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      margin-bottom: 18px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.03) 100%);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 10px 28px rgba(0, 0, 0, 0.32);
+      overflow: hidden;
+    }
+    .artist-news-viewport {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .artist-news-slide {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--fg);
+      animation: artistNewsFade 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes artistNewsFade {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .artist-news-pill {
+      flex-shrink: 0;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      background: rgba(239, 68, 68, 0.85);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+    }
+    .artist-news-title {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+      min-width: 0;
+    }
+    .artist-news-meta {
+      flex-shrink: 0;
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    @media (max-width: 640px) {
+      .artist-news-meta { display: none; }
+      .artist-news-title { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    }
   </style>
 </head>
 <body>
@@ -2242,86 +2309,12 @@
   </header>
 
   <main class="container" style="padding-top: 18px;">
-    <!-- NON-STICKY LIVE DESK & STREET HEAT BAR -->
-    <div class="wire-telemetry-bar" aria-label="Beef Wire Live Desk">
-      <div class="wire-telemetry-left">
-        <a class="wire-brand-badge" href="https://www.facebook.com/share/1DzrT8szfr/" target="_blank" rel="noopener noreferrer" title="Follow BEEF WIRE on Facebook">
-          <img src="/images/beefwire_logo.jpg" alt="BEEF WIRE Radio &amp; Media Logo" />
-        </a>
-        <div class="wire-telemetry-copy">
-          <div class="wire-heat-row">
-            <span class="wire-live-pill">
-              <span class="wire-live-dot"></span>
-              On The Wire
-            </span>
-            <span id="wire-heat-meter" class="wire-heat-meter" aria-hidden="true">
-              <span class="wire-heat-seg"></span>
-              <span class="wire-heat-seg"></span>
-              <span class="wire-heat-seg"></span>
-              <span class="wire-heat-seg"></span>
-              <span class="wire-heat-seg"></span>
-            </span>
-            <span id="wire-heat-label" class="wire-heat-label">Street Heat</span>
-            <a class="wire-fb-pill" href="https://www.facebook.com/share/1DzrT8szfr/" target="_blank" rel="noopener noreferrer">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5.02 3.66 9.18 8.44 9.94v-7.03H7.9v-2.91h2.54V9.84c0-2.52 1.5-3.91 3.79-3.91 1.1 0 2.25.2 2.25.2v2.47h-1.27c-1.25 0-1.64.78-1.64 1.58v1.88h2.79l-.45 2.91h-2.34V22c4.78-.76 8.43-4.92 8.43-9.94z"/></svg>
-              Facebook ↗
-            </a>
-            <button type="button" id="breaking-alerts-btn" class="wire-fb-pill" style="background:rgba(245,158,11,0.14); border-color:rgba(245,158,11,0.42); color:#fcd34d; cursor:pointer;" onclick="toggleBreakingAlerts()">
-              🔔 Breaking Alerts
-            </button>
-            <select id="region-scene-select" class="story-audio-select" style="padding:3px 8px; font-size:11px; border-radius:999px;" onchange="applyRegionScene(this.value, true)" title="Filter by US State/City or Global Country">
-              <option value="ALL">📍 All Scenes (US + Global)</option>
-              <optgroup label="🇺🇸 United States (States &amp; Cities)">
-                <option value="us-ga">Georgia (Atlanta / Local)</option>
-                <option value="us-il">Illinois (Chicago Drill)</option>
-                <option value="us-ny">New York (NYC / Brooklyn / Bronx)</option>
-                <option value="us-ca">California (Los Angeles / Bay)</option>
-                <option value="us-fl">Florida (Miami / Pompano / Jax)</option>
-                <option value="us-la">Louisiana (Baton Rouge / NOLA)</option>
-                <option value="us-al">Alabama (Mobile / Regional)</option>
-                <option value="us-tn">Tennessee (Memphis)</option>
-                <option value="us-tx">Texas (Houston / Dallas)</option>
-                <option value="us-mi">Michigan (Detroit)</option>
-              </optgroup>
-              <optgroup label="🌍 Global (Countries &amp; Cities)">
-                <option value="uk-london">UK (London / UK Drill)</option>
-                <option value="fr-paris">France (Paris / European Rap)</option>
-                <option value="ca-toronto">Canada (Toronto)</option>
-                <option value="au-sydney">Australia (Sydney / Aus Drill)</option>
-                <option value="ng-lagos">Nigeria (Lagos / Afrobeats)</option>
-                <option value="za-joburg">South Africa (Johannesburg)</option>
-                <option value="latam">Latin America (PR / Colombia)</option>
-              </optgroup>
-            </select>
-            <select id="lang-switcher" class="story-audio-select" style="padding:3px 8px; font-size:11px; border-radius:999px;" onchange="switchAppLanguage(this.value)" title="Translate BEEF WIRE">
-              <option value="en">🌐 EN</option>
-              <option value="es">🇪🇸 ES</option>
-              <option value="fr">🇫🇷 FR</option>
-              <option value="pt">🇧🇷 PT</option>
-              <option value="de">🇩🇪 DE</option>
-              <option value="ar">🇸🇦 AR</option>
-              <option value="ja">🇯🇵 JA</option>
-              <option value="ko">🇰🇷 KO</option>
-            </select>
-            <div id="google_translate_element" style="display:none;"></div>
-          </div>
-          <div class="wire-tagline">Hip-Hop Beef Timelines • Drill Scenes • Court Docket • Hater Radar</div>
-        </div>
-      </div>
-
-      <div id="stat-summary" class="wire-telemetry-stats">
-        <button type="button" class="wire-stat-tile tile-red" onclick="switchTab('directory')" title="Open Beef Archive">
-          <span class="wire-stat-num text-red"><span id="stat-beefs-count">--</span><span id="stat-active-badge" class="wire-stat-badge">-- active</span></span>
-          <span class="wire-stat-sub">Beefs Logged →</span>
-        </button>
-        <button type="button" class="wire-stat-tile tile-amber" onclick="switchTab('radar')" title="Open Hater Radar">
-          <span class="wire-stat-num text-amber" id="stat-rumors-count">--</span>
-          <span class="wire-stat-sub">Hater Radar →</span>
-        </button>
-        <button type="button" class="wire-stat-tile tile-green" onclick="switchTab('livewire')" title="Open Live RSS Wire">
-          <span class="wire-stat-num" style="color:var(--green);" id="stat-rss-count">--</span>
-          <span class="wire-stat-sub">Live Stories →</span>
-        </button>
+    <!-- AUTO-SLIDING MULTI-ARTIST NEWS CAROUSEL -->
+    <div id="artist-news-carousel" class="artist-news-strip" aria-label="Latest Artist News Carousel" onmouseenter="pauseArtistNewsCarousel(true)" onmouseleave="pauseArtistNewsCarousel(false)">
+      <div id="artist-news-viewport" class="artist-news-viewport"></div>
+      <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
+        <button type="button" class="video-focus-nav-btn" style="width:24px;height:24px;font-size:12px;" aria-label="Previous article" onclick="stepArtistNewsCarousel(-1)">‹</button>
+        <button type="button" class="video-focus-nav-btn" style="width:24px;height:24px;font-size:12px;" aria-label="Next article" onclick="stepArtistNewsCarousel(1)">›</button>
       </div>
     </div>
 
@@ -2373,6 +2366,88 @@
             </div>
             <div id="video-wall-playlist" class="video-playlist"></div>
           </div>
+        </div>
+      </div>
+
+      <!-- RELOCATED MINIMALISTIC LIVE DESK & STREET HEAT BAR -->
+      <div class="wire-telemetry-bar" aria-label="Beef Wire Live Desk">
+        <div class="wire-telemetry-left">
+          <a class="wire-brand-badge" href="https://www.facebook.com/share/1DzrT8szfr/" target="_blank" rel="noopener noreferrer" title="Follow BEEF WIRE on Facebook">
+            <img src="/images/beefwire_logo.jpg" alt="BEEF WIRE Radio &amp; Media Logo" />
+          </a>
+          <div class="wire-telemetry-copy">
+            <div class="wire-heat-row">
+              <span class="wire-live-pill">
+                <span class="wire-live-dot"></span>
+                On The Wire
+              </span>
+              <span id="wire-heat-meter" class="wire-heat-meter" aria-hidden="true">
+                <span class="wire-heat-seg"></span>
+                <span class="wire-heat-seg"></span>
+                <span class="wire-heat-seg"></span>
+                <span class="wire-heat-seg"></span>
+                <span class="wire-heat-seg"></span>
+              </span>
+              <span id="wire-heat-label" class="wire-heat-label">Street Heat</span>
+              <a class="wire-fb-pill" href="https://www.facebook.com/share/1DzrT8szfr/" target="_blank" rel="noopener noreferrer">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5.02 3.66 9.18 8.44 9.94v-7.03H7.9v-2.91h2.54V9.84c0-2.52 1.5-3.91 3.79-3.91 1.1 0 2.25.2 2.25.2v2.47h-1.27c-1.25 0-1.64.78-1.64 1.58v1.88h2.79l-.45 2.91h-2.34V22c4.78-.76 8.43-4.92 8.43-9.94z"/></svg>
+                Facebook ↗
+              </a>
+              <button type="button" id="breaking-alerts-btn" class="wire-fb-pill" style="background:rgba(245,158,11,0.14); border-color:rgba(245,158,11,0.42); color:#fcd34d; cursor:pointer;" onclick="toggleBreakingAlerts()">
+                🔔 Alerts
+              </button>
+              <select id="region-scene-select" class="story-audio-select" style="padding:3px 8px; font-size:11px; border-radius:999px;" onchange="applyRegionScene(this.value, true)" title="Filter by US State/City or Global Country">
+                <option value="ALL">📍 All Scenes</option>
+                <optgroup label="🇺🇸 United States (States &amp; Cities)">
+                  <option value="us-ga">Georgia (Atlanta / Local)</option>
+                  <option value="us-il">Illinois (Chicago Drill)</option>
+                  <option value="us-ny">New York (NYC / Brooklyn / Bronx)</option>
+                  <option value="us-ca">California (Los Angeles / Bay)</option>
+                  <option value="us-fl">Florida (Miami / Pompano / Jax)</option>
+                  <option value="us-la">Louisiana (Baton Rouge / NOLA)</option>
+                  <option value="us-al">Alabama (Mobile / Regional)</option>
+                  <option value="us-tn">Tennessee (Memphis)</option>
+                  <option value="us-tx">Texas (Houston / Dallas)</option>
+                  <option value="us-mi">Michigan (Detroit)</option>
+                </optgroup>
+                <optgroup label="🌍 Global (Countries &amp; Cities)">
+                  <option value="uk-london">UK (London / UK Drill)</option>
+                  <option value="fr-paris">France (Paris / European Rap)</option>
+                  <option value="ca-toronto">Canada (Toronto)</option>
+                  <option value="au-sydney">Australia (Sydney / Aus Drill)</option>
+                  <option value="ng-lagos">Nigeria (Lagos / Afrobeats)</option>
+                  <option value="za-joburg">South Africa (Johannesburg)</option>
+                  <option value="latam">Latin America (PR / Colombia)</option>
+                </optgroup>
+              </select>
+              <select id="lang-switcher" class="story-audio-select" style="padding:3px 8px; font-size:11px; border-radius:999px;" onchange="switchAppLanguage(this.value)" title="Translate BEEF WIRE">
+                <option value="en">🌐 EN</option>
+                <option value="es">🇪🇸 ES</option>
+                <option value="fr">🇫🇷 FR</option>
+                <option value="pt">🇧🇷 PT</option>
+                <option value="de">🇩🇪 DE</option>
+                <option value="ar">🇸🇦 AR</option>
+                <option value="ja">🇯🇵 JA</option>
+                <option value="ko">🇰🇷 KO</option>
+              </select>
+              <div id="google_translate_element" style="display:none;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="stat-summary" class="wire-telemetry-stats">
+          <button type="button" class="wire-stat-tile tile-red" onclick="switchTab('directory')" title="Open Beef Archive">
+            <span class="wire-stat-num text-red"><span id="stat-beefs-count">--</span><span id="stat-active-badge" class="wire-stat-badge">-- active</span></span>
+            <span class="wire-stat-sub">Beefs →</span>
+          </button>
+          <button type="button" class="wire-stat-tile tile-amber" onclick="switchTab('radar')" title="Open Hater Radar">
+            <span class="wire-stat-num text-amber" id="stat-rumors-count">--</span>
+            <span class="wire-stat-sub">Radar →</span>
+          </button>
+          <button type="button" class="wire-stat-tile tile-green" onclick="switchTab('livewire')" title="Open Live RSS Wire">
+            <span class="wire-stat-num" style="color:var(--green);" id="stat-rss-count">--</span>
+            <span class="wire-stat-sub">Live →</span>
+          </button>
         </div>
       </div>
 
@@ -3168,6 +3243,65 @@
       }
       renderVideoWall();
       scheduleVideoWallRotation();
+    })();
+
+    // ==================== AUTO-SLIDING MULTI-ARTIST NEWS CAROUSEL ====================
+    const ARTIST_NEWS_FALLBACK = [
+      { artist: "LIL DURK", title: "Lil Durk's bond request conditionally granted Dec. 1 following murder-for-hire acquittal", source: "Courtroom Wire", link: "" },
+      { artist: "CHRISEAN & BLUEFACE", title: "Blueface posts viral confrontation footage of Chrisean Rock outside her home", source: "TMZ / Viral Wire", link: "https://www.tmz.com/2026/12/03/chrisean-rock-claims-blueface-is-gay/" },
+      { artist: "VLAD & BOOSIE", title: "DJ Vlad and Boosie Badazz trade public shots as their business split escalates", source: "VladTV", link: "" },
+      { artist: "YELLA BEEZY", title: "Yella Beezy defense team prepares appeal after Dallas County capital murder verdict", source: "Dallas Court Desk", link: "" },
+      { artist: "DON TOLIVER", title: "Don Toliver drops self-produced 'Nitrous' album on December 4, 2026", source: "Music Wire", link: "" },
+      { artist: "DRAKE & KENDRICK", title: "Drake's UMG lawsuit appeal keeps hip-hop's biggest rivalry in federal court", source: "Legal Wire", link: "" }
+    ];
+    let artistNewsIdx = 0;
+    let artistNewsPaused = false;
+    let artistNewsTimer = null;
+
+    function getArtistNewsItems() {
+      const rss = (liveFeed && Array.isArray(liveFeed.items) && liveFeed.items.length >= 3)
+        ? liveFeed.items.slice(0, 8).map(item => ({
+            artist: (item.category || "LIVE WIRE").toUpperCase(),
+            title: item.title || "Breaking Hip-Hop Update",
+            source: item.source || "Beef Wire",
+            link: item.link || ""
+          }))
+        : [];
+      return rss.length ? rss : ARTIST_NEWS_FALLBACK;
+    }
+
+    function renderArtistNewsCarousel() {
+      const vp = document.getElementById("artist-news-viewport");
+      if (!vp) return;
+      const items = getArtistNewsItems();
+      if (!items.length) return;
+      artistNewsIdx = ((artistNewsIdx % items.length) + items.length) % items.length;
+      const cur = items[artistNewsIdx];
+      const hrefAttr = cur.link ? `href="${cur.link}" target="_blank" rel="noopener noreferrer"` : `href="javascript:void(0)" onclick="switchTab('livewire')"`;
+      vp.innerHTML = `
+        <a class="artist-news-slide" ${hrefAttr}>
+          <span class="artist-news-pill font-mono">${cur.artist}</span>
+          <span class="artist-news-title">${cur.title}</span>
+          <span class="artist-news-meta font-mono">${cur.source} • ${artistNewsIdx + 1}/${items.length}</span>
+        </a>
+      `;
+    }
+
+    function stepArtistNewsCarousel(dir = 1) {
+      artistNewsIdx += dir;
+      renderArtistNewsCarousel();
+    }
+
+    function pauseArtistNewsCarousel(paused) {
+      artistNewsPaused = paused;
+    }
+
+    (function initArtistNewsCarousel() {
+      renderArtistNewsCarousel();
+      if (artistNewsTimer) clearInterval(artistNewsTimer);
+      artistNewsTimer = setInterval(() => {
+        if (!artistNewsPaused) stepArtistNewsCarousel(1);
+      }, 4500);
     })();
 
     function renderTopHeadlinesDesk() {
