@@ -1591,6 +1591,20 @@
     }
     .radio-playing .wave-bar:nth-child(2) { animation-delay: 0.12s; }
     .radio-playing .wave-bar:nth-child(3) { animation-delay: 0.24s; }
+    #header-radio-btn.radio-playing {
+      background: linear-gradient(135deg, rgba(220, 38, 38, 0.92), rgba(153, 27, 27, 0.92));
+      border-color: rgba(248, 113, 113, 0.85);
+      color: #fff;
+      animation: radioSlowRedPulse 2.6s ease-in-out infinite;
+    }
+    @keyframes radioSlowRedPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55), 0 0 12px rgba(220, 38, 38, 0.4);
+      }
+      50% {
+        box-shadow: 0 0 0 7px rgba(239, 68, 68, 0), 0 0 22px rgba(239, 68, 68, 0.85);
+      }
+    }
     @keyframes waveIdle {
       0% { transform: scaleY(0.55); }
       100% { transform: scaleY(1); }
