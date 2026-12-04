@@ -2841,6 +2841,36 @@
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid rgba(255, 255, 255, 0.12);
     }
+    #admin-hub-modal .admin-modal-card {
+      width: 100% !important;
+      height: 100dvh !important;
+      max-width: 100% !important;
+      max-height: 100dvh !important;
+      box-sizing: border-box;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+    }
+    @media (max-width: 640px) {
+      .admin-modal-overlay { padding: 10px; }
+      .admin-modal-card { padding: 16px 14px; border-radius: 18px; max-height: 92dvh; }
+      #admin-hub-modal .admin-modal-card {
+        padding: 14px 14px calc(32px + env(safe-area-inset-bottom, 0px)) !important;
+        gap: 14px !important;
+      }
+      #admin-hub-modal h3.font-display { font-size: 20px !important; }
+      .admin-stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin: 8px 0 12px;
+      }
+      .admin-stat-box { padding: 10px; }
+      .admin-page-tab { flex: 1 1 calc(50% - 6px); text-align: center; justify-content: center; }
+      #adm-articles-manager-list > div,
+      #adm-radio-stations-list > div,
+      #adm-radio-tracks-list > div {
+        flex-wrap: wrap !important;
+      }
+    }
     .social-platform-tabs {
       display: flex;
       flex-wrap: wrap;
