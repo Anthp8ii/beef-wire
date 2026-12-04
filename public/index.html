@@ -8750,15 +8750,11 @@
         </div>
       </div>
 
-      <!-- SIMPLIFIED TUNER BAR (STATION + REGION / CITY) -->
+      <!-- SIMPLIFIED STATION TUNER BAR -->
       <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px; padding:10px 14px; border-radius:16px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); flex-shrink:0;">
-        <label style="display:flex; align-items:center; gap:8px; flex:1; min-width:200px;">
+        <label style="display:flex; align-items:center; gap:10px; flex:1; min-width:200px;">
           <span class="font-mono text-muted" style="font-size:10.5px; font-weight:800; letter-spacing:0.06em; white-space:nowrap;">📻 STATION</span>
           <select id="radio-fs-station-select" onchange="onRadioStationSelectChange(this.value)" style="flex:1; padding:8px 12px; border-radius:10px; background:rgba(12,14,22,0.88); color:#fff; border:1px solid rgba(255,255,255,0.18); font-size:12.5px; font-weight:600; cursor:pointer;"></select>
-        </label>
-        <label style="display:flex; align-items:center; gap:8px; flex:1; min-width:200px;">
-          <span class="font-mono text-muted" style="font-size:10.5px; font-weight:800; letter-spacing:0.06em; white-space:nowrap;">🌎 REGION / CITY</span>
-          <select id="radio-fs-region-select" onchange="onRadioRegionSelectChange(this.value)" style="flex:1; padding:8px 12px; border-radius:10px; background:rgba(12,14,22,0.88); color:#fff; border:1px solid rgba(255,255,255,0.18); font-size:12.5px; font-weight:600; cursor:pointer;"></select>
         </label>
       </div>
 
@@ -9316,8 +9312,7 @@
             <button type="button" class="radio-fs-track-row ${isCurrent ? 'active' : ''}" onclick="playRadioIndex(${idx}); syncRadioFullscreenUI();">
               <img src="${art}" alt="${escapeHTML(item.title || '')}" style="width:52px; height:38px; border-radius:8px; object-fit:cover; display:block;" loading="lazy" />
               <div style="min-width:0;">
-                <div class="font-mono text-red" style="font-size:9.5px; font-weight:800;">${escapeHTML(item.badge || 'LIVE FM')}</div>
-                <div style="font-size:12.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHTML(item.title || 'Track')}</div>
+                <div style="font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHTML(item.title || 'Track')}</div>
               </div>
               <span class="font-mono text-muted" style="font-size:10px; font-weight:700; display:flex; align-items:center;">${statusText}${delBtn}</span>
             </button>
@@ -9327,8 +9322,7 @@
           <div class="radio-fs-track-row ${isCurrent ? 'active' : ''}" style="cursor:default;">
             <img src="${art}" alt="${escapeHTML(item.title || '')}" style="width:52px; height:38px; border-radius:8px; object-fit:cover; display:block;" loading="lazy" />
             <div style="min-width:0;">
-              <div class="font-mono text-red" style="font-size:9.5px; font-weight:800;">${escapeHTML(item.badge || 'LIVE FM')}</div>
-              <div style="font-size:12.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHTML(item.title || 'Track')}</div>
+              <div style="font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHTML(item.title || 'Track')}</div>
             </div>
             <span class="font-mono text-muted" style="font-size:9.5px; font-weight:700;">${statusText}</span>
           </div>
@@ -9466,92 +9460,6 @@
     });
 
     loadRadioStationsList();
-
-    // ==================== SITE-WIDE SCROLL PARALLAX & JIGGLE REVEAL ENGINE ====================
-    (function initBeefWireSiteParallax() {
-      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-      // Inject lightweight CSS for the ambient parallax background & tactile scroll-jiggle
-      const style = document.createElement("style");
-      style.textContent = `
-        #bw-parallax-bg {
-          position: fixed;
-          inset: -18vh -10vw;
-          z-index: -1;
-          pointer-events: none;
-          background:
-            radial-gradient(640px 480px at 14% 18%, rgba(220, 38, 38, 0.16), transparent 65%),
-            radial-gradient(560px 460px at 86% 28%, rgba(245, 158, 11, 0.11), transparent 65%),
-            radial-gradient(700px 520px at 50% 82%, rgba(99, 102, 241, 0.12), transparent 68%);
-          will-change: transform;
-        }
-        @keyframes bwScrollJiggle {
-          0%   { opacity: 0.72; transform: translate3d(0, 14px, 0) scale(0.985) rotate(-0.35deg); }
-          55%  { opacity: 1;    transform: translate3d(0, -3px, 0) scale(1.008) rotate(0.28deg); }
-          80%  { opacity: 1;    transform: translate3d(0, 1.5px, 0) scale(0.998) rotate(-0.12deg); }
-          100% { opacity: 1;    transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
-        }
-        .bw-jiggle-in {
-          animation: bwScrollJiggle 0.58s cubic-bezier(0.22, 1, 0.36, 1) both;
-        }
-      `;
-      document.head.appendChild(style);
-
-      // Mount ambient background parallax layer
-      const bgLayer = document.createElement("div");
-      bgLayer.id = "bw-parallax-bg";
-      bgLayer.setAttribute("aria-hidden", "true");
-      document.body.prepend(bgLayer);
-
-      // Scroll parallax for background layer & featured media (never touches full-screen radio)
-      let scrollTicking = false;
-      function applySiteScrollParallax() {
-        scrollTicking = false;
-        if (radioFullscreenOpen) return;
-        const y = window.scrollY || 0;
-        const driftY = Math.max(-180, Math.min(180, -(y * 0.12)));
-        const driftX = Math.sin(y * 0.0022) * 18;
-        bgLayer.style.transform = `translate3d(${driftX.toFixed(1)}px, ${driftY.toFixed(1)}px, 0)`;
-
-        document.querySelectorAll(".video-focus-card.active img, .article-focus-card.active img").forEach(img => {
-          const rect = img.getBoundingClientRect();
-          const offset = (rect.top + rect.height / 2 - window.innerHeight / 2) / window.innerHeight;
-          img.style.transform = `scale(1.06) translate3d(0, ${(offset * -16).toFixed(1)}px, 0)`;
-        });
-      }
-
-      window.addEventListener("scroll", () => {
-        if (!scrollTicking) {
-          scrollTicking = true;
-          requestAnimationFrame(applySiteScrollParallax);
-        }
-      }, { passive: true });
-
-      // Tactile scroll-jiggle as sections, cards, and headlines enter the viewport
-      if ("IntersectionObserver" in window) {
-        const io = new IntersectionObserver((entries) => {
-          for (const entry of entries) {
-            if (entry.isIntersecting) {
-              const el = entry.target;
-              el.classList.remove("bw-jiggle-in");
-              void el.offsetWidth;
-              el.classList.add("bw-jiggle-in");
-            }
-          }
-        }, { threshold: 0.14, rootMargin: "0px 0px -24px 0px" });
-
-        const observeTargets = () => {
-          document.querySelectorAll("main section, main .card, main h2.font-display, main h3.font-editorial").forEach(el => {
-            if (!el.dataset.bwParallaxObserved && !el.closest("#radio-fullscreen-app")) {
-              el.dataset.bwParallaxObserved = "1";
-              io.observe(el);
-            }
-          });
-        };
-        observeTargets();
-        setTimeout(observeTargets, 1500);
-      }
-    })();
   </script>
 </body>
 </html>
