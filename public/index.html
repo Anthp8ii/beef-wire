@@ -2335,6 +2335,50 @@
       opacity: 1;
       transform: translateY(0) scale(1);
     }
+
+    /* Header Nav: Colored Text -> Reversed When Selected + Clean Horizontal Scroll */
+    .slim-header-inner {
+      display: flex !important;
+      align-items: center;
+      gap: 12px !important;
+      min-width: 0;
+    }
+    .slim-nav {
+      display: flex !important;
+      align-items: center;
+      gap: 6px;
+      flex: 1 1 auto !important;
+      min-width: 0 !important;
+      overflow-x: auto !important;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      padding: 2px 16px 2px 2px;
+    }
+    .slim-nav::-webkit-scrollbar { display: none; }
+    .slim-actions {
+      flex-shrink: 0 !important;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      z-index: 2;
+    }
+    .slim-nav .nav-tab {
+      flex-shrink: 0 !important;
+      white-space: nowrap;
+      color: #f87171 !important;
+      border-color: rgba(248, 113, 113, 0.28) !important;
+    }
+    .slim-nav .nav-tab:hover {
+      color: #fca5a5 !important;
+      border-color: rgba(248, 113, 113, 0.55) !important;
+    }
+    .slim-nav .nav-tab.active {
+      color: #ffffff !important;
+      background: linear-gradient(180deg, rgba(239, 68, 68, 0.94) 0%, rgba(185, 28, 28, 0.94) 100%) !important;
+      border-color: rgba(255, 255, 255, 0.42) !important;
+    }
   </style>
 </head>
 <body>
@@ -3537,7 +3581,7 @@
     }
 
     (function initEdgeHoverGestures() {
-      document.querySelectorAll("#video-wall-spotlight, .video-focus-grid").forEach(el => attachEdgeHoverScroll(el));
+      document.querySelectorAll("#video-wall-spotlight, .video-focus-grid, .slim-nav").forEach(el => attachEdgeHoverScroll(el));
     })();
 
     // ==================== WIRE CRED GAMIFICATION ENGINE ====================
