@@ -2253,6 +2253,88 @@
       background: rgba(255, 255, 255, 0.10);
       border-color: rgba(255, 255, 255, 0.28);
     }
+
+    /* Frosted White Google Sign-In Button (Circular on Small Devices) */
+    .btn-light, .google-signin-btn {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(241, 245, 249, 0.86) 100%) !important;
+      color: #0f172a !important;
+      border: 1px solid rgba(255, 255, 255, 0.95) !important;
+      box-shadow: inset 0 1px 0 #ffffff, 0 6px 18px rgba(0, 0, 0, 0.25) !important;
+      font-weight: 700;
+    }
+    .btn-light:hover, .google-signin-btn:hover {
+      background: #ffffff !important;
+      transform: translateY(-1px);
+    }
+    @media (max-width: 768px) {
+      .google-signin-btn {
+        width: 34px !important;
+        height: 34px !important;
+        padding: 0 !important;
+        border-radius: 999px !important;
+        justify-content: center !important;
+        gap: 0 !important;
+      }
+      .google-signin-btn span {
+        display: none !important;
+      }
+      .google-signin-btn svg {
+        width: 16px;
+        height: 16px;
+      }
+    }
+
+    /* Wire Cred Gamification Bar & Toast */
+    .cred-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .cred-progress-track {
+      flex: 1;
+      min-width: 120px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.10);
+      overflow: hidden;
+    }
+    .cred-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ef4444 0%, #f59e0b 65%, #fde047 100%);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .cred-toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 9998;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(16, 18, 28, 0.84);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 12px 30px rgba(0, 0, 0, 0.45);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0;
+      transform: translateY(12px) scale(0.96);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .cred-toast.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
   </style>
 </head>
 <body>
@@ -2541,7 +2623,19 @@
             <span class="wire-stat-sub font-mono">Live Stories →</span>
           </button>
         </div>
+
+        <div class="cred-strip" aria-label="Wire Cred Rank and XP">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="stamp badge-red font-mono" id="cred-rank-badge" style="font-size:10px;">LURKER</span>
+            <span class="font-mono" id="cred-xp-label" style="font-size:11px; font-weight:700;">0 XP</span>
+          </div>
+          <div class="cred-progress-track" title="Earn XP by watching videos, exploring tabs, and checking in daily">
+            <div id="cred-progress-fill" class="cred-progress-fill"></div>
+          </div>
+          <span class="font-mono text-muted" id="cred-streak-label" style="font-size:10px; font-weight:700;">🔥 1-DAY STREAK</span>
+        </div>
       </section>
+      <div id="cred-toast" class="cred-toast font-mono" aria-live="polite"></div>
 
       <!-- TOP HEADLINE NEWS DESK (LIVE RSS) -->
       <div class="section-head">
@@ -3444,6 +3538,108 @@
 
     (function initEdgeHoverGestures() {
       document.querySelectorAll("#video-wall-spotlight, .video-focus-grid").forEach(el => attachEdgeHoverScroll(el));
+    })();
+
+    // ==================== WIRE CRED GAMIFICATION ENGINE ====================
+    const WIRE_CRED_RANKS = [
+      { min: 0, name: "LURKER" },
+      { min: 50, name: "WIRE TAPPER" },
+      { min: 150, name: "CORRESPONDENT" },
+      { min: 350, name: "HEADLINE HUNTER" },
+      { min: 700, name: "CERTIFIED OG" },
+      { min: 1200, name: "BEEF WIRE LEGEND" }
+    ];
+    let credToastTimer = null;
+
+    function loadWireCred() {
+      try {
+        const raw = localStorage.getItem("beefwire_cred_v1");
+        if (raw) return JSON.parse(raw);
+      } catch {}
+      return { xp: 0, streak: 1, lastDay: "", watched: [], tabs: [] };
+    }
+
+    function saveWireCred(state) {
+      try { localStorage.setItem("beefwire_cred_v1", JSON.stringify(state)); } catch {}
+    }
+
+    function getRankForXp(xp) {
+      let current = WIRE_CRED_RANKS[0];
+      let next = WIRE_CRED_RANKS[1];
+      for (let i = 0; i < WIRE_CRED_RANKS.length; i++) {
+        if (xp >= WIRE_CRED_RANKS[i].min) {
+          current = WIRE_CRED_RANKS[i];
+          next = WIRE_CRED_RANKS[i + 1] || null;
+        }
+      }
+      return { current, next };
+    }
+
+    function showCredToast(msg) {
+      const el = document.getElementById("cred-toast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+      if (credToastTimer) clearTimeout(credToastTimer);
+      credToastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function renderWireCred() {
+      const state = loadWireCred();
+      const { current, next } = getRankForXp(state.xp);
+      const badge = document.getElementById("cred-rank-badge");
+      const xpEl = document.getElementById("cred-xp-label");
+      const fill = document.getElementById("cred-progress-fill");
+      const streakEl = document.getElementById("cred-streak-label");
+      if (badge) badge.textContent = current.name;
+      if (xpEl) xpEl.textContent = next ? `${state.xp} / ${next.min} XP` : `${state.xp} XP • MAX`;
+      if (fill) {
+        const pct = next ? Math.min(100, Math.round(((state.xp - current.min) / (next.min - current.min)) * 100)) : 100;
+        fill.style.width = `${Math.max(6, pct)}%`;
+      }
+      if (streakEl) streakEl.textContent = `🔥 ${state.streak}-DAY STREAK`;
+    }
+
+    function awardWireCred(amount, reason, uniqueKey = null) {
+      const state = loadWireCred();
+      if (uniqueKey) {
+        if (uniqueKey.startsWith("vid:")) {
+          if (state.watched.includes(uniqueKey)) return;
+          state.watched.push(uniqueKey);
+        } else if (uniqueKey.startsWith("tab:")) {
+          if (state.tabs.includes(uniqueKey)) return;
+          state.tabs.push(uniqueKey);
+        }
+      }
+      const prevRank = getRankForXp(state.xp).current.name;
+      state.xp += amount;
+      const newRank = getRankForXp(state.xp).current.name;
+      saveWireCred(state);
+      renderWireCred();
+      if (newRank !== prevRank) {
+        showCredToast(`🏆 RANK UP: ${newRank} (+${amount} XP)`);
+      } else {
+        showCredToast(`⚡ +${amount} XP • ${reason}`);
+      }
+    }
+
+    (function initWireCred() {
+      const state = loadWireCred();
+      const today = new Date().toISOString().slice(0, 10);
+      if (state.lastDay !== today) {
+        const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+        state.streak = state.lastDay === yesterday ? (state.streak || 1) + 1 : 1;
+        state.lastDay = today;
+        state.xp += 15;
+        saveWireCred(state);
+      }
+      renderWireCred();
+
+      const _origPlayVideo = playVideoWall;
+      playVideoWall = function(videoId, autoplay = true) {
+        _origPlayVideo(videoId, autoplay);
+        if (autoplay) awardWireCred(10, "Watched Video Wall", `vid:${videoId}`);
+      };
     })();
 
     function renderTopHeadlinesDesk() {
@@ -4436,7 +4632,7 @@
           </div>
         `;
       } else {
-        box.innerHTML = `<button onclick="openAuthModal()" class="btn btn-light font-mono slim-btn" style="display:inline-flex; align-items:center; gap:7px;"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.65z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.44 1.15-4.06 1.15-3.12 0-5.77-2.11-6.71-4.95H1.29v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.29 14.29A7.19 7.19 0 0 1 4.91 12c0-.8.14-1.57.38-2.29v-3.1H1.29A12 12 0 0 0 0 12c0 1.94.46 3.77 1.29 5.39l4-3.1z"/><path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.29 6.61l4 3.1C6.23 6.87 8.88 4.76 12 4.76z"/></svg><span>Sign in</span></button>`;
+        box.innerHTML = `<button onclick="openAuthModal()" class="btn btn-light google-signin-btn font-mono slim-btn" aria-label="Sign in with Google" style="display:inline-flex; align-items:center; gap:7px;"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.65z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.44 1.15-4.06 1.15-3.12 0-5.77-2.11-6.71-4.95H1.29v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.29 14.29A7.19 7.19 0 0 1 4.91 12c0-.8.14-1.57.38-2.29v-3.1H1.29A12 12 0 0 0 0 12c0 1.94.46 3.77 1.29 5.39l4-3.1z"/><path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.29 6.61l4 3.1C6.23 6.87 8.88 4.76 12 4.76z"/></svg><span>Sign in</span></button>`;
       }
     }
 
