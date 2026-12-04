@@ -9365,12 +9365,42 @@
       document.getElementById("radio-fs-mute-btn").textContent = radioMuted ? "🔇" : "🔊";
       document.getElementById("radio-fs-viz").classList.toggle("playing", Boolean(radioActive));
       renderRadioFullscreenQueue();
+      positionRadioYtDeck();
     }
+
+    function positionRadioYtDeck() {
+      const ytDeck = document.getElementById("radio-yt-deck");
+      const fsSlot = document.getElementById("radio-fs-media-slot");
+      if (!ytDeck) return;
+      if (radioFullscreenOpen && fsSlot && radioActive) {
+        const rect = fsSlot.getBoundingClientRect();
+        ytDeck.style.position = "fixed";
+        ytDeck.style.top = `${rect.top}px`;
+        ytDeck.style.left = `${rect.left}px`;
+        ytDeck.style.width = `${rect.width}px`;
+        ytDeck.style.height = `${rect.height}px`;
+        ytDeck.style.zIndex = "10002";
+        ytDeck.style.opacity = "1";
+        ytDeck.style.pointerEvents = "none";
+        ytDeck.style.borderRadius = "18px";
+        ytDeck.style.overflow = "hidden";
+      } else {
+        // Keep mounted in the exact same DOM parent so the YouTube iframe NEVER reloads or restarts
+        ytDeck.style.position = "fixed";
+        ytDeck.style.top = "-9999px";
+        ytDeck.style.left = "-9999px";
+        ytDeck.style.width = "1px";
+        ytDeck.style.height = "1px";
+        ytDeck.style.zIndex = "-1";
+        ytDeck.style.opacity = "0";
+        ytDeck.style.pointerEvents = "none";
+      }
+    }
+
+    window.addEventListener("resize", () => { if (radioFullscreenOpen) positionRadioYtDeck(); });
 
     async function openRadioFullscreenApp(autoPlay = false) {
       const app = document.getElementById("radio-fullscreen-app");
-      const ytDeck = document.getElementById("radio-yt-deck");
-      const fsSlot = document.getElementById("radio-fs-media-slot");
       if (!app) return;
 
       radioFullscreenOpen = true;
@@ -9385,10 +9415,6 @@
         mainVidFrame.src = mainVidFrame.src.replace("autoplay=1", "autoplay=0");
       }
 
-      if (ytDeck && fsSlot && ytDeck.parentElement !== fsSlot) {
-        fsSlot.appendChild(ytDeck);
-      }
-
       if (!serverRadioStations.length) await loadRadioStationsList();
       renderRadioStationStrips();
       renderRadioRegionTuner();
@@ -9398,6 +9424,7 @@
         await toggleAudioBriefing();
       }
       syncRadioFullscreenUI();
+      requestAnimationFrame(positionRadioYtDeck);
 
       if (radioFsSyncTimer) clearInterval(radioFsSyncTimer);
       radioFsSyncTimer = setInterval(syncRadioFullscreenUI, 500);
@@ -9405,17 +9432,13 @@
 
     function closeRadioFullscreenApp() {
       const app = document.getElementById("radio-fullscreen-app");
-      const ytDeck = document.getElementById("radio-yt-deck");
-      const homeSlot = document.getElementById("radio-yt-home-slot");
       radioFullscreenOpen = false;
       if (radioFsSyncTimer) { clearInterval(radioFsSyncTimer); radioFsSyncTimer = null; }
       if (document.fullscreenElement && document.exitFullscreen) {
         document.exitFullscreen().catch(() => {});
       }
-      if (ytDeck && homeSlot && ytDeck.parentElement !== homeSlot) {
-        homeSlot.appendChild(ytDeck);
-      }
       if (app) app.classList.add("hidden");
+      positionRadioYtDeck();
       document.body.style.overflow = "";
       document.documentElement.style.overflow = "";
       if (radioActive) {
