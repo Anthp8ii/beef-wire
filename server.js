@@ -1185,6 +1185,8 @@ app.get("/api/radio/playlist", async (req, res) => {
     res.set("Cache-Control", "no-store, no-cache, must-revalidate");
     const stationId = String(req.query.station || "main-fm").trim();
     const directPlaylistId = extractYouTubePlaylistId(req.query.playlistId || "");
+    const region = String(req.query.region || "ALL").trim().toUpperCase();
+    const sub = String(req.query.sub || "ALL").trim().toUpperCase();
     const hour = new Date().getHours();
     const timeVibe = hour < 11 ? "MORNING GRIND" : hour < 16 ? "MIDDAY HEAT" : hour < 21 ? "AFTERNOON DRIVE" : "LATE NIGHT TRAP & DRILL";
 
@@ -1193,12 +1195,40 @@ app.get("/api/radio/playlist", async (req, res) => {
     let sourceTracks = [];
     let fallbackPlaylistId = "";
 
+    const ALL_BUILTIN_TRACKS = [];
+    const seenIds = new Set();
+    for (const st of RADIO_STATIONS_BUILTIN) {
+      for (const tr of st.tracks) {
+        if (!seenIds.has(tr.ytId)) {
+          seenIds.add(tr.ytId);
+          ALL_BUILTIN_TRACKS.push(tr);
+        }
+      }
+    }
+
+    const REGION_KEYWORDS = {
+      SOUTH: ["ATLANTA", "HOUSTON", "MEMPHIS", "BATON ROUGE", "SOUTH", "FLORIDA"],
+      EAST: ["NEW YORK", "NY DRILL", "BRONX", "BROOKLYN", "QUEENS", "STATEN ISLAND", "NYC", "G-UNIT"],
+      MIDWEST: ["CHICAGO", "DETROIT", "MIDWEST"],
+      WEST: ["WEST COAST", "LA", "COMPTON", "BAY", "90S CLASSIC", "DRAKE BEEF"],
+      GLOBAL: ["UK DRILL", "TORONTO", "KENDRICK BEEF"]
+    };
+
     if (directPlaylistId) {
       const resolved = await fetchYouTubePlaylistTracks(directPlaylistId);
       stationName = resolved.playlistTitle || "Custom YouTube FM";
       stationVibe = "YOUTUBE PLAYLIST STATION";
       sourceTracks = resolved.tracks;
       fallbackPlaylistId = directPlaylistId;
+    } else if (region !== "ALL" && REGION_KEYWORDS[region]) {
+      const kws = sub !== "ALL" ? [sub] : REGION_KEYWORDS[region];
+      const matched = ALL_BUILTIN_TRACKS.filter(t => {
+        const hay = `${t.tag || ""} ${t.artist || ""} ${t.title || ""}`.toUpperCase();
+        return kws.some(k => hay.includes(k));
+      });
+      sourceTracks = matched.length ? matched : ALL_BUILTIN_TRACKS;
+      stationName = sub !== "ALL" ? `📍 ${region} FM — ${sub}` : `📍 ${region} REGIONAL FM`;
+      stationVibe = `LIVE REGIONAL BROADCAST // ${sub !== "ALL" ? sub : region}`;
     } else {
       const builtin = RADIO_STATIONS_BUILTIN.find(s => s.id === stationId);
       const custom = readCustomRadioStations().find(s => s.id === stationId);

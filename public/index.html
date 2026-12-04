@@ -3472,7 +3472,7 @@
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
             <button id="audio-play-btn" onclick="toggleAudioBriefing()" class="btn btn-red font-mono">▶ Tune In 24/7</button>
             <button type="button" onclick="openRadioFullscreenApp(true)" class="btn btn-primary font-mono" style="padding:9px 12px;" title="Expand into Full-Screen 24/7 Radio App">⛶ Full-Screen App</button>
-            <button onclick="nextRadioItem()" class="btn font-mono" style="padding:9px 12px;" title="Next Track / Break">⏭ Next</button>
+            <button onclick="nextRadioItem()" class="btn admin-only font-mono" style="padding:9px 12px;" title="Admin: Skip Track">⏭ Next</button>
             <button id="audio-mute-btn" onclick="toggleRadioMute()" class="btn font-mono" style="padding:9px 12px;" title="Mute / Unmute">🔊</button>
             <button onclick="openWireChat()" class="btn font-mono" style="padding:9px 12px;" title="Open Live Wire Chat">💬 Chat</button>
             <button onclick="openSongRequestModal()" class="btn font-mono" style="padding:9px 12px;" title="Request a Song or Shoutout">🎵 Request</button>
@@ -3825,7 +3825,7 @@
     </div>
     <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
       <button id="mini-radio-play" onclick="toggleAudioBriefing()" class="btn btn-red font-mono" style="padding:6px 10px; font-size:11px;">⏸</button>
-      <button onclick="nextRadioItem()" class="btn font-mono" style="padding:6px 10px; font-size:11px;" title="Next Track">⏭</button>
+      <button onclick="nextRadioItem()" class="btn admin-only font-mono" style="padding:6px 10px; font-size:11px;" title="Admin: Next Track">⏭</button>
       <button id="mini-radio-mute" onclick="toggleRadioMute()" class="btn font-mono" style="padding:6px 10px; font-size:11px;" title="Mute">🔊</button>
       <button type="button" onclick="openRadioFullscreenApp(false)" class="btn btn-primary font-mono" style="padding:6px 10px; font-size:11px;" title="Expand Full-Screen Radio App">⛶</button>
       <button onclick="document.getElementById('mini-radio-bar').classList.add('hidden')" class="btn font-mono" style="padding:6px 8px; font-size:11px;" title="Hide Mini Player">✕</button>
@@ -6269,14 +6269,21 @@
 
     let activeRadioStationId = "main-fm";
     let activeRadioDirectPlaylistId = "";
+    let activeRadioRegion = "ALL";
+    let activeRadioSub = "ALL";
 
-    async function loadRadioPlaylist(stationId = activeRadioStationId, directPlaylistId = activeRadioDirectPlaylistId) {
+    async function loadRadioPlaylist(stationId = activeRadioStationId, directPlaylistId = activeRadioDirectPlaylistId, region = activeRadioRegion, sub = activeRadioSub) {
       activeRadioStationId = stationId || "main-fm";
       activeRadioDirectPlaylistId = directPlaylistId || "";
+      activeRadioRegion = region || "ALL";
+      activeRadioSub = sub || "ALL";
       try {
-        const qs = activeRadioDirectPlaylistId
-          ? `playlistId=${encodeURIComponent(activeRadioDirectPlaylistId)}`
-          : `station=${encodeURIComponent(activeRadioStationId)}`;
+        let qs = `station=${encodeURIComponent(activeRadioStationId)}`;
+        if (activeRadioDirectPlaylistId) {
+          qs = `playlistId=${encodeURIComponent(activeRadioDirectPlaylistId)}`;
+        } else if (activeRadioRegion !== "ALL") {
+          qs = `region=${encodeURIComponent(activeRadioRegion)}&sub=${encodeURIComponent(activeRadioSub)}`;
+        }
         const res = await fetch(`/api/radio/playlist?${qs}`);
         if (!res.ok) return;
         const data = await res.json();
@@ -6348,8 +6355,8 @@
             height: "124",
             videoId: isNativeList ? undefined : item.ytId,
             playerVars: isNativeList
-              ? { autoplay: 1, controls: 1, modestbranding: 1, rel: 0, listType: "playlist", list: item.playlistId }
-              : { autoplay: 1, controls: 1, modestbranding: 1, rel: 0 },
+              ? { autoplay: 1, controls: 0, disablekb: 1, modestbranding: 1, rel: 0, listType: "playlist", list: item.playlistId }
+              : { autoplay: 1, controls: 0, disablekb: 1, modestbranding: 1, rel: 0 },
             events: {
               onReady: (ev) => {
                 if (radioMuted) ev.target.mute();
@@ -6399,7 +6406,6 @@
 
     function nextRadioItem() {
       if (!radioQueue.length) return;
-      // Refresh live playlist every full rotation so brand-new headlines enter 24/7
       if ((radioIdx + 1) % radioQueue.length === 0) {
         loadRadioPlaylist().then(() => playRadioIndex(0));
       } else {
@@ -6425,6 +6431,8 @@
     }
 
     function seekRadioAudio(e) {
+      // Live broadcast lock: only owner admin can scrub the live stream
+      if (typeof isOwnerAdminClient !== "function" || !isOwnerAdminClient()) return;
       const item = radioQueue[radioIdx];
       if (!item) return;
       const rect = e.currentTarget.getBoundingClientRect();
@@ -8483,21 +8491,25 @@
         </div>
 
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <button type="button" onclick="toggleAddYouTubeStationPanel()" class="btn admin-pill-btn font-mono" style="padding:7px 12px; font-size:11px;">+ Add YouTube Playlist</button>
+          <button type="button" onclick="toggleAddYouTubeStationPanel()" class="btn admin-pill-btn admin-only font-mono" style="padding:7px 12px; font-size:11px;">🛡️ + Add YouTube Playlist</button>
           <button type="button" id="radio-fs-native-btn" onclick="toggleNativeRadioFullscreen()" class="btn font-mono" style="padding:7px 12px; font-size:11px;">⛶ Fullscreen</button>
           <button type="button" onclick="closeRadioFullscreenApp()" class="btn btn-primary font-mono" style="padding:7px 14px; font-size:11px;">✕ Minimize</button>
         </div>
       </div>
 
       <!-- STATION DIAL STRIP -->
-      <div id="radio-fs-station-strip" class="radio-station-strip" aria-label="Radio Stations Dial"></div>
+      <div id="radio-fs-station-strip" class="radio-station-strip" style="margin-bottom:6px; padding-bottom:4px;" aria-label="Radio Stations Dial"></div>
 
-      <!-- ADD YOUTUBE PLAYLIST AS RADIO STATION DRAWER -->
+      <!-- REGION / AREA & SUB-CATEGORY TUNER -->
+      <div id="radio-fs-region-strip" class="radio-station-strip" style="margin-bottom:4px; padding-bottom:4px;" aria-label="Filter Radio by Region"></div>
+      <div id="radio-fs-sub-strip" class="radio-station-strip hidden" style="margin-bottom:10px; padding-bottom:4px;" aria-label="Filter Radio by Sub-Category"></div>
+
+      <!-- ADMIN-ONLY YOUTUBE PLAYLIST IMPORTER (BOTH PERSONAL TEST & OFFICIAL OPTIONS) -->
       <div id="radio-yt-add-panel" class="radio-yt-add-panel hidden">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
           <div>
-            <span class="stamp badge-red font-mono" style="font-size:9.5px;">📺 YOUTUBE PLAYLIST → LIVE RADIO STATION</span>
-            <div style="font-size:12px; color:var(--muted); margin-top:3px;">Paste any public/unlisted YouTube playlist URL (with <code>?list=...</code>) or playlist ID to turn it into a playable radio station.</div>
+            <span class="stamp badge-red font-mono" style="font-size:9.5px;">🛡️ ADMIN YOUTUBE PLAYLIST → RADIO STATION</span>
+            <div style="font-size:12px; color:var(--muted); margin-top:3px;">Paste any public/unlisted YouTube playlist URL (<code>?list=...</code>) or ID. Save privately to test or publish as an Official BEEF WIRE station for all listeners.</div>
           </div>
           <button type="button" class="btn font-mono" onclick="toggleAddYouTubeStationPanel(false)" style="padding:4px 9px; font-size:11px;">✕</button>
         </div>
@@ -8507,15 +8519,15 @@
           <input id="radio-yt-icon-input" type="text" value="🎧" maxlength="4" style="padding:9px 10px; color:var(--fg); font-size:14px; text-align:center;" title="Station Emoji" />
         </div>
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <button type="button" id="radio-yt-add-personal-btn" onclick="addYouTubePlaylistStation(false)" class="btn btn-primary font-mono" style="padding:7px 14px; font-size:11px;">🎧 Add My Station</button>
-          <button type="button" id="radio-yt-add-official-btn" onclick="addYouTubePlaylistStation(true)" class="btn admin-pill-btn admin-only font-mono" style="padding:7px 14px; font-size:11px;">🛡️ Save as Official BEEF WIRE Station</button>
+          <button type="button" id="radio-yt-add-personal-btn" onclick="addYouTubePlaylistStation(false)" class="btn font-mono" style="padding:7px 14px; font-size:11px;">🎧 Add Personal / Test Station</button>
+          <button type="button" id="radio-yt-add-official-btn" onclick="addYouTubePlaylistStation(true)" class="btn admin-pill-btn font-mono" style="padding:7px 14px; font-size:11px;">🛡️ Save as Official BEEF WIRE Station</button>
           <span id="radio-yt-add-status" class="font-mono text-muted" style="font-size:11px;"></span>
         </div>
       </div>
 
       <div class="radio-fs-body">
         <div class="radio-fs-stage-card">
-          <div id="radio-fs-media-slot" class="radio-fs-media">
+          <div id="radio-fs-media-slot" class="radio-fs-media" style="pointer-events:none;">
             <img id="radio-fs-artwork" class="radio-fs-artwork" src="/images/beefwire_logo.jpg" alt="Now Playing Artwork" />
           </div>
 
@@ -8524,22 +8536,22 @@
               <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
             </div>
             <h2 id="radio-fs-title" class="font-editorial" style="font-size:24px; line-height:1.22; color:#fff;">BEEF WIRE 24/7 FM — Nonstop Hip-Hop Radio</h2>
-            <p id="radio-fs-subtitle" class="font-mono text-muted" style="font-size:12px; margin-top:5px;">Select a station above or pick any track from the live rotation queue.</p>
+            <p id="radio-fs-subtitle" class="font-mono text-muted" style="font-size:12px; margin-top:5px;">Select a station or region above to tune in live.</p>
           </div>
 
           <div class="radio-progress-wrap">
             <span id="radio-fs-cur" class="font-mono text-muted" style="font-size:11px; min-width:36px;">0:00</span>
-            <div class="radio-scrubber" onclick="seekRadioAudio(event)" style="height:8px;">
+            <div class="radio-scrubber" onclick="seekRadioAudio(event)" style="height:8px; cursor:default;">
               <div id="radio-fs-fill" class="radio-scrubber-fill"></div>
             </div>
             <span id="radio-fs-dur" class="font-mono text-muted" style="font-size:11px; min-width:36px;">0:00</span>
           </div>
 
           <div class="radio-fs-transport">
-            <button type="button" onclick="shuffleRadioItem()" class="btn font-mono" style="padding:9px 13px; font-size:12px;" title="Shuffle Station">🔀</button>
-            <button type="button" onclick="prevRadioItem()" class="btn font-mono" style="padding:9px 14px; font-size:14px;" title="Previous Track">⏮</button>
-            <button type="button" id="radio-fs-play-btn" onclick="toggleAudioBriefing()" class="radio-fs-play-circle" title="Play / Pause">▶</button>
-            <button type="button" onclick="nextRadioItem()" class="btn font-mono" style="padding:9px 14px; font-size:14px;" title="Next Track">⏭</button>
+            <button type="button" onclick="shuffleRadioItem()" class="btn admin-only font-mono" style="padding:9px 13px; font-size:12px;" title="Admin: Shuffle Station">🔀</button>
+            <button type="button" onclick="prevRadioItem()" class="btn admin-only font-mono" style="padding:9px 14px; font-size:14px;" title="Admin: Previous Track">⏮</button>
+            <button type="button" id="radio-fs-play-btn" onclick="toggleAudioBriefing()" class="radio-fs-play-circle" title="Tune In / Pause">▶</button>
+            <button type="button" onclick="nextRadioItem()" class="btn admin-only font-mono" style="padding:9px 14px; font-size:14px;" title="Admin: Next Track">⏭</button>
             <button type="button" id="radio-fs-mute-btn" onclick="toggleRadioMute(); syncRadioFullscreenUI();" class="btn font-mono" style="padding:9px 13px; font-size:13px;" title="Mute / Unmute">🔊</button>
           </div>
 
@@ -8568,6 +8580,103 @@
     let radioFsSyncTimer = null;
     let serverRadioStations = [];
 
+    const RADIO_REGIONS = [
+      { id: "ALL", label: "🌎 All Regions", subs: [] },
+      {
+        id: "SOUTH",
+        label: "🔥 Down South",
+        subs: [
+          { id: "ALL", label: "All South" },
+          { id: "ATL", label: "Atlanta" },
+          { id: "HOUSTON", label: "Houston" },
+          { id: "MEMPHIS", label: "Memphis" },
+          { id: "BATON ROUGE", label: "Baton Rouge" }
+        ]
+      },
+      {
+        id: "EAST",
+        label: "🗽 East Coast",
+        subs: [
+          { id: "ALL", label: "All East Coast" },
+          { id: "NYC", label: "NYC Classics" },
+          { id: "DRILL", label: "Brooklyn / Bronx Drill" }
+        ]
+      },
+      {
+        id: "MIDWEST",
+        label: "❄️ Midwest",
+        subs: [
+          { id: "ALL", label: "All Midwest" },
+          { id: "CHICAGO", label: "Chicago Drill" },
+          { id: "DETROIT", label: "Detroit" }
+        ]
+      },
+      {
+        id: "WEST",
+        label: "🌴 West Coast",
+        subs: [
+          { id: "ALL", label: "All West Coast" },
+          { id: "LA", label: "LA / Compton" }
+        ]
+      },
+      {
+        id: "GLOBAL",
+        label: "🌐 International",
+        subs: [
+          { id: "ALL", label: "All Global" },
+          { id: "UK", label: "UK Drill" },
+          { id: "TORONTO", label: "Toronto" }
+        ]
+      }
+    ];
+
+    function renderRadioRegionTuner() {
+      const regionStrip = document.getElementById("radio-fs-region-strip");
+      const subStrip = document.getElementById("radio-fs-sub-strip");
+      if (!regionStrip) return;
+
+      regionStrip.innerHTML = `<span class="font-mono text-muted" style="font-size:10px; font-weight:800; letter-spacing:0.06em; padding:0 4px;">REGION:</span>` + RADIO_REGIONS.map(r => `
+        <button type="button" class="radio-station-pill font-mono ${activeRadioRegion === r.id ? 'active' : ''}" onclick="selectRadioRegion('${r.id}')" style="padding:5px 11px; font-size:10.5px;">
+          ${r.label}
+        </button>
+      `).join("");
+
+      if (subStrip) {
+        const currentRegion = RADIO_REGIONS.find(r => r.id === activeRadioRegion);
+        if (currentRegion && currentRegion.subs.length) {
+          subStrip.classList.remove("hidden");
+          subStrip.innerHTML = `<span class="font-mono text-muted" style="font-size:10px; font-weight:800; letter-spacing:0.06em; padding:0 4px;">SUB-GENRE:</span>` + currentRegion.subs.map(s => `
+            <button type="button" class="radio-station-pill font-mono ${activeRadioSub === s.id ? 'active' : ''}" onclick="selectRadioSubCategory('${s.id}')" style="padding:4px 10px; font-size:10px;">
+              ${s.label}
+            </button>
+          `).join("");
+        } else {
+          subStrip.classList.add("hidden");
+          subStrip.innerHTML = "";
+        }
+      }
+    }
+
+    async function selectRadioRegion(regionId) {
+      activeRadioRegion = regionId || "ALL";
+      activeRadioSub = "ALL";
+      renderRadioRegionTuner();
+      await loadRadioPlaylist(activeRadioStationId, activeRadioDirectPlaylistId, activeRadioRegion, activeRadioSub);
+      playRadioIndex(0);
+      syncRadioFullscreenUI();
+      const reg = RADIO_REGIONS.find(r => r.id === activeRadioRegion);
+      if (reg) showCredToast(`📡 Tuned Region: ${reg.label}`);
+    }
+
+    async function selectRadioSubCategory(subId) {
+      activeRadioSub = subId || "ALL";
+      renderRadioRegionTuner();
+      await loadRadioPlaylist(activeRadioStationId, activeRadioDirectPlaylistId, activeRadioRegion, activeRadioSub);
+      playRadioIndex(0);
+      syncRadioFullscreenUI();
+      showCredToast(`🎯 Tuned Sub-Category: ${activeRadioSub}`);
+    }
+
     function getPersonalRadioStations() {
       try {
         const list = JSON.parse(localStorage.getItem("beefwire_personal_radio_stations") || "[]");
@@ -8593,6 +8702,7 @@
         }
       } catch {}
       renderRadioStationStrips();
+      renderRadioRegionTuner();
     }
 
     function renderRadioStationStrips() {
@@ -8600,7 +8710,7 @@
       const canAdminDelete = typeof isOwnerAdminClient === "function" && isOwnerAdminClient();
       const makeHtml = (openAppOnClick) => stations.map(st => {
         const isActive = st.id === activeRadioStationId || (st.playlistId && st.playlistId === activeRadioDirectPlaylistId);
-        const showRemove = st.personal || (!st.builtin && st.official && canAdminDelete);
+        const showRemove = (st.personal && canAdminDelete) || (!st.builtin && st.official && canAdminDelete);
         const removeFn = st.personal ? `removePersonalRadioStation('${st.id}', event)` : `adminDeleteOfficialStation('${st.id}', event)`;
         return `
           <button type="button" class="radio-station-pill font-mono ${isActive ? 'active' : ''}" onclick="selectRadioStation('${st.id}', '${st.playlistId || ""}', ${openAppOnClick})" title="${escapeHTML(st.vibe || st.name)}">
@@ -8632,8 +8742,11 @@
       const useDirect = st && st.personal && st.playlistId ? st.playlistId : (playlistId && !st?.official ? playlistId : "");
       activeRadioStationId = stationId;
       activeRadioDirectPlaylistId = useDirect;
+      activeRadioRegion = "ALL";
+      activeRadioSub = "ALL";
       renderRadioStationStrips();
-      await loadRadioPlaylist(stationId, useDirect);
+      renderRadioRegionTuner();
+      await loadRadioPlaylist(stationId, useDirect, "ALL", "ALL");
       if (openApp && !radioFullscreenOpen) {
         await openRadioFullscreenApp(true);
       } else {
@@ -8644,6 +8757,7 @@
     }
 
     function toggleAddYouTubeStationPanel(forceState) {
+      if (typeof isOwnerAdminClient !== "function" || !isOwnerAdminClient()) return;
       const panel = document.getElementById("radio-yt-add-panel");
       if (!panel) return;
       const shouldShow = typeof forceState === "boolean" ? forceState : panel.classList.contains("hidden");
@@ -8652,6 +8766,7 @@
     }
 
     async function addYouTubePlaylistStation(saveOfficial = false) {
+      if (typeof isOwnerAdminClient !== "function" || !isOwnerAdminClient()) return;
       const urlInput = document.getElementById("radio-yt-url-input");
       const nameInput = document.getElementById("radio-yt-name-input");
       const iconInput = document.getElementById("radio-yt-icon-input");
@@ -8693,7 +8808,7 @@
             id: `my-yt-${data.playlistId.slice(0, 12)}`,
             name: customName || data.playlistTitle || "My YouTube FM",
             icon,
-            vibe: `Personal YouTube Playlist (${data.tracks?.length || "Live"} tracks)`,
+            vibe: `Personal / Test YouTube Playlist (${data.tracks?.length || "Live"} tracks)`,
             playlistId: data.playlistId,
             personal: true
           };
@@ -8712,6 +8827,7 @@
 
     function removePersonalRadioStation(id, ev) {
       if (ev) ev.stopPropagation();
+      if (typeof isOwnerAdminClient !== "function" || !isOwnerAdminClient()) return;
       const updated = getPersonalRadioStations().filter(s => s.id !== id);
       savePersonalRadioStations(updated);
       if (activeRadioStationId === id) selectRadioStation("main-fm", "", false);
@@ -8721,6 +8837,7 @@
 
     async function adminDeleteOfficialStation(id, ev) {
       if (ev) ev.stopPropagation();
+      if (typeof isOwnerAdminClient !== "function" || !isOwnerAdminClient()) return;
       if (!confirm("Delete this official BEEF WIRE radio station?")) return;
       const res = await fetch(`/api/admin/radio/stations/${encodeURIComponent(id)}`, { method: "DELETE", headers: authHeaders() });
       if (res.ok) {
@@ -8738,6 +8855,7 @@
     }
 
     function prevRadioItem() {
+      if (typeof isOwnerAdminClient !== "function" || !isOwnerAdminClient()) return;
       if (!radioQueue.length) return;
       const prevIdx = (radioIdx - 1 + radioQueue.length) % radioQueue.length;
       playRadioIndex(prevIdx);
@@ -8745,6 +8863,7 @@
     }
 
     function shuffleRadioItem() {
+      if (typeof isOwnerAdminClient !== "function" || !isOwnerAdminClient()) return;
       if (radioQueue.length < 2) return;
       let pick = radioIdx;
       while (pick === radioIdx) {
@@ -8763,18 +8882,32 @@
         list.innerHTML = `<div class="font-mono text-muted" style="padding:18px; text-align:center; font-size:11px;">Loading station rotation...</div>`;
         return;
       }
+      const isAdmin = typeof isOwnerAdminClient === "function" && isOwnerAdminClient();
       list.innerHTML = radioQueue.map((item, idx) => {
         const isCurrent = idx === radioIdx;
         const art = getRadioItemArt(item);
+        const statusText = isCurrent && radioActive ? "● ON AIR" : (isAdmin ? "▶" : "UP NEXT");
+        if (isAdmin) {
+          return `
+            <button type="button" class="radio-fs-track-row ${isCurrent ? 'active' : ''}" onclick="playRadioIndex(${idx}); syncRadioFullscreenUI();">
+              <img src="${art}" alt="${escapeHTML(item.title || '')}" style="width:52px; height:38px; border-radius:8px; object-fit:cover; display:block;" loading="lazy" />
+              <div style="min-width:0;">
+                <div class="font-mono text-red" style="font-size:9.5px; font-weight:800;">${escapeHTML(item.badge || 'LIVE FM')}</div>
+                <div style="font-size:12.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHTML(item.title || 'Track')}</div>
+              </div>
+              <span class="font-mono text-muted" style="font-size:10px; font-weight:700;">${statusText}</span>
+            </button>
+          `;
+        }
         return `
-          <button type="button" class="radio-fs-track-row ${isCurrent ? 'active' : ''}" onclick="playRadioIndex(${idx}); syncRadioFullscreenUI();">
+          <div class="radio-fs-track-row ${isCurrent ? 'active' : ''}" style="cursor:default;">
             <img src="${art}" alt="${escapeHTML(item.title || '')}" style="width:52px; height:38px; border-radius:8px; object-fit:cover; display:block;" loading="lazy" />
             <div style="min-width:0;">
               <div class="font-mono text-red" style="font-size:9.5px; font-weight:800;">${escapeHTML(item.badge || 'LIVE FM')}</div>
               <div style="font-size:12.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHTML(item.title || 'Track')}</div>
             </div>
-            <span class="font-mono text-muted" style="font-size:10px; font-weight:700;">${isCurrent && radioActive ? '● ON AIR' : '▶'}</span>
-          </button>
+            <span class="font-mono text-muted" style="font-size:9.5px; font-weight:700;">${statusText}</span>
+          </div>
         `;
       }).join("");
     }
@@ -8828,6 +8961,7 @@
 
       if (!serverRadioStations.length) await loadRadioStationsList();
       renderRadioStationStrips();
+      renderRadioRegionTuner();
       if (!radioQueue.length) await loadRadioPlaylist();
       if (autoPlay && !radioActive) {
         await toggleAudioBriefing();
