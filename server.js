@@ -1492,7 +1492,25 @@ app.get("/api/radio/playlist", async (req, res) => {
         const chosen = builtin || RADIO_STATIONS_BUILTIN[0];
         stationName = `${chosen.icon} ${chosen.name}`;
         stationVibe = chosen.vibe;
-        sourceTracks = chosen.id === "main-fm" ? [...customTracks, ...chosen.tracks] : chosen.tracks;
+        const linkedPlaylists = {
+          "main-fm": "PL7RVQ8CE5R8jU9r7jchtkNhde9Vy0uAE9",
+          "drill-fm": "PL1naRLRKYPMHQv-uVyjIFtdHsJ31dSmmg"
+        };
+        let extraTracks = [];
+        if (linkedPlaylists[chosen.id] && (process.env.YOUTUBE_API_KEY || "").trim()) {
+          const liveExtra = await fetchYouTubePlaylistTracks(linkedPlaylists[chosen.id]);
+          extraTracks = liveExtra.tracks || [];
+        }
+        const combined = chosen.id === "main-fm" ? [...customTracks, ...chosen.tracks, ...extraTracks] : [...chosen.tracks, ...extraTracks];
+        const deduped = [];
+        const seenTrackIds = new Set();
+        for (const t of combined) {
+          if (t && t.ytId && !seenTrackIds.has(t.ytId)) {
+            seenTrackIds.add(t.ytId);
+            deduped.push(t);
+          }
+        }
+        sourceTracks = deduped;
       }
     }
 
