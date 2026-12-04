@@ -1494,7 +1494,8 @@ app.get("/api/radio/playlist", async (req, res) => {
         stationVibe = chosen.vibe;
         const linkedPlaylists = {
           "main-fm": "PL7RVQ8CE5R8jU9r7jchtkNhde9Vy0uAE9",
-          "drill-fm": "PL1naRLRKYPMHQv-uVyjIFtdHsJ31dSmmg"
+          "drill-fm": "PL1naRLRKYPMHQv-uVyjIFtdHsJ31dSmmg",
+          "south-trap": "PLSmGb1TO3MjRxYKBZ5-YX-AUho4myY7NY"
         };
         let extraTracks = [];
         if (linkedPlaylists[chosen.id] && (process.env.YOUTUBE_API_KEY || "").trim()) {
