@@ -928,7 +928,24 @@ const RADIO_STATIONS_BUILTIN = [
     icon: "🔥",
     vibe: "24/7 Hip-Hop & Beef Anthems",
     builtin: true,
-    tracks: RADIO_MUSIC_ROTATION
+    tracks: [
+      ...RADIO_MUSIC_ROTATION,
+      { ytId: "fGeHu6f_4qc", artist: "Dr. Dre", title: "Let Me Ride", tag: "WEST COAST" },
+      { ytId: "EnRPI8vfF1Q", artist: "Kent Jones", title: "Don't Mind", tag: "MAIN FM" },
+      { ytId: "sRrImOO1bug", artist: "GoldLink", title: "Crew", tag: "MAIN FM" },
+      { ytId: "2ZWKuZpeitE", artist: "WILLOW", title: "Wait a Minute!", tag: "MAIN FM" },
+      { ytId: "NpHVj250icc", artist: "J'calm", title: "Call My Name", tag: "MAIN FM" },
+      { ytId: "e5QTpbxWk7k", artist: "Ice Cube", title: "No Vaseline", tag: "WEST COAST" },
+      { ytId: "WdlyIH2DX60", artist: "Dr. Dre", title: "Xxplosive", tag: "WEST COAST" },
+      { ytId: "tW2VSP51R-M", artist: "2Pac", title: "Picture Me Rollin'", tag: "WEST COAST" },
+      { ytId: "i4B5VcoaS9s", artist: "Dr. Dre", title: "Nuthin' But A \"G\" Thang", tag: "WEST COAST" },
+      { ytId: "gRPNA5lF7Hg", artist: "Bryson Tiller", title: "Don't", tag: "MAIN FM" },
+      { ytId: "mEhYtnHQAUw", artist: "Doja Cat", title: "Say So", tag: "MAIN FM" },
+      { ytId: "mfha0a8IXKs", artist: "Hozier", title: "Too Sweet", tag: "MAIN FM" },
+      { ytId: "ui7M7j7caHA", artist: "Doja Cat", title: "Kiss Me More", tag: "MAIN FM" },
+      { ytId: "az6m9IE8h4o", artist: "Drake", title: "In My Feelings", tag: "TORONTO" },
+      { ytId: "48ydDUQ16RE", artist: "French Montana", title: "Unforgettable", tag: "NEW YORK" }
+    ]
   },
   {
     id: "drill-fm",
