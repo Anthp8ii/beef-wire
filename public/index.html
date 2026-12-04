@@ -3735,6 +3735,19 @@
     // ==================== BEEF WIRE ARTICLE WALL ENGINE ====================
     let ARTICLE_WALL_ITEMS = [];
     let activeArticleWallId = null;
+    let articleSpotlightIds = [];
+
+    function pickRandomArticleSpotlight(ensureId = null) {
+      if (!ARTICLE_WALL_ITEMS.length) return [];
+      const shuffled = [...ARTICLE_WALL_ITEMS].sort(() => Math.random() - 0.5);
+      const picked = shuffled.slice(0, 5);
+      if (ensureId && !picked.some(a => a.id === ensureId)) {
+        const target = ARTICLE_WALL_ITEMS.find(a => a.id === ensureId);
+        if (target) picked[0] = target;
+      }
+      articleSpotlightIds = picked.map(a => a.id);
+      return picked;
+    }
 
     function scrollArticleCarousel(dir) {
       const el = document.getElementById("article-wall-spotlight");
@@ -3759,12 +3772,17 @@
       const label = document.getElementById("now-reading-label");
       if (!stage || !queue || !ARTICLE_WALL_ITEMS.length) return;
 
-      const current = ARTICLE_WALL_ITEMS.find(a => a.id === activeArticleWallId) || ARTICLE_WALL_ITEMS[0];
+      if (!articleSpotlightIds.length) {
+        pickRandomArticleSpotlight(activeArticleWallId);
+      }
+      const top5 = articleSpotlightIds
+        .map(id => ARTICLE_WALL_ITEMS.find(a => a.id === id))
+        .filter(Boolean);
+      const current = ARTICLE_WALL_ITEMS.find(a => a.id === activeArticleWallId) || top5[0] || ARTICLE_WALL_ITEMS[0];
       activeArticleWallId = current.id;
       if (label) label.textContent = `NOW READING: ${current.category || "WIRE"} — ${current.source || "Beef Wire"}`;
 
       if (spotlight) {
-        const top5 = ARTICLE_WALL_ITEMS.slice(0, 5);
         spotlight.innerHTML = top5.map((a, idx) => `
           <button type="button" class="video-focus-card focus-accent-${idx % 5} ${a.id === activeArticleWallId ? 'active' : ''}" onclick="openArticleWallItem('${a.id}')">
             <div class="video-focus-thumb">
@@ -3851,6 +3869,7 @@
       if (ARTICLE_WALL_ITEMS.length < 2) return;
       const pool = ARTICLE_WALL_ITEMS.filter(a => a.id !== activeArticleWallId);
       const pick = pool[Math.floor(Math.random() * pool.length)];
+      pickRandomArticleSpotlight(pick.id);
       openArticleWallItem(pick.id);
     }
 
@@ -3865,6 +3884,7 @@
             ARTICLE_WALL_ITEMS = data.articles;
             if (forceGenerate && data.created) {
               activeArticleWallId = data.created.id;
+              pickRandomArticleSpotlight(data.created.id);
               showCredToast("📰 New Extended Article Published!");
             }
             renderArticleWall();
@@ -3876,6 +3896,12 @@
 
     loadExtendedArticles(false);
     setInterval(() => loadExtendedArticles(false), 5 * 60 * 1000);
+    setInterval(() => {
+      if (ARTICLE_WALL_ITEMS.length > 5) {
+        pickRandomArticleSpotlight(activeArticleWallId);
+        renderArticleWall();
+      }
+    }, 6 * 60 * 1000);
 
     function renderTopHeadlinesDesk() {
       const desk = document.getElementById("top-headlines-desk");

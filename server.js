@@ -353,7 +353,7 @@ function readExtendedArticles() {
 
 function writeExtendedArticles(articles) {
   try {
-    fs.writeFileSync(ARTICLES_FILE, JSON.stringify(articles.slice(0, 80), null, 2));
+    fs.writeFileSync(ARTICLES_FILE, JSON.stringify(articles.slice(0, 50), null, 2));
   } catch {}
 }
 
@@ -441,7 +441,7 @@ async function generateIndependentArticle(force = false) {
       ]
     };
 
-    const updated = [newArticle, ...articles].slice(0, 80);
+    const updated = [newArticle, ...articles].slice(0, 50);
     writeExtendedArticles(updated);
     return { articles: updated, created: newArticle };
   } catch {
