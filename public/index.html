@@ -3074,6 +3074,55 @@
       background: linear-gradient(135deg, rgba(239, 68, 68, 0.28) 0%, rgba(255, 255, 255, 0.08) 100%);
       border-color: rgba(239, 68, 68, 0.72);
     }
+    .radio-station-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 2px 10px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .radio-station-strip::-webkit-scrollbar { display: none; }
+    .radio-station-pill {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: var(--fg);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+    .radio-station-pill:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.34);
+    }
+    .radio-station-pill.active {
+      background: linear-gradient(180deg, rgba(239, 68, 68, 0.92) 0%, rgba(185, 28, 28, 0.92) 100%);
+      border-color: rgba(255, 255, 255, 0.42);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 18px rgba(220, 38, 38, 0.36);
+    }
+    .radio-yt-add-panel {
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      border-radius: 18px;
+      background: linear-gradient(150deg, rgba(255, 255, 255, 0.10) 0%, rgba(14, 16, 26, 0.86) 100%);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 14px 34px rgba(0, 0, 0, 0.44);
+    }
+    .radio-yt-add-panel.hidden { display: none !important; }
   </style>
 </head>
 <body>
@@ -3431,6 +3480,8 @@
             <a href="/audio/briefing.mp3" download="beefwire-radio-briefing.mp3" class="btn font-mono" style="padding:9px 12px;" title="Download Talk Show MP3">⬇ MP3</a>
           </div>
         </div>
+
+        <div id="radio-card-station-strip" class="radio-station-strip" style="margin-bottom:4px; padding-bottom:2px;" aria-label="Select 24/7 Radio Station"></div>
 
         <div class="radio-progress-wrap">
           <span id="audio-cur-time" class="font-mono text-muted" style="font-size:11px; min-width:34px;">0:00</span>
@@ -6216,13 +6267,23 @@
       return `${m}:${s < 10 ? "0" : ""}${s}`;
     }
 
-    async function loadRadioPlaylist() {
+    let activeRadioStationId = "main-fm";
+    let activeRadioDirectPlaylistId = "";
+
+    async function loadRadioPlaylist(stationId = activeRadioStationId, directPlaylistId = activeRadioDirectPlaylistId) {
+      activeRadioStationId = stationId || "main-fm";
+      activeRadioDirectPlaylistId = directPlaylistId || "";
       try {
-        const res = await fetch("/api/radio/playlist");
+        const qs = activeRadioDirectPlaylistId
+          ? `playlistId=${encodeURIComponent(activeRadioDirectPlaylistId)}`
+          : `station=${encodeURIComponent(activeRadioStationId)}`;
+        const res = await fetch(`/api/radio/playlist?${qs}`);
         if (!res.ok) return;
         const data = await res.json();
         radioQueue = data.queue || [];
+        radioIdx = 0;
         updateRadioUpNext();
+        if (typeof syncRadioFullscreenUI === "function") syncRadioFullscreenUI();
       } catch {}
     }
 
@@ -6270,36 +6331,46 @@
         radioEl.currentTime = 0;
         radioEl.muted = radioMuted;
         radioEl.play().catch(() => nextRadioItem());
-      } else if (item.type === "youtube") {
+      } else if (item.type === "youtube" || item.type === "youtube_playlist") {
         const deck = document.getElementById("radio-yt-deck");
         deck.classList.remove("hidden");
+        const isNativeList = item.type === "youtube_playlist" && item.playlistId;
         if (ytRadioPlayer && typeof ytRadioPlayer.loadVideoById === "function") {
-          ytRadioPlayer.loadVideoById(item.ytId);
+          if (isNativeList && typeof ytRadioPlayer.loadPlaylist === "function") {
+            ytRadioPlayer.loadPlaylist({ listType: "playlist", list: item.playlistId });
+          } else {
+            ytRadioPlayer.loadVideoById(item.ytId);
+          }
           if (radioMuted) ytRadioPlayer.mute(); else ytRadioPlayer.unMute();
         } else if (window.YT && YT.Player) {
           ytRadioPlayer = new YT.Player("radio-yt-player", {
             width: "220",
             height: "124",
-            videoId: item.ytId,
-            playerVars: { autoplay: 1, controls: 1, modestbranding: 1, rel: 0 },
+            videoId: isNativeList ? undefined : item.ytId,
+            playerVars: isNativeList
+              ? { autoplay: 1, controls: 1, modestbranding: 1, rel: 0, listType: "playlist", list: item.playlistId }
+              : { autoplay: 1, controls: 1, modestbranding: 1, rel: 0 },
             events: {
               onReady: (ev) => {
                 if (radioMuted) ev.target.mute();
-                ev.target.playVideo();
+                if (isNativeList && typeof ev.target.loadPlaylist === "function") {
+                  ev.target.loadPlaylist({ listType: "playlist", list: item.playlistId });
+                } else {
+                  ev.target.playVideo();
+                }
               },
               onStateChange: (ev) => {
-                if (ev.data === YT.PlayerState.ENDED && radioActive) {
+                if (ev.data === YT.PlayerState.ENDED && radioActive && !isNativeList) {
                   nextRadioItem();
                 }
               },
               onError: () => {
-                if (radioActive) nextRadioItem();
+                if (radioActive && !isNativeList) nextRadioItem();
               }
             }
           });
         } else {
-          // If YT API hasn't loaded yet, skip gracefully to next item
-          setTimeout(() => { if (radioActive) nextRadioItem(); }, 1500);
+          setTimeout(() => { if (radioActive && !isNativeList) nextRadioItem(); }, 1500);
         }
 
         ytProgressTimer = setInterval(() => {
@@ -8405,15 +8476,40 @@
           <div>
             <div style="display:flex; align-items:center; gap:8px;">
               <span id="radio-fs-badge" class="stamp badge-red font-mono" style="font-size:10px;">🎙️ 24/7 LIVE FM</span>
-              <span class="font-mono text-muted" style="font-size:10.5px;">BEEF WIRE RADIO APP</span>
+              <span id="radio-fs-station-name" class="font-mono text-muted" style="font-size:10.5px;">🔥 BEEF WIRE MAIN FM</span>
             </div>
-            <div class="font-display" style="font-size:20px; line-height:1.1; margin-top:2px;">NONSTOP HIP-HOP &amp; DRILL STATION</div>
+            <div class="font-display" style="font-size:20px; line-height:1.1; margin-top:2px;">MULTI-STATION HIP-HOP &amp; DRILL RADIO</div>
           </div>
         </div>
 
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <button type="button" id="radio-fs-native-btn" onclick="toggleNativeRadioFullscreen()" class="btn font-mono" style="padding:7px 12px; font-size:11px;">⛶ Browser Fullscreen</button>
-          <button type="button" onclick="closeRadioFullscreenApp()" class="btn btn-primary font-mono" style="padding:7px 14px; font-size:11px;">✕ Minimize App</button>
+          <button type="button" onclick="toggleAddYouTubeStationPanel()" class="btn admin-pill-btn font-mono" style="padding:7px 12px; font-size:11px;">+ Add YouTube Playlist</button>
+          <button type="button" id="radio-fs-native-btn" onclick="toggleNativeRadioFullscreen()" class="btn font-mono" style="padding:7px 12px; font-size:11px;">⛶ Fullscreen</button>
+          <button type="button" onclick="closeRadioFullscreenApp()" class="btn btn-primary font-mono" style="padding:7px 14px; font-size:11px;">✕ Minimize</button>
+        </div>
+      </div>
+
+      <!-- STATION DIAL STRIP -->
+      <div id="radio-fs-station-strip" class="radio-station-strip" aria-label="Radio Stations Dial"></div>
+
+      <!-- ADD YOUTUBE PLAYLIST AS RADIO STATION DRAWER -->
+      <div id="radio-yt-add-panel" class="radio-yt-add-panel hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+          <div>
+            <span class="stamp badge-red font-mono" style="font-size:9.5px;">📺 YOUTUBE PLAYLIST → LIVE RADIO STATION</span>
+            <div style="font-size:12px; color:var(--muted); margin-top:3px;">Paste any public/unlisted YouTube playlist URL (with <code>?list=...</code>) or playlist ID to turn it into a playable radio station.</div>
+          </div>
+          <button type="button" class="btn font-mono" onclick="toggleAddYouTubeStationPanel(false)" style="padding:4px 9px; font-size:11px;">✕</button>
+        </div>
+        <div style="display:grid; grid-template-columns:1.6fr 1fr 74px; gap:8px; margin-bottom:10px;">
+          <input id="radio-yt-url-input" type="text" placeholder="https://www.youtube.com/playlist?list=PL..." style="padding:9px 12px; color:var(--fg); font-size:12.5px;" />
+          <input id="radio-yt-name-input" type="text" placeholder="Station Name (optional)" style="padding:9px 12px; color:var(--fg); font-size:12.5px;" />
+          <input id="radio-yt-icon-input" type="text" value="🎧" maxlength="4" style="padding:9px 10px; color:var(--fg); font-size:14px; text-align:center;" title="Station Emoji" />
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <button type="button" id="radio-yt-add-personal-btn" onclick="addYouTubePlaylistStation(false)" class="btn btn-primary font-mono" style="padding:7px 14px; font-size:11px;">🎧 Add My Station</button>
+          <button type="button" id="radio-yt-add-official-btn" onclick="addYouTubePlaylistStation(true)" class="btn admin-pill-btn admin-only font-mono" style="padding:7px 14px; font-size:11px;">🛡️ Save as Official BEEF WIRE Station</button>
+          <span id="radio-yt-add-status" class="font-mono text-muted" style="font-size:11px;"></span>
         </div>
       </div>
 
@@ -8428,7 +8524,7 @@
               <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
             </div>
             <h2 id="radio-fs-title" class="font-editorial" style="font-size:24px; line-height:1.22; color:#fff;">BEEF WIRE 24/7 FM — Nonstop Hip-Hop Radio</h2>
-            <p id="radio-fs-subtitle" class="font-mono text-muted" style="font-size:12px; margin-top:5px;">Tap play or pick any track from the live rotation queue.</p>
+            <p id="radio-fs-subtitle" class="font-mono text-muted" style="font-size:12px; margin-top:5px;">Select a station above or pick any track from the live rotation queue.</p>
           </div>
 
           <div class="radio-progress-wrap">
@@ -8467,9 +8563,172 @@
   </div>
 
   <script>
-    // ==================== FULL-SCREEN 24/7 RADIO APP CONTROLLER ====================
+    // ==================== FULL-SCREEN MULTI-STATION 24/7 RADIO APP CONTROLLER ====================
     let radioFullscreenOpen = false;
     let radioFsSyncTimer = null;
+    let serverRadioStations = [];
+
+    function getPersonalRadioStations() {
+      try {
+        const list = JSON.parse(localStorage.getItem("beefwire_personal_radio_stations") || "[]");
+        return Array.isArray(list) ? list : [];
+      } catch { return []; }
+    }
+
+    function savePersonalRadioStations(list) {
+      try { localStorage.setItem("beefwire_personal_radio_stations", JSON.stringify(list.slice(0, 15))); } catch {}
+    }
+
+    function getAllRadioStations() {
+      const personal = getPersonalRadioStations().map(s => ({ ...s, personal: true }));
+      return [...serverRadioStations, ...personal];
+    }
+
+    async function loadRadioStationsList() {
+      try {
+        const res = await fetch("/api/radio/stations");
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.stations)) serverRadioStations = data.stations;
+        }
+      } catch {}
+      renderRadioStationStrips();
+    }
+
+    function renderRadioStationStrips() {
+      const stations = getAllRadioStations();
+      const canAdminDelete = typeof isOwnerAdminClient === "function" && isOwnerAdminClient();
+      const makeHtml = (openAppOnClick) => stations.map(st => {
+        const isActive = st.id === activeRadioStationId || (st.playlistId && st.playlistId === activeRadioDirectPlaylistId);
+        const showRemove = st.personal || (!st.builtin && st.official && canAdminDelete);
+        const removeFn = st.personal ? `removePersonalRadioStation('${st.id}', event)` : `adminDeleteOfficialStation('${st.id}', event)`;
+        return `
+          <button type="button" class="radio-station-pill font-mono ${isActive ? 'active' : ''}" onclick="selectRadioStation('${st.id}', '${st.playlistId || ""}', ${openAppOnClick})" title="${escapeHTML(st.vibe || st.name)}">
+            <span>${escapeHTML(st.icon || "📻")}</span>
+            <span>${escapeHTML(st.name)}</span>
+            ${showRemove ? `<span onclick="${removeFn}" style="margin-left:3px; opacity:0.75; font-size:10px;" title="Remove Station">✕</span>` : ""}
+          </button>
+        `;
+      }).join("");
+
+      const fsStrip = document.getElementById("radio-fs-station-strip");
+      const cardStrip = document.getElementById("radio-card-station-strip");
+      if (fsStrip) {
+        fsStrip.innerHTML = makeHtml(false);
+        if (typeof attachEdgeHoverScroll === "function") attachEdgeHoverScroll(fsStrip);
+      }
+      if (cardStrip) {
+        cardStrip.innerHTML = makeHtml(true);
+        if (typeof attachEdgeHoverScroll === "function") attachEdgeHoverScroll(cardStrip);
+      }
+
+      const activeSt = stations.find(s => s.id === activeRadioStationId || (s.playlistId && s.playlistId === activeRadioDirectPlaylistId));
+      const stLabel = document.getElementById("radio-fs-station-name");
+      if (stLabel && activeSt) stLabel.textContent = `${activeSt.icon || "📻"} ${activeSt.name.toUpperCase()}`;
+    }
+
+    async function selectRadioStation(stationId, playlistId = "", openApp = false) {
+      const st = getAllRadioStations().find(s => s.id === stationId);
+      const useDirect = st && st.personal && st.playlistId ? st.playlistId : (playlistId && !st?.official ? playlistId : "");
+      activeRadioStationId = stationId;
+      activeRadioDirectPlaylistId = useDirect;
+      renderRadioStationStrips();
+      await loadRadioPlaylist(stationId, useDirect);
+      if (openApp && !radioFullscreenOpen) {
+        await openRadioFullscreenApp(true);
+      } else {
+        playRadioIndex(0);
+        syncRadioFullscreenUI();
+      }
+      if (st) showCredToast(`📻 Tuned into ${st.icon || ""} ${st.name}`);
+    }
+
+    function toggleAddYouTubeStationPanel(forceState) {
+      const panel = document.getElementById("radio-yt-add-panel");
+      if (!panel) return;
+      const shouldShow = typeof forceState === "boolean" ? forceState : panel.classList.contains("hidden");
+      panel.classList.toggle("hidden", !shouldShow);
+      if (shouldShow) document.getElementById("radio-yt-url-input")?.focus();
+    }
+
+    async function addYouTubePlaylistStation(saveOfficial = false) {
+      const urlInput = document.getElementById("radio-yt-url-input");
+      const nameInput = document.getElementById("radio-yt-name-input");
+      const iconInput = document.getElementById("radio-yt-icon-input");
+      const statusEl = document.getElementById("radio-yt-add-status");
+      const url = (urlInput?.value || "").trim();
+      const customName = (nameInput?.value || "").trim();
+      const icon = (iconInput?.value || "🎧").trim() || "🎧";
+      if (!url) {
+        if (statusEl) statusEl.textContent = "Paste a YouTube playlist URL (?list=...) first.";
+        return;
+      }
+      if (statusEl) statusEl.textContent = "⏳ Loading YouTube playlist...";
+
+      try {
+        if (saveOfficial && typeof isOwnerAdminClient === "function" && isOwnerAdminClient()) {
+          const res = await fetch("/api/admin/radio/stations", {
+            method: "POST",
+            headers: authHeaders(),
+            body: JSON.stringify({ url, name: customName, icon })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || "Failed to save official station");
+          await loadRadioStationsList();
+          toggleAddYouTubeStationPanel(false);
+          urlInput.value = ""; nameInput.value = "";
+          if (statusEl) statusEl.textContent = "";
+          await selectRadioStation(data.station.id, "", false);
+          showCredToast(`🛡️ Official Station Added: ${data.station.name}`);
+        } else {
+          const res = await fetch("/api/radio/resolve-youtube", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ url })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || "Invalid YouTube playlist URL");
+          const personal = getPersonalRadioStations().filter(s => s.playlistId !== data.playlistId);
+          const newSt = {
+            id: `my-yt-${data.playlistId.slice(0, 12)}`,
+            name: customName || data.playlistTitle || "My YouTube FM",
+            icon,
+            vibe: `Personal YouTube Playlist (${data.tracks?.length || "Live"} tracks)`,
+            playlistId: data.playlistId,
+            personal: true
+          };
+          personal.unshift(newSt);
+          savePersonalRadioStations(personal);
+          renderRadioStationStrips();
+          toggleAddYouTubeStationPanel(false);
+          urlInput.value = ""; nameInput.value = "";
+          if (statusEl) statusEl.textContent = "";
+          await selectRadioStation(newSt.id, newSt.playlistId, false);
+        }
+      } catch (err) {
+        if (statusEl) statusEl.textContent = `⚠️ ${err.message}`;
+      }
+    }
+
+    function removePersonalRadioStation(id, ev) {
+      if (ev) ev.stopPropagation();
+      const updated = getPersonalRadioStations().filter(s => s.id !== id);
+      savePersonalRadioStations(updated);
+      if (activeRadioStationId === id) selectRadioStation("main-fm", "", false);
+      else renderRadioStationStrips();
+      showCredToast("Removed personal YouTube station");
+    }
+
+    async function adminDeleteOfficialStation(id, ev) {
+      if (ev) ev.stopPropagation();
+      if (!confirm("Delete this official BEEF WIRE radio station?")) return;
+      const res = await fetch(`/api/admin/radio/stations/${encodeURIComponent(id)}`, { method: "DELETE", headers: authHeaders() });
+      if (res.ok) {
+        await loadRadioStationsList();
+        if (activeRadioStationId === id) selectRadioStation("main-fm", "", false);
+        showCredToast("🗑️ Official station deleted");
+      }
+    }
 
     function getRadioItemArt(item) {
       if (item && item.type === "youtube" && item.ytId) {
@@ -8501,7 +8760,7 @@
       if (!list) return;
       if (countEl) countEl.textContent = `${radioQueue.length} IN ROTATION`;
       if (!radioQueue.length) {
-        list.innerHTML = `<div class="font-mono text-muted" style="padding:18px; text-align:center; font-size:11px;">Loading 24/7 hip-hop rotation...</div>`;
+        list.innerHTML = `<div class="font-mono text-muted" style="padding:18px; text-align:center; font-size:11px;">Loading station rotation...</div>`;
         return;
       }
       list.innerHTML = radioQueue.map((item, idx) => {
@@ -8529,7 +8788,7 @@
       if (bg) bg.style.backgroundImage = `url('${art}')`;
       if (artImg) {
         artImg.src = art;
-        const showVideo = Boolean(item && item.type === "youtube" && radioActive);
+        const showVideo = Boolean(item && (item.type === "youtube" || item.type === "youtube_playlist") && radioActive);
         artImg.style.opacity = showVideo ? "0" : "1";
         artImg.style.pointerEvents = showVideo ? "none" : "auto";
       }
@@ -8563,11 +8822,12 @@
       app.classList.remove("hidden");
       document.body.style.overflow = "hidden";
 
-      // Seamlessly move live YouTube player into Full-Screen App without interrupting playback
       if (ytDeck && fsSlot && ytDeck.parentElement !== fsSlot) {
         fsSlot.appendChild(ytDeck);
       }
 
+      if (!serverRadioStations.length) await loadRadioStationsList();
+      renderRadioStationStrips();
       if (!radioQueue.length) await loadRadioPlaylist();
       if (autoPlay && !radioActive) {
         await toggleAudioBriefing();
@@ -8587,7 +8847,6 @@
       if (document.fullscreenElement && document.exitFullscreen) {
         document.exitFullscreen().catch(() => {});
       }
-      // Move live YouTube player back cleanly without stopping music
       if (ytDeck && homeSlot && ytDeck.parentElement !== homeSlot) {
         homeSlot.appendChild(ytDeck);
       }
@@ -8604,13 +8863,15 @@
         if (btn) btn.textContent = "🗗 Exit Fullscreen";
       } else {
         document.exitFullscreen?.().catch(() => {});
-        if (btn) btn.textContent = "⛶ Browser Fullscreen";
+        if (btn) btn.textContent = "⛶ Fullscreen";
       }
     }
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && radioFullscreenOpen) closeRadioFullscreenApp();
     });
+
+    loadRadioStationsList();
   </script>
 </body>
 </html>

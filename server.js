@@ -899,7 +899,7 @@ setInterval(() => {
   runNewsSourceChecker().catch(() => {});
 }, CHECKER_INTERVAL_MS);
 
-// ==================== 24/7 LIVE RADIO STATION ENGINE ====================
+// ==================== 24/7 MULTI-STATION LIVE RADIO ENGINE ====================
 const RADIO_MUSIC_ROTATION = [
   { ytId: "T6eK-2OQtew", artist: "Kendrick Lamar", title: "Not Like Us", tag: "WEST COAST" },
   { ytId: "Z4N8lzKNfy4", artist: "Lil Durk ft. J. Cole", title: "All My Life", tag: "CHICAGO" },
@@ -920,6 +920,128 @@ const RADIO_MUSIC_ROTATION = [
   { ytId: "HH3ethA07cQ", artist: "Ice Spice", title: "Munch (Feelin' U)", tag: "BRONX DRILL" },
   { ytId: "kwD8NE30aEI", artist: "Young Thug ft. Gunna", title: "Hot", tag: "ATLANTA" }
 ];
+
+const RADIO_STATIONS_BUILTIN = [
+  {
+    id: "main-fm",
+    name: "BEEF WIRE Main FM",
+    icon: "🔥",
+    vibe: "24/7 Hip-Hop & Beef Anthems",
+    builtin: true,
+    tracks: RADIO_MUSIC_ROTATION
+  },
+  {
+    id: "drill-fm",
+    name: "Drill Heat FM",
+    icon: "💣",
+    vibe: "Chicago, NY & UK Drill 24/7",
+    builtin: true,
+    tracks: [
+      { ytId: "YWyHZNBz6FE", artist: "Chief Keef", title: "Love Sosa", tag: "CHICAGO DRILL" },
+      { ytId: "oorVWW9ywG0", artist: "Pop Smoke", title: "Dior", tag: "NY DRILL" },
+      { ytId: "Z4N8lzKNfy4", artist: "Lil Durk ft. J. Cole", title: "All My Life", tag: "CHICAGO" },
+      { ytId: "_VuJA-VQRcY", artist: "Central Cee", title: "Doja", tag: "UK DRILL" },
+      { ytId: "HH3ethA07cQ", artist: "Ice Spice", title: "Munch (Feelin' U)", tag: "BRONX DRILL" },
+      { ytId: "AQ-3aRhvFwU", artist: "Fivio Foreign", title: "Big Drip", tag: "BROOKLYN DRILL" },
+      { ytId: "gGTUz4OndiM", artist: "Polo G ft. Lil Tjay", title: "Pop Out", tag: "CHICAGO" }
+    ]
+  },
+  {
+    id: "beef-classics",
+    name: "Diss & Beef Classics",
+    icon: "⚔️",
+    vibe: "Legendary Rap Feuds & Diss Tracks",
+    builtin: true,
+    tracks: [
+      { ytId: "T6eK-2OQtew", artist: "Kendrick Lamar", title: "Not Like Us", tag: "DRAKE BEEF" },
+      { ytId: "ZkXG3ZrXlbc", artist: "Drake", title: "Family Matters", tag: "KENDRICK BEEF" },
+      { ytId: "N9bKBAA22Go", artist: "Future, Metro Boomin & Kendrick", title: "Like That", tag: "BIG 3 BEEF" },
+      { ytId: "5D3crqpClPY", artist: "50 Cent", title: "Many Men (Wish Death)", tag: "G-UNIT" },
+      { ytId: "lQpVjx0vRFY", artist: "Megan Thee Stallion", title: "HISS", tag: "HOUSTON" },
+      { ytId: "41qC3w3UUkU", artist: "2Pac", title: "Hit 'Em Up", tag: "90S CLASSIC" },
+      { ytId: "0ePQKD9iBfU", artist: "Nas", title: "Ether", tag: "NYC CLASSIC" },
+      { ytId: "bvRc7pwnt0U", artist: "Ice Cube", title: "No Vaseline", tag: "WEST COAST" }
+    ]
+  },
+  {
+    id: "south-trap",
+    name: "Down South & Trap",
+    icon: "🌴",
+    vibe: "Atlanta, Houston, Memphis & Baton Rouge",
+    builtin: true,
+    tracks: [
+      { ytId: "B9synWjqBn8", artist: "Travis Scott ft. Playboi Carti", title: "FE!N", tag: "HOUSTON" },
+      { ytId: "H5v3kku4y6Q", artist: "GloRilla", title: "Yeah Glo!", tag: "MEMPHIS" },
+      { ytId: "a1B2oO6D1ps", artist: "Boosie Badazz (Trill Family)", title: "Wipe Me Down", tag: "BATON ROUGE" },
+      { ytId: "Q5kyjmrCeFo", artist: "Lil Baby & Gunna", title: "Drip Too Hard", tag: "ATLANTA" },
+      { ytId: "rSD0Fa23JT0", artist: "21 Savage", title: "Bank Account", tag: "ATLANTA" },
+      { ytId: "rBRTamq0v-Q", artist: "NBA YoungBoy", title: "Outside Today", tag: "BATON ROUGE" },
+      { ytId: "kwD8NE30aEI", artist: "Young Thug ft. Gunna", title: "Hot", tag: "ATLANTA" },
+      { ytId: "xvZqHgFz51I", artist: "Future", title: "Mask Off", tag: "ATLANTA" }
+    ]
+  },
+  {
+    id: "ny-legends",
+    name: "East Coast & NY FM",
+    icon: "🗽",
+    vibe: "Golden Era NYC to Modern Bronx",
+    builtin: true,
+    tracks: [
+      { ytId: "5D3crqpClPY", artist: "50 Cent", title: "Many Men (Wish Death)", tag: "QUEENS" },
+      { ytId: "oorVWW9ywG0", artist: "Pop Smoke", title: "Dior", tag: "BROOKLYN" },
+      { ytId: "G3Zfk2H7bL4", artist: "Cardi B", title: "Bodak Yellow", tag: "BRONX" },
+      { ytId: "yoYZf-lBF_U", artist: "Mobb Deep", title: "Shook Ones, Pt. II", tag: "QUEENSBRIDGE" },
+      { ytId: "glEiPXAYE-U", artist: "The Notorious B.I.G.", title: "Hypnotize", tag: "BROOKLYN" },
+      { ytId: "PBwAxmrE194", artist: "Wu-Tang Clan", title: "C.R.E.A.M.", tag: "STATEN ISLAND" },
+      { ytId: "hI8A14Qcv68", artist: "Nas", title: "N.Y. State of Mind", tag: "QUEENS" }
+    ]
+  }
+];
+
+const RADIO_STATIONS_FILE = path.join(__dirname, "data", "radio_stations.json");
+
+function readCustomRadioStations() {
+  try {
+    if (fs.existsSync(RADIO_STATIONS_FILE)) {
+      const parsed = JSON.parse(fs.readFileSync(RADIO_STATIONS_FILE, "utf8"));
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch {}
+  return [];
+}
+
+function writeCustomRadioStations(list) {
+  try {
+    fs.writeFileSync(RADIO_STATIONS_FILE, JSON.stringify(list.slice(0, 30), null, 2));
+  } catch {}
+}
+
+function extractYouTubePlaylistId(input = "") {
+  const s = String(input || "").trim();
+  if (!s) return "";
+  const urlMatch = s.match(/[?&]list=([a-zA-Z0-9_-]{10,})/);
+  if (urlMatch) return urlMatch[1];
+  if (/^(PL|OLAK5uy_|RD|UU|LL|FL)[a-zA-Z0-9_-]{8,}$/.test(s)) return s;
+  return "";
+}
+
+async function fetchYouTubePlaylistTracks(playlistId) {
+  try {
+    const feed = await parser.parseURL(`https://www.youtube.com/feeds/videos.xml?playlist_id=${encodeURIComponent(playlistId)}`);
+    const tracks = (feed.items || []).map(item => {
+      const ytId = (item.id || "").replace("yt:video:", "") || (item.link || "").split("v=")[1]?.split("&")[0] || "";
+      return {
+        ytId,
+        artist: (item.author || feed.title || "YouTube").trim(),
+        title: decodeHtmlEntities(item.title || "Playlist Track"),
+        tag: "YT PLAYLIST"
+      };
+    }).filter(t => t.ytId);
+    return { playlistTitle: decodeHtmlEntities(feed.title || ""), tracks };
+  } catch {
+    return { playlistTitle: "", tracks: [] };
+  }
+}
 
 // Paired song-to-song neural DJ transitions (back-selling previous song + introducing next song)
 const DJ_TRANSITIONS = {
@@ -980,24 +1102,148 @@ function fisherYatesShuffle(arr) {
   return a;
 }
 
+app.get("/api/radio/stations", (req, res) => {
+  const custom = readCustomRadioStations();
+  const stations = [
+    ...RADIO_STATIONS_BUILTIN.map(s => ({
+      id: s.id,
+      name: s.name,
+      icon: s.icon,
+      vibe: s.vibe,
+      builtin: true,
+      trackCount: s.tracks.length
+    })),
+    ...custom.map(s => ({
+      id: s.id,
+      name: s.name,
+      icon: s.icon || "🎧",
+      vibe: s.vibe || "YouTube Playlist Station",
+      playlistId: s.playlistId || "",
+      builtin: false,
+      official: true,
+      trackCount: (s.tracks || []).length
+    }))
+  ];
+  res.json({ stations });
+});
+
+app.post("/api/radio/resolve-youtube", async (req, res) => {
+  try {
+    const playlistId = extractYouTubePlaylistId(req.body?.url || req.body?.playlistId || "");
+    if (!playlistId) {
+      return res.status(400).json({ error: "Please paste a valid YouTube playlist URL (containing ?list=...) or playlist ID." });
+    }
+    const { playlistTitle, tracks } = await fetchYouTubePlaylistTracks(playlistId);
+    res.json({
+      ok: true,
+      playlistId,
+      playlistTitle: playlistTitle || `YouTube Station (${playlistId.slice(0, 8)})`,
+      tracks
+    });
+  } catch (err) {
+    res.status(500).json({ error: "Could not resolve YouTube playlist", details: err.message });
+  }
+});
+
+app.post("/api/admin/radio/stations", requireOwnerAdmin, async (req, res) => {
+  try {
+    const { url, playlistId: rawId, name, icon, vibe } = req.body || {};
+    const playlistId = extractYouTubePlaylistId(url || rawId || "");
+    if (!playlistId) {
+      return res.status(400).json({ error: "Valid YouTube playlist URL (?list=...) or playlist ID required." });
+    }
+    const { playlistTitle, tracks } = await fetchYouTubePlaylistTracks(playlistId);
+    const custom = readCustomRadioStations();
+    const newStation = {
+      id: `yt-${Date.now().toString(36)}`,
+      name: (name || playlistTitle || "Custom YouTube FM").trim().slice(0, 48),
+      icon: (icon || "🎧").trim().slice(0, 4),
+      vibe: (vibe || "Official BEEF WIRE YouTube Station").trim().slice(0, 80),
+      playlistId,
+      tracks,
+      createdAt: new Date().toISOString()
+    };
+    const updated = [newStation, ...custom.filter(s => s.playlistId !== playlistId)];
+    writeCustomRadioStations(updated);
+    res.json({ ok: true, station: newStation });
+  } catch (err) {
+    res.status(500).json({ error: "Failed to save official station", details: err.message });
+  }
+});
+
+app.delete("/api/admin/radio/stations/:id", requireOwnerAdmin, (req, res) => {
+  const custom = readCustomRadioStations();
+  const filtered = custom.filter(s => s.id !== req.params.id);
+  if (filtered.length === custom.length) return res.status(404).json({ error: "Station not found" });
+  writeCustomRadioStations(filtered);
+  res.json({ ok: true });
+});
+
 app.get("/api/radio/playlist", async (req, res) => {
   try {
     if (!feedCache.items.length) await fetchLiveFeeds(false);
     res.set("Cache-Control", "no-store, no-cache, must-revalidate");
+    const stationId = String(req.query.station || "main-fm").trim();
+    const directPlaylistId = extractYouTubePlaylistId(req.query.playlistId || "");
     const hour = new Date().getHours();
-    const vibe = hour < 11 ? "MORNING GRIND" : hour < 16 ? "MIDDAY HEAT" : hour < 21 ? "AFTERNOON DRIVE" : "LATE NIGHT TRAP & DRILL";
-    const shuffled = fisherYatesShuffle(RADIO_MUSIC_ROTATION);
-    const queue = shuffled.map((track, idx) => ({
-      id: `track-${Date.now()}-${idx}-${track.ytId}`,
-      type: "youtube",
-      ytId: track.ytId,
-      badge: `🎵 ${track.tag}`,
-      title: `${track.artist} — ${track.title}`,
-      subtitle: `24/7 BEEF WIRE FM // ${vibe}`
-    }));
+    const timeVibe = hour < 11 ? "MORNING GRIND" : hour < 16 ? "MIDDAY HEAT" : hour < 21 ? "AFTERNOON DRIVE" : "LATE NIGHT TRAP & DRILL";
+
+    let stationName = `BEEF WIRE 24/7 FM — ${timeVibe}`;
+    let stationVibe = timeVibe;
+    let sourceTracks = [];
+    let fallbackPlaylistId = "";
+
+    if (directPlaylistId) {
+      const resolved = await fetchYouTubePlaylistTracks(directPlaylistId);
+      stationName = resolved.playlistTitle || "Custom YouTube FM";
+      stationVibe = "YOUTUBE PLAYLIST STATION";
+      sourceTracks = resolved.tracks;
+      fallbackPlaylistId = directPlaylistId;
+    } else {
+      const builtin = RADIO_STATIONS_BUILTIN.find(s => s.id === stationId);
+      const custom = readCustomRadioStations().find(s => s.id === stationId);
+      if (custom) {
+        stationName = `${custom.icon || "🎧"} ${custom.name}`;
+        stationVibe = custom.vibe || "OFFICIAL YOUTUBE STATION";
+        fallbackPlaylistId = custom.playlistId || "";
+        const liveYT = custom.playlistId ? await fetchYouTubePlaylistTracks(custom.playlistId) : { tracks: [] };
+        sourceTracks = liveYT.tracks.length ? liveYT.tracks : (custom.tracks || []);
+      } else {
+        const chosen = builtin || RADIO_STATIONS_BUILTIN[0];
+        stationName = `${chosen.icon} ${chosen.name}`;
+        stationVibe = chosen.vibe;
+        sourceTracks = chosen.tracks;
+      }
+    }
+
+    let queue = [];
+    if (sourceTracks.length) {
+      const shuffled = fisherYatesShuffle(sourceTracks);
+      queue = shuffled.map((track, idx) => ({
+        id: `track-${Date.now()}-${idx}-${track.ytId}`,
+        type: "youtube",
+        ytId: track.ytId,
+        badge: `🎵 ${track.tag || "LIVE FM"}`,
+        title: track.artist && !track.title.toLowerCase().includes(track.artist.toLowerCase())
+          ? `${track.artist} — ${track.title}`
+          : track.title,
+        subtitle: `${stationName} // ${stationVibe}`
+      }));
+    } else if (fallbackPlaylistId) {
+      queue = [{
+        id: `ytpl-${fallbackPlaylistId}`,
+        type: "youtube_playlist",
+        playlistId: fallbackPlaylistId,
+        badge: "📺 YT PLAYLIST",
+        title: `${stationName} (Live YouTube Playlist)`,
+        subtitle: `Streaming directly from YouTube Playlist // ${stationVibe}`
+      }];
+    }
 
     res.json({
-      station: `BEEF WIRE 24/7 FM — ${vibe}`,
+      stationId: directPlaylistId ? `yt-${directPlaylistId}` : stationId,
+      station: stationName,
+      vibe: stationVibe,
       updatedAt: new Date().toISOString(),
       queue
     });
