@@ -2971,7 +2971,10 @@
       #radio-fs-subtitle { font-size: 11.5px !important; margin-top: 6px !important; }
       .radio-fs-transport { gap: 16px; padding: 4px 0; }
       .radio-fs-play-circle { width: 54px; height: 54px; font-size: 20px; }
-      .radio-fs-queue-card { display: none; }
+      .radio-fs-queue-card { display: none !important; }
+    }
+    @media (max-width: 768px) {
+      .radio-fs-queue-card { display: none !important; }
     }
     .radio-fs-topbar {
       display: flex;
