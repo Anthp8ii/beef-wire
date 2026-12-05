@@ -6032,9 +6032,11 @@
       if (currentUser) {
         box.innerHTML = `
           ${isAdmin ? `<button type="button" onclick="openAdminHubModal()" class="btn admin-pill-btn font-mono slim-btn" style="padding:5px 10px; font-size:11px;" title="Owner Admin Command Center">🛡️ Admin</button>` : ""}
-          <div style="display:flex; align-items:center; gap:8px; padding:5px 10px; border-radius:999px; background:var(--surface-elevated); border:1px solid var(--border);">
-            <img src="${currentUser.picture}" alt="${currentUser.name}" style="width:24px; height:24px; border-radius:999px; object-fit:cover;" />
-            <span class="font-mono" style="font-size:11px; font-weight:700; max-width:110px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${currentUser.name}</span>
+          <div style="display:flex; align-items:center; gap:8px; padding:4px 10px 4px 5px; border-radius:999px; background:var(--surface-elevated); border:1px solid var(--border);">
+            <button type="button" onclick="openProfileApp('me')" title="Open My BEEF WIRE Profile" style="display:inline-flex; align-items:center; gap:7px; background:none; border:none; padding:0; color:var(--fg); cursor:pointer;">
+              <img src="${currentUser.picture}" alt="${currentUser.name}" style="width:26px; height:26px; border-radius:999px; object-fit:cover; border:1.5px solid rgba(239,68,68,0.65);" />
+              <span class="font-mono" style="font-size:11px; font-weight:700; max-width:110px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${currentUser.name}</span>
+            </button>
             <button onclick="logoutUser()" class="font-mono text-muted" style="background:none; border:none; font-size:10px; cursor:pointer; text-transform:uppercase;">Sign Out</button>
           </div>
         `;
@@ -9742,6 +9744,349 @@
         btn.textContent = "🚩 Submit Report";
       }
     }
+  </script>
+
+  <!-- ==================== FULL-SCREEN USER PROFILE & ARTIST SHOWCASE APP ==================== -->
+  <div id="profile-fullscreen-app" class="admin-modal-overlay hidden" style="padding:0; background:radial-gradient(circle at 20% 10%, rgba(220,38,38,0.22), rgba(7,9,15,0.98) 58%); backdrop-filter:blur(26px); z-index:10050;">
+    <div style="width:100%; height:100dvh; max-width:1040px; margin:0 auto; padding:18px 20px calc(32px + env(safe-area-inset-bottom, 0px)); display:flex; flex-direction:column; gap:16px; overflow-y:auto; -webkit-overflow-scrolling:touch;">
+      <!-- TOPBAR -->
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; padding-bottom:12px; border-bottom:1px solid rgba(255,255,255,0.12);">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <button type="button" onclick="closeProfileApp()" class="btn font-mono" style="padding:7px 13px; font-size:11px;">← Back to BEEF WIRE</button>
+          <span class="stamp badge-red font-mono" style="font-size:10px;">👤 BEEF WIRE PROFILES</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <button type="button" onclick="openProfileDirectory(false)" class="btn font-mono" style="padding:7px 12px; font-size:11px;">🌎 Community</button>
+          <button type="button" onclick="openProfileDirectory(true)" class="btn font-mono" style="padding:7px 12px; font-size:11px;">🎤 Artists</button>
+          <button type="button" id="prof-my-btn" onclick="openProfileApp('me')" class="btn btn-primary font-mono hidden" style="padding:7px 12px; font-size:11px;">👤 My Profile</button>
+        </div>
+      </div>
+
+      <!-- PROFILE DETAIL VIEW -->
+      <div id="prof-detail-view" style="display:flex; flex-direction:column; gap:16px;">
+        <div id="prof-hero-card" style="padding:20px; border-radius:22px; background:linear-gradient(145deg, rgba(255,255,255,0.09), rgba(14,16,26,0.8)); border:1px solid rgba(255,255,255,0.16); display:flex; flex-direction:column; gap:14px;"></div>
+
+        <!-- EDIT PROFILE / ARTIST MODE DRAWER -->
+        <div id="prof-edit-panel" class="hidden" style="padding:18px; border-radius:20px; background:rgba(255,255,255,0.05); border:1px solid rgba(239,68,68,0.4); display:flex; flex-direction:column; gap:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="stamp badge-red font-mono" style="font-size:10px;">⚙️ EDIT PROFILE &amp; ARTIST PROMOTION</span>
+            <button type="button" class="btn font-mono" onclick="toggleProfileEditPanel(false)" style="padding:4px 9px; font-size:11px;">✕</button>
+          </div>
+          <form onsubmit="saveMyProfile(event)" style="display:flex; flex-direction:column; gap:10px;">
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:8px;">
+              <input id="prof-edit-handle" type="text" placeholder="@handle" style="padding:9px 12px; color:var(--fg); font-size:12.5px;" />
+              <input id="prof-edit-city" type="text" placeholder="City / Region (e.g. Atlanta, GA)" style="padding:9px 12px; color:var(--fg); font-size:12.5px;" />
+            </div>
+            <textarea id="prof-edit-bio" rows="2" placeholder="Your bio, music style, or what you rep..." style="padding:9px 12px; color:var(--fg); font-size:12.5px; border-radius:10px; background:rgba(15,15,22,0.75); border:1px solid rgba(255,255,255,0.16);"></textarea>
+            <label class="font-mono" style="display:flex; align-items:center; gap:8px; font-size:12px; cursor:pointer;">
+              <input id="prof-edit-is-artist" type="checkbox" onchange="document.getElementById('prof-artist-fields').classList.toggle('hidden', !this.checked)" />
+              <span>🎤 Enable Artist Mode (Promote Your Music &amp; Videos on Your Profile)</span>
+            </label>
+            <div id="prof-artist-fields" class="hidden" style="display:flex; flex-direction:column; gap:8px; padding:12px; border-radius:14px; background:rgba(220,38,38,0.08); border:1px solid rgba(239,68,68,0.28);">
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:8px;">
+                <input id="prof-edit-genre" type="text" placeholder="Genre (e.g. Drill, Trap, Hip-Hop)" style="padding:8px 12px; color:var(--fg); font-size:12px;" />
+                <input id="prof-edit-track-title" type="text" placeholder="Featured Song Title" style="padding:8px 12px; color:var(--fg); font-size:12px;" />
+              </div>
+              <input id="prof-edit-track-url" type="text" placeholder="Featured Track YouTube URL (https://youtu.be/...)" style="padding:8px 12px; color:var(--fg); font-size:12px;" />
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:8px;">
+                <input id="prof-edit-ig" type="url" placeholder="Instagram URL (https://...)" style="padding:8px 10px; color:var(--fg); font-size:11.5px;" />
+                <input id="prof-edit-yt" type="url" placeholder="YouTube Channel URL" style="padding:8px 10px; color:var(--fg); font-size:11.5px;" />
+                <input id="prof-edit-sp" type="url" placeholder="Spotify Artist URL" style="padding:8px 10px; color:var(--fg); font-size:11.5px;" />
+                <input id="prof-edit-sc" type="url" placeholder="SoundCloud URL" style="padding:8px 10px; color:var(--fg); font-size:11.5px;" />
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+              <span id="prof-edit-status" class="font-mono text-muted" style="font-size:11px;"></span>
+              <button type="submit" class="btn btn-red font-mono" style="padding:8px 16px; font-size:11.5px;">💾 Save Profile</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- ARTIST MUSIC SHOWCASE -->
+        <div id="prof-artist-showcase" class="hidden" style="padding:18px; border-radius:20px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.14); display:flex; flex-direction:column; gap:12px;"></div>
+
+        <!-- PROFILE WALL / SHOUTOUTS -->
+        <div style="padding:18px; border-radius:20px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.12); display:flex; flex-direction:column; gap:12px;">
+          <div class="font-mono text-red" style="font-size:11px; font-weight:800; letter-spacing:0.06em;">💬 PROFILE WALL &amp; SHOUTOUTS</div>
+          <form onsubmit="postProfileWallComment(event)" style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input id="prof-wall-input" type="text" placeholder="Drop props, feedback, or a shoutout..." style="flex:1; min-width:200px; padding:9px 12px; color:var(--fg); font-size:12.5px;" />
+            <button type="submit" class="btn btn-primary font-mono" style="padding:8px 14px; font-size:11px;">Post</button>
+          </form>
+          <div id="prof-wall-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+      </div>
+
+      <!-- COMMUNITY & ARTISTS DIRECTORY VIEW -->
+      <div id="prof-directory-view" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+        <div id="prof-directory-title" class="font-mono text-red" style="font-size:12px; font-weight:800;">🌎 BEEF WIRE COMMUNITY</div>
+        <div id="prof-directory-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:12px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let activeProfileData = null;
+
+    async function openProfileApp(idOrHandle = "me") {
+      const app = document.getElementById("profile-fullscreen-app");
+      if (!app) return;
+      if (idOrHandle === "me" && !currentUser) {
+        openAuthModal();
+        return;
+      }
+      app.classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+      document.documentElement.style.overflow = "hidden";
+      document.getElementById("prof-directory-view").classList.add("hidden");
+      document.getElementById("prof-detail-view").classList.remove("hidden");
+      document.getElementById("prof-edit-panel").classList.add("hidden");
+      document.getElementById("prof-my-btn")?.classList.toggle("hidden", !currentUser);
+      document.getElementById("prof-hero-card").innerHTML = `<div class="font-mono text-muted" style="font-size:12px;">Loading profile...</div>`;
+
+      try {
+        const res = await fetch(`/api/profiles/${encodeURIComponent(idOrHandle)}`, { headers: authHeaders() });
+        const data = await res.json();
+        if (!res.ok || !data.profile) throw new Error(data.error || "Profile not found");
+        activeProfileData = data.profile;
+        renderActiveProfile();
+      } catch (err) {
+        document.getElementById("prof-hero-card").innerHTML = `<div class="font-mono text-muted" style="font-size:12px;">⚠️ ${escapeHTML(err.message)}</div>`;
+      }
+    }
+
+    function closeProfileApp() {
+      document.getElementById("profile-fullscreen-app")?.classList.add("hidden");
+      document.body.style.overflow = "";
+      document.documentElement.style.overflow = "";
+    }
+
+    function renderActiveProfile() {
+      const p = activeProfileData;
+      if (!p) return;
+      const isMe = Boolean(currentUser && currentUser.id === p.id);
+      const avatar = p.picture || `https://ui-avatars.com/api/?name=${encodeURIComponent(p.name)}&background=dc2626&color=fff&bold=true`;
+
+      document.getElementById("prof-hero-card").innerHTML = `
+        <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+          <img src="${avatar}" alt="${escapeHTML(p.name)}" style="width:76px; height:76px; border-radius:999px; object-fit:cover; border:2.5px solid #ef4444; box-shadow:0 0 22px rgba(239,68,68,0.4);" />
+          <div style="flex:1; min-width:200px;">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <h2 class="font-display" style="font-size:26px; line-height:1.1;">${escapeHTML(p.name)}</h2>
+              ${p.isOwner ? `<span class="stamp badge-red font-mono" style="font-size:9.5px;">🛡️ FOUNDER</span>` : ""}
+              ${p.isArtist ? `<span class="stamp font-mono" style="font-size:9.5px; background:rgba(245,158,11,0.2); color:#fbbf24; border:1px solid rgba(245,158,11,0.45);">🎤 ARTIST${p.artistGenre ? " • " + escapeHTML(p.artistGenre) : ""}</span>` : ""}
+            </div>
+            <div class="font-mono text-muted" style="font-size:12px; margin-top:4px;">@${escapeHTML(p.handle)}${p.city ? ` • 📍 ${escapeHTML(p.city)}` : ""}</div>
+            ${p.bio ? `<p style="font-size:13.5px; line-height:1.5; margin-top:8px; color:var(--fg);">${escapeHTML(p.bio)}</p>` : ""}
+          </div>
+          <div style="display:flex; gap:14px; text-align:center;">
+            <div><div class="font-display" style="font-size:22px;">${p.followersCount}</div><div class="font-mono text-muted" style="font-size:10px;">FOLLOWERS</div></div>
+            <div><div class="font-display" style="font-size:22px; color:#fbbf24;">${p.cosignsCount}</div><div class="font-mono text-muted" style="font-size:10px;">🔥 CO-SIGNS</div></div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; padding-top:10px; border-top:1px solid rgba(255,255,255,0.10);">
+          ${isMe ? `<button type="button" onclick="toggleProfileEditPanel()" class="btn btn-primary font-mono" style="padding:7px 14px; font-size:11px;">⚙️ Edit Profile / Artist Mode</button>` : `
+            <button type="button" onclick="toggleFollowProfile('${p.id}')" class="btn ${p.isFollowing ? '' : 'btn-red'} font-mono" style="padding:7px 14px; font-size:11px;">${p.isFollowing ? '✓ Following' : '➕ Follow'}</button>
+            <button type="button" onclick="toggleCosignProfile('${p.id}')" class="btn font-mono" style="padding:7px 14px; font-size:11px; ${p.hasCosigned ? 'border-color:#fbbf24; color:#fbbf24;' : ''}">${p.hasCosigned ? '🔥 Co-Signed' : '🔥 Co-Sign'}</button>
+            <button type="button" onclick="closeProfileApp(); openVisitorReportModal('user_report', '@${escapeHTML(p.handle)}')" class="btn font-mono" style="padding:7px 12px; font-size:11px; color:#fca5a5;">🚩 Report User</button>
+          `}
+          <button type="button" onclick="shareProfileLink('${escapeHTML(p.handle)}')" class="btn font-mono" style="padding:7px 13px; font-size:11px;">🔗 Share Profile</button>
+        </div>
+      `;
+
+      // Artist Showcase
+      const showcase = document.getElementById("prof-artist-showcase");
+      if (p.isArtist) {
+        showcase.classList.remove("hidden");
+        const links = p.links || {};
+        const linkBtns = [
+          links.instagram ? `<a href="${escapeHTML(links.instagram)}" target="_blank" rel="noopener" class="btn font-mono" style="padding:6px 12px; font-size:11px; text-decoration:none;">📸 Instagram</a>` : "",
+          links.youtube ? `<a href="${escapeHTML(links.youtube)}" target="_blank" rel="noopener" class="btn font-mono" style="padding:6px 12px; font-size:11px; text-decoration:none;">▶ YouTube</a>` : "",
+          links.spotify ? `<a href="${escapeHTML(links.spotify)}" target="_blank" rel="noopener" class="btn font-mono" style="padding:6px 12px; font-size:11px; text-decoration:none;">🎧 Spotify</a>` : "",
+          links.soundcloud ? `<a href="${escapeHTML(links.soundcloud)}" target="_blank" rel="noopener" class="btn font-mono" style="padding:6px 12px; font-size:11px; text-decoration:none;">☁️ SoundCloud</a>` : ""
+        ].filter(Boolean).join("");
+        showcase.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="font-mono text-red" style="font-size:11px; font-weight:800; letter-spacing:0.06em;">🎤 ARTIST MUSIC SHOWCASE</span>
+            ${isMe && p.featuredTrackYtId ? `<button type="button" onclick="submitMyTrackToRadio()" class="btn admin-pill-btn font-mono" style="padding:6px 12px; font-size:11px;">📻 Submit Track to BEEF WIRE Radio</button>` : ""}
+          </div>
+          ${p.featuredTrackYtId ? `
+            <div style="font-size:15px; font-weight:700;">🎵 ${escapeHTML(p.featuredTrackTitle || "Featured Track")}</div>
+            <div style="position:relative; width:100%; aspect-ratio:16/9; border-radius:14px; overflow:hidden; background:#000;">
+              <iframe src="https://www.youtube.com/embed/${encodeURIComponent(p.featuredTrackYtId)}" title="Featured Track" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="position:absolute; inset:0; width:100%; height:100%;"></iframe>
+            </div>
+          ` : `<div class="font-mono text-muted" style="font-size:11.5px;">No featured track added yet.</div>`}
+          ${linkBtns ? `<div style="display:flex; gap:8px; flex-wrap:wrap;">${linkBtns}</div>` : ""}
+        `;
+      } else {
+        showcase.classList.add("hidden");
+      }
+
+      // Profile Wall
+      const wallBox = document.getElementById("prof-wall-list");
+      const wall = p.wall || [];
+      wallBox.innerHTML = wall.length ? wall.map(w => `
+        <div style="padding:10px 12px; border-radius:12px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); display:flex; gap:10px; align-items:flex-start;">
+          <button type="button" onclick="openProfileApp('${w.authorId}')" style="background:none; border:none; padding:0; cursor:pointer; flex-shrink:0;">
+            <img src="${w.authorPicture || `https://ui-avatars.com/api/?name=${encodeURIComponent(w.authorName)}&background=dc2626&color=fff`}" style="width:32px; height:32px; border-radius:999px; object-fit:cover;" />
+          </button>
+          <div style="min-width:0; flex:1;">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <button type="button" onclick="openProfileApp('${w.authorId}')" class="font-mono" style="background:none; border:none; padding:0; color:#fff; font-size:11.5px; font-weight:700; cursor:pointer;">${escapeHTML(w.authorName)}</button>
+              <span class="font-mono text-muted" style="font-size:10px;">${new Date(w.createdAt).toLocaleDateString()}</span>
+            </div>
+            <div style="font-size:13px; margin-top:3px; line-height:1.45;">${escapeHTML(w.text)}</div>
+          </div>
+        </div>
+      `).join("") : `<div class="font-mono text-muted" style="font-size:11.5px; padding:8px 0;">No shoutouts yet — be the first to drop props!</div>`;
+    }
+
+    function toggleProfileEditPanel(forceState) {
+      const panel = document.getElementById("prof-edit-panel");
+      if (!panel || !activeProfileData) return;
+      const show = typeof forceState === "boolean" ? forceState : panel.classList.contains("hidden");
+      panel.classList.toggle("hidden", !show);
+      if (show) {
+        const p = activeProfileData;
+        document.getElementById("prof-edit-handle").value = p.handle || "";
+        document.getElementById("prof-edit-city").value = p.city || "";
+        document.getElementById("prof-edit-bio").value = p.bio || "";
+        document.getElementById("prof-edit-is-artist").checked = Boolean(p.isArtist);
+        document.getElementById("prof-artist-fields").classList.toggle("hidden", !p.isArtist);
+        document.getElementById("prof-edit-genre").value = p.artistGenre || "";
+        document.getElementById("prof-edit-track-title").value = p.featuredTrackTitle || "";
+        document.getElementById("prof-edit-track-url").value = p.featuredTrackYtId ? `https://youtu.be/${p.featuredTrackYtId}` : "";
+        document.getElementById("prof-edit-ig").value = p.links?.instagram || "";
+        document.getElementById("prof-edit-yt").value = p.links?.youtube || "";
+        document.getElementById("prof-edit-sp").value = p.links?.spotify || "";
+        document.getElementById("prof-edit-sc").value = p.links?.soundcloud || "";
+      }
+    }
+
+    async function saveMyProfile(e) {
+      e.preventDefault();
+      if (!currentUser) return openAuthModal();
+      const statusEl = document.getElementById("prof-edit-status");
+      statusEl.textContent = "⏳ Saving...";
+      try {
+        const res = await fetch("/api/profiles/me", {
+          method: "PUT",
+          headers: authHeaders(),
+          body: JSON.stringify({
+            handle: document.getElementById("prof-edit-handle").value,
+            city: document.getElementById("prof-edit-city").value,
+            bio: document.getElementById("prof-edit-bio").value,
+            isArtist: document.getElementById("prof-edit-is-artist").checked,
+            artistGenre: document.getElementById("prof-edit-genre").value,
+            featuredTrackTitle: document.getElementById("prof-edit-track-title").value,
+            featuredTrackUrl: document.getElementById("prof-edit-track-url").value,
+            links: {
+              instagram: document.getElementById("prof-edit-ig").value,
+              youtube: document.getElementById("prof-edit-yt").value,
+              spotify: document.getElementById("prof-edit-sp").value,
+              soundcloud: document.getElementById("prof-edit-sc").value
+            }
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed to save profile");
+        activeProfileData = data.profile;
+        statusEl.textContent = "";
+        toggleProfileEditPanel(false);
+        renderActiveProfile();
+        showCredToast("✅ Profile updated!");
+      } catch (err) {
+        statusEl.textContent = `⚠️ ${err.message}`;
+      }
+    }
+
+    async function toggleFollowProfile(id) {
+      if (!currentUser) return openAuthModal();
+      const res = await fetch(`/api/profiles/${encodeURIComponent(id)}/follow`, { method: "POST", headers: authHeaders() });
+      const data = await res.json();
+      if (res.ok && data.profile) {
+        activeProfileData = data.profile;
+        renderActiveProfile();
+      }
+    }
+
+    async function toggleCosignProfile(id) {
+      if (!currentUser) return openAuthModal();
+      const res = await fetch(`/api/profiles/${encodeURIComponent(id)}/cosign`, { method: "POST", headers: authHeaders() });
+      const data = await res.json();
+      if (res.ok && data.profile) {
+        activeProfileData = data.profile;
+        renderActiveProfile();
+        showCredToast(data.profile.hasCosigned ? "🔥 Co-Sign sent!" : "Co-Sign removed");
+      }
+    }
+
+    async function postProfileWallComment(e) {
+      e.preventDefault();
+      if (!currentUser) return openAuthModal();
+      if (!activeProfileData) return;
+      const input = document.getElementById("prof-wall-input");
+      const text = (input?.value || "").trim();
+      if (text.length < 2) return;
+      const res = await fetch(`/api/profiles/${encodeURIComponent(activeProfileData.id)}/wall`, {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify({ text })
+      });
+      const data = await res.json();
+      if (res.ok && data.profile) {
+        input.value = "";
+        activeProfileData = data.profile;
+        renderActiveProfile();
+      }
+    }
+
+    async function submitMyTrackToRadio() {
+      if (!currentUser) return openAuthModal();
+      const res = await fetch("/api/profiles/me/submit-radio", { method: "POST", headers: authHeaders() });
+      const data = await res.json();
+      if (res.ok) showCredToast("📻 Track submitted to BEEF WIRE Admin for Radio Rotation!");
+      else showCredToast(`⚠️ ${data.error || "Could not submit track"}`);
+    }
+
+    async function shareProfileLink(handle) {
+      const url = `${window.location.origin}/?profile=@${encodeURIComponent(handle)}`;
+      try {
+        if (navigator.share) { await navigator.share({ title: `@${handle} on BEEF WIRE`, url }); return; }
+        await navigator.clipboard.writeText(url);
+        showCredToast("🔗 Profile link copied!");
+      } catch {
+        window.prompt("Copy profile link:", url);
+      }
+    }
+
+    async function openProfileDirectory(onlyArtists = false) {
+      document.getElementById("prof-detail-view").classList.add("hidden");
+      document.getElementById("prof-directory-view").classList.remove("hidden");
+      document.getElementById("prof-directory-title").textContent = onlyArtists ? "🎤 VERIFIED & LOCAL ARTISTS ON BEEF WIRE" : "🌎 BEEF WIRE COMMUNITY PROFILES";
+      const grid = document.getElementById("prof-directory-grid");
+      grid.innerHTML = `<div class="font-mono text-muted" style="font-size:12px;">Loading profiles...</div>`;
+      try {
+        const res = await fetch(`/api/profiles${onlyArtists ? "?artists=1" : ""}`, { headers: authHeaders() });
+        const data = await res.json();
+        const list = data.profiles || [];
+        grid.innerHTML = list.length ? list.map(p => `
+          <button type="button" onclick="openProfileApp('${p.id}')" style="text-align:left; padding:14px; border-radius:16px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.12); color:var(--fg); cursor:pointer; display:flex; align-items:center; gap:12px;">
+            <img src="${p.picture || `https://ui-avatars.com/api/?name=${encodeURIComponent(p.name)}&background=dc2626&color=fff`}" style="width:46px; height:46px; border-radius:999px; object-fit:cover; flex-shrink:0;" />
+            <div style="min-width:0;">
+              <div style="font-size:14px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHTML(p.name)} ${p.isArtist ? "🎤" : ""}</div>
+              <div class="font-mono text-muted" style="font-size:10.5px;">@${escapeHTML(p.handle)}${p.city ? " • " + escapeHTML(p.city) : ""}</div>
+              <div class="font-mono" style="font-size:10px; color:#fbbf24; margin-top:3px;">${p.followersCount} followers • 🔥 ${p.cosignsCount}</div>
+            </div>
+          </button>
+        `).join("") : `<div class="font-mono text-muted" style="font-size:12px;">No profiles yet — sign in and set up your profile!</div>`;
+      } catch {}
+    }
+
+    // Auto-open shared profile deep link (/?profile=@handle)
+    (function handleProfileDeepLink() {
+      const prof = new URLSearchParams(window.location.search).get("profile");
+      if (prof) setTimeout(() => openProfileApp(prof), 600);
+    })();
   </script>
 </body>
 </html>

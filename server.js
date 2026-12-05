@@ -1377,6 +1377,222 @@ app.delete("/api/admin/reports/:id", requireOwnerAdmin, (req, res) => {
   res.json({ ok: true });
 });
 
+// ==================== USER PROFILES & ARTIST SHOWCASE API ====================
+const PROFILES_FILE = path.join(DATA_DIR, "profiles.json");
+
+function readProfiles() {
+  try {
+    if (!fs.existsSync(PROFILES_FILE)) return {};
+    const parsed = JSON.parse(fs.readFileSync(PROFILES_FILE, "utf8"));
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeProfiles(map) {
+  try {
+    if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+    fs.writeFileSync(PROFILES_FILE, JSON.stringify(map, null, 2), "utf8");
+  } catch (err) {
+    console.warn("Failed to write profiles:", err.message);
+  }
+}
+
+function ensureUserProfile(user) {
+  if (!user || !user.id) return null;
+  const profiles = readProfiles();
+  let p = profiles[user.id];
+  if (!p) {
+    const baseHandle = String(user.name || user.email || "user")
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, "")
+      .slice(0, 18) || "wireuser";
+    p = {
+      id: user.id,
+      handle: baseHandle,
+      name: user.name || "BEEF WIRE Member",
+      picture: user.picture || "",
+      isOwner: isOwnerAdmin(user),
+      bio: "",
+      city: "",
+      isArtist: false,
+      artistGenre: "",
+      featuredTrackTitle: "",
+      featuredTrackYtId: "",
+      links: { instagram: "", youtube: "", spotify: "", soundcloud: "" },
+      followers: [],
+      cosigns: [],
+      wall: [],
+      createdAt: new Date().toISOString()
+    };
+    profiles[user.id] = p;
+    writeProfiles(profiles);
+  } else {
+    p.isOwner = isOwnerAdmin(user);
+    if (user.picture && !p.picture) p.picture = user.picture;
+  }
+  return p;
+}
+
+function formatPublicProfile(p, viewerId = "") {
+  return {
+    id: p.id,
+    handle: p.handle,
+    name: p.name,
+    picture: p.picture || "",
+    isOwner: Boolean(p.isOwner),
+    bio: p.bio || "",
+    city: p.city || "",
+    isArtist: Boolean(p.isArtist),
+    artistGenre: p.artistGenre || "",
+    featuredTrackTitle: p.featuredTrackTitle || "",
+    featuredTrackYtId: p.featuredTrackYtId || "",
+    links: p.links || {},
+    followersCount: Array.isArray(p.followers) ? p.followers.length : 0,
+    cosignsCount: Array.isArray(p.cosigns) ? p.cosigns.length : 0,
+    isFollowing: Boolean(viewerId && Array.isArray(p.followers) && p.followers.includes(viewerId)),
+    hasCosigned: Boolean(viewerId && Array.isArray(p.cosigns) && p.cosigns.includes(viewerId)),
+    wall: Array.isArray(p.wall) ? p.wall.slice(0, 40) : [],
+    createdAt: p.createdAt
+  };
+}
+
+app.get("/api/profiles", (req, res) => {
+  const viewer = getAuthUser(req);
+  if (viewer) ensureUserProfile(viewer);
+  const profiles = Object.values(readProfiles());
+  const onlyArtists = req.query.artists === "1";
+  const list = profiles
+    .filter(p => (!onlyArtists || p.isArtist))
+    .sort((a, b) => (b.cosigns?.length || 0) - (a.cosigns?.length || 0))
+    .slice(0, 60)
+    .map(p => formatPublicProfile(p, viewer?.id || ""));
+  res.json({ profiles: list });
+});
+
+app.get("/api/profiles/:idOrHandle", (req, res) => {
+  const viewer = getAuthUser(req);
+  const key = String(req.params.idOrHandle || "").trim();
+  if (key === "me") {
+    if (!viewer) return res.status(401).json({ error: "Sign in to view your profile" });
+    const mine = ensureUserProfile(viewer);
+    return res.json({ profile: formatPublicProfile(mine, viewer.id) });
+  }
+  const profiles = readProfiles();
+  const cleanHandle = key.replace(/^@/, "").toLowerCase();
+  const found = profiles[key] || Object.values(profiles).find(p => String(p.handle || "").toLowerCase() === cleanHandle);
+  if (!found) return res.status(404).json({ error: "Profile not found" });
+  res.json({ profile: formatPublicProfile(found, viewer?.id || "") });
+});
+
+app.put("/api/profiles/me", requireAuth, (req, res) => {
+  const profiles = readProfiles();
+  const p = ensureUserProfile(req.user);
+  const { handle, bio, city, isArtist, artistGenre, featuredTrackTitle, featuredTrackUrl, links } = req.body || {};
+  if (handle !== undefined) {
+    const clean = String(handle).trim().replace(/^@/, "").replace(/[^a-zA-Z0-9_]/g, "").slice(0, 24);
+    if (clean.length >= 2) p.handle = clean;
+  }
+  if (bio !== undefined) p.bio = String(bio).trim().slice(0, 320);
+  if (city !== undefined) p.city = String(city).trim().slice(0, 48);
+  if (isArtist !== undefined) p.isArtist = Boolean(isArtist);
+  if (artistGenre !== undefined) p.artistGenre = String(artistGenre).trim().slice(0, 40);
+  if (featuredTrackTitle !== undefined) p.featuredTrackTitle = String(featuredTrackTitle).trim().slice(0, 90);
+  if (featuredTrackUrl !== undefined) {
+    const trimmed = String(featuredTrackUrl || "").trim();
+    p.featuredTrackYtId = trimmed ? extractYouTubeVideoId(trimmed) : "";
+  }
+  if (links && typeof links === "object") {
+    const cleanUrl = (u) => {
+      const s = String(u || "").trim().slice(0, 200);
+      return /^https?:\/\//i.test(s) ? s : "";
+    };
+    p.links = {
+      instagram: cleanUrl(links.instagram),
+      youtube: cleanUrl(links.youtube),
+      spotify: cleanUrl(links.spotify),
+      soundcloud: cleanUrl(links.soundcloud)
+    };
+  }
+  p.updatedAt = new Date().toISOString();
+  profiles[p.id] = p;
+  writeProfiles(profiles);
+  res.json({ ok: true, profile: formatPublicProfile(p, req.user.id) });
+});
+
+app.post("/api/profiles/:id/follow", requireAuth, (req, res) => {
+  const profiles = readProfiles();
+  const target = profiles[req.params.id];
+  if (!target) return res.status(404).json({ error: "Profile not found" });
+  if (target.id === req.user.id) return res.status(400).json({ error: "You cannot follow yourself" });
+  target.followers = Array.isArray(target.followers) ? target.followers : [];
+  const idx = target.followers.indexOf(req.user.id);
+  if (idx >= 0) target.followers.splice(idx, 1);
+  else target.followers.push(req.user.id);
+  profiles[target.id] = target;
+  writeProfiles(profiles);
+  res.json({ ok: true, profile: formatPublicProfile(target, req.user.id) });
+});
+
+app.post("/api/profiles/:id/cosign", requireAuth, (req, res) => {
+  const profiles = readProfiles();
+  const target = profiles[req.params.id];
+  if (!target) return res.status(404).json({ error: "Profile not found" });
+  target.cosigns = Array.isArray(target.cosigns) ? target.cosigns : [];
+  const idx = target.cosigns.indexOf(req.user.id);
+  if (idx >= 0) target.cosigns.splice(idx, 1);
+  else target.cosigns.push(req.user.id);
+  profiles[target.id] = target;
+  writeProfiles(profiles);
+  res.json({ ok: true, profile: formatPublicProfile(target, req.user.id) });
+});
+
+app.post("/api/profiles/:id/wall", requireAuth, (req, res) => {
+  const profiles = readProfiles();
+  const target = profiles[req.params.id];
+  if (!target) return res.status(404).json({ error: "Profile not found" });
+  const text = String(req.body?.text || "").trim().slice(0, 400);
+  if (text.length < 2) return res.status(400).json({ error: "Comment is too short" });
+  const authorProfile = ensureUserProfile(req.user);
+  target.wall = Array.isArray(target.wall) ? target.wall : [];
+  target.wall.unshift({
+    id: `w-${Date.now().toString(36)}`,
+    authorId: req.user.id,
+    authorName: authorProfile?.name || req.user.name,
+    authorHandle: authorProfile?.handle || "",
+    authorPicture: authorProfile?.picture || req.user.picture || "",
+    text,
+    createdAt: new Date().toISOString()
+  });
+  target.wall = target.wall.slice(0, 50);
+  profiles[target.id] = target;
+  writeProfiles(profiles);
+  res.json({ ok: true, profile: formatPublicProfile(target, req.user.id) });
+});
+
+app.post("/api/profiles/me/submit-radio", requireAuth, (req, res) => {
+  const p = ensureUserProfile(req.user);
+  if (!p || !p.featuredTrackYtId) {
+    return res.status(400).json({ error: "Add a Featured YouTube Track on your Artist Profile first." });
+  }
+  const reports = readReports();
+  reports.unshift({
+    id: `rpt-${Date.now().toString(36)}`,
+    type: "app_issue",
+    category: "📻 Artist Radio Submission",
+    targetUser: `@${p.handle}`,
+    details: `Artist ${p.name} (@${p.handle}, ${p.city || "Local"}) submitted track "${p.featuredTrackTitle || "Featured Track"}" — https://youtu.be/${p.featuredTrackYtId}`,
+    contactEmail: req.user.email || "",
+    reporterName: p.name,
+    pageUrl: `/?profile=@${p.handle}`,
+    status: "open",
+    createdAt: new Date().toISOString()
+  });
+  writeReports(reports);
+  res.json({ ok: true });
+});
+
 app.post("/api/admin/radio/stations", requireOwnerAdmin, async (req, res) => {
   try {
     const { url, playlistId: rawId, name, icon, vibe, region, sub } = req.body || {};
