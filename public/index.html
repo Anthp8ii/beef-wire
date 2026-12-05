@@ -2971,9 +2971,7 @@
       #radio-fs-subtitle { font-size: 11.5px !important; margin-top: 6px !important; }
       .radio-fs-transport { gap: 16px; padding: 4px 0; }
       .radio-fs-play-circle { width: 54px; height: 54px; font-size: 20px; }
-      .radio-fs-queue-card { padding: 16px; border-radius: 20px; gap: 12px; max-height: none; height: auto; margin-top: 4px; }
-      .radio-fs-queue-list { max-height: 360px; gap: 10px; }
-      .radio-fs-track-row { padding: 10px 12px; gap: 12px; }
+      .radio-fs-queue-card { display: none; }
     }
     .radio-fs-topbar {
       display: flex;
@@ -3607,7 +3605,7 @@
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
             <button id="audio-play-btn" onclick="openRadioFullscreenApp(true)" class="btn btn-red font-mono">▶ Tune In 24/7</button>
             <button type="button" onclick="openRadioFullscreenApp(true)" class="btn btn-primary font-mono" style="padding:9px 12px;" title="Expand into Full-Screen 24/7 Radio App">⛶ Full-Screen App</button>
-            <button onclick="nextRadioItem()" class="btn admin-only font-mono" style="padding:9px 12px;" title="Admin: Skip Track">⏭ Next</button>
+            <button onclick="nextRadioItem()" class="btn font-mono" style="padding:9px 12px;" title="Next Track">⏭ Next</button>
             <button id="audio-mute-btn" onclick="toggleRadioMute()" class="btn font-mono" style="padding:9px 12px;" title="Mute / Unmute">🔊</button>
             <button onclick="openWireChat()" class="btn font-mono" style="padding:9px 12px;" title="Open Live Wire Chat">💬 Chat</button>
             <button onclick="openSongRequestModal()" class="btn font-mono" style="padding:9px 12px;" title="Request a Song or Shoutout">🎵 Request</button>
@@ -9455,7 +9453,6 @@
     }
 
     function prevRadioItem() {
-      if (typeof isOwnerAdminClient !== "function" || !isOwnerAdminClient()) return;
       if (!radioQueue.length) return;
       const prevIdx = (radioIdx - 1 + radioQueue.length) % radioQueue.length;
       playRadioIndex(prevIdx);
