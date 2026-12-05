@@ -10090,6 +10090,21 @@
       const prof = new URLSearchParams(window.location.search).get("profile");
       if (prof) setTimeout(() => openProfileApp(prof), 600);
     })();
+
+    // Standalone Radio App deep link (/radio or ?radio=1, optional ?station=drill-fm)
+    (function handleStandaloneRadioRoute() {
+      const params = new URLSearchParams(window.location.search);
+      const isRadioRoute = window.location.pathname.replace(/\/+$/, "") === "/radio" || params.get("radio") === "1";
+      if (!isRadioRoute) return;
+      const stationParam = params.get("station") || "";
+      setTimeout(async () => {
+        if (stationParam && typeof selectRadioStation === "function") {
+          await selectRadioStation(stationParam, "", true);
+        } else if (typeof openRadioFullscreenApp === "function") {
+          await openRadioFullscreenApp(false);
+        }
+      }, 250);
+    })();
   </script>
 
   <!-- FIRST-LOGIN ADMIN WELCOME MODAL -->

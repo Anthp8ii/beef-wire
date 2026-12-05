@@ -3366,6 +3366,10 @@ app.get("/terms", (req, res) => {
   `));
 });
 
+app.get("/radio", (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "index.html"));
+});
+
 app.get("/contact", (req, res) => {
   res.send(renderLegalPage("Contact BEEF WIRE", "EDITORIAL, DMCA & SPONSORSHIPS", `
     <p>Have a news correction, press inquiry, DMCA/copyright notice, or sponsorship question? Send us a message below and our team will respond within 24–48 hours.</p>
