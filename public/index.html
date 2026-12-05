@@ -1839,16 +1839,34 @@
         padding: 7px 10px;
         font-size: 11px;
       }
+      html, body {
+        overflow-x: clip;
+        max-width: 100%;
+      }
       .slim-actions {
-        margin-left: auto;
+        margin-left: 0;
+        width: 100%;
+        max-width: 100%;
+        flex-wrap: wrap;
+        justify-content: flex-start;
         gap: 6px;
       }
+      #auth-controls {
+        flex-wrap: wrap;
+        max-width: 100%;
+      }
+      #auth-controls span {
+        max-width: 88px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
       .global-search-input {
-        width: 120px;
+        width: 112px;
         font-size: 12px;
       }
       .global-search-input:focus {
-        width: 165px;
+        width: 150px;
       }
       .card-grid, .headlines-desk, .video-wall-grid {
         grid-template-columns: 1fr !important;
