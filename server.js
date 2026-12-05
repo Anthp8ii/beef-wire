@@ -1057,7 +1057,13 @@ function extractYouTubePlaylistId(input = "") {
   return "";
 }
 
+const ytPlaylistCache = new Map(); // playlistId -> { data, expiresAt }
+const YT_PLAYLIST_CACHE_TTL_MS = 30 * 60 * 1000;
+
 async function fetchYouTubePlaylistTracks(playlistId) {
+  const cached = ytPlaylistCache.get(playlistId);
+  if (cached && cached.expiresAt > Date.now()) return cached.data;
+
   const apiKey = (process.env.YOUTUBE_API_KEY || "").trim();
   if (apiKey) {
     try {
@@ -1079,7 +1085,11 @@ async function fetchYouTubePlaylistTracks(playlistId) {
         pageToken = data.nextPageToken || "";
         if (!pageToken) break;
       }
-      if (tracks.length) return { playlistTitle: "", tracks };
+      if (tracks.length) {
+        const result = { playlistTitle: "", tracks };
+        ytPlaylistCache.set(playlistId, { data: result, expiresAt: Date.now() + YT_PLAYLIST_CACHE_TTL_MS });
+        return result;
+      }
     } catch {}
   }
   try {
@@ -1093,7 +1103,9 @@ async function fetchYouTubePlaylistTracks(playlistId) {
         tag: "YT PLAYLIST"
       };
     }).filter(t => t.ytId);
-    return { playlistTitle: decodeHtmlEntities(feed.title || ""), tracks };
+    const result = { playlistTitle: decodeHtmlEntities(feed.title || ""), tracks };
+    if (tracks.length) ytPlaylistCache.set(playlistId, { data: result, expiresAt: Date.now() + YT_PLAYLIST_CACHE_TTL_MS });
+    return result;
   } catch {
     return { playlistTitle: "", tracks: [] };
   }
