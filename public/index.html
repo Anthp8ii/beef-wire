@@ -3961,8 +3961,9 @@
       </div>
     </div>
     <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+      <button onclick="prevRadioItem()" class="btn font-mono" style="padding:6px 9px; font-size:11px;" title="Previous Track">⏮</button>
       <button id="mini-radio-play" onclick="toggleAudioBriefing()" class="btn btn-red font-mono" style="padding:6px 10px; font-size:11px;">⏸</button>
-      <button onclick="nextRadioItem()" class="btn admin-only font-mono" style="padding:6px 10px; font-size:11px;" title="Admin: Next Track">⏭</button>
+      <button onclick="nextRadioItem()" class="btn font-mono" style="padding:6px 9px; font-size:11px;" title="Next Track">⏭</button>
       <button id="mini-radio-mute" onclick="toggleRadioMute()" class="btn font-mono" style="padding:6px 10px; font-size:11px;" title="Mute">🔊</button>
       <button type="button" onclick="openRadioFullscreenApp(false)" class="btn btn-primary font-mono" style="padding:6px 10px; font-size:11px;" title="Expand Full-Screen Radio App">⛶</button>
       <button type="button" onclick="stopAndHideMiniRadio()" class="btn font-mono" style="padding:6px 8px; font-size:11px;" title="Stop Radio & Close Mini Player">✕</button>
@@ -6650,8 +6651,6 @@
     }
 
     function seekRadioAudio(e) {
-      // Live broadcast lock: only owner admin can scrub the live stream
-      if (typeof isOwnerAdminClient !== "function" || !isOwnerAdminClient()) return;
       const item = radioQueue[radioIdx];
       if (!item) return;
       const rect = e.currentTarget.getBoundingClientRect();
@@ -9026,17 +9025,17 @@
 
           <div class="radio-progress-wrap">
             <span id="radio-fs-cur" class="font-mono text-muted" style="font-size:11px; min-width:36px;">0:00</span>
-            <div class="radio-scrubber" onclick="seekRadioAudio(event)" style="height:8px; cursor:default;">
+            <div class="radio-scrubber" onclick="seekRadioAudio(event)" style="height:8px; cursor:pointer;" title="Seek Track">
               <div id="radio-fs-fill" class="radio-scrubber-fill"></div>
             </div>
             <span id="radio-fs-dur" class="font-mono text-muted" style="font-size:11px; min-width:36px;">0:00</span>
           </div>
 
           <div class="radio-fs-transport">
-            <button type="button" onclick="shuffleRadioItem()" class="btn admin-only font-mono" style="padding:9px 13px; font-size:12px;" title="Admin: Shuffle Station">🔀</button>
-            <button type="button" onclick="prevRadioItem()" class="btn admin-only font-mono" style="padding:9px 14px; font-size:14px;" title="Admin: Previous Track">⏮</button>
+            <button type="button" onclick="shuffleRadioItem()" class="btn font-mono" style="padding:9px 13px; font-size:12px;" title="Shuffle Track">🔀</button>
+            <button type="button" onclick="prevRadioItem()" class="btn font-mono" style="padding:9px 14px; font-size:14px;" title="Previous Track">⏮</button>
             <button type="button" id="radio-fs-play-btn" onclick="toggleAudioBriefing()" class="radio-fs-play-circle" title="Tune In / Pause">▶</button>
-            <button type="button" onclick="nextRadioItem()" class="btn admin-only font-mono" style="padding:9px 14px; font-size:14px;" title="Admin: Next Track">⏭</button>
+            <button type="button" onclick="nextRadioItem()" class="btn font-mono" style="padding:9px 14px; font-size:14px;" title="Next Track">⏭</button>
             <button type="button" id="radio-fs-mute-btn" onclick="toggleRadioMute(); syncRadioFullscreenUI();" class="btn font-mono" style="padding:9px 13px; font-size:13px;" title="Mute / Unmute">🔊</button>
           </div>
 
@@ -9463,7 +9462,6 @@
     }
 
     function shuffleRadioItem() {
-      if (typeof isOwnerAdminClient !== "function" || !isOwnerAdminClient()) return;
       if (radioQueue.length < 2) return;
       let pick = radioIdx;
       while (pick === radioIdx) {
@@ -9486,29 +9484,18 @@
       list.innerHTML = radioQueue.map((item, idx) => {
         const isCurrent = idx === radioIdx;
         const art = getRadioItemArt(item);
-        const statusText = isCurrent && radioActive ? "● ON AIR" : (isAdmin ? "▶" : "UP NEXT");
-        if (isAdmin) {
-          const delBtn = item.customTrackId
-            ? `<span onclick="adminDeleteCustomTrack('${item.customTrackId}', event)" title="Remove custom track" style="margin-left:6px; cursor:pointer; opacity:0.8;">🗑️</span>`
-            : "";
-          return `
-            <button type="button" class="radio-fs-track-row ${isCurrent ? 'active' : ''}" onclick="playRadioIndex(${idx}); syncRadioFullscreenUI();">
-              <img src="${art}" alt="${escapeHTML(item.title || '')}" style="width:52px; height:38px; border-radius:8px; object-fit:cover; display:block;" loading="lazy" />
-              <div style="min-width:0;">
-                <div style="font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHTML(item.title || 'Track')}</div>
-              </div>
-              <span class="font-mono text-muted" style="font-size:10px; font-weight:700; display:flex; align-items:center;">${statusText}${delBtn}</span>
-            </button>
-          `;
-        }
+        const statusText = isCurrent && radioActive ? "● ON AIR" : "▶";
+        const delBtn = isAdmin && item.customTrackId
+          ? `<span onclick="adminDeleteCustomTrack('${item.customTrackId}', event)" title="Remove custom track" style="margin-left:6px; cursor:pointer; opacity:0.8;">🗑️</span>`
+          : "";
         return `
-          <div class="radio-fs-track-row ${isCurrent ? 'active' : ''}" style="cursor:default;">
+          <button type="button" class="radio-fs-track-row ${isCurrent ? 'active' : ''}" onclick="playRadioIndex(${idx}); syncRadioFullscreenUI();">
             <img src="${art}" alt="${escapeHTML(item.title || '')}" style="width:52px; height:38px; border-radius:8px; object-fit:cover; display:block;" loading="lazy" />
             <div style="min-width:0;">
               <div style="font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHTML(item.title || 'Track')}</div>
             </div>
-            <span class="font-mono text-muted" style="font-size:9.5px; font-weight:700;">${statusText}</span>
-          </div>
+            <span class="font-mono text-muted" style="font-size:10px; font-weight:700; display:flex; align-items:center;">${statusText}${delBtn}</span>
+          </button>
         `;
       }).join("");
     }
