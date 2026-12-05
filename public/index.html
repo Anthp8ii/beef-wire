@@ -8927,19 +8927,12 @@
         </div>
 
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <button type="button" onclick="toggleAddArtistTrackPanel()" class="btn admin-pill-btn admin-only font-mono" style="padding:7px 12px; font-size:11px;">🎤 + Add Artist / Local Track</button>
-          <button type="button" onclick="toggleAddYouTubeStationPanel()" class="btn admin-pill-btn admin-only font-mono" style="padding:7px 12px; font-size:11px;">🛡️ + Add YouTube Playlist</button>
-          <button type="button" id="radio-fs-native-btn" onclick="toggleNativeRadioFullscreen()" class="btn font-mono" style="padding:7px 12px; font-size:11px;">⛶ Fullscreen</button>
-          <button type="button" onclick="closeRadioFullscreenApp()" class="btn btn-primary font-mono" style="padding:7px 14px; font-size:11px;">⬇ Minimize to Mini Player</button>
+          <select id="radio-fs-station-select" aria-label="Select Radio Station" onchange="onRadioStationSelectChange(this.value)" class="font-mono" style="padding:7px 12px; border-radius:999px; background:rgba(255,255,255,0.08); color:#fff; border:1px solid rgba(255,255,255,0.2); font-size:11.5px; font-weight:700; cursor:pointer; max-width:210px;"></select>
+          <button type="button" onclick="toggleAddArtistTrackPanel()" class="btn admin-pill-btn admin-only font-mono" style="padding:7px 11px; font-size:11px;">🎤 + Track</button>
+          <button type="button" onclick="toggleAddYouTubeStationPanel()" class="btn admin-pill-btn admin-only font-mono" style="padding:7px 11px; font-size:11px;">🛡️ + Playlist</button>
+          <button type="button" id="radio-fs-native-btn" onclick="toggleNativeRadioFullscreen()" class="btn font-mono" style="padding:7px 11px; font-size:11px;">⛶</button>
+          <button type="button" onclick="closeRadioFullscreenApp()" class="btn btn-primary font-mono" style="padding:7px 13px; font-size:11px;">⬇ Mini</button>
         </div>
-      </div>
-
-      <!-- SIMPLIFIED STATION TUNER BAR -->
-      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px; padding:10px 14px; border-radius:16px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); flex-shrink:0;">
-        <label style="display:flex; align-items:center; gap:10px; flex:1; min-width:200px;">
-          <span class="font-mono text-muted" style="font-size:10.5px; font-weight:800; letter-spacing:0.06em; white-space:nowrap;">📻 STATION</span>
-          <select id="radio-fs-station-select" onchange="onRadioStationSelectChange(this.value)" style="flex:1; padding:8px 12px; border-radius:10px; background:rgba(12,14,22,0.88); color:#fff; border:1px solid rgba(255,255,255,0.18); font-size:12.5px; font-weight:600; cursor:pointer;"></select>
-        </label>
       </div>
 
       <!-- ADMIN-ONLY ARTIST & LOCAL TRACK MANAGER -->
