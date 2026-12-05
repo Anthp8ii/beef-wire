@@ -1403,17 +1403,26 @@ function ensureUserProfile(user) {
   if (!user || !user.id) return null;
   const profiles = readProfiles();
   let p = profiles[user.id];
+  let isNew = false;
   if (!p) {
+    isNew = true;
     const baseHandle = String(user.name || user.email || "user")
       .toLowerCase()
       .replace(/[^a-z0-9]/g, "")
       .slice(0, 18) || "wireuser";
+    const isAdminUser = isOwnerAdmin(user);
+    const ownerProfile = Object.values(profiles).find(x => x.isOwner);
+    const adminId = ownerProfile?.id || "beefwire-owner-admin";
+    const adminName = ownerProfile?.name || "BEEF WIRE Founder";
+    const adminHandle = ownerProfile?.handle || "beefwire";
+    const adminPic = ownerProfile?.picture || "/images/beefwire_logo.jpg";
+
     p = {
       id: user.id,
       handle: baseHandle,
       name: user.name || "BEEF WIRE Member",
       picture: user.picture || "",
-      isOwner: isOwnerAdmin(user),
+      isOwner: isAdminUser,
       bio: "",
       city: "",
       isArtist: false,
@@ -1421,9 +1430,17 @@ function ensureUserProfile(user) {
       featuredTrackTitle: "",
       featuredTrackYtId: "",
       links: { instagram: "", youtube: "", spotify: "", soundcloud: "" },
-      followers: [],
+      followers: isAdminUser ? [] : [adminId],
       cosigns: [],
-      wall: [],
+      wall: isAdminUser ? [] : [{
+        id: `w-welcome-${Date.now().toString(36)}`,
+        authorId: adminId,
+        authorName: `${adminName} 🛡️`,
+        authorHandle: adminHandle,
+        authorPicture: adminPic,
+        text: "Welcome to BEEF WIRE! 🔥 I'm your first follower. Explore Live Wire, 24/7 FM Radio, Articles, or turn on Artist Mode in your profile to promote your music. Tap '🧭 Guided Tour' anytime for a quick walkthrough!",
+        createdAt: new Date().toISOString()
+      }],
       createdAt: new Date().toISOString()
     };
     profiles[user.id] = p;
@@ -1432,6 +1449,7 @@ function ensureUserProfile(user) {
     p.isOwner = isOwnerAdmin(user);
     if (user.picture && !p.picture) p.picture = user.picture;
   }
+  p._isNew = isNew;
   return p;
 }
 
@@ -2104,8 +2122,9 @@ app.post("/api/auth/google", async (req, res) => {
       picture: payload.picture || ""
     };
     const user = { ...baseUser, isAdmin: isOwnerAdmin(baseUser) };
+    const prof = ensureUserProfile(user);
     const { token, expiresAt } = signSessionToken(user);
-    res.json({ token, user: { ...user, expiresAt }, expiresAt });
+    res.json({ token, user: { ...user, expiresAt }, expiresAt, isFirstLogin: Boolean(prof?._isNew) });
   } catch (err) {
     res.status(500).json({ error: "Google auth failed", details: err.message });
   }
@@ -2126,8 +2145,9 @@ app.post("/api/auth/demo", (req, res) => {
     picture: `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}&background=dc2626&color=fff&bold=true`
   };
   const user = { ...baseUser, isAdmin: isOwnerAdmin(baseUser) };
+  const prof = ensureUserProfile(user);
   const { token, expiresAt } = signSessionToken(user);
-  res.json({ token, user: { ...user, expiresAt }, expiresAt });
+  res.json({ token, user: { ...user, expiresAt }, expiresAt, isFirstLogin: Boolean(prof?._isNew) });
 });
 
 app.post("/api/auth/logout", (req, res) => {

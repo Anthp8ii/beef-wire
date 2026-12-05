@@ -6117,6 +6117,7 @@
       document.getElementById("auth-modal").classList.add("hidden");
       renderAuthControls();
       if (activeDossierId) loadDossierComments(activeDossierId);
+      if (data.isFirstLogin && typeof openWelcomeTourModal === "function") openWelcomeTourModal();
     }
 
     document.getElementById("demo-auth-form").addEventListener("submit", async (e) => {
@@ -6133,6 +6134,7 @@
       document.getElementById("auth-modal").classList.add("hidden");
       renderAuthControls();
       if (activeDossierId) loadDossierComments(activeDossierId);
+      if (data.isFirstLogin && typeof openWelcomeTourModal === "function") openWelcomeTourModal();
     });
 
     async function logoutUser(isAutoExpired = false) {
@@ -9756,6 +9758,7 @@
           <span class="stamp badge-red font-mono" style="font-size:10px;">👤 BEEF WIRE PROFILES</span>
         </div>
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <button type="button" onclick="closeProfileApp(); startGuidedTour(0)" class="btn font-mono" style="padding:7px 12px; font-size:11px;">🧭 Guided Tour</button>
           <button type="button" onclick="openProfileDirectory(false)" class="btn font-mono" style="padding:7px 12px; font-size:11px;">🌎 Community</button>
           <button type="button" onclick="openProfileDirectory(true)" class="btn font-mono" style="padding:7px 12px; font-size:11px;">🎤 Artists</button>
           <button type="button" id="prof-my-btn" onclick="openProfileApp('me')" class="btn btn-primary font-mono hidden" style="padding:7px 12px; font-size:11px;">👤 My Profile</button>
@@ -10087,6 +10090,117 @@
       const prof = new URLSearchParams(window.location.search).get("profile");
       if (prof) setTimeout(() => openProfileApp(prof), 600);
     })();
+  </script>
+
+  <!-- FIRST-LOGIN ADMIN WELCOME MODAL -->
+  <div id="welcome-tour-modal" class="admin-modal-overlay hidden" style="z-index:10080;">
+    <div class="admin-modal-card" style="max-width:480px; text-align:center; display:flex; flex-direction:column; gap:14px; align-items:center;">
+      <img src="/images/beefwire_logo.jpg" alt="BEEF WIRE" style="width:68px; height:68px; border-radius:999px; object-fit:cover; border:2.5px solid #ef4444; box-shadow:0 0 24px rgba(239,68,68,0.45);" />
+      <span class="stamp badge-red font-mono" style="font-size:10px;">🛡️ WELCOME MESSAGE FROM BEEF WIRE FOUNDER</span>
+      <h3 class="font-display" style="font-size:26px; line-height:1.15;">WELCOME TO BEEF WIRE!</h3>
+      <p style="font-size:13.5px; line-height:1.55; color:var(--muted);">
+        You're officially in! The <strong>BEEF WIRE Admin</strong> just became your <strong>first follower</strong> and left a welcome note on your profile wall. Want a quick 30-second guided tour of the app?
+      </p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center; width:100%; margin-top:4px;">
+        <button type="button" onclick="document.getElementById('welcome-tour-modal').classList.add('hidden'); startGuidedTour(0);" class="btn btn-red font-mono" style="padding:10px 18px; font-size:12px;">🧭 Take the Guided Tour</button>
+        <button type="button" onclick="document.getElementById('welcome-tour-modal').classList.add('hidden');" class="btn font-mono" style="padding:10px 16px; font-size:12px;">Skip for Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE OPTIONAL GUIDED TOUR OVERLAY -->
+  <div id="bw-tour-overlay" class="admin-modal-overlay hidden" style="z-index:10090; background:rgba(4,6,12,0.82); backdrop-filter:blur(10px);">
+    <div class="admin-modal-card" style="max-width:500px; display:flex; flex-direction:column; gap:14px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span id="bw-tour-step-badge" class="stamp badge-red font-mono" style="font-size:10px;">STEP 1 OF 5</span>
+        <button type="button" onclick="closeGuidedTour()" class="btn font-mono" style="padding:4px 10px; font-size:11px;">Skip Tour ✕</button>
+      </div>
+      <div id="bw-tour-icon" style="font-size:34px; line-height:1;">🔥</div>
+      <h3 id="bw-tour-title" class="font-display" style="font-size:24px; line-height:1.15;"></h3>
+      <p id="bw-tour-desc" style="font-size:13.5px; line-height:1.6; color:var(--muted);"></p>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:6px;">
+        <button type="button" id="bw-tour-prev-btn" onclick="stepGuidedTour(-1)" class="btn font-mono" style="padding:8px 14px; font-size:11.5px;">← Back</button>
+        <div id="bw-tour-dots" style="display:flex; gap:6px;"></div>
+        <button type="button" id="bw-tour-next-btn" onclick="stepGuidedTour(1)" class="btn btn-red font-mono" style="padding:8px 16px; font-size:11.5px;">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BW_TOUR_STEPS = [
+      {
+        icon: "🔥",
+        title: "Front Page & Video Wall",
+        desc: "Watch breaking hip-hop beefs, viral bodycams, and exclusive artist updates. Swipe or click any focus card to load it right onto the main stage.",
+        tab: "front"
+      },
+      {
+        icon: "📰",
+        title: "Live Wire & Longform Articles",
+        desc: "Switch to Live Wire for real-time hip-hop headlines or open Articles for 50+ in-depth BEEF WIRE features with Read-Aloud audio, text sizing, and bookmarking.",
+        tab: "articles"
+      },
+      {
+        icon: "📻",
+        title: "24/7 Live FM Multi-Station Radio",
+        desc: "Tap the Radio button in the top right anytime to launch the Full-Screen Radio App with Main FM, Drill Heat FM, Down South & Trap, and more. Minimize it to Mini Mode to keep listening while you browse!",
+        tab: null
+      },
+      {
+        icon: "🎤",
+        title: "Your Profile & Artist Showcase",
+        desc: "Tap your avatar in the header to open your Full-Screen Profile. Customize your @handle & bio, follow and 🔥 Co-Sign other members, leave wall shoutouts, or enable Artist Mode to promote your music and submit tracks to BEEF WIRE Radio!",
+        tab: null
+      },
+      {
+        icon: "🚩",
+        title: "Community & Safety",
+        desc: "Spot a bug or an issue with another user? Tap '🚩 Report Issue / User' in the footer or on any profile to alert the BEEF WIRE team directly. You're all set — enjoy the wire!",
+        tab: "front"
+      }
+    ];
+    let bwTourIndex = 0;
+
+    function openWelcomeTourModal() {
+      document.getElementById("welcome-tour-modal")?.classList.remove("hidden");
+    }
+
+    function startGuidedTour(idx = 0) {
+      bwTourIndex = Math.max(0, Math.min(BW_TOUR_STEPS.length - 1, idx));
+      document.getElementById("bw-tour-overlay")?.classList.remove("hidden");
+      renderGuidedTourStep();
+    }
+
+    function closeGuidedTour() {
+      document.getElementById("bw-tour-overlay")?.classList.add("hidden");
+    }
+
+    function stepGuidedTour(delta) {
+      const next = bwTourIndex + delta;
+      if (next >= BW_TOUR_STEPS.length) {
+        closeGuidedTour();
+        if (typeof showCredToast === "function") showCredToast("🎉 Tour complete — welcome to BEEF WIRE!");
+        return;
+      }
+      if (next < 0) return;
+      bwTourIndex = next;
+      renderGuidedTourStep();
+    }
+
+    function renderGuidedTourStep() {
+      const step = BW_TOUR_STEPS[bwTourIndex];
+      if (!step) return;
+      if (step.tab && typeof switchTab === "function") switchTab(step.tab);
+      document.getElementById("bw-tour-step-badge").textContent = `STEP ${bwTourIndex + 1} OF ${BW_TOUR_STEPS.length}`;
+      document.getElementById("bw-tour-icon").textContent = step.icon;
+      document.getElementById("bw-tour-title").textContent = step.title;
+      document.getElementById("bw-tour-desc").textContent = step.desc;
+      document.getElementById("bw-tour-prev-btn").style.visibility = bwTourIndex === 0 ? "hidden" : "visible";
+      document.getElementById("bw-tour-next-btn").textContent = bwTourIndex === BW_TOUR_STEPS.length - 1 ? "Finish 🎉" : "Next →";
+      document.getElementById("bw-tour-dots").innerHTML = BW_TOUR_STEPS.map((_, i) =>
+        `<span style="width:8px; height:8px; border-radius:999px; background:${i === bwTourIndex ? '#ef4444' : 'rgba(255,255,255,0.25)'};"></span>`
+      ).join("");
+    }
   </script>
 </body>
 </html>
