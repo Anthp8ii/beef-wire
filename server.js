@@ -3312,50 +3312,57 @@ function renderLegalPage(title, kicker, bodyHtml) {
 }
 
 app.get("/about", (req, res) => {
-  res.send(renderLegalPage("About BEEF WIRE", "EDITORIAL MISSION", `
-    <p><strong>BEEF WIRE</strong> is an independent hip-hop journalism platform, historical archive, and 24/7 broadcast desk dedicated to documenting hip-hop's most pivotal rivalries, court dockets, regional drill scenes, and cultural moments from 1984 to the present.</p>
-    <h2>What We Publish</h2>
+  res.send(renderLegalPage("About BEEF WIRE", "EDITORIAL MISSION & PLATFORM", `
+    <p><strong>BEEF WIRE</strong> is an independent hip-hop journalism platform, live breaking wire, multi-station 24/7 radio network, and community hub dedicated to documenting hip-hop's pivotal rivalries, court dockets, regional drill scenes, and rising artists from 1984 to today.</p>
+    <h2>What You Can Do on BEEF WIRE</h2>
     <ul>
-      <li><strong>Original Beef Dossiers &amp; Timelines:</strong> Structured, date-stamped histories covering 58+ major hip-hop rivalries with verifiable context, diss track chronologies, and public court status updates.</li>
-      <li><strong>Court Docket &amp; Hater Radar:</strong> Factual tracking of public legal filings, trial dates, and industry commentary.</li>
-      <li><strong>Roster &amp; Media Directory:</strong> Curated profiles of 95+ artists, podcasters, and hip-hop journalists with links to their official channels.</li>
-      <li><strong>24/7 BEEF WIRE FM:</strong> Continuous commentary and official embedded hip-hop music rotation.</li>
+      <li><strong>Video Wall &amp; Breaking Focus:</strong> Curated viral hip-hop confrontations, bodycam updates, and industry breakdowns with instant playback.</li>
+      <li><strong>Longform Investigative Articles &amp; Live Wire:</strong> 50+ in-depth features paired with an automated 30-minute news checker covering hip-hop's biggest stories, complete with Read-Aloud audio and bookmarking.</li>
+      <li><strong>24/7 Multi-Station BEEF WIRE FM:</strong> Nonstop hip-hop, drill, trap, and classic diss-track radio across dedicated stations (Main FM, Drill Heat FM, Diss &amp; Beef Classics, Down South &amp; Trap, and East Coast &amp; NY FM) with a full-screen player and continuous mini-player mode.</li>
+      <li><strong>User Profiles &amp; Artist Showcase:</strong> Full-screen member profiles where fans can follow, co-sign, and leave wall shoutouts — and where independent &amp; local artists can enable <strong>Artist Mode</strong> to showcase their music videos, social links, and submit tracks for BEEF WIRE Radio consideration.</li>
+      <li><strong>Community Safety &amp; Reporting:</strong> Built-in reporting tools allowing any visitor to flag app bugs or user misconduct directly to the BEEF WIRE moderation team.</li>
     </ul>
     <h2>Editorial Independence</h2>
-    <p>BEEF WIRE is strictly a news, commentary, and archival publication. We do not endorse or promote violence, harassment, or illegal activity. For corrections, press inquiries, or copyright notices, please visit our <a href="/contact">Contact page</a>.</p>
+    <p>BEEF WIRE is strictly a news, commentary, music discovery, and archival publication. We do not endorse or promote violence, harassment, or illegal activity. For corrections, press inquiries, or copyright notices, please visit our <a href="/contact">Contact page</a>.</p>
   `));
 });
 
 app.get("/privacy", (req, res) => {
-  res.send(renderLegalPage("Privacy Policy", "EFFECTIVE DECEMBER 2026", `
-    <p>Your privacy is important to us. This Privacy Policy explains how <strong>BEEF WIRE</strong> collects, uses, and protects information when you visit our website.</p>
+  res.send(renderLegalPage("Privacy & Cookies Policy", "EFFECTIVE DECEMBER 2026", `
+    <p>Your privacy matters to us. This Privacy &amp; Cookies Policy explains what information <strong>BEEF WIRE</strong> collects, how cookies and browser storage are used, and how you control your data.</p>
     <h2>1. Information We Collect</h2>
     <ul>
-      <li><strong>Account &amp; Comment Data:</strong> If you sign in with Google to post comments or replies, we receive your public display name, email address, and profile avatar.</li>
-      <li><strong>Newsletter &amp; Contact Submissions:</strong> If you subscribe to our wire or submit a contact/sponsorship inquiry, we store the email address and message you provide.</li>
-      <li><strong>Analytics &amp; Usage Data:</strong> We use Google Tag Manager to understand site traffic, popular stories, and technical performance.</li>
+      <li><strong>Google Sign-In &amp; Session Data:</strong> When you sign in with Google, we receive your public display name, email address, and profile avatar. Sessions use signed tokens stored in your browser so you remain logged in across refreshes for up to <strong>14 days</strong>, after which you are automatically signed out (or immediately when you click Sign Out).</li>
+      <li><strong>User Profiles &amp; Artist Showcase:</strong> If you customize your BEEF WIRE profile, we store your chosen <code>@handle</code>, bio, city, Artist Mode settings, featured YouTube track link, social media URLs, followers, co-signs, and public wall shoutouts.</li>
+      <li><strong>Comments, Reports &amp; Contact Forms:</strong> When you post comments, submit a visitor bug/user report, subscribe to our wire, or use our Contact form, we store the submitted text and optional contact email so we can moderate and respond.</li>
+      <li><strong>Analytics &amp; Usage Data:</strong> We use Google Tag Manager and basic server telemetry to understand traffic, popular stories, and technical performance.</li>
     </ul>
-    <h2>2. Google AdSense &amp; Third-Party Cookies</h2>
-    <p>We may use third-party advertising companies, including <strong>Google AdSense</strong>, to serve ads when you visit BEEF WIRE. Google uses cookies (such as the DoubleClick/advertising cookie) to serve ads based on your prior visits to this website or other websites.</p>
-    <p>You may opt out of personalized advertising at any time by visiting <a href="https://adssettings.google.com" target="_blank" rel="noopener">Google Ads Settings</a> or <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener">www.aboutads.info</a>.</p>
-    <h2>3. Embedded Third-Party Content</h2>
-    <p>Pages on BEEF WIRE include embedded official videos from YouTube. Embedded content behaves in the same way as if you visited YouTube directly and is governed by Google's Privacy Policy.</p>
-    <h2>4. Contact &amp; Data Deletion</h2>
-    <p>To request deletion of your comments, email subscription, or account data, please contact us via our <a href="/contact">Contact page</a>.</p>
+    <h2>2. Cookies &amp; Browser Local Storage</h2>
+    <ul>
+      <li><strong>Essential Storage (Always Active):</strong> Used to keep you signed in (14-day session token), remember your Cookie Settings consent, save bookmarked articles, and store your Wire Cred &amp; player preferences.</li>
+      <li><strong>Advertising Cookies (Google AdSense):</strong> We use third-party advertising partners, including <strong>Google AdSense</strong>, which use cookies (such as the DoubleClick cookie) to serve ads based on your prior visits to BEEF WIRE or other websites.</li>
+      <li><strong>Managing Your Choices:</strong> You can update your preferences anytime via <strong>Cookie Settings</strong> in the BEEF WIRE footer, or opt out of personalized ads at <a href="https://adssettings.google.com" target="_blank" rel="noopener">Google Ads Settings</a> and <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener">www.aboutads.info</a>.</li>
+    </ul>
+    <h2>3. Embedded YouTube Content &amp; API Services</h2>
+    <p>BEEF WIRE streams official music videos, radio playlists, and artist showcase tracks via embedded YouTube players and YouTube API Services. Your interaction with embedded YouTube media is governed by the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a> and <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube Terms of Service</a>.</p>
+    <h2>4. Data Access, Corrections &amp; Deletion</h2>
+    <p>You may edit your profile at any time inside the BEEF WIRE Profile App. To request permanent deletion of your account, profile, comments, or reports, please reach out via our <a href="/contact">Contact page</a>.</p>
   `));
 });
 
 app.get("/terms", (req, res) => {
   res.send(renderLegalPage("Terms of Service", "LAST UPDATED DECEMBER 2026", `
-    <p>By accessing or using <strong>BEEF WIRE</strong>, you agree to be bound by these Terms of Service.</p>
+    <p>By accessing or using <strong>BEEF WIRE</strong>, you agree to be bound by these Terms of Service and our <a href="/privacy">Privacy &amp; Cookies Policy</a>.</p>
     <h2>1. Editorial &amp; Informational Purpose</h2>
-    <p>All articles, beef timelines, court docket summaries, and radio commentary on BEEF WIRE are provided for informational, journalistic, and entertainment purposes only. Nothing on this site constitutes legal advice.</p>
-    <h2>2. Community Guidelines</h2>
-    <p>Users who sign in to comment agree not to post hate speech, threats of violence, doxxing, harassment, spam, or illegal content. We reserve the right to remove any comment or suspend accounts that violate these rules.</p>
-    <h2>3. Intellectual Property &amp; DMCA</h2>
+    <p>All articles, beef timelines, court docket summaries, and 24/7 radio broadcasts on BEEF WIRE are provided for informational, journalistic, and entertainment purposes only. Nothing on this site constitutes legal advice.</p>
+    <h2>2. User Profiles, Artist Mode &amp; Radio Submissions</h2>
+    <p>Signed-in members may create a public profile, follow and co-sign other members, post profile wall shoutouts, and enable <strong>Artist Mode</strong> to promote their music. By submitting a track or YouTube link to BEEF WIRE Radio or your Artist Showcase, you confirm you have the right to share that link and understand that inclusion in live radio rotation is at BEEF WIRE's editorial discretion.</p>
+    <h2>3. Community Guidelines &amp; Reporting</h2>
+    <p>Users agree not to post hate speech, threats of violence, doxxing, harassment, impersonation, spam, or illegal content. Visitors can report app issues or user misconduct at any time using the <strong>Report Issue / User</strong> tool. We reserve the right to remove content or suspend accounts that violate these standards.</p>
+    <h2>4. Intellectual Property &amp; DMCA</h2>
     <p>All original editorial text, dossiers, and site design belong to BEEF WIRE. All embedded music videos and podcast clips are streamed via official YouTube embeds and remain the property of their respective copyright holders. If you believe any content infringes your copyright, please notify us immediately via our <a href="/contact">Contact page</a> for prompt removal.</p>
-    <h2>4. Disclaimer</h2>
-    <p>BEEF WIRE is provided "as is" without warranties of any kind. We are not responsible for the content or practices of external third-party websites linked from our news feed.</p>
+    <h2>5. Disclaimer</h2>
+    <p>BEEF WIRE is provided "as is" without warranties of any kind. We are not responsible for the content, availability, or practices of external third-party websites linked from our news feed or user profiles.</p>
   `));
 });
 
