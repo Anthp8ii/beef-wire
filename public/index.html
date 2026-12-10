@@ -3945,6 +3945,7 @@
         <a href="/contact" style="color:var(--muted);">Contact</a>
         <a href="javascript:void(0)" onclick="openCookieSettings()" style="color:var(--muted);">Cookie Settings</a>
         <a href="javascript:void(0)" onclick="openVisitorReportModal()" style="color:#fca5a5; font-weight:700;">🚩 Report Issue / User</a>
+        <a href="/earn" onclick="event.preventDefault(); openEarnPortal();" style="display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border-radius:999px; background:linear-gradient(135deg, rgba(229,9,20,0.28), rgba(212,175,55,0.22)); border:1px solid rgba(212,175,55,0.7); color:#fff; font-weight:800; text-decoration:none; box-shadow:0 0 14px rgba(229,9,20,0.35), 0 0 10px rgba(212,175,55,0.25);">💰 Earn With Beef Wire</a>
       </nav>
     </div>
   </footer>
@@ -10195,6 +10196,249 @@
         `<span style="width:8px; height:8px; border-radius:999px; background:${i === bwTourIndex ? '#ef4444' : 'rgba(255,255,255,0.25)'};"></span>`
       ).join("");
     }
+  </script>
+
+  <!-- ==================== CONTRIBUTOR & TIPSTER EARNING PORTAL (/earn & ?tab=earn) ==================== -->
+  <div id="earn-portal-app" class="admin-modal-overlay hidden" style="padding:0; background:radial-gradient(circle at 18% 8%, rgba(229,9,20,0.24), transparent 46%), radial-gradient(circle at 86% 16%, rgba(212,175,55,0.16), transparent 44%), linear-gradient(180deg, #0a0b0f 0%, #121319 52%, #090a0e 100%); backdrop-filter:blur(26px); z-index:10070;">
+    <div style="width:100%; height:100dvh; max-width:1080px; margin:0 auto; padding:20px 20px calc(44px + env(safe-area-inset-bottom, 0px)); display:flex; flex-direction:column; gap:20px; overflow-y:auto; -webkit-overflow-scrolling:touch;">
+      <!-- TOPBAR -->
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding-bottom:14px; border-bottom:1px solid rgba(255,255,255,0.12);">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <img src="/images/beefwire_logo.jpg" alt="BEEF WIRE" style="width:36px; height:36px; border-radius:999px; border:1.5px solid #E50914; object-fit:cover;" />
+          <span class="font-mono" style="font-size:11px; font-weight:800; letter-spacing:0.12em; color:#D4AF37;">BEEF WIRE RADIO &amp; MEDIA // EARN PORTAL</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <a href="/radio" onclick="event.preventDefault(); closeEarnPortal(); openRadioFullscreenApp(true);" class="btn font-mono" style="padding:7px 12px; font-size:11px; text-decoration:none;">📻 24/7 Radio</a>
+          <button type="button" onclick="closeEarnPortal()" class="btn font-mono" style="padding:7px 14px; font-size:11px;">← Back to BEEF WIRE</button>
+        </div>
+      </div>
+
+      <!-- HERO BANNER -->
+      <section style="padding:28px 24px; border-radius:22px; background:linear-gradient(145deg, rgba(229,9,20,0.18) 0%, rgba(18,19,26,0.92) 55%, rgba(212,175,55,0.12) 100%); border:1px solid rgba(229,9,20,0.45); box-shadow:0 20px 50px rgba(0,0,0,0.55), inset 0 1px 0 rgba(212,175,55,0.28); text-align:center;">
+        <span class="font-mono" style="display:inline-block; padding:5px 12px; border-radius:999px; background:rgba(212,175,55,0.16); border:1px solid rgba(212,175,55,0.55); color:#D4AF37; font-size:10.5px; font-weight:800; letter-spacing:0.12em; margin-bottom:12px;">💰 CONTRIBUTOR &amp; TIPSTER NETWORK</span>
+        <h1 class="font-display" style="font-size:clamp(26px, 5vw, 44px); line-height:1.08; color:#ffffff; letter-spacing:0.02em; margin:0;">
+          TAP IN WITH THE WIRE: <span style="color:#E50914;">SEND SCOOPS</span> &amp; <span style="color:#D4AF37;">GET PAID</span>
+        </h1>
+        <p style="max-width:680px; margin:12px auto 0; font-size:14.5px; line-height:1.6; color:#d1d5db;">
+          Got breaking hip-hop intel, court dockets, deleted IG Live clips, or sharp culture breakdowns? Turn your receipts into instant cash bounties, paid features, official bylines, and 24/7 BEEF WIRE FM airtime.
+        </p>
+      </section>
+
+      <!-- 4 WAYS CONTRIBUTORS EARN -->
+      <section style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:14px;">
+        <div style="padding:18px; border-radius:18px; background:rgba(255,255,255,0.045); border:1px solid rgba(229,9,20,0.35);">
+          <div class="font-mono" style="font-size:11px; font-weight:800; color:#D4AF37; letter-spacing:0.08em; margin-bottom:6px;">01 // INSTANT PAYOUTS</div>
+          <h3 class="font-display" style="font-size:19px; color:#fff; margin:0 0 8px;">💵 Cash Bounties ($5–$25+)</h3>
+          <p style="font-size:13px; line-height:1.55; color:#cbd5e1; margin:0;">Paid fast via <strong>Cash App, Venmo, or Zelle</strong> for being first to drop verified breaking news scoops, court dockets, arrest reports, or deleted IG Live clips.</p>
+        </div>
+        <div style="padding:18px; border-radius:18px; background:rgba(255,255,255,0.045); border:1px solid rgba(212,175,55,0.35);">
+          <div class="font-mono" style="font-size:11px; font-weight:800; color:#D4AF37; letter-spacing:0.08em; margin-bottom:6px;">02 // CULTURE WRITERS</div>
+          <h3 class="font-display" style="font-size:19px; color:#fff; margin:0 0 8px;">🔥 Paid Articles &amp; Viral Bonuses</h3>
+          <p style="font-size:13px; line-height:1.55; color:#cbd5e1; margin:0;">Earn a base rate plus performance bonuses for high-reach beef timelines, deep-dive breakdowns, and hip-hop culture articles that light up the wire.</p>
+        </div>
+        <div style="padding:18px; border-radius:18px; background:rgba(255,255,255,0.045); border:1px solid rgba(255,255,255,0.14);">
+          <div class="font-mono" style="font-size:11px; font-weight:800; color:#D4AF37; letter-spacing:0.08em; margin-bottom:6px;">03 // OFFICIAL CREDIT</div>
+          <h3 class="font-display" style="font-size:19px; color:#fff; margin:0 0 8px;">✍️ Bylines &amp; Cross-Promotion</h3>
+          <p style="font-size:13px; line-height:1.55; color:#cbd5e1; margin:0;">Get official author credit on BEEF WIRE articles and social posts, a verified profile badge, and direct links to your IG, X, YouTube, or podcast.</p>
+        </div>
+        <div style="padding:18px; border-radius:18px; background:rgba(255,255,255,0.045); border:1px solid rgba(229,9,20,0.35);">
+          <div class="font-mono" style="font-size:11px; font-weight:800; color:#D4AF37; letter-spacing:0.08em; margin-bottom:6px;">04 // AIRTIME &amp; ACCESS</div>
+          <h3 class="font-display" style="font-size:19px; color:#fff; margin:0 0 8px;">📻 24/7 FM Radio &amp; Press Creds</h3>
+          <p style="font-size:13px; line-height:1.55; color:#cbd5e1; margin:0;">Unlock live DJ shoutouts on BEEF WIRE Radio, indie song rotation slots for verified tipsters, and official press credential letters for consistent writers.</p>
+        </div>
+      </section>
+
+      <!-- HOUSE RULE CALLOUT -->
+      <div style="padding:16px 20px; border-radius:16px; background:linear-gradient(90deg, rgba(229,9,20,0.18), rgba(212,175,55,0.12)); border-left:4px solid #E50914; border-top:1px solid rgba(212,175,55,0.3); border-right:1px solid rgba(212,175,55,0.2); border-bottom:1px solid rgba(212,175,55,0.2); display:flex; align-items:flex-start; gap:12px;">
+        <span style="font-size:22px; line-height:1;">🧾</span>
+        <div>
+          <div class="font-mono" style="font-size:11.5px; font-weight:800; color:#D4AF37; letter-spacing:0.08em;">HOUSE RULE: BRING THE RECEIPTS</div>
+          <p style="font-size:13px; line-height:1.5; color:#f1f5f9; margin:4px 0 0;">No cap, no rumors. Every tip or pitch requires <strong>verifiable proof</strong> — court filing links, official public records, raw video clips, or primary social media links.</p>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE APPLICATION & SCOOP SUBMISSION FORM -->
+      <section style="padding:22px; border-radius:22px; background:rgba(18,20,28,0.92); border:1px solid rgba(255,255,255,0.15);">
+        <div id="earn-form-wrap">
+          <div style="margin-bottom:16px;">
+            <span class="font-mono" style="font-size:10.5px; font-weight:800; color:#E50914; letter-spacing:0.1em;">⚡ LOCK IN YOUR SCOOP OR PITCH</span>
+            <h2 class="font-display" style="font-size:24px; color:#fff; margin:4px 0 0;">SUBMIT TO THE BEEF WIRE DESK</h2>
+          </div>
+
+          <form id="earn-submit-form" onsubmit="submitEarnPortalForm(event)" style="display:flex; flex-direction:column; gap:14px;">
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px;">
+              <label style="display:flex; flex-direction:column; gap:5px;">
+                <span class="font-mono text-muted" style="font-size:10.5px; font-weight:800;">FULL NAME / STAGE NAME *</span>
+                <input id="earn-name" type="text" required placeholder="Your name or stage name" style="padding:10px 12px; color:#fff; font-size:13px;" />
+              </label>
+              <label style="display:flex; flex-direction:column; gap:5px;">
+                <span class="font-mono text-muted" style="font-size:10.5px; font-weight:800;">PRIMARY SOCIAL HANDLE (IG, X, OR TIKTOK) *</span>
+                <input id="earn-social" type="text" required placeholder="@yourhandle (IG / X / TikTok)" style="padding:10px 12px; color:#fff; font-size:13px;" />
+              </label>
+              <label style="display:flex; flex-direction:column; gap:5px;">
+                <span class="font-mono text-muted" style="font-size:10.5px; font-weight:800;">EMAIL ADDRESS *</span>
+                <input id="earn-email" type="email" required placeholder="you@example.com" style="padding:10px 12px; color:#fff; font-size:13px;" />
+              </label>
+            </div>
+
+            <div>
+              <span class="font-mono text-muted" style="display:block; font-size:10.5px; font-weight:800; margin-bottom:8px;">CONTRIBUTOR LANE (SELECT ALL THAT APPLY) *</span>
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:8px;">
+                <label style="display:flex; align-items:center; gap:8px; padding:9px 12px; border-radius:12px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.12); cursor:pointer; font-size:12.5px;">
+                  <input type="checkbox" name="earn-lane" value="Breaking News Tipster" /> <span>🚨 Breaking News Tipster</span>
+                </label>
+                <label style="display:flex; align-items:center; gap:8px; padding:9px 12px; border-radius:12px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.12); cursor:pointer; font-size:12.5px;">
+                  <input type="checkbox" name="earn-lane" value="Court Docket Researcher" /> <span>⚖️ Court Docket Researcher</span>
+                </label>
+                <label style="display:flex; align-items:center; gap:8px; padding:9px 12px; border-radius:12px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.12); cursor:pointer; font-size:12.5px;">
+                  <input type="checkbox" name="earn-lane" value="Culture & Beef Writer" /> <span>✍️ Culture &amp; Beef Writer</span>
+                </label>
+                <label style="display:flex; align-items:center; gap:8px; padding:9px 12px; border-radius:12px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.12); cursor:pointer; font-size:12.5px;">
+                  <input type="checkbox" name="earn-lane" value="Indie Artist/Producer" /> <span>🎤 Indie Artist/Producer</span>
+                </label>
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px;">
+              <label style="display:flex; flex-direction:column; gap:5px;">
+                <span class="font-mono text-muted" style="font-size:10.5px; font-weight:800;">PREFERRED PAYOUT / PERK METHOD</span>
+                <select id="earn-payout-method" style="padding:10px 12px; border-radius:10px; background:#11131c; color:#fff; border:1px solid rgba(255,255,255,0.18); font-size:13px;">
+                  <option value="Cash App">Cash App</option>
+                  <option value="Venmo">Venmo</option>
+                  <option value="Zelle">Zelle</option>
+                  <option value="Radio Airtime / Promo">Radio Airtime / Promo</option>
+                  <option value="Byline & Press Credentials">Byline &amp; Press Credentials</option>
+                </select>
+              </label>
+              <label style="display:flex; flex-direction:column; gap:5px;">
+                <span class="font-mono text-muted" style="font-size:10.5px; font-weight:800;">PAYOUT HANDLE (OPTIONAL — $CASHTAG OR @VENMO)</span>
+                <input id="earn-payout-handle" type="text" placeholder="$YourCashtag or @YourVenmo" style="padding:10px 12px; color:#fff; font-size:13px;" />
+              </label>
+            </div>
+
+            <label style="display:flex; flex-direction:column; gap:5px;">
+              <span class="font-mono text-muted" style="font-size:10.5px; font-weight:800;">PITCH, BIO, OR BREAKING SCOOP DETAILS *</span>
+              <textarea id="earn-details" required rows="4" placeholder="Drop your breaking scoop, article pitch, or contributor bio..." style="padding:11px 12px; color:#fff; font-size:13px; border-radius:10px; background:rgba(12,14,22,0.85); border:1px solid rgba(255,255,255,0.16); resize:vertical;"></textarea>
+            </label>
+
+            <label style="display:flex; flex-direction:column; gap:5px;">
+              <span class="font-mono text-muted" style="font-size:10.5px; font-weight:800;">RECEIPTS / SOURCE LINKS OR WRITING SAMPLE URL *</span>
+              <input id="earn-receipts" type="url" required placeholder="https://... (court filing, video clip, primary social post, or writing sample)" style="padding:10px 12px; color:#fff; font-size:13px;" />
+            </label>
+
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:4px;">
+              <span id="earn-form-status" class="font-mono" style="font-size:11.5px; color:#fca5a5;"></span>
+              <button type="submit" id="earn-submit-btn" class="btn font-mono" style="padding:12px 24px; font-size:13px; font-weight:800; letter-spacing:0.08em; background:linear-gradient(135deg, #E50914, #b91c1c); border:1px solid rgba(212,175,55,0.75); color:#fff; box-shadow:0 0 22px rgba(229,9,20,0.45);">SEND TO BEEF WIRE</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- CONFIRMATION CARD -->
+        <div id="earn-confirm-card" class="hidden" style="text-align:center; padding:28px 16px; display:flex; flex-direction:column; align-items:center; gap:12px;">
+          <div style="font-size:44px; line-height:1;">✅</div>
+          <span class="font-mono" style="padding:5px 12px; border-radius:999px; background:rgba(212,175,55,0.16); border:1px solid #D4AF37; color:#D4AF37; font-size:11px; font-weight:800; letter-spacing:0.1em;">RECEIPTS RECEIVED!</span>
+          <h3 class="font-display" style="font-size:26px; color:#fff; margin:0;">RECEIPTS RECEIVED!</h3>
+          <p style="max-width:520px; font-size:14px; line-height:1.6; color:#e2e8f0; margin:0;">
+            Your info is locked in with BEEF WIRE. Check your inbox and DMs — we'll tap in soon.
+          </p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:8px;">
+            <a id="earn-mailto-backup" href="#" class="btn font-mono hidden" style="padding:8px 14px; font-size:11px; text-decoration:none; border-color:#D4AF37; color:#D4AF37;">📧 Also Send via Email App</a>
+            <button type="button" onclick="resetEarnPortalForm()" class="btn font-mono" style="padding:8px 14px; font-size:11px;">Submit Another Scoop</button>
+            <button type="button" onclick="closeEarnPortal()" class="btn btn-primary font-mono" style="padding:8px 16px; font-size:11px;">Back to BEEF WIRE</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    function openEarnPortal(pushUrl = true) {
+      const app = document.getElementById("earn-portal-app");
+      if (!app) return;
+      app.classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+      document.documentElement.style.overflow = "hidden";
+      if (pushUrl && window.location.pathname !== "/earn") {
+        try { window.history.pushState({ earn: true }, "", "/earn"); } catch {}
+      }
+      if (typeof currentUser !== "undefined" && currentUser) {
+        const emailEl = document.getElementById("earn-email");
+        const nameEl = document.getElementById("earn-name");
+        if (emailEl && !emailEl.value && currentUser.email) emailEl.value = currentUser.email;
+        if (nameEl && !nameEl.value && currentUser.name) nameEl.value = currentUser.name;
+      }
+    }
+
+    function closeEarnPortal() {
+      document.getElementById("earn-portal-app")?.classList.add("hidden");
+      document.body.style.overflow = "";
+      document.documentElement.style.overflow = "";
+      if (window.location.pathname === "/earn") {
+        try { window.history.pushState({}, "", "/"); } catch {}
+      }
+    }
+
+    function resetEarnPortalForm() {
+      document.getElementById("earn-submit-form")?.reset();
+      document.getElementById("earn-form-status").textContent = "";
+      document.getElementById("earn-confirm-card")?.classList.add("hidden");
+      document.getElementById("earn-form-wrap")?.classList.remove("hidden");
+    }
+
+    async function submitEarnPortalForm(e) {
+      e.preventDefault();
+      const statusEl = document.getElementById("earn-form-status");
+      const btn = document.getElementById("earn-submit-btn");
+      const lanes = [...document.querySelectorAll('input[name="earn-lane"]:checked')].map(c => c.value);
+      if (!lanes.length) {
+        statusEl.textContent = "⚠️ Select at least one Contributor Lane above.";
+        return;
+      }
+      statusEl.textContent = "";
+      btn.disabled = true;
+      btn.textContent = "⏳ SENDING TO BEEF WIRE...";
+      try {
+        const res = await fetch("/api/earn/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: document.getElementById("earn-name").value.trim(),
+            socialHandle: document.getElementById("earn-social").value.trim(),
+            email: document.getElementById("earn-email").value.trim(),
+            lanes,
+            payoutMethod: document.getElementById("earn-payout-method").value,
+            payoutHandle: document.getElementById("earn-payout-handle").value.trim(),
+            details: document.getElementById("earn-details").value.trim(),
+            receiptsUrl: document.getElementById("earn-receipts").value.trim()
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Could not submit your scoop");
+
+        document.getElementById("earn-form-wrap")?.classList.add("hidden");
+        document.getElementById("earn-confirm-card")?.classList.remove("hidden");
+        const mailtoBtn = document.getElementById("earn-mailto-backup");
+        if (mailtoBtn && data.mailtoFallback && !data.emailSent) {
+          mailtoBtn.href = data.mailtoFallback;
+          mailtoBtn.classList.remove("hidden");
+        } else if (mailtoBtn) {
+          mailtoBtn.classList.add("hidden");
+        }
+        if (typeof showCredToast === "function") showCredToast("💰 RECEIPTS RECEIVED! Locked in with BEEF WIRE.");
+      } catch (err) {
+        statusEl.textContent = `⚠️ ${err.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "SEND TO BEEF WIRE";
+      }
+    }
+
+    // Auto-launch /earn or ?tab=earn directly for social media ad traffic
+    (function handleEarnLandingRoute() {
+      const params = new URLSearchParams(window.location.search);
+      const isEarn = window.location.pathname.replace(/\/+$/, "") === "/earn" || params.get("tab") === "earn";
+      if (isEarn) setTimeout(() => openEarnPortal(false), 120);
+    })();
   </script>
 </body>
 </html>

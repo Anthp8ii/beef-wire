@@ -3370,6 +3370,151 @@ app.get("/radio", (req, res) => {
   res.sendFile(path.join(__dirname, "public", "index.html"));
 });
 
+app.get("/earn", (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "index.html"));
+});
+
+// ==================== CONTRIBUTOR & TIPSTER EARNING PORTAL API ====================
+const EARN_SUBMISSIONS_FILE = path.join(DATA_DIR, "earn_submissions.json");
+
+function readEarnSubmissions() {
+  try {
+    if (!fs.existsSync(EARN_SUBMISSIONS_FILE)) return [];
+    const parsed = JSON.parse(fs.readFileSync(EARN_SUBMISSIONS_FILE, "utf8"));
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeEarnSubmissions(list) {
+  try {
+    if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+    fs.writeFileSync(EARN_SUBMISSIONS_FILE, JSON.stringify(list.slice(0, 500), null, 2), "utf8");
+  } catch (err) {
+    console.warn("Failed to write earn submissions:", err.message);
+  }
+}
+
+app.post("/api/earn/submit", async (req, res) => {
+  try {
+    const {
+      name = "",
+      socialHandle = "",
+      email = "",
+      lanes = [],
+      payoutMethod = "Cash App",
+      payoutHandle = "",
+      details = "",
+      receiptsUrl = ""
+    } = req.body || {};
+
+    const cleanName = String(name).trim().slice(0, 80);
+    const cleanSocial = String(socialHandle).trim().slice(0, 80);
+    const cleanEmail = String(email).trim().slice(0, 120);
+    const cleanLanes = (Array.isArray(lanes) ? lanes : [lanes]).map(l => String(l || "").trim()).filter(Boolean).slice(0, 6);
+    const cleanPayoutMethod = String(payoutMethod || "Cash App").trim().slice(0, 60);
+    const cleanPayoutHandle = String(payoutHandle || "").trim().slice(0, 80);
+    const cleanDetails = String(details).trim().slice(0, 2000);
+    const cleanReceipts = String(receiptsUrl).trim().slice(0, 400);
+
+    if (!cleanName || !cleanSocial || !cleanEmail || !cleanDetails || !cleanReceipts) {
+      return res.status(400).json({ error: "Please complete all required fields, including your receipts/source link." });
+    }
+    if (!cleanLanes.length) {
+      return res.status(400).json({ error: "Please select at least one Contributor Lane." });
+    }
+
+    const laneSummary = cleanLanes.join(", ");
+    const submission = {
+      id: `earn-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+      name: cleanName,
+      socialHandle: cleanSocial,
+      email: cleanEmail,
+      lanes: cleanLanes,
+      payoutMethod: cleanPayoutMethod,
+      payoutHandle: cleanPayoutHandle,
+      details: cleanDetails,
+      receiptsUrl: cleanReceipts,
+      createdAt: new Date().toISOString()
+    };
+
+    // 1. Always persist locally so no submission is ever lost
+    const all = readEarnSubmissions();
+    all.unshift(submission);
+    writeEarnSubmissions(all);
+
+    // 2. Also surface in Admin Reports Inbox for instant visibility
+    try {
+      const reports = readReports();
+      reports.unshift({
+        id: submission.id,
+        type: "app_issue",
+        category: `💰 EARN: ${cleanLanes[0]}`,
+        targetUser: cleanSocial,
+        details: `${cleanName} (${cleanSocial}) — Payout: ${cleanPayoutMethod} ${cleanPayoutHandle ? `(${cleanPayoutHandle})` : ""} | Receipts: ${cleanReceipts} | ${cleanDetails}`,
+        contactEmail: cleanEmail,
+        reporterName: cleanName,
+        pageUrl: "/earn",
+        status: "open",
+        createdAt: submission.createdAt
+      });
+      writeReports(reports);
+    } catch {}
+
+    // 3. Send formatted HTML email via Resend if RESEND_API_KEY is configured
+    const notifyTo = (process.env.EARN_NOTIFY_EMAIL || OWNER_ADMIN_EMAIL || "anthonypatejr@gmail.com").trim();
+    const subject = `[BEEF WIRE EARN] New Submission from ${cleanName} (${laneSummary})`;
+    let emailSent = false;
+    const resendKey = (process.env.RESEND_API_KEY || "").trim();
+    if (resendKey) {
+      try {
+        const htmlBody = `
+          <div style="font-family:Arial,sans-serif;background:#0b0c10;color:#f8fafc;padding:24px;border-radius:12px;border:1px solid #E50914;">
+            <div style="font-size:12px;letter-spacing:2px;color:#D4AF37;font-weight:800;">BEEF WIRE // CONTRIBUTOR &amp; TIPSTER PORTAL</div>
+            <h2 style="margin:8px 0 16px;color:#ffffff;">New Submission from ${cleanName}</h2>
+            <table style="width:100%;border-collapse:collapse;font-size:14px;">
+              <tr><td style="padding:6px 0;color:#9ca3af;width:160px;">Name / Stage Name</td><td style="padding:6px 0;color:#fff;font-weight:700;">${cleanName}</td></tr>
+              <tr><td style="padding:6px 0;color:#9ca3af;">Social Handle</td><td style="padding:6px 0;color:#fff;">${cleanSocial}</td></tr>
+              <tr><td style="padding:6px 0;color:#9ca3af;">Email</td><td style="padding:6px 0;color:#fff;">${cleanEmail}</td></tr>
+              <tr><td style="padding:6px 0;color:#9ca3af;">Contributor Lane</td><td style="padding:6px 0;color:#D4AF37;font-weight:700;">${laneSummary}</td></tr>
+              <tr><td style="padding:6px 0;color:#9ca3af;">Payout / Perk</td><td style="padding:6px 0;color:#fff;">${cleanPayoutMethod}${cleanPayoutHandle ? ` (${cleanPayoutHandle})` : ""}</td></tr>
+              <tr><td style="padding:6px 0;color:#9ca3af;">Receipts / Link</td><td style="padding:6px 0;color:#E50914;">${cleanReceipts}</td></tr>
+            </table>
+            <div style="margin-top:16px;padding:14px;background:#141620;border-left:3px solid #E50914;border-radius:8px;white-space:pre-wrap;line-height:1.5;">${cleanDetails}</div>
+          </div>
+        `;
+        const emailRes = await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: { "Authorization": `Bearer ${resendKey}`, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            from: process.env.RESEND_FROM_EMAIL || "BEEF WIRE <onboarding@resend.dev>",
+            to: [notifyTo],
+            reply_to: cleanEmail,
+            subject,
+            html: htmlBody
+          })
+        });
+        emailSent = emailRes.ok;
+      } catch (e) {
+        console.warn("Resend earn email failed:", e.message);
+      }
+    }
+
+    const mailtoFallback = `mailto:${encodeURIComponent(notifyTo)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(
+      `Name: ${cleanName}\nSocial: ${cleanSocial}\nEmail: ${cleanEmail}\nLane: ${laneSummary}\nPayout: ${cleanPayoutMethod} ${cleanPayoutHandle}\nReceipts: ${cleanReceipts}\n\nDetails:\n${cleanDetails}`
+    )}`;
+
+    res.json({ ok: true, id: submission.id, emailSent, mailtoFallback });
+  } catch (err) {
+    res.status(500).json({ error: "Failed to submit scoop", details: err.message });
+  }
+});
+
+app.get("/api/admin/earn", requireOwnerAdmin, (req, res) => {
+  res.json({ submissions: readEarnSubmissions() });
+});
+
 app.get("/contact", (req, res) => {
   res.send(renderLegalPage("Contact BEEF WIRE", "EDITORIAL, DMCA & SPONSORSHIPS", `
     <p>Have a news correction, press inquiry, DMCA/copyright notice, or sponsorship question? Send us a message below and our team will respond within 24–48 hours.</p>
