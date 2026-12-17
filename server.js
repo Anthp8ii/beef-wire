@@ -3038,19 +3038,24 @@ app.get("/", async (req, res) => {
     const metaBlock = `<!-- OG_META_START -->
   <title>${escapeMeta(title)}</title>
   <meta name="description" content="${escapeMeta(description)}" />
-  <meta name="keywords" content="hip-hop beef, rap beef timelines, hip-hop news, drill scenes, court docket, hater radar, rap rivalries, hip-hop radio, Beef Wire" />
-  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="keywords" content="breaking hip-hop news, rap beef timelines, hip-hop court docket, Wack 100 news, drill scenes, Chicago drill, NY drill, UK drill, hater radar, hip-hop radio, 24/7 rap radio, Beef Wire" />
+  <meta name="author" content="BEEF WIRE Editorial" />
+  <meta name="application-name" content="BEEF WIRE" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
   <link rel="canonical" href="${escapeMeta(url)}" />
   <meta property="og:type" content="${ogType}" />
+  <meta property="og:locale" content="en_US" />
   <meta property="og:site_name" content="BEEF WIRE" />
   <meta property="og:title" content="${escapeMeta(title)}" />
   <meta property="og:description" content="${escapeMeta(description)}" />
   <meta property="og:url" content="${escapeMeta(url)}" />
   <meta property="og:image" content="${escapeMeta(image)}" />
+  <meta property="og:image:alt" content="${escapeMeta(title)}" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="${escapeMeta(title)}" />
   <meta name="twitter:description" content="${escapeMeta(description)}" />
   <meta name="twitter:image" content="${escapeMeta(image)}" />
+  <meta name="twitter:image:alt" content="${escapeMeta(title)}" />
   <!-- OG_META_END -->`;
 
     html = html.replace(/<!-- OG_META_START -->[\s\S]*?<!-- OG_META_END -->/, metaBlock);
@@ -3064,7 +3069,7 @@ app.get("/", async (req, res) => {
 app.get("/robots.txt", (req, res) => {
   const proto = req.headers["x-forwarded-proto"] || req.protocol || "https";
   const base = `${proto}://${req.get("host")}`;
-  res.type("text/plain").send(`User-agent: *\nAllow: /\nSitemap: ${base}/sitemap.xml\n`);
+  res.type("text/plain").send(`User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin\nSitemap: ${base}/sitemap.xml\n`);
 });
 
 app.get("/sitemap.xml", async (req, res) => {
@@ -3077,6 +3082,9 @@ app.get("/sitemap.xml", async (req, res) => {
 
     const urls = [
       { loc: `${base}/`, priority: "1.0", changefreq: "hourly" },
+      { loc: `${base}/earn`, priority: "0.8", changefreq: "weekly" },
+      { loc: `${base}/radio`, priority: "0.8", changefreq: "daily" },
+      { loc: `${base}/rss.xml`, priority: "0.6", changefreq: "hourly" },
       { loc: `${base}/about`, priority: "0.6", changefreq: "monthly" },
       { loc: `${base}/privacy`, priority: "0.4", changefreq: "yearly" },
       { loc: `${base}/terms`, priority: "0.4", changefreq: "yearly" },
