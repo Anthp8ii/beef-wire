@@ -3573,7 +3573,7 @@
             <svg class="icon-anim bolt-pulse" style="width:22px;height:22px;color:var(--red);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
             TOP HEADLINE NEWS
           </h2>
-          <p style="font-size:12px; color:var(--muted);">Rotates automatically every week — overridden immediately when breaking hip-hop media news hits the wire.</p>
+          <p style="font-size:12px; color:var(--muted);">Auto-updates with new breaking hip-hop media news and rotates automatically as time passes.</p>
         </div>
         <button class="btn font-mono" onclick="switchTab('livewire')">All Live Headlines →</button>
       </div>
@@ -3713,19 +3713,36 @@
       <!-- MOST TALKED ABOUT RIGHT NOW (TRENDING RAIL) -->
       <div id="trending-now-rail" class="card" style="margin-bottom:20px; padding:16px 18px; gap:10px;"></div>
 
-      <!-- THE WIRE BRIEF (WEEKLY EMAIL DIGEST SIGNUP) -->
-      <div class="card" style="margin-bottom:22px; padding:18px 20px; background:linear-gradient(135deg, rgba(239,68,68,0.12) 0%, rgba(18,18,22,0.95) 55%, rgba(245,158,11,0.08) 100%);">
+      <!-- THE WIRE BRIEF (NEWSLETTER SUBSCRIPTIONS) -->
+      <div class="card" style="margin-bottom:22px; padding:20px 22px; background:linear-gradient(135deg, rgba(239,68,68,0.14) 0%, rgba(18,18,22,0.96) 55%, rgba(245,158,11,0.10) 100%); border:1px solid rgba(229,9,20,0.35);">
         <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px;">
           <div style="min-width:0; flex:1;">
-            <div style="font-size:11px; font-weight:800; color:var(--amber); letter-spacing:0.06em; text-transform:uppercase;">📩 THE WIRE BRIEF • FREE WEEKLY DIGEST</div>
-            <div class="font-editorial" style="font-size:18px; margin-top:2px;">Get the biggest beefs, court updates &amp; top headlines in your inbox.</div>
+            <div class="font-mono" style="font-size:11px; font-weight:800; color:var(--amber); letter-spacing:0.08em; text-transform:uppercase;">📩 THE WIRE BRIEF • FREE NEWSLETTER SUBSCRIPTIONS</div>
+            <div class="font-editorial" style="font-size:19px; margin-top:3px;">Get breaking beefs, court dockets, radio drops &amp; top headlines in your inbox.</div>
           </div>
-          <form onsubmit="subscribeWireBrief(event)" style="display:flex; gap:8px; flex-wrap:wrap; flex:1; max-width:420px;">
-            <input id="wire-brief-email" type="email" required placeholder="Enter your email..." style="flex:1; min-width:180px; padding:9px 12px; border-radius:10px; background:rgba(9,9,11,0.8); border:1px solid var(--border); color:var(--fg);" />
-            <button type="submit" id="wire-brief-btn" class="btn btn-red" style="padding:9px 16px; font-weight:700;">Subscribe</button>
+          <form onsubmit="subscribeWireBrief(event)" style="display:flex; gap:8px; flex-wrap:wrap; flex:1; max-width:440px;">
+            <input id="wire-brief-email" type="email" required placeholder="Enter your email..." style="flex:1; min-width:190px; padding:10px 12px; border-radius:10px; background:rgba(9,9,11,0.85); border:1px solid var(--border); color:var(--fg);" />
+            <button type="submit" id="wire-brief-btn" class="btn btn-red font-mono" style="padding:10px 18px; font-weight:800;">Subscribe</button>
           </form>
         </div>
-        <div id="wire-brief-status" style="font-size:11.5px; color:var(--muted); margin-top:6px;">No spam. Unsubscribe anytime.</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">
+          <label style="display:inline-flex; align-items:center; gap:6px; padding:5px 10px; border-radius:999px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.14); font-size:11.5px; cursor:pointer;">
+            <input type="checkbox" name="wire-brief-topic" value="Breaking Alerts" checked /> <span>🚨 Breaking Alerts</span>
+          </label>
+          <label style="display:inline-flex; align-items:center; gap:6px; padding:5px 10px; border-radius:999px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.14); font-size:11.5px; cursor:pointer;">
+            <input type="checkbox" name="wire-brief-topic" value="Weekly Wire Brief" checked /> <span>📩 Weekly Digest</span>
+          </label>
+          <label style="display:inline-flex; align-items:center; gap:6px; padding:5px 10px; border-radius:999px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.14); font-size:11.5px; cursor:pointer;">
+            <input type="checkbox" name="wire-brief-topic" value="Court Watch" /> <span>⚖️ Court Watch</span>
+          </label>
+          <label style="display:inline-flex; align-items:center; gap:6px; padding:5px 10px; border-radius:999px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.14); font-size:11.5px; cursor:pointer;">
+            <input type="checkbox" name="wire-brief-topic" value="Radio & Indie Drops" /> <span>📻 Radio &amp; Drops</span>
+          </label>
+          <label style="display:inline-flex; align-items:center; gap:6px; padding:5px 10px; border-radius:999px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.14); font-size:11.5px; cursor:pointer;">
+            <input type="checkbox" name="wire-brief-topic" value="Contributor Bounties" /> <span>💰 Bounty Alerts</span>
+          </label>
+        </div>
+        <div id="wire-brief-status" style="font-size:11.5px; color:var(--muted); margin-top:8px;">Branded welcome email sent immediately. No spam — unsubscribe anytime.</div>
       </div>
 
       <div id="frontpage-chips" class="chip-strip"></div>
@@ -3930,23 +3947,52 @@
 
   </main>
 
-  <!-- SITE FOOTER (ADSENSE TRUST & LEGAL LINKS) -->
-  <footer style="border-top:1px solid var(--border); margin-top:48px; padding:28px 0 36px; background:rgba(8,8,12,0.85);">
-    <div class="container" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:16px;">
-      <div>
-        <div class="font-display" style="font-size:20px; letter-spacing:0.04em;">BEEF<span style="color:var(--red);">WIRE</span></div>
-        <div class="font-mono text-muted" style="font-size:11px; margin-top:4px;">Independent Hip-Hop Journalism, Court Docket &amp; 24/7 Cultural Archive.</div>
+  <!-- SITE FOOTER (ADSENSE TRUST, LEGAL LINKS & PRIVATE CONTACT FORM) -->
+  <footer id="site-footer" style="border-top:1px solid var(--border); margin-top:48px; padding:32px 0 40px; background:rgba(8,8,12,0.92);">
+    <div class="container" style="display:flex; flex-direction:column; gap:24px;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:16px;">
+        <div>
+          <div class="font-display" style="font-size:20px; letter-spacing:0.04em;">BEEF<span style="color:var(--red);">WIRE</span></div>
+          <div class="font-mono text-muted" style="font-size:11px; margin-top:4px;">Independent Hip-Hop Journalism, Court Docket &amp; 24/7 Cultural Archive.</div>
+        </div>
+        <nav class="font-mono" aria-label="Footer" style="display:flex; flex-wrap:wrap; gap:18px; font-size:12px;">
+          <a href="https://www.facebook.com/share/1DzrT8szfr/" target="_blank" rel="noopener noreferrer" style="color:#93c5fd;">Facebook ↗</a>
+          <a href="/about" style="color:var(--muted);">About</a>
+          <a href="/privacy" style="color:var(--muted);">Privacy Policy</a>
+          <a href="/terms" style="color:var(--muted);">Terms of Service</a>
+          <a href="#footer-contact-form" style="color:#fcd34d; font-weight:700;">Contact Admin</a>
+          <a href="javascript:void(0)" onclick="openCookieSettings()" style="color:var(--muted);">Cookie Settings</a>
+          <a href="javascript:void(0)" onclick="openVisitorReportModal()" style="color:#fca5a5; font-weight:700;">🚩 Report Issue / User</a>
+          <a href="/earn" onclick="event.preventDefault(); openEarnPortal();" style="display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border-radius:999px; background:linear-gradient(135deg, rgba(229,9,20,0.28), rgba(212,175,55,0.22)); border:1px solid rgba(212,175,55,0.7); color:#fff; font-weight:800; text-decoration:none; box-shadow:0 0 14px rgba(229,9,20,0.35), 0 0 10px rgba(212,175,55,0.25);">💰 Earn With Beef Wire</a>
+        </nav>
       </div>
-      <nav class="font-mono" aria-label="Footer" style="display:flex; flex-wrap:wrap; gap:18px; font-size:12px;">
-        <a href="https://www.facebook.com/share/1DzrT8szfr/" target="_blank" rel="noopener noreferrer" style="color:#93c5fd;">Facebook ↗</a>
-        <a href="/about" style="color:var(--muted);">About</a>
-        <a href="/privacy" style="color:var(--muted);">Privacy Policy</a>
-        <a href="/terms" style="color:var(--muted);">Terms of Service</a>
-        <a href="/contact" style="color:var(--muted);">Contact</a>
-        <a href="javascript:void(0)" onclick="openCookieSettings()" style="color:var(--muted);">Cookie Settings</a>
-        <a href="javascript:void(0)" onclick="openVisitorReportModal()" style="color:#fca5a5; font-weight:700;">🚩 Report Issue / User</a>
-        <a href="/earn" onclick="event.preventDefault(); openEarnPortal();" style="display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border-radius:999px; background:linear-gradient(135deg, rgba(229,9,20,0.28), rgba(212,175,55,0.22)); border:1px solid rgba(212,175,55,0.7); color:#fff; font-weight:800; text-decoration:none; box-shadow:0 0 14px rgba(229,9,20,0.35), 0 0 10px rgba(212,175,55,0.25);">💰 Earn With Beef Wire</a>
-      </nav>
+
+      <!-- PRIVATE CONTACT OWNER / ADMIN FORM -->
+      <div id="footer-contact-form" style="padding:18px 20px; border-radius:16px; background:rgba(255,255,255,0.035); border:1px solid rgba(255,255,255,0.12);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          <div>
+            <div class="font-mono text-red" style="font-size:10.5px; font-weight:800; letter-spacing:0.1em;">PRIVATE DESK // DIRECT TO SITE OWNER &amp; ADMIN</div>
+            <div style="font-size:14px; font-weight:700; color:#fff; margin-top:2px;">Contact BEEF WIRE Administration</div>
+          </div>
+          <span class="font-mono text-muted" style="font-size:10.5px;">All messages are routed privately — no personal contact info exposed.</span>
+        </div>
+        <form onsubmit="submitFooterContactForm(event)" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px;">
+          <input id="footer-contact-name" type="text" required placeholder="Your name or handle *" style="padding:9px 12px; border-radius:10px; background:rgba(9,9,11,0.85); border:1px solid var(--border); color:var(--fg); font-size:12.5px;" />
+          <input id="footer-contact-email" type="email" required placeholder="Your email address *" style="padding:9px 12px; border-radius:10px; background:rgba(9,9,11,0.85); border:1px solid var(--border); color:var(--fg); font-size:12.5px;" />
+          <select id="footer-contact-topic" style="padding:9px 12px; border-radius:10px; background:rgba(9,9,11,0.9); border:1px solid var(--border); color:var(--fg); font-size:12.5px;">
+            <option value="General / Owner Inquiry">General / Owner Inquiry</option>
+            <option value="Editorial / News Correction">Editorial / News Correction</option>
+            <option value="Sponsorship / Advertising">Sponsorship / Advertising</option>
+            <option value="DMCA / Legal">DMCA / Legal</option>
+            <option value="Account / Technical Support">Account / Technical Support</option>
+          </select>
+          <textarea id="footer-contact-message" required rows="2" placeholder="Write your message to the site owner/admin... *" style="grid-column:1 / -1; padding:9px 12px; border-radius:10px; background:rgba(9,9,11,0.85); border:1px solid var(--border); color:var(--fg); font-size:12.5px; resize:vertical;"></textarea>
+          <div style="grid-column:1 / -1; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+            <span id="footer-contact-status" class="font-mono text-muted" style="font-size:11px;"></span>
+            <button type="submit" id="footer-contact-btn" class="btn btn-red font-mono" style="padding:8px 16px; font-size:11.5px; font-weight:800;">Send Private Message →</button>
+          </div>
+        </form>
+      </div>
     </div>
   </footer>
 
@@ -4337,6 +4383,59 @@
       }
     }
 
+    const BREAKING_RE = /\b(breaking|arrested|indicted|sentenced|charged|raided|verdict|shot|diss track|responds|lawsuit|released from prison|feud|beef)\b/i;
+    const BREAKING_WINDOW_HOURS = 36;
+    const BREAKING_PRIORITY_MINUTES = 30;
+    const BREAKING_ROTATE_MS = 15 * 60 * 1000; // Rotate breaking news every 15 minutes
+    const HEADLINE_FALLBACK_ROTATE_MS = 6 * 60 * 60 * 1000; // Rotate fallback headlines every 6 hours
+
+    function getBreakingFeedCandidates(items, now = Date.now()) {
+      return (items || []).filter(item => {
+        const pubMs = new Date(item.pubDate).getTime();
+        const ageHours = Number.isFinite(pubMs) ? (now - pubMs) / (1000 * 60 * 60) : 999;
+        if (ageHours > BREAKING_WINDOW_HOURS) return false;
+        const text = `${item.title || ""} ${item.snippet || ""}`;
+        return (item.score || 0) >= 9 || BREAKING_RE.test(text);
+      });
+    }
+
+    function getTopWireSpotlightItems(now = Date.now()) {
+      const breakingCandidates = getBreakingFeedCandidates(liveFeed.items || [], now);
+      const breakingPool = breakingCandidates.slice(0, 6);
+      let rotatedBreaking = breakingPool;
+      if (breakingPool.length > 1) {
+        const newestPubMs = new Date(breakingPool[0].pubDate).getTime();
+        const newestAgeMin = Number.isFinite(newestPubMs) ? (now - newestPubMs) / (1000 * 60) : 999;
+        const offset = newestAgeMin <= BREAKING_PRIORITY_MINUTES
+          ? 0
+          : Math.floor(now / BREAKING_ROTATE_MS) % breakingPool.length;
+        rotatedBreaking = [...breakingPool.slice(offset), ...breakingPool.slice(0, offset)];
+      }
+
+      const breakingCards = rotatedBreaking.slice(0, 3).map(item => ({
+        id: `breaking-${item.id}`,
+        storyId: item.id,
+        isBreakingNews: true,
+        focusLabel: `🔴 BREAKING • ${(item.category || "WIRE").toUpperCase()}`,
+        tag: item.category || "BREAKING WIRE",
+        source: item.source || "Beef Wire",
+        title: item.title || "Breaking Hip-Hop Update",
+        summary: item.snippet || "Tap to read the full breaking story deep dive.",
+        thumb: item.image || "/images/beefwire_cover.jpg"
+      }));
+
+      const featuredVideos = VIDEO_WALL_ITEMS.filter(v => v.featured);
+      const videoRotateOffset = featuredVideos.length > 1
+        ? Math.floor(now / BREAKING_ROTATE_MS) % featuredVideos.length
+        : 0;
+      const rotatedVideos = [
+        ...featuredVideos.slice(videoRotateOffset),
+        ...featuredVideos.slice(0, videoRotateOffset)
+      ];
+
+      return [...breakingCards, ...rotatedVideos].slice(0, 5);
+    }
+
     function renderVideoWall() {
       const current = VIDEO_WALL_ITEMS.find(v => v.id === activeVideoId) || VIDEO_WALL_ITEMS[0];
       document.getElementById("now-playing-label").textContent = `NOW PLAYING: ${current.source} — ${current.tag}`;
@@ -4344,29 +4443,49 @@
       const spotlightEl = document.getElementById("video-wall-spotlight");
       const dotsEl = document.getElementById("video-wall-dots");
       if (spotlightEl) {
-        const featuredItems = VIDEO_WALL_ITEMS.filter(v => v.featured).slice(0, 5);
-        spotlightEl.innerHTML = featuredItems.map((v, idx) => `
-          <button type="button" class="video-focus-card focus-accent-${idx % 5} ${v.id === activeVideoId ? 'active' : ''}" onclick="playVideoWall('${v.id}')">
+        const featuredItems = getTopWireSpotlightItems();
+        spotlightEl.innerHTML = featuredItems.map((v, idx) => {
+          const isBreaking = !!v.isBreakingNews;
+          const isActive = !isBreaking && v.id === activeVideoId;
+          const clickAction = isBreaking
+            ? `openStoryPage('${v.storyId}')`
+            : `playVideoWall('${v.id}')`;
+          const pillLabel = isBreaking
+            ? "🚨 BREAKING"
+            : (isActive ? "● ON AIR" : "▶ WATCH NOW");
+          const footerCta = isBreaking
+            ? "READ BREAKING STORY →"
+            : (isActive ? "NOW PLAYING ON STAGE" : "LOAD ON STAGE →");
+          return `
+          <button type="button" class="video-focus-card focus-accent-${idx % 5} ${isActive ? 'active' : ''}" onclick="${clickAction}">
             <div class="video-focus-thumb">
               <span class="video-focus-badge font-mono">${v.focusLabel || v.tag}</span>
-              <img src="${getVideoThumbUrl(v)}" alt="${v.title}" loading="lazy" />
-              <span class="play-pill font-mono" style="z-index:2; bottom:10px; right:10px; padding:4px 9px; font-size:10px;">${v.id === activeVideoId ? '● ON AIR' : '▶ WATCH NOW'}</span>
+              <img src="${getVideoThumbUrl(v)}" alt="${escapeHTML(v.title || '')}" loading="lazy" onerror="this.src='/images/beefwire_cover.jpg'" />
+              <span class="play-pill font-mono" style="z-index:2; bottom:10px; right:10px; padding:4px 9px; font-size:10px;">${pillLabel}</span>
             </div>
             <div class="video-focus-body">
               <div class="font-editorial" style="font-size:18px; font-weight:700; line-height:1.25; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${v.title}</div>
               <div style="font-size:12px; color:var(--muted); line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${v.summary}</div>
               <div class="video-focus-footer font-mono">
                 <span class="text-muted">${v.source}</span>
-                <span style="color:var(--focus-color, var(--red)); font-weight:800;">${v.id === activeVideoId ? 'NOW PLAYING ON STAGE' : 'LOAD ON STAGE →'}</span>
+                <span style="color:var(--focus-color, var(--red)); font-weight:800;">${footerCta}</span>
               </div>
             </div>
           </button>
-        `).join("");
+        `;
+        }).join("");
 
         if (dotsEl) {
-          dotsEl.innerHTML = featuredItems.map((v, idx) => `
-            <button type="button" class="video-focus-dot ${v.id === activeVideoId ? 'active' : ''}" aria-label="Go to focus story ${idx + 1}" onclick="scrollVideoFocusTo(${idx}); playVideoWall('${v.id}')"></button>
-          `).join("");
+          dotsEl.innerHTML = featuredItems.map((v, idx) => {
+            const isBreaking = !!v.isBreakingNews;
+            const isActive = !isBreaking && v.id === activeVideoId;
+            const dotAction = isBreaking
+              ? `scrollVideoFocusTo(${idx})`
+              : `scrollVideoFocusTo(${idx}); playVideoWall('${v.id}')`;
+            return `
+            <button type="button" class="video-focus-dot ${isActive ? 'active' : ''}" aria-label="Go to focus story ${idx + 1}" onclick="${dotAction}"></button>
+          `;
+          }).join("");
         }
       }
 
@@ -4443,6 +4562,7 @@
 
     // ==================== AUTO-SLIDING MULTI-ARTIST NEWS CAROUSEL ====================
     const ARTIST_NEWS_FALLBACK = [
+      { artist: "WACK 100", title: "BREAKING: Wack 100 arrested in Georgia on felony terroristic threats charge, released on $110,200 bond", source: "Courtroom Wire", link: "https://www.fox5atlanta.com/news/hip-hop-manager-wack-100-faces-terrorist-threat-charge-georgia" },
       { artist: "LIL DURK", title: "Lil Durk's bond request conditionally granted Dec. 1 following murder-for-hire acquittal", source: "Courtroom Wire", link: "" },
       { artist: "CHRISEAN & BLUEFACE", title: "Blueface posts viral confrontation footage of Chrisean Rock outside her home", source: "TMZ / Viral Wire", link: "https://www.tmz.com/2026/12/03/chrisean-rock-claims-blueface-is-gay/" },
       { artist: "VLAD & BOOSIE", title: "DJ Vlad and Boosie Badazz trade public shots as their business split escalates", source: "VladTV", link: "" },
@@ -5048,31 +5168,32 @@
 
       // Breaking media news override: published within 36 hours & high urgency/score
       const now = Date.now();
-      const BREAKING_RE = /\b(breaking|arrested|indicted|sentenced|charged|raided|verdict|shot|diss track|responds|lawsuit|released from prison|feud|beef)\b/i;
-      const breakingCandidates = items.filter(item => {
-        const pubMs = new Date(item.pubDate).getTime();
-        const ageHours = Number.isFinite(pubMs) ? (now - pubMs) / (1000 * 60 * 60) : 999;
-        if (ageHours > 36) return false;
-        const text = `${item.title || ""} ${item.snippet || ""}`;
-        return (item.score || 0) >= 9 || BREAKING_RE.test(text);
-      });
+      const breakingCandidates = getBreakingFeedCandidates(items, now);
 
       let lead;
       let isBreakingOverride = false;
       if (breakingCandidates.length) {
-        lead = breakingCandidates[0];
+        const breakingPool = breakingCandidates.slice(0, 6);
+        const newestPubMs = new Date(breakingPool[0].pubDate).getTime();
+        const newestAgeMin = Number.isFinite(newestPubMs) ? (now - newestPubMs) / (1000 * 60) : 999;
+        if (newestAgeMin <= BREAKING_PRIORITY_MINUTES || breakingPool.length === 1) {
+          lead = breakingPool[0];
+        } else {
+          const rotateIdx = Math.floor(now / BREAKING_ROTATE_MS) % breakingPool.length;
+          lead = breakingPool[rotateIdx];
+        }
         isBreakingOverride = true;
       } else {
-        // Automatic weekly rotation: advances deterministically every 7 days
-        const weekIndex = Math.floor(now / (7 * 24 * 60 * 60 * 1000));
-        const weeklyPool = items.slice(0, Math.min(items.length, 12));
-        lead = weeklyPool[weekIndex % weeklyPool.length];
+        // Automatic rotation every 6 hours across the top 12 headlines
+        const slotIndex = Math.floor(now / HEADLINE_FALLBACK_ROTATE_MS);
+        const fallbackPool = items.slice(0, Math.min(items.length, 12));
+        lead = fallbackPool[slotIndex % fallbackPool.length];
       }
 
       const rest = items.filter(i => i.id !== lead.id).slice(0, 5);
       const leadStatusLabel = isBreakingOverride
         ? `<span class="font-mono text-red" style="font-size:11px; font-weight:800; display:inline-flex; align-items:center; gap:6px;"><span class="wire-live-dot"></span>BREAKING MEDIA OVERRIDE</span>`
-        : `<span class="font-mono text-amber" style="font-size:11px; font-weight:700;">WEEKLY HEADLINE • AUTO-ROTATES WEEKLY</span>`;
+        : `<span class="font-mono text-amber" style="font-size:11px; font-weight:700;">TOP WIRE HEADLINE • AUTO-UPDATES</span>`;
 
       desk.innerHTML = `
         <article class="card clickable" onclick="openStoryPage('${lead.id}')">
@@ -5184,6 +5305,8 @@
         liveFeed = await res.json();
         renderLiveWire();
         renderTopHeadlinesDesk();
+        renderVideoWall();
+        renderArtistNewsCarousel();
         renderTicker();
       } catch (err) {
         document.getElementById("livewire-grid").innerHTML = `<div class="card">Failed to load RSS feeds: ${err.message}</div>`;
@@ -5518,22 +5641,52 @@
       const btn = document.getElementById("wire-brief-btn");
       const status = document.getElementById("wire-brief-status");
       if (!input || !input.value.trim()) return;
+      const topics = Array.from(document.querySelectorAll('input[name="wire-brief-topic"]:checked')).map(el => el.value);
       if (btn) btn.textContent = "Joining...";
       try {
         const res = await fetch("/api/newsletter/subscribe", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: input.value.trim() })
+          body: JSON.stringify({
+            email: input.value.trim(),
+            name: currentUser?.name || "",
+            topics: topics.length ? topics : ["Weekly Wire Brief", "Breaking Alerts"]
+          })
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Could not subscribe");
-        if (status) status.innerHTML = `<span style="color:#86efac; font-weight:700;">✓ You're on The Wire Brief! Check your inbox for your welcome note.</span>`;
-        input.value = "";
+        const topicText = (data.topics || topics).join(", ");
+        if (status) {
+          status.innerHTML = data.updated
+            ? `<span style="color:#86efac; font-weight:700;">✓ Newsletter preferences updated (${topicText}).</span>`
+            : `<span style="color:#86efac; font-weight:700;">✓ Subscribed to ${topicText}! Check your inbox for your branded welcome email.</span>`;
+        }
+        if (!currentUser?.email) input.value = "";
       } catch (err) {
         if (status) status.innerHTML = `<span style="color:#fca5a5;">${err.message}</span>`;
       } finally {
         if (btn) btn.textContent = "Subscribe";
       }
+    }
+
+    async function syncNewsletterPrefsForUser() {
+      const email = currentUser?.email;
+      const input = document.getElementById("wire-brief-email");
+      const status = document.getElementById("wire-brief-status");
+      if (!email || !input) return;
+      if (!input.value) input.value = email;
+      try {
+        const res = await fetch(`/api/newsletter/status?email=${encodeURIComponent(email)}`);
+        const data = await res.json();
+        if (data.subscribed && Array.isArray(data.topics)) {
+          document.querySelectorAll('input[name="wire-brief-topic"]').forEach(cb => {
+            cb.checked = data.topics.includes(cb.value);
+          });
+          if (status) {
+            status.innerHTML = `<span style="color:#86efac; font-weight:700;">✓ Subscribed as ${email} (${data.topics.join(", ")}) — toggle topics &amp; click Subscribe to update.</span>`;
+          }
+        }
+      } catch {}
     }
 
     async function toggleBreakingAlerts() {
@@ -6017,14 +6170,8 @@
       return authToken ? { "Authorization": `Bearer ${authToken}`, "Content-Type": "application/json" } : { "Content-Type": "application/json" };
     }
 
-    const OWNER_ADMIN_EMAIL_CLIENT = "anthonypatejr@gmail.com";
-
     function isOwnerAdminClient() {
-      return Boolean(
-        currentUser &&
-        currentUser.isAdmin === true &&
-        String(currentUser.email || "").trim().toLowerCase() === OWNER_ADMIN_EMAIL_CLIENT
-      );
+      return Boolean(currentUser && currentUser.isAdmin === true);
     }
 
     function renderAuthControls() {
@@ -6081,6 +6228,7 @@
         localStorage.setItem("beefwire_user", JSON.stringify(currentUser));
         localStorage.setItem("beefwire_token_exp", String(exp));
         scheduleSessionAutoLogout(exp);
+        if (typeof syncNewsletterPrefsForUser === "function") syncNewsletterPrefsForUser();
       }
     }
 
@@ -7558,13 +7706,20 @@
       try {
         const res = await fetch("/api/feed?refresh=1");
         const data = await res.json();
-        const newest = data.items && data.items[0];
-        if (newest && newest.link) {
-          if (lastKnownHeadlineLink && newest.link !== lastKnownHeadlineLink) {
-            showBreakingToast(newest.title, newest.storyId || null);
-            loadFeed();
+        if (data && Array.isArray(data.items) && data.items.length) {
+          liveFeed = data;
+          const newest = data.items[0];
+          if (newest && newest.link) {
+            if (lastKnownHeadlineLink && newest.link !== lastKnownHeadlineLink) {
+              showBreakingToast(newest.title, newest.id || newest.storyId || null);
+            }
+            lastKnownHeadlineLink = newest.link;
           }
-          lastKnownHeadlineLink = newest.link;
+          renderLiveWire();
+          renderTopHeadlinesDesk();
+          renderVideoWall();
+          renderArtistNewsCarousel();
+          renderTicker();
         }
       } catch {}
     }, 180000);
@@ -8148,13 +8303,13 @@
     }
   </script>
 
-  <!-- ==================== OWNER ADMIN MODALS (anthonypatejr@gmail.com ONLY) ==================== -->
+  <!-- ==================== OWNER ADMIN MODALS (OWNER ONLY) ==================== -->
   <!-- 1. FULL-SCREEN ADMIN COMMAND CENTER PAGE (OWNER ONLY) -->
   <div id="admin-hub-modal" class="admin-modal-overlay hidden" style="padding:0; background:rgba(6,8,14,0.96); backdrop-filter:blur(24px);">
     <div class="admin-modal-card" style="width:100vw; height:100vh; max-width:100vw; max-height:100vh; border-radius:0; border:none; padding:20px 28px; display:flex; flex-direction:column; gap:16px; overflow-y:auto;">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding-bottom:14px; border-bottom:1px solid rgba(255,255,255,0.12);">
         <div>
-          <span class="stamp badge-red font-mono" style="font-size:10px;">🛡️ OWNER ADMIN PAGE • anthonypatejr@gmail.com</span>
+          <span class="stamp badge-red font-mono" style="font-size:10px;">🛡️ OWNER ADMIN PAGE</span>
           <h3 class="font-display" style="font-size:28px; margin-top:4px; line-height:1.1;">BEEF WIRE ADMIN COMMAND CENTER</h3>
         </div>
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -8198,6 +8353,18 @@
               <button type="button" class="btn font-mono" onclick="adminPublishBroadcast(false)" style="padding:8px 12px; font-size:11px;">Clear Alert</button>
             </div>
           </div>
+        </div>
+
+        <div style="padding:18px; border-radius:16px; background:rgba(212,175,55,0.06); border:1px solid rgba(212,175,55,0.28);">
+          <div class="font-mono" style="font-size:11px; font-weight:800; letter-spacing:0.08em; color:#D4AF37; margin-bottom:6px;">📧 BRANDED WELCOME EMAIL — EXISTING USERS</div>
+          <p style="font-size:12.5px; color:#cbd5e1; margin:0 0 10px;">Send the branded BEEF WIRE welcome email to all existing signed-up users who haven't received one yet.</p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+            <label style="display:inline-flex; align-items:center; gap:6px; font-size:12px; color:#e2e8f0; cursor:pointer;">
+              <input id="adm-welcome-include-subs" type="checkbox" /> <span>Also include newsletter subscribers</span>
+            </label>
+            <button type="button" id="adm-send-welcome-btn" class="btn btn-primary font-mono" onclick="adminSendWelcomeEmails(false)" style="padding:8px 14px; font-size:11px;">📧 Send Welcome Email to Existing Users</button>
+          </div>
+          <div id="adm-welcome-status" class="font-mono" style="font-size:11px; color:#a1a1aa; margin-top:8px;"></div>
         </div>
 
         <div id="adm-checker-meta" class="font-mono text-muted" style="font-size:11px;"></div>
@@ -8625,6 +8792,30 @@
       } finally {
         btn.disabled = false;
         btn.textContent = "🔄 Run 30-Min Checker Now";
+      }
+    }
+
+    async function adminSendWelcomeEmails(force = false) {
+      const btn = document.getElementById("adm-send-welcome-btn");
+      const status = document.getElementById("adm-welcome-status");
+      const includeSubscribers = Boolean(document.getElementById("adm-welcome-include-subs")?.checked);
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ Sending welcome emails..."; }
+      if (status) status.textContent = "Sending branded welcome emails to existing users...";
+      try {
+        const res = await fetch("/api/admin/send-welcome-all", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", ...authHeaders() },
+          body: JSON.stringify({ force, includeSubscribers })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed to send welcome emails");
+        if (status) {
+          status.innerHTML = `<span style="color:#86efac; font-weight:700;">✓ Done! Sent: ${data.sent} • Skipped (already sent): ${data.skipped} • Failed: ${data.failed} (Total: ${data.total})</span>`;
+        }
+      } catch (err) {
+        if (status) status.innerHTML = `<span style="color:#fca5a5;">⚠️ ${err.message}</span>`;
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "📧 Send Welcome Email to Existing Users"; }
       }
     }
 
@@ -10214,22 +10405,80 @@
       </div>
 
       <!-- HERO BANNER -->
-      <section style="padding:28px 24px; border-radius:22px; background:linear-gradient(145deg, rgba(229,9,20,0.18) 0%, rgba(18,19,26,0.92) 55%, rgba(212,175,55,0.12) 100%); border:1px solid rgba(229,9,20,0.45); box-shadow:0 20px 50px rgba(0,0,0,0.55), inset 0 1px 0 rgba(212,175,55,0.28); text-align:center;">
-        <span class="font-mono" style="display:inline-block; padding:5px 12px; border-radius:999px; background:rgba(212,175,55,0.16); border:1px solid rgba(212,175,55,0.55); color:#D4AF37; font-size:10.5px; font-weight:800; letter-spacing:0.12em; margin-bottom:12px;">💰 CONTRIBUTOR &amp; TIPSTER NETWORK</span>
+      <section style="padding:28px 24px; border-radius:22px; background:linear-gradient(145deg, rgba(229,9,20,0.20) 0%, rgba(18,19,26,0.94) 55%, rgba(212,175,55,0.14) 100%); border:1px solid rgba(229,9,20,0.45); box-shadow:0 20px 50px rgba(0,0,0,0.55), inset 0 1px 0 rgba(212,175,55,0.28); text-align:center;">
+        <span class="font-mono" style="display:inline-block; padding:5px 12px; border-radius:999px; background:rgba(212,175,55,0.16); border:1px solid rgba(212,175,55,0.55); color:#D4AF37; font-size:10.5px; font-weight:800; letter-spacing:0.12em; margin-bottom:12px;">💰 CONTRIBUTOR &amp; TIPSTER NETWORK // 2026 RATE CARD</span>
         <h1 class="font-display" style="font-size:clamp(26px, 5vw, 44px); line-height:1.08; color:#ffffff; letter-spacing:0.02em; margin:0;">
           TAP IN WITH THE WIRE: <span style="color:#E50914;">SEND SCOOPS</span> &amp; <span style="color:#D4AF37;">GET PAID</span>
         </h1>
         <p style="max-width:680px; margin:12px auto 0; font-size:14.5px; line-height:1.6; color:#d1d5db;">
           Got breaking hip-hop intel, court dockets, deleted IG Live clips, or sharp culture breakdowns? Turn your receipts into instant cash bounties, paid features, official bylines, and 24/7 BEEF WIRE FM airtime.
         </p>
+        <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:16px;">
+          <span class="font-mono" style="padding:5px 11px; border-radius:999px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.14); font-size:11px; color:#f4f4f5;">⚡ Under-24h Desk Review</span>
+          <span class="font-mono" style="padding:5px 11px; border-radius:999px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.14); font-size:11px; color:#f4f4f5;">💵 Cash App • Venmo • Zelle</span>
+          <span class="font-mono" style="padding:5px 11px; border-radius:999px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.14); font-size:11px; color:#f4f4f5;">⭐ Higher Story Quality = Higher Rate ($0.02–$0.99)</span>
+        </div>
+      </section>
+
+      <!-- TRANSPARENT BOUNTY & RATE CARD -->
+      <section style="padding:20px 22px; border-radius:20px; background:rgba(18,20,28,0.92); border:1px solid rgba(212,175,55,0.32);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+          <div>
+            <div class="font-mono" style="font-size:10.5px; font-weight:800; color:#D4AF37; letter-spacing:0.1em;">QUALITY-BASED PAY SCALE ($0.02 – $0.99)</div>
+            <h2 class="font-display" style="font-size:22px; color:#fff; margin:2px 0 0;">SUBMISSION RATE CARD</h2>
+            <p style="font-size:12.5px; color:#cbd5e1; margin:4px 0 0;">Rates for any submission vary between <strong>$0.02 and $0.99</strong> — the higher the story quality, verification, and detail, the higher the payout.</p>
+          </div>
+          <span class="font-mono" style="font-size:11px; color:#86efac; font-weight:700;">● PAID ON VERIFICATION</span>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px;">
+          <div style="padding:14px; border-radius:14px; background:rgba(255,255,255,0.045); border:1px solid rgba(255,255,255,0.16);">
+            <div class="font-mono" style="font-size:10.5px; color:#e2e8f0; font-weight:800;">TIER 1 // QUICK TIP</div>
+            <div class="font-display" style="font-size:26px; color:#fff; margin:4px 0;">$0.02–$0.20</div>
+            <div style="font-size:12px; color:#cbd5e1; line-height:1.45;">Basic verified lead or link that puts a fresh story on our radar.</div>
+          </div>
+          <div style="padding:14px; border-radius:14px; background:rgba(212,175,55,0.09); border:1px solid rgba(212,175,55,0.35);">
+            <div class="font-mono" style="font-size:10.5px; color:#fde68a; font-weight:800;">TIER 2 // SOLID SCOOP</div>
+            <div class="font-display" style="font-size:26px; color:#fff; margin:4px 0;">$0.21–$0.49</div>
+            <div style="font-size:12px; color:#cbd5e1; line-height:1.45;">Verified breaking news, court update, or social receipt with clear context.</div>
+          </div>
+          <div style="padding:14px; border-radius:14px; background:rgba(229,9,20,0.09); border:1px solid rgba(229,9,20,0.35);">
+            <div class="font-mono" style="font-size:10.5px; color:#fca5a5; font-weight:800;">TIER 3 // HIGH-QUALITY STORY</div>
+            <div class="font-display" style="font-size:26px; color:#fff; margin:4px 0;">$0.50–$0.74</div>
+            <div style="font-size:12px; color:#cbd5e1; line-height:1.45;">Strong primary receipts, exclusive clips, or detailed court docket breakdowns.</div>
+          </div>
+          <div style="padding:14px; border-radius:14px; background:rgba(34,197,94,0.08); border:1px solid rgba(34,197,94,0.32);">
+            <div class="font-mono" style="font-size:10.5px; color:#86efac; font-weight:800;">TIER 4 // TOP-TIER EXCLUSIVE</div>
+            <div class="font-display" style="font-size:26px; color:#fff; margin:4px 0;">$0.75–$0.99</div>
+            <div style="font-size:12px; color:#cbd5e1; line-height:1.45;">Standout, publication-ready story quality, major exclusive, or top deep dive.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HOW IT WORKS (3 STEPS) -->
+      <section style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px;">
+        <div style="padding:16px; border-radius:16px; background:rgba(255,255,255,0.035); border:1px solid rgba(255,255,255,0.12);">
+          <div class="font-mono" style="font-size:10.5px; font-weight:800; color:#E50914;">STEP 01</div>
+          <div style="font-weight:800; font-size:14px; color:#fff; margin:4px 0;">Drop Your Receipts</div>
+          <div style="font-size:12.5px; color:#cbd5e1; line-height:1.45;">Submit your scoop, docket link, clip, or pitch using the form below.</div>
+        </div>
+        <div style="padding:16px; border-radius:16px; background:rgba(255,255,255,0.035); border:1px solid rgba(255,255,255,0.12);">
+          <div class="font-mono" style="font-size:10.5px; font-weight:800; color:#D4AF37;">STEP 02</div>
+          <div style="font-weight:800; font-size:14px; color:#fff; margin:4px 0;">Quality &amp; Desk Review</div>
+          <div style="font-size:12.5px; color:#cbd5e1; line-height:1.45;">Our editorial desk verifies your source and scores story quality ($0.02–$0.99) within 24 hours.</div>
+        </div>
+        <div style="padding:16px; border-radius:16px; background:rgba(255,255,255,0.035); border:1px solid rgba(255,255,255,0.12);">
+          <div class="font-mono" style="font-size:10.5px; font-weight:800; color:#86efac;">STEP 03</div>
+          <div style="font-weight:800; font-size:14px; color:#fff; margin:4px 0;">Instant Payout &amp; Credit</div>
+          <div style="font-size:12.5px; color:#cbd5e1; line-height:1.45;">Get paid via Cash App, Venmo, or Zelle plus official byline &amp; 24/7 radio shoutouts.</div>
+        </div>
       </section>
 
       <!-- 4 WAYS CONTRIBUTORS EARN -->
       <section style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:14px;">
         <div style="padding:18px; border-radius:18px; background:rgba(255,255,255,0.045); border:1px solid rgba(229,9,20,0.35);">
           <div class="font-mono" style="font-size:11px; font-weight:800; color:#D4AF37; letter-spacing:0.08em; margin-bottom:6px;">01 // INSTANT PAYOUTS</div>
-          <h3 class="font-display" style="font-size:19px; color:#fff; margin:0 0 8px;">💵 Cash Bounties ($5–$25+)</h3>
-          <p style="font-size:13px; line-height:1.55; color:#cbd5e1; margin:0;">Paid fast via <strong>Cash App, Venmo, or Zelle</strong> for being first to drop verified breaking news scoops, court dockets, arrest reports, or deleted IG Live clips.</p>
+          <h3 class="font-display" style="font-size:19px; color:#fff; margin:0 0 8px;">💵 Cash Bounties ($0.02–$0.99)</h3>
+          <p style="font-size:13px; line-height:1.55; color:#cbd5e1; margin:0;">Paid fast via <strong>Cash App, Venmo, or Zelle</strong> — rates scale with story quality for verified breaking news scoops, court dockets, arrest reports, or deleted IG Live clips.</p>
         </div>
         <div style="padding:18px; border-radius:18px; background:rgba(255,255,255,0.045); border:1px solid rgba(212,175,55,0.35);">
           <div class="font-mono" style="font-size:11px; font-weight:800; color:#D4AF37; letter-spacing:0.08em; margin-bottom:6px;">02 // CULTURE WRITERS</div>
@@ -10326,6 +10575,11 @@
               <input id="earn-receipts" type="url" required placeholder="https://... (court filing, video clip, primary social post, or writing sample)" style="padding:10px 12px; color:#fff; font-size:13px;" />
             </label>
 
+            <label style="display:flex; align-items:center; gap:8px; padding:10px 12px; border-radius:12px; background:rgba(212,175,55,0.08); border:1px solid rgba(212,175,55,0.28); cursor:pointer; font-size:12.5px; color:#e2e8f0;">
+              <input id="earn-newsletter-optin" type="checkbox" checked />
+              <span>📩 Also subscribe me to <strong>Contributor Bounty Alerts</strong> &amp; <strong>The Wire Brief</strong> newsletter</span>
+            </label>
+
             <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:4px;">
               <span id="earn-form-status" class="font-mono" style="font-size:11.5px; color:#fca5a5;"></span>
               <button type="submit" id="earn-submit-btn" class="btn font-mono" style="padding:12px 24px; font-size:13px; font-weight:800; letter-spacing:0.08em; background:linear-gradient(135deg, #E50914, #b91c1c); border:1px solid rgba(212,175,55,0.75); color:#fff; box-shadow:0 0 22px rgba(229,9,20,0.45);">SEND TO BEEF WIRE</button>
@@ -10415,15 +10669,21 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Could not submit your scoop");
 
+        const optInEl = document.getElementById("earn-newsletter-optin");
+        if (optInEl && optInEl.checked) {
+          fetch("/api/newsletter/subscribe", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              email: document.getElementById("earn-email").value.trim(),
+              name: document.getElementById("earn-name").value.trim(),
+              topics: ["Contributor Bounties", "Weekly Wire Brief", "Breaking Alerts"]
+            })
+          }).catch(() => {});
+        }
+
         document.getElementById("earn-form-wrap")?.classList.add("hidden");
         document.getElementById("earn-confirm-card")?.classList.remove("hidden");
-        const mailtoBtn = document.getElementById("earn-mailto-backup");
-        if (mailtoBtn && data.mailtoFallback && !data.emailSent) {
-          mailtoBtn.href = data.mailtoFallback;
-          mailtoBtn.classList.remove("hidden");
-        } else if (mailtoBtn) {
-          mailtoBtn.classList.add("hidden");
-        }
         if (typeof showCredToast === "function") showCredToast("💰 RECEIPTS RECEIVED! Locked in with BEEF WIRE.");
       } catch (err) {
         statusEl.textContent = `⚠️ ${err.message}`;
@@ -10439,6 +10699,260 @@
       const isEarn = window.location.pathname.replace(/\/+$/, "") === "/earn" || params.get("tab") === "earn";
       if (isEarn) setTimeout(() => openEarnPortal(false), 120);
     })();
+
+    // ==================== PRIVATE FOOTER CONTACT OWNER / ADMIN FORM ====================
+    async function submitFooterContactForm(ev) {
+      ev.preventDefault();
+      const nameEl = document.getElementById("footer-contact-name");
+      const emailEl = document.getElementById("footer-contact-email");
+      const topicEl = document.getElementById("footer-contact-topic");
+      const msgEl = document.getElementById("footer-contact-message");
+      const statusEl = document.getElementById("footer-contact-status");
+      const btn = document.getElementById("footer-contact-btn");
+      if (!nameEl || !emailEl || !msgEl) return;
+      if (btn) { btn.disabled = true; btn.textContent = "Sending..."; }
+      if (statusEl) statusEl.textContent = "";
+      try {
+        const res = await fetch("/api/contact", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: nameEl.value.trim(),
+            email: emailEl.value.trim(),
+            topic: topicEl ? topicEl.value : "General / Owner Inquiry",
+            message: msgEl.value.trim()
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Could not send message");
+        if (statusEl) {
+          statusEl.innerHTML = `<span style="color:#86efac; font-weight:700;">✓ Message sent privately to BEEF WIRE administration. We'll reply via email.</span>`;
+        }
+        msgEl.value = "";
+      } catch (err) {
+        if (statusEl) statusEl.innerHTML = `<span style="color:#fca5a5;">⚠️ ${err.message}</span>`;
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "Send Private Message →"; }
+      }
+    }
+
+    // ==================== USER BEHAVIORAL PATTERN & PERSONALIZATION ENGINE ====================
+    const BWBehaviorEngine = (() => {
+      const SESSION_FLAG = "bw_behavior_session_counted";
+      const MIN_VISITS = 2;
+      const MIN_INTERACTIONS = 5;
+
+      function getStorageKey() {
+        const uid = (typeof currentUser !== "undefined" && currentUser && (currentUser.id || currentUser.email))
+          ? String(currentUser.id || currentUser.email).toLowerCase()
+          : "guest";
+        return `bw_behavior_profile_v1_${uid}`;
+      }
+
+      function loadProfile() {
+        try {
+          const raw = localStorage.getItem(getStorageKey());
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return {
+              visits: Number(parsed.visits || 0),
+              interactions: Number(parsed.interactions || 0),
+              tabs: parsed.tabs || {},
+              eras: parsed.eras || {},
+              features: parsed.features || {},
+              dismissed: Boolean(parsed.dismissed),
+              updatedAt: Number(parsed.updatedAt || Date.now())
+            };
+          }
+        } catch {}
+        return { visits: 0, interactions: 0, tabs: {}, eras: {}, features: {}, dismissed: false, updatedAt: Date.now() };
+      }
+
+      function saveProfile(p) {
+        try {
+          p.updatedAt = Date.now();
+          localStorage.setItem(getStorageKey(), JSON.stringify(p));
+        } catch {}
+      }
+
+      function recordVisit() {
+        const p = loadProfile();
+        if (!sessionStorage.getItem(SESSION_FLAG)) {
+          p.visits = (p.visits || 0) + 1;
+          sessionStorage.setItem(SESSION_FLAG, "1");
+          saveProfile(p);
+        }
+        return p;
+      }
+
+      function track(bucket, key) {
+        if (!key) return;
+        const p = loadProfile();
+        p.interactions = (p.interactions || 0) + 1;
+        if (!p[bucket]) p[bucket] = {};
+        p[bucket][key] = (p[bucket][key] || 0) + 1;
+        saveProfile(p);
+        renderTailoredBar(p);
+      }
+
+      function topEntries(map, limit = 2) {
+        return Object.entries(map || {})
+          .filter(([, count]) => count > 0)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, limit);
+      }
+
+      function isReady(p) {
+        return !p.dismissed && (p.visits >= MIN_VISITS || p.interactions >= MIN_INTERACTIONS);
+      }
+
+      function renderTailoredBar(profile) {
+        const p = profile || loadProfile();
+        const frontTab = document.getElementById("tab-frontpage");
+        if (!frontTab) return;
+        let bar = document.getElementById("bw-tailored-bar");
+        if (!isReady(p)) {
+          if (bar) bar.remove();
+          return;
+        }
+
+        const topTabs = topEntries(p.tabs, 2).map(([k]) => k);
+        const topEras = topEntries(p.eras, 2).map(([k]) => k).filter(e => e !== "ALL");
+        const topFeatures = topEntries(p.features, 2).map(([k]) => k);
+
+        const quickActions = [];
+        if (topFeatures.includes("radio")) {
+          quickActions.push(`<button type="button" class="btn font-mono" style="padding:5px 11px; font-size:11px; border-color:rgba(212,175,55,0.5); color:#fde68a;" onclick="openRadioFullscreenApp(true)">📻 Jump to 24/7 Radio</button>`);
+        }
+        if (topTabs.includes("livewire") || topFeatures.includes("story")) {
+          quickActions.push(`<button type="button" class="btn font-mono" style="padding:5px 11px; font-size:11px;" onclick="switchTab('livewire')">📰 Breaking Live Wire</button>`);
+        }
+        if (topTabs.includes("articles")) {
+          quickActions.push(`<button type="button" class="btn font-mono" style="padding:5px 11px; font-size:11px;" onclick="switchTab('articles')">✍️ Deep-Dive Articles</button>`);
+        }
+        if (topTabs.includes("directory") || topFeatures.includes("dossier")) {
+          quickActions.push(`<button type="button" class="btn font-mono" style="padding:5px 11px; font-size:11px;" onclick="switchTab('directory')">🔥 Beef Archive</button>`);
+        }
+        if (topFeatures.includes("video")) {
+          quickActions.push(`<button type="button" class="btn font-mono" style="padding:5px 11px; font-size:11px;" onclick="document.querySelector('.video-wall-wrap')?.scrollIntoView({behavior:'smooth'})">🎬 Top Wire Videos</button>`);
+        }
+        topEras.forEach(era => {
+          const safeEra = String(era).replace(/'/g, "\\'");
+          quickActions.push(`<button type="button" class="btn font-mono" style="padding:5px 11px; font-size:11px; border-color:rgba(229,9,20,0.45); color:#fca5a5;" onclick="selectFrontEra('${safeEra}'); document.getElementById('frontpage-grid')?.scrollIntoView({behavior:'smooth'})">🎯 ${era}</button>`);
+        });
+
+        if (!quickActions.length) {
+          quickActions.push(`<button type="button" class="btn font-mono" style="padding:5px 11px; font-size:11px;" onclick="switchTab('livewire')">📰 Live Wire</button>`);
+        }
+
+        if (!bar) {
+          bar = document.createElement("div");
+          bar.id = "bw-tailored-bar";
+          bar.className = "card";
+          bar.style.cssText = "margin-bottom:16px; padding:14px 18px; background:linear-gradient(135deg, rgba(229,9,20,0.12) 0%, rgba(16,18,26,0.95) 60%, rgba(212,175,55,0.10) 100%); border:1px solid rgba(212,175,55,0.32);";
+          frontTab.insertBefore(bar, frontTab.firstChild);
+        }
+
+        const labelBits = [];
+        if (topEras[0]) labelBits.push(topEras[0]);
+        if (topFeatures[0]) labelBits.push(topFeatures[0].toUpperCase());
+        const summary = labelBits.length ? `Tailored to your vibe (${labelBits.join(" • ")})` : "Organized around how you use BEEF WIRE";
+
+        bar.innerHTML = `
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+            <div>
+              <div class="font-mono" style="font-size:10.5px; font-weight:800; color:#D4AF37; letter-spacing:0.08em;">🎯 FOR YOU • PERSONALIZED WIRE</div>
+              <div style="font-size:13px; color:#e4e4e7; margin-top:2px;">${summary}</div>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+              ${quickActions.slice(0, 4).join("")}
+              <button type="button" class="btn font-mono" style="padding:4px 9px; font-size:10px; opacity:0.75;" onclick="BWBehaviorEngine.reset()">Reset</button>
+            </div>
+          </div>
+        `;
+      }
+
+      function applyAdaptiveDefaults(p) {
+        if (!isReady(p)) return;
+        const topEra = topEntries(p.eras, 1)[0];
+        if (topEra && topEra[0] !== "ALL" && topEra[1] >= 2 && typeof selectFrontEra === "function") {
+          setTimeout(() => {
+            if (typeof activeFrontEra !== "undefined" && activeFrontEra === "ALL") {
+              selectFrontEra(topEra[0]);
+            }
+          }, 900);
+        }
+      }
+
+      function reset() {
+        try { localStorage.removeItem(getStorageKey()); } catch {}
+        document.getElementById("bw-tailored-bar")?.remove();
+      }
+
+      function hookEvents() {
+        if (typeof window.switchTab === "function" && !window.switchTab._bwTracked) {
+          const orig = window.switchTab;
+          window.switchTab = function(tabName, ...rest) {
+            track("tabs", tabName);
+            return orig.call(this, tabName, ...rest);
+          };
+          window.switchTab._bwTracked = true;
+        }
+        if (typeof window.selectFrontEra === "function" && !window.selectFrontEra._bwTracked) {
+          const orig = window.selectFrontEra;
+          window.selectFrontEra = function(era, ...rest) {
+            if (era && era !== "ALL") track("eras", era);
+            return orig.call(this, era, ...rest);
+          };
+          window.selectFrontEra._bwTracked = true;
+        }
+        if (typeof window.openStoryPage === "function" && !window.openStoryPage._bwTracked) {
+          const orig = window.openStoryPage;
+          window.openStoryPage = function(...args) {
+            track("features", "story");
+            return orig.apply(this, args);
+          };
+          window.openStoryPage._bwTracked = true;
+        }
+        if (typeof window.openDossier === "function" && !window.openDossier._bwTracked) {
+          const orig = window.openDossier;
+          window.openDossier = function(...args) {
+            track("features", "dossier");
+            return orig.apply(this, args);
+          };
+          window.openDossier._bwTracked = true;
+        }
+        if (typeof window.playVideoWall === "function" && !window.playVideoWall._bwTracked) {
+          const orig = window.playVideoWall;
+          window.playVideoWall = function(...args) {
+            track("features", "video");
+            return orig.apply(this, args);
+          };
+          window.playVideoWall._bwTracked = true;
+        }
+        if (typeof window.openRadioFullscreenApp === "function" && !window.openRadioFullscreenApp._bwTracked) {
+          const orig = window.openRadioFullscreenApp;
+          window.openRadioFullscreenApp = function(...args) {
+            track("features", "radio");
+            return orig.apply(this, args);
+          };
+          window.openRadioFullscreenApp._bwTracked = true;
+        }
+      }
+
+      function init() {
+        hookEvents();
+        const p = recordVisit();
+        renderTailoredBar(p);
+        applyAdaptiveDefaults(p);
+      }
+
+      return { init, track, reset, renderTailoredBar };
+    })();
+
+    window.addEventListener("load", () => {
+      setTimeout(() => BWBehaviorEngine.init(), 350);
+    });
   </script>
 </body>
 </html>

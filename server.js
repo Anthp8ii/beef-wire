@@ -179,12 +179,33 @@ async function fetchLiveFeeds(force = false) {
     }
   });
 
+  // Featured Breaking Headline: Wack 100 Georgia Felony Terroristic Threats Arrest & $110,200 Bond
+  const wackHeadline = {
+    id: "wack100-ga-arrest-2026",
+    source: "BEEF WIRE COURT DESK",
+    author: "BEEF WIRE Editorial",
+    title: "BREAKING: Wack 100 Arrested in Georgia on Felony Terroristic Threats Charge, Released on $110,200 Bond",
+    link: "https://www.fox5atlanta.com/news/hip-hop-manager-wack-100-faces-terrorist-threat-charge-georgia",
+    image: "/images/beefwire_cover.jpg",
+    pubDate: "2026-12-17T21:30:00.000Z",
+    snippet: "DeKalb County, Georgia court records confirm hip-hop executive Wack 100 (Cash McElroy Jones, 49) was arrested on a felony terroristic threats charge tied to a March 10, 2025 incident and released on a $110,200 surety bond.",
+    fullText: "Hip-hop manager and record executive Wack 100 — whose legal name is Cash McElroy Jones, 49 — is facing a felony terroristic threats charge in DeKalb County, Georgia, according to online court records.\n\nCourt filings show the open case was filed Dec. 6, 2026, stemming from an alleged incident on March 10, 2025, in DeKalb County. Under Georgia statute §16-11-37(b), a terroristic threat involves threatening to commit a crime of violence, release a hazardous substance, or burn or damage property.\n\nRecords confirm Jones — known for managing The Game, Blueface, 6ix9ine, and Ray J, and co-founding Cash Money West — posted a $110,200 surety bond on Dec. 7 and was released from jail. If convicted at trial, the felony charge carries a potential prison sentence of one to five years and a maximum fine of $1,000. Officials have not yet released full details on the alleged March 2025 incident.",
+    category: "COURT WATCH",
+    score: 15,
+    matchedKeywords: ["breaking", "arrested", "charged", "bond", "court"],
+    pinnedHeadline: true
+  };
+
   // Sort strictly by most up-to-date news first (newest pubDate descending)
   allItems.sort((a, b) => new Date(b.pubDate).getTime() - new Date(a.pubDate).getTime());
 
+  // Keep Wack 100 at the top of the breaking wire while fresh
+  const filteredItems = allItems.filter(i => i.id !== wackHeadline.id);
+  const finalItems = [wackHeadline, ...filteredItems];
+
   feedCache = {
     updatedAt: now,
-    items: allItems.slice(0, 40),
+    items: finalItems.slice(0, 40),
     sourcesStatus
   };
 
@@ -2095,6 +2116,119 @@ function requireOwnerAdmin(req, res, next) {
   next();
 }
 
+// ==================== BRANDED EMAIL ENGINE (RESEND) ====================
+function getPublicSiteUrl() {
+  return (process.env.SITE_URL || "https://beef-wire.onrender.com").replace(/\/+$/, "");
+}
+
+function getEmailFromAddress() {
+  return process.env.EMAIL_FROM || process.env.RESEND_FROM_EMAIL || "BEEF WIRE <onboarding@resend.dev>";
+}
+
+function buildBrandedEmail({
+  eyebrow = "BEEF WIRE // CULTURE MEETS CONTEXT",
+  heading = "Welcome to BEEF WIRE",
+  bodyHtml = "",
+  ctaLabel = "Open BEEF WIRE →",
+  ctaUrl = "",
+  secondaryCtaLabel = "",
+  secondaryCtaUrl = "",
+  footerNote = "You received this email from BEEF WIRE — Live Hip-Hop News, Court Dockets & 24/7 FM Radio."
+} = {}) {
+  const base = getPublicSiteUrl();
+  const primaryHref = ctaUrl || base;
+  return `<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /></head>
+<body style="margin:0;padding:0;background:#07070a;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#f4f4f5;">
+  <div style="max-width:600px;margin:0 auto;padding:28px 16px;">
+    <div style="background:linear-gradient(155deg,#18090c 0%,#0d0e14 55%,#14110a 100%);border:1px solid rgba(229,9,20,0.45);border-radius:18px;overflow:hidden;box-shadow:0 18px 42px rgba(0,0,0,0.6);">
+      <div style="padding:20px 24px;border-bottom:1px solid rgba(255,255,255,0.08);background:rgba(229,9,20,0.12);">
+        <div style="font-size:11px;font-weight:800;letter-spacing:0.14em;color:#D4AF37;text-transform:uppercase;">${eyebrow}</div>
+        <div style="font-size:24px;font-weight:900;letter-spacing:0.04em;color:#ffffff;margin-top:4px;">🎙️ BEEF <span style="color:#E50914;">WIRE</span></div>
+      </div>
+      <div style="padding:24px;">
+        <h1 style="margin:0 0 12px;font-size:22px;line-height:1.25;color:#ffffff;">${heading}</h1>
+        <div style="font-size:14.5px;line-height:1.65;color:#d4d4d8;">${bodyHtml}</div>
+        <div style="margin-top:22px;">
+          <a href="${primaryHref}" style="display:inline-block;padding:12px 20px;background:#E50914;color:#ffffff;text-decoration:none;border-radius:10px;font-weight:800;font-size:13.5px;letter-spacing:0.03em;">${ctaLabel}</a>
+          ${secondaryCtaLabel && secondaryCtaUrl ? `<a href="${secondaryCtaUrl}" style="display:inline-block;margin-left:10px;padding:12px 18px;background:rgba(212,175,55,0.14);border:1px solid rgba(212,175,55,0.55);color:#D4AF37;text-decoration:none;border-radius:10px;font-weight:800;font-size:13px;">${secondaryCtaLabel}</a>` : ""}
+        </div>
+      </div>
+      <div style="padding:16px 24px;background:rgba(0,0,0,0.35);border-top:1px solid rgba(255,255,255,0.08);font-size:11.5px;line-height:1.5;color:#a1a1aa;">
+        ${footerNote}
+      </div>
+    </div>
+  </div>
+</body>
+</html>`;
+}
+
+async function sendResendEmail({ to, subject, html, replyTo }) {
+  const apiKey = (process.env.RESEND_API_KEY || "").trim();
+  if (!apiKey || !to) return { ok: false, skipped: true, reason: "RESEND_API_KEY not configured" };
+  const payload = {
+    from: getEmailFromAddress(),
+    to: Array.isArray(to) ? to : [to],
+    subject,
+    html
+  };
+  if (replyTo) payload.reply_to = replyTo;
+  const resp = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+  return { ok: resp.ok, status: resp.status };
+}
+
+async function sendBrandedWelcomeEmail(user, { isFirstLogin = false } = {}) {
+  const email = String(user?.email || "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, skipped: true };
+
+  // Throttle returning sign-in emails to at most once every 24h per user
+  const store = readStore();
+  if (!store.welcomeEmailSentAt || typeof store.welcomeEmailSentAt !== "object") {
+    store.welcomeEmailSentAt = {};
+  }
+  const lastSent = Number(store.welcomeEmailSentAt[email] || 0);
+  const now = Date.now();
+  if (!isFirstLogin && lastSent && now - lastSent < 24 * 60 * 60 * 1000) {
+    return { ok: true, skipped: true, reason: "throttled" };
+  }
+
+  const base = getPublicSiteUrl();
+  const firstName = escapeMeta(String(user?.name || "Fam").trim().split(/\s+/)[0] || "Fam");
+  const subject = isFirstLogin
+    ? `🔥 Welcome to BEEF WIRE, ${firstName}!`
+    : `🎙️ Welcome back to BEEF WIRE, ${firstName}`;
+  const html = buildBrandedEmail({
+    eyebrow: isFirstLogin ? "NEW MEMBER // LOCKED IN" : "MEMBER SIGN-IN // LIVE WIRE",
+    heading: isFirstLogin ? `Welcome to BEEF WIRE, ${firstName}!` : `Good to see you back, ${firstName}.`,
+    bodyHtml: isFirstLogin
+      ? `<p style="margin:0 0 12px;">Your BEEF WIRE account is live. You now have full access to:</p>
+         <ul style="margin:0 0 12px;padding-left:18px;color:#e4e4e7;">
+           <li style="margin-bottom:6px;"><strong>🔥 Breaking Wire &amp; Court Watch</strong> — real-time hip-hop rivalries, dockets, and deep dives.</li>
+           <li style="margin-bottom:6px;"><strong>📻 24/7 BEEF WIRE FM</strong> — nonstop hip-hop radio, live DJ drops, and song requests.</li>
+           <li style="margin-bottom:6px;"><strong>💰 Contributor Earn Portal</strong> — get paid cash bounties for verified scoops and receipts.</li>
+         </ul>
+         <p style="margin:0;">Want top headlines and court updates in your inbox? Subscribe to <strong>The Wire Brief</strong> right on the front page.</p>`
+      : `<p style="margin:0 0 12px;">You just signed in to <strong>BEEF WIRE</strong>. Fresh breaking headlines, active rivalries, and 24/7 radio are live right now.</p>
+         <p style="margin:0;color:#a1a1aa;font-size:13px;">If this wasn't you, you can sign out from your account menu anytime.</p>`,
+    ctaLabel: "Open BEEF WIRE →",
+    ctaUrl: base,
+    secondaryCtaLabel: "💰 Earn With Us",
+    secondaryCtaUrl: `${base}/earn`
+  });
+
+  const result = await sendResendEmail({ to: email, subject, html });
+  if (result.ok) {
+    store.welcomeEmailSentAt[email] = now;
+    writeStore(store);
+  }
+  return result;
+}
+
 // ==================== AUTH ROUTES ====================
 app.get("/api/auth/config", (req, res) => {
   res.json({ googleClientId: GOOGLE_CLIENT_ID || null, sessionTtlMs: SESSION_TTL_MS });
@@ -2124,7 +2258,9 @@ app.post("/api/auth/google", async (req, res) => {
     const user = { ...baseUser, isAdmin: isOwnerAdmin(baseUser) };
     const prof = ensureUserProfile(user);
     const { token, expiresAt } = signSessionToken(user);
-    res.json({ token, user: { ...user, expiresAt }, expiresAt, isFirstLogin: Boolean(prof?._isNew) });
+    const isFirstLogin = Boolean(prof?._isNew);
+    sendBrandedWelcomeEmail(user, { isFirstLogin }).catch(() => {});
+    res.json({ token, user: { ...user, expiresAt }, expiresAt, isFirstLogin });
   } catch (err) {
     res.status(500).json({ error: "Google auth failed", details: err.message });
   }
@@ -2147,7 +2283,9 @@ app.post("/api/auth/demo", (req, res) => {
   const user = { ...baseUser, isAdmin: isOwnerAdmin(baseUser) };
   const prof = ensureUserProfile(user);
   const { token, expiresAt } = signSessionToken(user);
-  res.json({ token, user: { ...user, expiresAt }, expiresAt, isFirstLogin: Boolean(prof?._isNew) });
+  const isFirstLogin = Boolean(prof?._isNew);
+  sendBrandedWelcomeEmail(user, { isFirstLogin }).catch(() => {});
+  res.json({ token, user: { ...user, expiresAt }, expiresAt, isFirstLogin });
 });
 
 app.post("/api/auth/logout", (req, res) => {
@@ -2199,6 +2337,62 @@ app.get("/api/admin/overview", requireOwnerAdmin, (req, res) => {
         : "multi-source-synthesizer",
     checker: newsCheckerStatus,
     broadcast: siteBroadcastBanner
+  });
+});
+
+app.post("/api/admin/send-welcome-all", requireOwnerAdmin, async (req, res) => {
+  const apiKey = (process.env.RESEND_API_KEY || "").trim();
+  if (!apiKey) {
+    return res.status(400).json({ error: "RESEND_API_KEY is not configured on this server." });
+  }
+  const force = Boolean(req.body?.force);
+  const includeSubscribers = Boolean(req.body?.includeSubscribers);
+  const store = readStore();
+  if (!store.welcomeEmailSentAt || typeof store.welcomeEmailSentAt !== "object") {
+    store.welcomeEmailSentAt = {};
+  }
+
+  const recipients = new Map();
+  for (const prof of store.profiles || []) {
+    const email = String(prof?.email || "").trim().toLowerCase();
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      recipients.set(email, { email, name: prof.displayName || prof.name || "Fam" });
+    }
+  }
+  if (includeSubscribers) {
+    for (const sub of store.subscribers || []) {
+      if (sub?.unsubscribedAt) continue;
+      const email = String(sub?.email || "").trim().toLowerCase();
+      if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && !recipients.has(email)) {
+        recipients.set(email, { email, name: sub.name || "Fam" });
+      }
+    }
+  }
+
+  let sent = 0;
+  let skipped = 0;
+  let failed = 0;
+  for (const user of recipients.values()) {
+    if (!force && store.welcomeEmailSentAt[user.email]) {
+      skipped++;
+      continue;
+    }
+    try {
+      const r = await sendBrandedWelcomeEmail(user, { isFirstLogin: true });
+      if (r.ok && !r.skipped) sent++;
+      else if (r.skipped) skipped++;
+      else failed++;
+    } catch {
+      failed++;
+    }
+  }
+
+  res.json({
+    ok: true,
+    sent,
+    skipped,
+    failed,
+    total: recipients.size
   });
 });
 
@@ -2637,21 +2831,33 @@ app.post("/api/stories/:storyId/pulse", (req, res) => {
 
 // ==================== FACEBOOK GRAPH API AUTO-PUBLISHER (OPTION A) ====================
 const FB_BREAKING_RE = /\b(breaking|arrested|indicted|sentenced|charged|raided|verdict|shot|diss track|responds|lawsuit|released from prison|feud|beef)\b/i;
+const BREAKING_WINDOW_HOURS = 36;
+const BREAKING_PRIORITY_MINUTES = 30;
+const BREAKING_ROTATE_MS = 15 * 60 * 1000; // Rotate breaking stories every 15 minutes
+const HEADLINE_FALLBACK_ROTATE_MS = 6 * 60 * 60 * 1000; // Rotate non-breaking lead every 6 hours
 
-function selectTopHeadline(items) {
+function selectTopHeadline(items, now = Date.now()) {
   if (!items || !items.length) return { story: null, isBreaking: false };
-  const now = Date.now();
   const breaking = items.filter(item => {
     const pubMs = new Date(item.pubDate).getTime();
     const ageHours = Number.isFinite(pubMs) ? (now - pubMs) / (1000 * 60 * 60) : 999;
-    if (ageHours > 36) return false;
+    if (ageHours > BREAKING_WINDOW_HOURS) return false;
     const text = `${item.title || ""} ${item.snippet || ""}`;
     return (item.score || 0) >= 9 || FB_BREAKING_RE.test(text);
   });
-  if (breaking.length) return { story: breaking[0], isBreaking: true };
-  const weekIndex = Math.floor(now / (7 * 24 * 60 * 60 * 1000));
+  if (breaking.length) {
+    const breakingPool = breaking.slice(0, 6);
+    const newestPubMs = new Date(breakingPool[0].pubDate).getTime();
+    const newestAgeMin = Number.isFinite(newestPubMs) ? (now - newestPubMs) / (1000 * 60) : 999;
+    if (newestAgeMin <= BREAKING_PRIORITY_MINUTES || breakingPool.length === 1) {
+      return { story: breakingPool[0], isBreaking: true };
+    }
+    const rotateIdx = Math.floor(now / BREAKING_ROTATE_MS) % breakingPool.length;
+    return { story: breakingPool[rotateIdx], isBreaking: true };
+  }
+  const slotIndex = Math.floor(now / HEADLINE_FALLBACK_ROTATE_MS);
   const pool = items.slice(0, Math.min(items.length, 12));
-  return { story: pool[weekIndex % pool.length], isBreaking: false };
+  return { story: pool[slotIndex % pool.length], isBreaking: false };
 }
 
 function buildFacebookCaption(story, isBreaking, siteUrl) {
@@ -2897,46 +3103,135 @@ app.get("/sitemap.xml", async (req, res) => {
 });
 
 // ==================== THE WIRE BRIEF (EMAIL NEWSLETTER VIA RESEND + SUPABASE) ====================
+const DEFAULT_NEWSLETTER_TOPICS = ["Weekly Wire Brief", "Breaking Alerts"];
+
+function normalizeNewsletterTopics(topicsInput) {
+  const allowed = new Set([
+    "Weekly Wire Brief",
+    "Breaking Alerts",
+    "Court Watch",
+    "Radio & Indie Drops",
+    "Contributor Bounties"
+  ]);
+  const arr = Array.isArray(topicsInput)
+    ? topicsInput
+    : typeof topicsInput === "string" && topicsInput.trim()
+      ? [topicsInput.trim()]
+      : [];
+  const cleaned = [...new Set(arr.map(t => String(t).trim()).filter(t => allowed.has(t)))];
+  return cleaned.length ? cleaned : [...DEFAULT_NEWSLETTER_TOPICS];
+}
+
+app.get("/api/newsletter/status", (req, res) => {
+  const email = String(req.query?.email || "").trim().toLowerCase();
+  if (!email) return res.json({ subscribed: false, topics: [] });
+  const store = readStore();
+  const sub = (store.subscribers || []).find(s => s.email === email && !s.unsubscribedAt);
+  if (!sub) return res.json({ subscribed: false, topics: [] });
+  res.json({
+    subscribed: true,
+    email: sub.email,
+    topics: Array.isArray(sub.topics) && sub.topics.length ? sub.topics : DEFAULT_NEWSLETTER_TOPICS,
+    subscribedAt: sub.subscribedAt || sub.createdAt || null
+  });
+});
+
+app.get("/api/newsletter/unsubscribe", (req, res) => {
+  const token = String(req.query?.token || "").trim();
+  const emailParam = String(req.query?.email || "").trim().toLowerCase();
+  const store = readStore();
+  if (!Array.isArray(store.subscribers)) store.subscribers = [];
+  const sub = store.subscribers.find(s => (token && s.unsubscribeToken === token) || (emailParam && s.email === emailParam));
+  if (sub) {
+    sub.unsubscribedAt = new Date().toISOString();
+    writeStore(store);
+  }
+  const base = getPublicSiteUrl();
+  res.setHeader("Content-Type", "text/html; charset=utf-8");
+  res.send(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>Unsubscribed — BEEF WIRE</title></head>
+  <body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#09090b;color:#fafafa;font-family:sans-serif;padding:20px;">
+    <div style="max-width:460px;background:#121319;border:1px solid rgba(229,9,20,0.4);border-radius:16px;padding:28px;text-align:center;">
+      <div style="font-size:32px;margin-bottom:10px;">🎙️</div>
+      <h2 style="margin:0 0 10px;color:#fff;">You've been unsubscribed</h2>
+      <p style="color:#a1a1aa;line-height:1.6;margin:0 0 20px;">You won't receive further emails from <strong>The Wire Brief</strong>. You can re-subscribe anytime on BEEF WIRE.</p>
+      <a href="${base}" style="display:inline-block;padding:10px 18px;background:#E50914;color:#fff;text-decoration:none;border-radius:8px;font-weight:700;">Return to BEEF WIRE →</a>
+    </div>
+  </body></html>`);
+});
+
 app.post("/api/newsletter/subscribe", async (req, res) => {
   const email = String(req.body?.email || "").trim().toLowerCase();
+  const name = String(req.body?.name || "").trim().slice(0, 60);
+  const topics = normalizeNewsletterTopics(req.body?.topics || req.body?.channel);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return res.status(400).json({ error: "Please enter a valid email address." });
   }
   const store = readStore();
   if (!Array.isArray(store.subscribers)) store.subscribers = [];
-  if (store.subscribers.some(s => s.email === email)) {
-    return res.json({ ok: true, alreadySubscribed: true, count: store.subscribers.length });
+  const existing = store.subscribers.find(s => s.email === email);
+  if (existing && !existing.unsubscribedAt) {
+    existing.topics = topics;
+    if (name) existing.name = name;
+    existing.updatedAt = new Date().toISOString();
+    if (!existing.unsubscribeToken) existing.unsubscribeToken = crypto.randomBytes(16).toString("hex");
+    writeStore(store);
+    return res.json({ ok: true, alreadySubscribed: true, updated: true, topics, count: store.subscribers.filter(s => !s.unsubscribedAt).length });
   }
-  store.subscribers.push({ email, subscribedAt: new Date().toISOString() });
+
+  const unsubscribeToken = existing?.unsubscribeToken || crypto.randomBytes(16).toString("hex");
+  if (existing) {
+    existing.unsubscribedAt = null;
+    existing.topics = topics;
+    if (name) existing.name = name;
+    existing.subscribedAt = new Date().toISOString();
+    existing.unsubscribeToken = unsubscribeToken;
+  } else {
+    store.subscribers.push({
+      email,
+      name: name || undefined,
+      topics,
+      unsubscribeToken,
+      subscribedAt: new Date().toISOString()
+    });
+  }
   writeStore(store);
 
-  // Send welcome email via Resend if configured
-  const apiKey = (process.env.RESEND_API_KEY || "").trim();
-  if (apiKey) {
-    fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        from: process.env.EMAIL_FROM || "BEEF WIRE <onboarding@resend.dev>",
-        to: [email],
-        subject: "🎙️ Welcome to The Wire Brief — BEEF WIRE",
-        html: `<div style="font-family:sans-serif;background:#09090b;color:#fafafa;padding:24px;border-radius:12px;">
-          <h2 style="color:#ef4444;margin:0 0 10px;">You're locked into BEEF WIRE.</h2>
-          <p style="color:#d4d4d8;line-height:1.6;">Every week we'll send you the Top Headline, breaking hip-hop &amp; drill court updates, and the hottest beefs moving the culture — no fluff, just verified context.</p>
-          <p style="margin-top:16px;"><a href="${process.env.SITE_URL || "https://beef-wire.onrender.com"}" style="display:inline-block;padding:10px 16px;background:#ef4444;color:#fff;text-decoration:none;border-radius:8px;font-weight:700;">Open BEEF WIRE →</a></p>
-        </div>`
-      })
-    }).catch(() => {});
-  }
-  res.status(201).json({ ok: true, subscribed: true, count: store.subscribers.length });
+  const base = getPublicSiteUrl();
+  const unsubUrl = `${base}/api/newsletter/unsubscribe?token=${encodeURIComponent(unsubscribeToken)}`;
+  const topicPills = topics.map(t => `<span style="display:inline-block;margin:0 6px 6px 0;padding:4px 10px;border-radius:999px;background:rgba(212,175,55,0.14);border:1px solid rgba(212,175,55,0.45);color:#D4AF37;font-size:12px;font-weight:700;">✓ ${escapeMeta(t)}</span>`).join("");
+
+  // Send branded welcome email via Resend if configured
+  sendResendEmail({
+    to: email,
+    subject: "🎙️ Welcome to The Wire Brief — BEEF WIRE",
+    html: buildBrandedEmail({
+      eyebrow: "THE WIRE BRIEF // NEWSLETTER CONFIRMED",
+      heading: "You're locked into BEEF WIRE.",
+      bodyHtml: `<p style="margin:0 0 12px;">Every edition delivers the Top Headline, breaking hip-hop &amp; drill court updates, and the hottest beefs moving the culture — no fluff, just verified context.</p>
+        <div style="margin:14px 0 6px;font-size:11.5px;font-weight:800;letter-spacing:0.08em;color:#a1a1aa;text-transform:uppercase;">Your Active Subscriptions</div>
+        <div style="margin-bottom:10px;">${topicPills}</div>`,
+      ctaLabel: "Open BEEF WIRE →",
+      ctaUrl: base,
+      secondaryCtaLabel: "💰 Earn Bounties",
+      secondaryCtaUrl: `${base}/earn`,
+      footerNote: `No spam. <a href="${unsubUrl}" style="color:#a1a1aa;text-decoration:underline;">Unsubscribe anytime</a>.`
+    })
+  }).catch(() => {});
+
+  res.status(201).json({
+    ok: true,
+    subscribed: true,
+    topics,
+    count: store.subscribers.filter(s => !s.unsubscribedAt).length
+  });
 });
 
 app.post("/api/newsletter/send-digest", async (req, res) => {
   const apiKey = (process.env.RESEND_API_KEY || "").trim();
   if (!apiKey) return res.status(400).json({ error: "RESEND_API_KEY not configured" });
   const store = readStore();
-  const subs = (store.subscribers || []).map(s => s.email);
-  if (!subs.length) return res.json({ ok: true, sent: 0, message: "No subscribers yet." });
+  const activeSubs = (store.subscribers || []).filter(s => s && s.email && !s.unsubscribedAt);
+  if (!activeSubs.length) return res.json({ ok: true, sent: 0, message: "No active subscribers yet." });
 
   const feed = await fetchLiveFeeds(false).catch(() => ({ items: [] }));
   const { story, isBreaking } = selectTopHeadline(feed.items || []);
@@ -2946,33 +3241,33 @@ app.post("/api/newsletter/send-digest", async (req, res) => {
     .sort((a, b) => ((b.votesA || 0) + (b.votesB || 0)) - ((a.votesA || 0) + (a.votesB || 0)))
     .slice(0, 3);
 
-  const html = `<div style="font-family:sans-serif;background:#09090b;color:#fafafa;padding:24px;border-radius:12px;">
-    <h2 style="color:#ef4444;margin:0 0 8px;">🎙️ THE WIRE BRIEF — BEEF WIRE</h2>
-    ${story ? `<h3 style="margin:14px 0 6px;">${isBreaking ? "🚨 BREAKING: " : ""}${escapeMeta(story.title)}</h3>
-      <p style="color:#d4d4d8;">${escapeMeta(story.snippet || "")}</p>
-      <p><a href="${base}/?story=${encodeURIComponent(story.id)}" style="color:#f59e0b;font-weight:700;">Read &amp; Listen on BEEF WIRE →</a></p>` : ""}
-    <hr style="border:none;border-top:1px solid #27272a;margin:18px 0;" />
-    <h4 style="color:#f59e0b;margin:0 0 8px;">🔥 Most Talked About Beefs</h4>
-    <ul>${topBeefs.map(b => `<li><a href="${base}/?beef=${encodeURIComponent(b.id)}" style="color:#fafafa;">${escapeMeta(b.artistA)} vs. ${escapeMeta(b.artistB)}</a></li>`).join("")}</ul>
-  </div>`;
-
   let sent = 0;
-  for (const to of subs) {
+  for (const sub of activeSubs) {
     try {
-      const r = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          from: process.env.EMAIL_FROM || "BEEF WIRE <onboarding@resend.dev>",
-          to: [to],
-          subject: story ? `🎙️ BEEF WIRE: ${story.title}` : "🎙️ The Weekly Wire Brief — BEEF WIRE",
-          html
-        })
+      const unsubUrl = sub.unsubscribeToken
+        ? `${base}/api/newsletter/unsubscribe?token=${encodeURIComponent(sub.unsubscribeToken)}`
+        : `${base}/api/newsletter/unsubscribe?email=${encodeURIComponent(sub.email)}`;
+      const html = buildBrandedEmail({
+        eyebrow: "THE WIRE BRIEF // WEEKLY DIGEST",
+        heading: story ? `${isBreaking ? "🚨 BREAKING: " : ""}${escapeMeta(story.title)}` : "This Week on BEEF WIRE",
+        bodyHtml: `${story ? `<p style="margin:0 0 14px;">${escapeMeta(story.snippet || "")}</p>` : ""}
+          <div style="margin:18px 0 8px;font-size:12px;font-weight:800;letter-spacing:0.08em;color:#D4AF37;text-transform:uppercase;">🔥 Most Talked About Beefs</div>
+          <ul style="margin:0;padding-left:18px;">${topBeefs.map(b => `<li style="margin-bottom:6px;"><a href="${base}/?beef=${encodeURIComponent(b.id)}" style="color:#fafafa;text-decoration:none;font-weight:600;">${escapeMeta(b.artistA)} vs. ${escapeMeta(b.artistB)} →</a></li>`).join("")}</ul>`,
+        ctaLabel: story ? "Read & Listen on BEEF WIRE →" : "Open BEEF WIRE →",
+        ctaUrl: story ? `${base}/?story=${encodeURIComponent(story.id)}` : base,
+        secondaryCtaLabel: "💰 Submit a Scoop",
+        secondaryCtaUrl: `${base}/earn`,
+        footerNote: `You're subscribed to The Wire Brief. <a href="${unsubUrl}" style="color:#a1a1aa;text-decoration:underline;">Unsubscribe</a>.`
+      });
+      const r = await sendResendEmail({
+        to: sub.email,
+        subject: story ? `🎙️ BEEF WIRE: ${story.title}` : "🎙️ The Weekly Wire Brief — BEEF WIRE",
+        html
       });
       if (r.ok) sent++;
     } catch {}
   }
-  res.json({ ok: true, sent, totalSubscribers: subs.length });
+  res.json({ ok: true, sent, totalSubscribers: activeSubs.length });
 });
 
 // ==================== AUTO-GENERATED ARTIST PROFILE API ====================
@@ -3501,11 +3796,7 @@ app.post("/api/earn/submit", async (req, res) => {
       }
     }
 
-    const mailtoFallback = `mailto:${encodeURIComponent(notifyTo)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(
-      `Name: ${cleanName}\nSocial: ${cleanSocial}\nEmail: ${cleanEmail}\nLane: ${laneSummary}\nPayout: ${cleanPayoutMethod} ${cleanPayoutHandle}\nReceipts: ${cleanReceipts}\n\nDetails:\n${cleanDetails}`
-    )}`;
-
-    res.json({ ok: true, id: submission.id, emailSent, mailtoFallback });
+    res.json({ ok: true, id: submission.id, emailSent });
   } catch (err) {
     res.status(500).json({ error: "Failed to submit scoop", details: err.message });
   }
