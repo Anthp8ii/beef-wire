@@ -67,6 +67,14 @@ const RSS_SOURCES = [
     name: "Global Hip-Hop & Drill Wire",
     region: "GLOBAL",
     url: "https://news.google.com/rss/search?q=(%22UK+drill%22+OR+%22French+rap%22+OR+%22Afrobeats+beef%22+OR+%22Australian+drill%22+OR+%22Latin+rap+beef%22)+AND+(diss+OR+feud+OR+beef+OR+arrested)&hl=en-US&gl=US&ceid=US:en"
+  },
+  {
+    name: "Google News: Hip-Hop Court & Legal",
+    url: "https://news.google.com/rss/search?q=(rapper+OR+%22hip+hop%22+OR+%22hip-hop%22)+AND+(court+OR+bond+OR+indicted+OR+trial+OR+lawsuit+OR+released)&hl=en-US&gl=US&ceid=US:en"
+  },
+  {
+    name: "Google News: New Hip-Hop Drops & Culture",
+    url: "https://news.google.com/rss/search?q=(%22hip+hop%22+OR+rapper)+AND+(%22new+album%22+OR+%22new+single%22+OR+%22tour%22+OR+%22festival%22+OR+%22Grammy%22+OR+%22interview%22)&hl=en-US&gl=US&ceid=US:en"
   }
 ];
 
@@ -203,14 +211,60 @@ async function fetchLiveFeeds(force = false) {
   const filteredItems = allItems.filter(i => i.id !== wackHeadline.id);
   const finalItems = [wackHeadline, ...filteredItems];
 
+  const prevTopId = feedCache.items && feedCache.items[0] ? feedCache.items[0].id : "";
   feedCache = {
     updatedAt: now,
     items: finalItems.slice(0, 40),
     sourcesStatus
   };
 
+  const newTopId = feedCache.items[0] ? feedCache.items[0].id : "";
+  if (prevTopId && newTopId && newTopId !== prevTopId) {
+    broadcastLiveEvent("feed_update", {
+      updatedAt: feedCache.updatedAt,
+      newest: feedCache.items[0],
+      items: feedCache.items.slice(0, 25)
+    });
+  }
+
   return feedCache;
 }
+
+// ==================== REAL-TIME SERVER-SENT EVENTS (SSE) LIVE WIRE STREAM ====================
+const sseClients = new Set();
+
+function broadcastLiveEvent(eventName, payload) {
+  if (!sseClients.size) return;
+  const msg = `event: ${eventName}\ndata: ${JSON.stringify(payload)}\n\n`;
+  for (const res of sseClients) {
+    try { res.write(msg); } catch { sseClients.delete(res); }
+  }
+}
+
+app.get("/api/stream", (req, res) => {
+  res.setHeader("Content-Type", "text/event-stream");
+  res.setHeader("Cache-Control", "no-cache, no-transform");
+  res.setHeader("Connection", "keep-alive");
+  res.setHeader("X-Accel-Buffering", "no");
+  if (typeof res.flushHeaders === "function") res.flushHeaders();
+
+  res.write(`event: connected\ndata: ${JSON.stringify({ ok: true, updatedAt: feedCache.updatedAt || Date.now() })}\n\n`);
+  sseClients.add(res);
+
+  const heartbeat = setInterval(() => {
+    try { res.write(": ping\n\n"); } catch { clearInterval(heartbeat); sseClients.delete(res); }
+  }, 25000);
+
+  req.on("close", () => {
+    clearInterval(heartbeat);
+    sseClients.delete(res);
+  });
+});
+
+// Background live-wire refresh every 5 minutes to push new breaking stories immediately via SSE
+setInterval(() => {
+  fetchLiveFeeds(true).catch(() => {});
+}, 5 * 60 * 1000);
 
 // ==================== STORE HELPERS ====================
 function readStore() {
@@ -1864,6 +1918,7 @@ app.post(
         // Prepend to Video Wall cache (deduplicated)
         videoCache.videos = [newVideo, ...videoCache.videos.filter(v => v.id !== videoId)].slice(0, 20);
         videoCache.updatedAt = Date.now();
+        broadcastLiveEvent("video_update", { video: newVideo });
 
         // Also prepend to Live News Wire cache
         const wireItem = {

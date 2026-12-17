@@ -10983,6 +10983,75 @@
     window.addEventListener("load", () => {
       setTimeout(() => BWBehaviorEngine.init(), 350);
     });
+
+    // ==================== LIVE SSE STREAM & AUTO-UPDATING YOUTUBE VIDEO WALL ====================
+    (function initLiveWireStreamAndVideos() {
+      function mergeLiveVideoIntoWall(v) {
+        if (!v || !v.id || typeof VIDEO_WALL_ITEMS === "undefined") return false;
+        if (VIDEO_WALL_ITEMS.some(item => item.id === v.id)) return false;
+        VIDEO_WALL_ITEMS.unshift({
+          id: v.id,
+          featured: true,
+          focusLabel: `🎬 ${(v.channel || "YOUTUBE WIRE").toUpperCase()}`,
+          tag: "NEW VIDEO DROP",
+          source: v.channel || "YouTube Wire",
+          title: v.title || "New Hip-Hop Video Update",
+          summary: v.summary || "Fresh hip-hop interview, music drop, or culture breakdown from verified YouTube channels.",
+          thumb: v.thumb || `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`,
+          sourceUrl: v.link || `https://www.youtube.com/watch?v=${v.id}`,
+          sourceLabel: "Watch on YouTube ↗"
+        });
+        return true;
+      }
+
+      // Sync latest verified YouTube channel drops into the Video Wall on load
+      fetch("/api/videos")
+        .then(r => r.ok ? r.json() : null)
+        .then(data => {
+          if (!data || !Array.isArray(data.videos)) return;
+          let added = 0;
+          data.videos.slice(0, 6).reverse().forEach(v => {
+            if (mergeLiveVideoIntoWall(v)) added++;
+          });
+          if (added && typeof renderVideoWall === "function") renderVideoWall();
+        })
+        .catch(() => {});
+
+      // Connect Server-Sent Events for instant breaking news & video drops
+      if (typeof EventSource !== "undefined") {
+        try {
+          const es = new EventSource("/api/stream");
+          es.addEventListener("feed_update", (ev) => {
+            try {
+              const payload = JSON.parse(ev.data || "{}");
+              if (payload.items && payload.items.length) {
+                liveFeed = { ...(liveFeed || {}), items: payload.items, updatedAt: payload.updatedAt || Date.now() };
+                const newest = payload.newest || payload.items[0];
+                if (newest && newest.link && newest.link !== lastKnownHeadlineLink) {
+                  lastKnownHeadlineLink = newest.link;
+                  if (typeof showBreakingToast === "function") {
+                    showBreakingToast(newest.title, newest.id || null);
+                  }
+                }
+                if (typeof renderLiveWire === "function") renderLiveWire();
+                if (typeof renderTopHeadlinesDesk === "function") renderTopHeadlinesDesk();
+                if (typeof renderVideoWall === "function") renderVideoWall();
+                if (typeof renderArtistNewsCarousel === "function") renderArtistNewsCarousel();
+                if (typeof renderTicker === "function") renderTicker();
+              }
+            } catch {}
+          });
+          es.addEventListener("video_update", (ev) => {
+            try {
+              const payload = JSON.parse(ev.data || "{}");
+              if (payload.video && mergeLiveVideoIntoWall(payload.video)) {
+                if (typeof renderVideoWall === "function") renderVideoWall();
+              }
+            } catch {}
+          });
+        } catch {}
+      }
+    })();
   </script>
 </body>
 </html>
