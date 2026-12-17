@@ -5267,17 +5267,34 @@
     }
 
     const ERAS = [
-      { id: "ALL", label: "All Scenes" },
+      { id: "ALL", label: "All Scenes & Styles" },
       { id: "2020s", label: "2020s Modern" },
       { id: "Chicago Drill", label: "Chicago Drill" },
-      { id: "NY Drill", label: "NY Drill" },
-      { id: "UK Drill", label: "UK Drill" },
-      { id: "Global Scenes", label: "🌍 Global Scenes" },
+      { id: "NY Drill", label: "NY / Bronx Drill" },
+      { id: "UK Drill", label: "UK Drill & Grime" },
+      { id: "Trap & Southern", label: "🔥 Trap & Southern" },
+      { id: "West Coast / G-Funk", label: "🌴 West Coast / G-Funk" },
+      { id: "East Coast / Boom Bap", label: "🗽 East Coast / Boom Bap" },
+      { id: "Detroit / Midwest", label: "🚗 Detroit / Midwest" },
+      { id: "Melodic & Rage", label: "⚡ Melodic / Pluggnb / Rage" },
+      { id: "Conscious & Lyrical", label: "🎤 Conscious & Lyrical" },
+      { id: "R&B & Hip-Hop Soul", label: "💜 R&B & Hip-Hop Soul" },
+      { id: "Global Scenes", label: "🌍 Global / Afrobeats / Latin" },
       { id: "Regional / Local Cities", label: "Major Cities (Local)" },
       { id: "2010s", label: "2010s" },
       { id: "2000s", label: "2000s" },
-      { id: "80s-90s", label: "80s–90s" }
+      { id: "80s-90s", label: "80s–90s Golden Age" }
     ];
+
+    const GENRE_STYLE_MATCHERS = {
+      "Trap & Southern": /\b(atlanta|trap|south|memphis|houston|texas|miami|florida|new orleans|louisiana|crunk|phonk|gucci|future|young thug|lil baby|boosie|yella beezy|youngboy|kodak|glorilla|megan)\b/i,
+      "West Coast / G-Funk": /\b(west coast|compton|los angeles|la|california|bay area|hyphy|g-funk|kendrick|dr\.? dre|snoop|tupac|2pac|the game|wack 100|blueface|yg|nipsey|tyler|schoolboy|rod dy)\b/i,
+      "East Coast / Boom Bap": /\b(east coast|new york|brooklyn|bronx|queens|harlem|boom bap|nas|jay-z|biggie|notorious|50 cent|ja rule|dipset|cam'ron|mobb deep|wu-tang|nicki|cardi|joey badass|griselda)\b/i,
+      "Detroit / Midwest": /\b(detroit|flint|midwest|cleveland|st\.? louis|eminem|big sean|tee grizzley|veeze|babyface ray|kanye|common|chief keef|lil durk|king von|polo g)\b/i,
+      "Melodic & Rage": /\b(melodic|rage|pluggnb|hyperpop|emo rap|playboi carti|travis scott|don toliver|lil uzi|yeat|ken carson|destroy lonely|juice wrld|trippie|rod wave|a boogie)\b/i,
+      "Conscious & Lyrical": /\b(conscious|lyrical|j\.? cole|kendrick|nas|lupe|joey badass|jid|killer mike|run the jewels|common|mos def|talib|freddie gibbs|pusha t)\b/i,
+      "R&B & Hip-Hop Soul": /\b(r&b|soul|chris brown|sza|drake|frank ocean|the weeknd|usher|summer walker|bryson tiller|party next door|tory lanez|kehlani)\b/i
+    };
 
     function statusBadge(status) {
       if (status === "ACTIVE") return `<span class="stamp badge-red">ACTIVE</span>`;
@@ -5862,14 +5879,22 @@
       } else {
         list = activeFrontEra === "ALL"
           ? beefs.filter(b => !b.featured)
-          : beefs.filter(b => b.era === activeFrontEra);
+          : (typeof GENRE_STYLE_MATCHERS !== "undefined" && GENRE_STYLE_MATCHERS[activeFrontEra])
+            ? beefs.filter(b => GENRE_STYLE_MATCHERS[activeFrontEra].test(`${b.artistA || ""} ${b.artistB || ""} ${b.era || ""} ${b.region || ""} ${b.city || ""} ${b.headline || ""} ${b.backstory || ""}`))
+            : beefs.filter(b => b.era === activeFrontEra);
+      }
+      if (typeof BWBehaviorEngine !== "undefined" && typeof BWBehaviorEngine.rankBeefs === "function") {
+        list = BWBehaviorEngine.rankBeefs(list);
       }
       document.getElementById("frontpage-grid").innerHTML = list.map(beefCardHTML).join("");
     }
 
     function renderLiveWire() {
       const filter = document.getElementById("feed-category-filter").value;
-      const items = (liveFeed.items || []).filter(i => filter === "ALL" || i.category === filter);
+      let items = (liveFeed.items || []).filter(i => filter === "ALL" || i.category === filter);
+      if (typeof BWBehaviorEngine !== "undefined" && typeof BWBehaviorEngine.rankStories === "function") {
+        items = BWBehaviorEngine.rankStories(items);
+      }
 
       document.getElementById("feed-sources-bar").innerHTML = (liveFeed.sourcesStatus || []).map(s =>
         `<span class="pill">${s.ok ? "●" : "○"} ${s.name} ${s.ok ? `(${s.count})` : "(offline)"}</span>`
@@ -5886,7 +5911,10 @@
           <div>
             ${item.image ? `<img src="${item.image}" alt="" class="card-cover" loading="lazy" onerror="this.style.display='none'" />` : ""}
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
-              ${feedBadge(item.category)}
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                ${feedBadge(item.category)}
+                ${item._algoReason ? `<span class="stamp font-mono" style="background:rgba(212,175,55,0.14); border:1px solid rgba(212,175,55,0.45); color:#fde68a; font-size:9.5px;">🎯 ${item._algoReason}</span>` : ""}
+              </div>
               <span class="font-mono text-muted" style="font-size:11px;">${item.source}</span>
             </div>
             <h3 class="font-editorial" style="font-size:18px; margin-bottom:8px;">
@@ -9988,7 +10016,34 @@
             </label>
             <div id="prof-artist-fields" class="hidden" style="display:flex; flex-direction:column; gap:8px; padding:12px; border-radius:14px; background:rgba(220,38,38,0.08); border:1px solid rgba(239,68,68,0.28);">
               <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:8px;">
-                <input id="prof-edit-genre" type="text" placeholder="Genre (e.g. Drill, Trap, Hip-Hop)" style="padding:8px 12px; color:var(--fg); font-size:12px;" />
+                <input id="prof-edit-genre" list="bw-genre-styles-list" type="text" placeholder="Genre / Style (e.g. Trap, Drill, Boom Bap, Pluggnb, R&B)" style="padding:8px 12px; color:var(--fg); font-size:12px;" />
+                <datalist id="bw-genre-styles-list">
+                  <option value="Hip-Hop / Rap"></option>
+                  <option value="Trap"></option>
+                  <option value="Atlanta Trap"></option>
+                  <option value="Southern Rap / Dirty South"></option>
+                  <option value="Memphis Phonk / Crunk"></option>
+                  <option value="Chicago Drill"></option>
+                  <option value="NY / Bronx Drill"></option>
+                  <option value="Brooklyn Drill"></option>
+                  <option value="UK Drill"></option>
+                  <option value="Grime"></option>
+                  <option value="West Coast / G-Funk"></option>
+                  <option value="Bay Area / Hyphy"></option>
+                  <option value="East Coast / Boom Bap"></option>
+                  <option value="Detroit / Flint Rap"></option>
+                  <option value="Melodic Rap"></option>
+                  <option value="Rage / Pluggnb"></option>
+                  <option value="Emo Rap"></option>
+                  <option value="Conscious / Lyrical Hip-Hop"></option>
+                  <option value="R&B / Hip-Hop Soul"></option>
+                  <option value="Afrobeats / Afro-Swing"></option>
+                  <option value="Latin Trap / Reggaeton"></option>
+                  <option value="French Rap"></option>
+                  <option value="Jersey Club / Baltimore Club"></option>
+                  <option value="Lo-Fi / Jazz Rap"></option>
+                  <option value="Underground / Indie Hip-Hop"></option>
+                </datalist>
                 <input id="prof-edit-track-title" type="text" placeholder="Featured Song Title" style="padding:8px 12px; color:var(--fg); font-size:12px;" />
               </div>
               <input id="prof-edit-track-url" type="text" placeholder="Featured Track YouTube URL (https://youtu.be/...)" style="padding:8px 12px; color:var(--fg); font-size:12px;" />
@@ -10790,12 +10845,15 @@
               tabs: parsed.tabs || {},
               eras: parsed.eras || {},
               features: parsed.features || {},
+              categories: parsed.categories || {},
+              artists: parsed.artists || {},
+              sortMode: parsed.sortMode === "latest" ? "latest" : "foryou",
               dismissed: Boolean(parsed.dismissed),
               updatedAt: Number(parsed.updatedAt || Date.now())
             };
           }
         } catch {}
-        return { visits: 0, interactions: 0, tabs: {}, eras: {}, features: {}, dismissed: false, updatedAt: Date.now() };
+        return { visits: 0, interactions: 0, tabs: {}, eras: {}, features: {}, categories: {}, artists: {}, sortMode: "foryou", dismissed: false, updatedAt: Date.now() };
       }
 
       function saveProfile(p) {
@@ -10836,6 +10894,91 @@
         return !p.dismissed && (p.visits >= MIN_VISITS || p.interactions >= MIN_INTERACTIONS);
       }
 
+      function getSortMode() {
+        return loadProfile().sortMode || "foryou";
+      }
+
+      function setSortMode(mode) {
+        const p = loadProfile();
+        p.sortMode = mode === "latest" ? "latest" : "foryou";
+        saveProfile(p);
+        renderTailoredBar(p);
+        if (typeof renderLiveWire === "function") renderLiveWire();
+        if (typeof renderFrontPage === "function") renderFrontPage();
+      }
+
+      // 4-Signal Ranking Algorithm for Live Wire Stories:
+      // Freshness (0.35) + Heat (0.25) + User Affinity (0.35) + Diversity (0.05)
+      function rankStories(items) {
+        const list = (items || []).map(i => ({ ...i, _algoReason: "" }));
+        const p = loadProfile();
+        if (!isReady(p) || p.sortMode === "latest") return list;
+
+        const now = Date.now();
+        const topArtists = topEntries(p.artists, 5).map(([k]) => k);
+        const topEras = topEntries(p.eras, 3).map(([k]) => k);
+        const topCats = topEntries(p.categories, 2).map(([k]) => k);
+
+        const scored = list.map((item, idx) => {
+          const pubMs = new Date(item.pubDate).getTime();
+          const ageHours = Number.isFinite(pubMs) ? Math.max(0.25, (now - pubMs) / (1000 * 60 * 60)) : 48;
+          const freshness = Math.max(0, 100 / Math.pow(ageHours + 2, 0.7));
+          const heat = Math.min(100, ((item.score || 1) * 7) + (item.pinnedHeadline ? 30 : 0));
+
+          let affinity = 0;
+          let reason = "";
+          const hay = `${item.title || ""} ${item.snippet || ""} ${item.category || ""}`.toLowerCase();
+          if (item.category && topCats.includes(item.category)) {
+            affinity += 45;
+            reason = item.category;
+          }
+          for (const artist of topArtists) {
+            if (artist && hay.includes(artist.toLowerCase())) {
+              affinity += 55;
+              reason = artist;
+              break;
+            }
+          }
+          for (const era of topEras) {
+            if (typeof GENRE_STYLE_MATCHERS !== "undefined" && GENRE_STYLE_MATCHERS[era] && GENRE_STYLE_MATCHERS[era].test(hay)) {
+              affinity += 35;
+              if (!reason) reason = era;
+              break;
+            }
+          }
+
+          const total = (freshness * 0.35) + (heat * 0.25) + (Math.min(100, affinity) * 0.35) + (idx === 0 ? 5 : 0);
+          return { item: { ...item, _algoReason: affinity >= 35 ? reason : "" }, score: total };
+        });
+
+        scored.sort((a, b) => b.score - a.score);
+        return scored.map(s => s.item);
+      }
+
+      // Ranking Algorithm for Front Page Beef Grid:
+      // Global Heat (0.45) + User Affinity (0.55)
+      function rankBeefs(list) {
+        const arr = (list || []).slice();
+        const p = loadProfile();
+        if (!isReady(p) || p.sortMode === "latest") return arr;
+
+        const topArtists = topEntries(p.artists, 5).map(([k]) => k.toLowerCase());
+        const topEras = topEntries(p.eras, 3).map(([k]) => k);
+
+        return arr.sort((a, b) => {
+          const scoreBeef = (beef) => {
+            const votes = (beef.votesA || 0) + (beef.votesB || 0);
+            const heat = Math.min(100, votes * 1.5 + (beef.status === "ACTIVE" ? 25 : 0) + (beef.heat === "HIGH ALERT" ? 20 : 0));
+            let affinity = 0;
+            if (beef.era && topEras.includes(beef.era)) affinity += 50;
+            const hay = `${beef.artistA || ""} ${beef.artistB || ""} ${beef.headline || ""}`.toLowerCase();
+            if (topArtists.some(art => art && hay.includes(art))) affinity += 50;
+            return (heat * 0.45) + (Math.min(100, affinity) * 0.55);
+          };
+          return scoreBeef(b) - scoreBeef(a);
+        });
+      }
+
       function renderTailoredBar(profile) {
         const p = profile || loadProfile();
         const frontTab = document.getElementById("tab-frontpage");
@@ -10849,6 +10992,7 @@
         const topTabs = topEntries(p.tabs, 2).map(([k]) => k);
         const topEras = topEntries(p.eras, 2).map(([k]) => k).filter(e => e !== "ALL");
         const topFeatures = topEntries(p.features, 2).map(([k]) => k);
+        const isForYou = p.sortMode !== "latest";
 
         const quickActions = [];
         if (topFeatures.includes("radio")) {
@@ -10886,16 +11030,18 @@
         const labelBits = [];
         if (topEras[0]) labelBits.push(topEras[0]);
         if (topFeatures[0]) labelBits.push(topFeatures[0].toUpperCase());
-        const summary = labelBits.length ? `Tailored to your vibe (${labelBits.join(" • ")})` : "Organized around how you use BEEF WIRE";
+        const summary = labelBits.length ? `Algorithm active (${labelBits.join(" • ")})` : "Feed ranked around how you use BEEF WIRE";
 
         bar.innerHTML = `
           <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
             <div>
-              <div class="font-mono" style="font-size:10.5px; font-weight:800; color:#D4AF37; letter-spacing:0.08em;">🎯 FOR YOU • PERSONALIZED WIRE</div>
+              <div class="font-mono" style="font-size:10.5px; font-weight:800; color:#D4AF37; letter-spacing:0.08em;">🎯 FOR YOU • PERSONALIZED ALGORITHM</div>
               <div style="font-size:13px; color:#e4e4e7; margin-top:2px;">${summary}</div>
             </div>
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-              ${quickActions.slice(0, 4).join("")}
+              <button type="button" class="btn font-mono ${isForYou ? 'btn-red' : ''}" style="padding:5px 10px; font-size:10.5px;" onclick="BWBehaviorEngine.setSortMode('foryou')">🎯 For You</button>
+              <button type="button" class="btn font-mono ${!isForYou ? 'btn-red' : ''}" style="padding:5px 10px; font-size:10.5px;" onclick="BWBehaviorEngine.setSortMode('latest')">🕒 Latest</button>
+              ${quickActions.slice(0, 3).join("")}
               <button type="button" class="btn font-mono" style="padding:4px 9px; font-size:10px; opacity:0.75;" onclick="BWBehaviorEngine.reset()">Reset</button>
             </div>
           </div>
@@ -10917,6 +11063,8 @@
       function reset() {
         try { localStorage.removeItem(getStorageKey()); } catch {}
         document.getElementById("bw-tailored-bar")?.remove();
+        if (typeof renderLiveWire === "function") renderLiveWire();
+        if (typeof renderFrontPage === "function") renderFrontPage();
       }
 
       function hookEvents() {
@@ -10938,17 +11086,25 @@
         }
         if (typeof window.openStoryPage === "function" && !window.openStoryPage._bwTracked) {
           const orig = window.openStoryPage;
-          window.openStoryPage = function(...args) {
+          window.openStoryPage = function(storyId, ...rest) {
             track("features", "story");
-            return orig.apply(this, args);
+            const story = (liveFeed && liveFeed.items || []).find(i => i.id === storyId);
+            if (story && story.category) track("categories", story.category);
+            return orig.call(this, storyId, ...rest);
           };
           window.openStoryPage._bwTracked = true;
         }
         if (typeof window.openDossier === "function" && !window.openDossier._bwTracked) {
           const orig = window.openDossier;
-          window.openDossier = function(...args) {
+          window.openDossier = function(beefId, ...rest) {
             track("features", "dossier");
-            return orig.apply(this, args);
+            const beef = (typeof beefs !== "undefined" ? beefs : []).find(b => b.id === beefId);
+            if (beef) {
+              if (beef.era) track("eras", beef.era);
+              if (beef.artistA) track("artists", beef.artistA);
+              if (beef.artistB) track("artists", beef.artistB);
+            }
+            return orig.call(this, beefId, ...rest);
           };
           window.openDossier._bwTracked = true;
         }
@@ -10977,7 +11133,7 @@
         applyAdaptiveDefaults(p);
       }
 
-      return { init, track, reset, renderTailoredBar };
+      return { init, track, reset, renderTailoredBar, rankStories, rankBeefs, getSortMode, setSortMode };
     })();
 
     window.addEventListener("load", () => {
