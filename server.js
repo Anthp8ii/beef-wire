@@ -204,12 +204,30 @@ async function fetchLiveFeeds(force = false) {
     pinnedHeadline: true
   };
 
+  // Featured Breaking Headline 2: Tiffany Henyard Federal Indictment (Court Watch + Editorial Satire)
+  const henyardHeadline = {
+    id: "tiffany-henyard-federal-indictment-2026",
+    source: "BEEF WIRE COURT DESK",
+    author: "BEEF WIRE Editorial",
+    title: "BREAKING: 'Super Mayor' Tiffany Henyard Indicted on 11 Federal Counts — Allegedly Billed Taxpayers for a Glam Squad, Vegas Magic Shows & Quantum Tech",
+    link: "https://www.wsbtv.com/news/local/atlanta/former-fulton-county-commission-candidate-arrested-federal-embezzlement-charges/RIN7SN4B2RHHXMUFCYCOVR7ZDA/",
+    image: "/images/beefwire_cover.jpg",
+    pubDate: "2026-12-17T23:45:00.000Z",
+    snippet: "Former Dolton, IL 'Super Mayor' Tiffany Henyard and boyfriend Kamal Woods were arrested in Atlanta on an 11-count federal indictment — with prosecutors alleging public funds bankrolled a 3-person Glam Squad, Jabbawockeez tickets, and a surprise New York quantum tech conference.",
+    fullText: "The self-proclaimed 'Super Mayor' era has officially entered its federal courtroom arc. Former Dolton, Illinois mayor and Thornton Township supervisor Tiffany Henyard, 43, and her boyfriend Kamal Woods, 48, were arrested in Atlanta this week after federal prosecutors in the Northern District of Illinois unsealed an 11-count indictment charging conspiracy and theft of government funds.\n\nAccording to the 34-page indictment, prosecutors allege that taxpayer dollars were treated less like a municipal budget and more like a VIP tour rider. Among the alleged line items: a three-person personal 'Glam Squad' for hair, makeup, and wardrobe — including a personal hairstylist allegedly hired by Thornton Township as an 'administrative assistant' whose administrative duties were reportedly limited to keeping the mayor's edges laid.\n\nThen there was the Las Vegas trip, where prosecutors say roughly $1,812 in public funds went toward tickets to Jabbawockeez and 'The Mentalist' magic-and-comedy show — proving that even a professional mind reader didn't see the FBI coming. On another trip to New York, after learning she wasn't eligible for a tax conference, staff allegedly pivoted and registered the group for a quantum technology conference instead — because nothing says suburban pothole repair like quantum mechanics.\n\nProsecutors also allege the pair converted a $10,000 township donation to the Tiffany Henyard Cares Foundation for personal use. Henyard — who recently attempted a Georgia political comeback and pulled 5.4% of the vote in Fulton County — is scheduled for arraignment in Chicago on January 5, 2027. Her attorney says she looks forward to proving her innocence in court, and as always, an indictment is an allegation and both defendants are presumed innocent unless proven guilty.",
+    category: "COURT WATCH",
+    score: 15,
+    matchedKeywords: ["breaking", "indicted", "arrested", "federal", "court"],
+    pinnedHeadline: true
+  };
+
   // Sort strictly by most up-to-date news first (newest pubDate descending)
   allItems.sort((a, b) => new Date(b.pubDate).getTime() - new Date(a.pubDate).getTime());
 
-  // Keep Wack 100 at the top of the breaking wire while fresh
-  const filteredItems = allItems.filter(i => i.id !== wackHeadline.id);
-  const finalItems = [wackHeadline, ...filteredItems];
+  // Keep featured breaking headlines at the top of the breaking wire while fresh
+  const featuredIds = new Set([wackHeadline.id, henyardHeadline.id]);
+  const filteredItems = allItems.filter(i => !featuredIds.has(i.id));
+  const finalItems = [henyardHeadline, wackHeadline, ...filteredItems];
 
   const prevTopId = feedCache.items && feedCache.items[0] ? feedCache.items[0].id : "";
   feedCache = {
