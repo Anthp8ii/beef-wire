@@ -2243,59 +2243,266 @@
       display: block;
     }
 
-    /* Interactive Live Desk Section */
-    .live-desk-card {
-      position: relative;
+    /* ==================== BEEF WIRE COMMAND SIDEBAR (DESKTOP + UNIQUE MOBILE DRAWER) ==================== */
+    .bw-app-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 304px;
+      gap: 24px;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 20px 40px;
+      align-items: start;
+    }
+    .bw-app-shell > main.container {
+      max-width: 100%;
+      padding-left: 0;
+      padding-right: 0;
+      margin: 0;
+    }
+    .bw-sidebar {
+      position: sticky;
+      top: 76px;
+      max-height: calc(100vh - 92px);
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255,255,255,0.16) transparent;
       display: flex;
       flex-direction: column;
       gap: 14px;
-      padding: 18px 20px;
-      margin-bottom: 28px;
-      border-radius: var(--radius-lg);
-      background: linear-gradient(155deg, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.03) 100%);
-      backdrop-filter: blur(28px) saturate(185%);
-      -webkit-backdrop-filter: blur(28px) saturate(185%);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 16px 38px rgba(0, 0, 0, 0.40);
-      overflow: hidden;
+      padding: 16px;
+      border-radius: 18px;
+      background: linear-gradient(168deg, rgba(16, 17, 24, 0.94) 0%, rgba(9, 10, 14, 0.98) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 18px 42px rgba(0, 0, 0, 0.55);
     }
-    .live-desk-head {
+    .bw-sidebar::-webkit-scrollbar { width: 4px; }
+    .bw-sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.16); border-radius: 99px; }
+
+    .bw-sidebar-mobile-head {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .bw-sidebar-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.16);
+      color: #fff;
+      font-size: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .bw-sidebar-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .bw-sidebar-section:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+    .bw-sidebar-kicker {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    .live-desk-controls {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
       gap: 8px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
     }
-    .live-desk-stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
-    }
-    @media (max-width: 640px) {
-      .live-desk-stats-grid { grid-template-columns: 1fr; }
-    }
-    .live-desk-card .wire-stat-tile {
+    .bw-heat-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 11px 14px;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(229, 9, 20, 0.08);
+      border: 1px solid rgba(229, 9, 20, 0.24);
+    }
+    .bw-stat-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .bw-sidebar .wire-stat-tile {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
       cursor: pointer;
       color: var(--fg);
-      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
     }
-    .live-desk-card .wire-stat-tile:hover {
-      transform: translateY(-2px);
-      background: rgba(255, 255, 255, 0.10);
-      border-color: rgba(255, 255, 255, 0.28);
+    .bw-sidebar .wire-stat-tile:hover {
+      transform: translateX(2px);
+      background: rgba(255, 255, 255, 0.085);
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+    .bw-sidebar .wire-stat-num { font-size: 15px; }
+    .bw-sidebar .wire-stat-sub { font-size: 10.5px; }
+
+    .bw-sidebar-controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+    .bw-sidebar-controls-grid .story-audio-select,
+    .bw-sidebar-controls-grid .wire-fb-pill {
+      width: 100%;
+      justify-content: center;
+      min-height: 34px;
+      font-size: 11px;
+    }
+    .bw-sidebar-earn-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(229,9,20,0.28), rgba(212,175,55,0.22));
+      border: 1px solid rgba(212,175,55,0.65);
+      color: #fff;
+      font-weight: 800;
+      font-size: 11.5px;
+      text-decoration: none;
+      box-shadow: 0 0 14px rgba(229,9,20,0.25), 0 0 10px rgba(212,175,55,0.18);
+      transition: transform 0.16s ease, filter 0.16s ease;
+    }
+    .bw-sidebar-earn-btn:hover { transform: translateY(-1px); filter: brightness(1.1); }
+
+    .bw-sidebar-cred {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.035);
+      border: 1px solid rgba(255,255,255,0.09);
+    }
+    .bw-sidebar-links {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 10px;
+      font-size: 11px;
+    }
+    .bw-sidebar-links a {
+      color: var(--muted);
+      text-decoration: none;
+      padding: 3px 0;
+      transition: color 0.15s ease;
+    }
+    .bw-sidebar-links a:hover { color: #fff; }
+    .bw-admin-details summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.10);
+      border: 1px solid rgba(245, 158, 11, 0.32);
+      color: #fcd34d;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .bw-admin-details summary::-webkit-details-marker { display: none; }
+    .bw-admin-details[open] summary { margin-bottom: 10px; }
+
+    /* Unique Mobile Sidebar Drawer + Floating Edge Dock */
+    .bw-mobile-desk-fab {
+      display: none;
+      position: fixed;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 950;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 12px 9px;
+      border-radius: 14px 0 0 14px;
+      background: linear-gradient(180deg, rgba(229, 9, 20, 0.94) 0%, rgba(136, 12, 18, 0.96) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-right: none;
+      color: #fff;
+      cursor: pointer;
+      box-shadow: -6px 8px 24px rgba(0, 0, 0, 0.55);
+    }
+    .bw-mobile-desk-fab-label {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+    }
+    .bw-sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 990;
+      background: rgba(4, 5, 10, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+    .bw-sidebar-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    @media (max-width: 1080px) {
+      .bw-app-shell {
+        grid-template-columns: 1fr;
+        padding: 0 14px 36px;
+      }
+      .bw-mobile-desk-fab {
+        display: inline-flex;
+      }
+      .bw-sidebar-backdrop {
+        display: block;
+      }
+      .bw-sidebar {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: min(88vw, 340px);
+        max-height: 100vh;
+        z-index: 1000;
+        border-radius: 22px 0 0 22px;
+        border-right: none;
+        padding: 18px 16px 28px;
+        transform: translateX(104%);
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        box-shadow: -18px 0 48px rgba(0, 0, 0, 0.78);
+      }
+      .bw-sidebar.open {
+        transform: translateX(0);
+      }
+      .bw-sidebar-mobile-head {
+        display: flex;
+      }
     }
 
     /* Frosted White Google Sign-In Button (Circular on Small Devices) */
@@ -3442,6 +3649,7 @@
     </div>
   </header>
 
+  <div class="bw-app-shell">
   <main class="container" style="padding-top: 18px;">
     <div id="site-broadcast-banner" class="site-broadcast-banner hidden" role="status"></div>
     <!-- AUTO-SLIDING MULTI-ARTIST NEWS CAROUSEL -->
@@ -3504,96 +3712,6 @@
         </div>
       </div>
 
-      <!-- INTERACTIVE LIVE DESK & STREET HEAT SECTION -->
-      <section class="live-desk-card" aria-label="Beef Wire Live Desk">
-        <div class="live-desk-head">
-          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-            <span class="wire-live-pill">
-              <span class="wire-live-dot"></span>
-              LIVE DESK
-            </span>
-            <span id="wire-heat-meter" class="wire-heat-meter" aria-hidden="true">
-              <span class="wire-heat-seg"></span>
-              <span class="wire-heat-seg"></span>
-              <span class="wire-heat-seg"></span>
-              <span class="wire-heat-seg"></span>
-              <span class="wire-heat-seg"></span>
-            </span>
-            <span id="wire-heat-label" class="wire-heat-label font-mono">Street Heat</span>
-          </div>
-
-          <div class="live-desk-controls">
-            <a class="wire-fb-pill" href="https://www.facebook.com/share/1DzrT8szfr/" target="_blank" rel="noopener noreferrer">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5.02 3.66 9.18 8.44 9.94v-7.03H7.9v-2.91h2.54V9.84c0-2.52 1.5-3.91 3.79-3.91 1.1 0 2.25.2 2.25.2v2.47h-1.27c-1.25 0-1.64.78-1.64 1.58v1.88h2.79l-.45 2.91h-2.34V22c4.78-.76 8.43-4.92 8.43-9.94z"/></svg>
-              Facebook ↗
-            </a>
-            <button type="button" id="breaking-alerts-btn" class="wire-fb-pill" style="background:rgba(245,158,11,0.14); border-color:rgba(245,158,11,0.42); color:#fcd34d; cursor:pointer;" onclick="toggleBreakingAlerts()">
-              🔔 Alerts
-            </button>
-            <select id="region-scene-select" class="story-audio-select" onchange="applyRegionScene(this.value, true)" title="Filter by US State/City or Global Country">
-              <option value="ALL">📍 All Scenes</option>
-              <optgroup label="🇺🇸 United States (States &amp; Cities)">
-                <option value="us-ga">Georgia (Atlanta / Local)</option>
-                <option value="us-il">Illinois (Chicago Drill)</option>
-                <option value="us-ny">New York (NYC / Brooklyn / Bronx)</option>
-                <option value="us-ca">California (Los Angeles / Bay)</option>
-                <option value="us-fl">Florida (Miami / Pompano / Jax)</option>
-                <option value="us-la">Louisiana (Baton Rouge / NOLA)</option>
-                <option value="us-al">Alabama (Mobile / Regional)</option>
-                <option value="us-tn">Tennessee (Memphis)</option>
-                <option value="us-tx">Texas (Houston / Dallas)</option>
-                <option value="us-mi">Michigan (Detroit)</option>
-              </optgroup>
-              <optgroup label="🌍 Global (Countries &amp; Cities)">
-                <option value="uk-london">UK (London / UK Drill)</option>
-                <option value="fr-paris">France (Paris / European Rap)</option>
-                <option value="ca-toronto">Canada (Toronto)</option>
-                <option value="au-sydney">Australia (Sydney / Aus Drill)</option>
-                <option value="ng-lagos">Nigeria (Lagos / Afrobeats)</option>
-                <option value="za-joburg">South Africa (Johannesburg)</option>
-                <option value="latam">Latin America (PR / Colombia)</option>
-              </optgroup>
-            </select>
-            <select id="lang-switcher" class="story-audio-select" onchange="switchAppLanguage(this.value)" title="Translate BEEF WIRE">
-              <option value="en">🌐 EN</option>
-              <option value="es">🇪🇸 ES</option>
-              <option value="fr">🇫🇷 FR</option>
-              <option value="pt">🇧🇷 PT</option>
-              <option value="de">🇩🇪 DE</option>
-              <option value="ar">🇸🇦 AR</option>
-              <option value="ja">🇯🇵 JA</option>
-              <option value="ko">🇰🇷 KO</option>
-            </select>
-            <div id="google_translate_element" style="display:none;"></div>
-          </div>
-        </div>
-
-        <div id="stat-summary" class="live-desk-stats-grid">
-          <button type="button" class="wire-stat-tile tile-red" onclick="switchTab('directory')" title="Open Beef Archive">
-            <span class="wire-stat-num text-red"><span id="stat-beefs-count">--</span> <span id="stat-active-badge" class="wire-stat-badge">-- active</span></span>
-            <span class="wire-stat-sub font-mono">Beef Archive →</span>
-          </button>
-          <button type="button" class="wire-stat-tile tile-amber" onclick="switchTab('radar')" title="Open Hater Radar">
-            <span class="wire-stat-num text-amber" id="stat-rumors-count">--</span>
-            <span class="wire-stat-sub font-mono">Hater Radar →</span>
-          </button>
-          <button type="button" class="wire-stat-tile tile-green" onclick="switchTab('livewire')" title="Open Live RSS Wire">
-            <span class="wire-stat-num" style="color:var(--green);" id="stat-rss-count">--</span>
-            <span class="wire-stat-sub font-mono">Live Stories →</span>
-          </button>
-        </div>
-
-        <div class="cred-strip" aria-label="Wire Cred Rank and XP">
-          <div style="display:flex; align-items:center; gap:8px;">
-            <span class="stamp badge-red font-mono" id="cred-rank-badge" style="font-size:10px;">LURKER</span>
-            <span class="font-mono" id="cred-xp-label" style="font-size:11px; font-weight:700;">0 XP</span>
-          </div>
-          <div class="cred-progress-track" title="Earn XP by watching videos, exploring tabs, and checking in daily">
-            <div id="cred-progress-fill" class="cred-progress-fill"></div>
-          </div>
-          <span class="font-mono text-muted" id="cred-streak-label" style="font-size:10px; font-weight:700;">🔥 1-DAY STREAK</span>
-        </div>
-      </section>
       <div id="cred-toast" class="cred-toast font-mono" aria-live="polite"></div>
 
       <!-- TOP HEADLINE NEWS DESK (LIVE RSS) -->
@@ -3977,54 +4095,165 @@
 
   </main>
 
-  <!-- SITE FOOTER (ADSENSE TRUST, LEGAL LINKS & PRIVATE CONTACT FORM) -->
-  <footer id="site-footer" style="border-top:1px solid var(--border); margin-top:48px; padding:32px 0 40px; background:rgba(8,8,12,0.92);">
-    <div class="container" style="display:flex; flex-direction:column; gap:24px;">
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:16px;">
-        <div>
-          <div class="font-display" style="font-size:20px; letter-spacing:0.04em;">BEEF<span style="color:var(--red);">WIRE</span></div>
-          <div class="font-mono text-muted" style="font-size:11px; margin-top:4px;">Independent Hip-Hop Journalism, Court Docket &amp; 24/7 Cultural Archive.</div>
-        </div>
-        <nav class="font-mono" aria-label="Footer" style="display:flex; flex-wrap:wrap; gap:18px; font-size:12px;">
-          <a href="https://www.facebook.com/share/1DzrT8szfr/" target="_blank" rel="noopener noreferrer" style="color:#93c5fd;">Facebook ↗</a>
-          <a href="/about" style="color:var(--muted);">About</a>
-          <a href="/privacy" style="color:var(--muted);">Privacy Policy</a>
-          <a href="/terms" style="color:var(--muted);">Terms of Service</a>
-          <a href="#footer-contact-form" style="color:#fcd34d; font-weight:700;">Contact Admin</a>
-          <a href="javascript:void(0)" onclick="openCookieSettings()" style="color:var(--muted);">Cookie Settings</a>
-          <a href="javascript:void(0)" onclick="openVisitorReportModal()" style="color:#fca5a5; font-weight:700;">🚩 Report Issue / User</a>
-          <a href="/earn" onclick="event.preventDefault(); openEarnPortal();" style="display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border-radius:999px; background:linear-gradient(135deg, rgba(229,9,20,0.28), rgba(212,175,55,0.22)); border:1px solid rgba(212,175,55,0.7); color:#fff; font-weight:800; text-decoration:none; box-shadow:0 0 14px rgba(229,9,20,0.35), 0 0 10px rgba(212,175,55,0.25);">💰 Earn With Beef Wire</a>
-        </nav>
+  <!-- INTEGRATED COMMAND SIDEBAR (LIVE DESK, CONTROLS, CRED & FOOTER) -->
+  <aside id="bw-sidebar" class="bw-sidebar" aria-label="Beef Wire Live Desk & Navigation Sidebar">
+    <div class="bw-sidebar-mobile-head">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span class="wire-live-pill" style="font-size:10px;"><span class="wire-live-dot"></span>LIVE DESK</span>
+        <span class="font-display" style="font-size:18px; letter-spacing:0.04em;">BEEF<span style="color:var(--red);">WIRE</span></span>
       </div>
+      <button type="button" class="bw-sidebar-close" onclick="toggleMobileSidebar(false)" aria-label="Close Live Desk">✕</button>
+    </div>
 
-      <!-- PRIVATE CONTACT OWNER / ADMIN FORM -->
-      <div id="footer-contact-form" style="padding:18px 20px; border-radius:16px; background:rgba(255,255,255,0.035); border:1px solid rgba(255,255,255,0.12);">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-          <div>
-            <div class="font-mono text-red" style="font-size:10.5px; font-weight:800; letter-spacing:0.1em;">PRIVATE DESK // DIRECT TO SITE OWNER &amp; ADMIN</div>
-            <div style="font-size:14px; font-weight:700; color:#fff; margin-top:2px;">Contact BEEF WIRE Administration</div>
+    <!-- 1. LIVE DESK & STREET HEAT -->
+    <div class="bw-sidebar-section">
+      <div class="bw-sidebar-kicker font-mono">
+        <span class="wire-live-pill" style="font-size:10px;"><span class="wire-live-dot"></span>LIVE DESK</span>
+        <span>24/7 RADAR</span>
+      </div>
+      <div class="bw-heat-row">
+        <span id="wire-heat-label" class="wire-heat-label font-mono" style="font-size:10.5px;">Street Heat</span>
+        <span id="wire-heat-meter" class="wire-heat-meter" aria-hidden="true">
+          <span class="wire-heat-seg"></span>
+          <span class="wire-heat-seg"></span>
+          <span class="wire-heat-seg"></span>
+          <span class="wire-heat-seg"></span>
+          <span class="wire-heat-seg"></span>
+        </span>
+      </div>
+      <div id="stat-summary" class="bw-stat-stack">
+        <button type="button" class="wire-stat-tile tile-red" onclick="switchTab('directory'); toggleMobileSidebar(false);" title="Open Beef Archive">
+          <span class="wire-stat-num text-red"><span id="stat-beefs-count">--</span> <span id="stat-active-badge" class="wire-stat-badge">-- active</span></span>
+          <span class="wire-stat-sub font-mono">Beef Archive →</span>
+        </button>
+        <button type="button" class="wire-stat-tile tile-amber" onclick="switchTab('radar'); toggleMobileSidebar(false);" title="Open Hater Radar">
+          <span class="wire-stat-num text-amber" id="stat-rumors-count">--</span>
+          <span class="wire-stat-sub font-mono">Hater Radar →</span>
+        </button>
+        <button type="button" class="wire-stat-tile tile-green" onclick="switchTab('livewire'); toggleMobileSidebar(false);" title="Open Live RSS Wire">
+          <span class="wire-stat-num" style="color:var(--green);" id="stat-rss-count">--</span>
+          <span class="wire-stat-sub font-mono">Live Stories →</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 2. WIRE CRED & STREAK -->
+    <div class="bw-sidebar-section">
+      <div class="bw-sidebar-cred" aria-label="Wire Cred Rank and XP">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span class="stamp badge-red font-mono" id="cred-rank-badge" style="font-size:9.5px;">LURKER</span>
+            <span class="font-mono" id="cred-xp-label" style="font-size:11px; font-weight:700;">0 XP</span>
           </div>
-          <span class="font-mono text-muted" style="font-size:10.5px;">All messages are routed privately — no personal contact info exposed.</span>
+          <span class="font-mono text-muted" id="cred-streak-label" style="font-size:10px; font-weight:700;">🔥 1-DAY STREAK</span>
         </div>
-        <form onsubmit="submitFooterContactForm(event)" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px;">
-          <input id="footer-contact-name" type="text" required placeholder="Your name or handle *" style="padding:9px 12px; border-radius:10px; background:rgba(9,9,11,0.85); border:1px solid var(--border); color:var(--fg); font-size:12.5px;" />
-          <input id="footer-contact-email" type="email" required placeholder="Your email address *" style="padding:9px 12px; border-radius:10px; background:rgba(9,9,11,0.85); border:1px solid var(--border); color:var(--fg); font-size:12.5px;" />
-          <select id="footer-contact-topic" style="padding:9px 12px; border-radius:10px; background:rgba(9,9,11,0.9); border:1px solid var(--border); color:var(--fg); font-size:12.5px;">
+        <div class="cred-progress-track" style="width:100%;" title="Earn XP by watching videos, exploring tabs, and checking in daily">
+          <div id="cred-progress-fill" class="cred-progress-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. DESK CONTROLS & QUICK LINKS -->
+    <div class="bw-sidebar-section">
+      <div class="bw-sidebar-kicker font-mono">
+        <span>DESK CONTROLS</span>
+        <span>SCENE &amp; LANG</span>
+      </div>
+      <div class="bw-sidebar-controls-grid">
+        <button type="button" id="breaking-alerts-btn" class="wire-fb-pill" style="background:rgba(245,158,11,0.14); border-color:rgba(245,158,11,0.42); color:#fcd34d; cursor:pointer;" onclick="toggleBreakingAlerts()">
+          🔔 Alerts
+        </button>
+        <a class="wire-fb-pill" href="https://www.facebook.com/share/1DzrT8szfr/" target="_blank" rel="noopener noreferrer">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5.02 3.66 9.18 8.44 9.94v-7.03H7.9v-2.91h2.54V9.84c0-2.52 1.5-3.91 3.79-3.91 1.1 0 2.25.2 2.25.2v2.47h-1.27c-1.25 0-1.64.78-1.64 1.58v1.88h2.79l-.45 2.91h-2.34V22c4.78-.76 8.43-4.92 8.43-9.94z"/></svg>
+          Facebook ↗
+        </a>
+        <select id="region-scene-select" class="story-audio-select" onchange="applyRegionScene(this.value, true)" title="Filter by US State/City or Global Country">
+          <option value="ALL">📍 All Scenes</option>
+          <optgroup label="🇺🇸 United States (States &amp; Cities)">
+            <option value="us-ga">Georgia (Atlanta / Local)</option>
+            <option value="us-il">Illinois (Chicago Drill)</option>
+            <option value="us-ny">New York (NYC / Brooklyn / Bronx)</option>
+            <option value="us-ca">California (Los Angeles / Bay)</option>
+            <option value="us-fl">Florida (Miami / Pompano / Jax)</option>
+            <option value="us-la">Louisiana (Baton Rouge / NOLA)</option>
+            <option value="us-al">Alabama (Mobile / Regional)</option>
+            <option value="us-tn">Tennessee (Memphis)</option>
+            <option value="us-tx">Texas (Houston / Dallas)</option>
+            <option value="us-mi">Michigan (Detroit)</option>
+          </optgroup>
+          <optgroup label="🌍 Global (Countries &amp; Cities)">
+            <option value="uk-london">UK (London / UK Drill)</option>
+            <option value="fr-paris">France (Paris / European Rap)</option>
+            <option value="ca-toronto">Canada (Toronto)</option>
+            <option value="au-sydney">Australia (Sydney / Aus Drill)</option>
+            <option value="ng-lagos">Nigeria (Lagos / Afrobeats)</option>
+            <option value="za-joburg">South Africa (Johannesburg)</option>
+            <option value="latam">Latin America (PR / Colombia)</option>
+          </optgroup>
+        </select>
+        <select id="lang-switcher" class="story-audio-select" onchange="switchAppLanguage(this.value)" title="Translate BEEF WIRE">
+          <option value="en">🌐 EN</option>
+          <option value="es">🇪🇸 ES</option>
+          <option value="fr">🇫🇷 FR</option>
+          <option value="pt">🇧🇷 PT</option>
+          <option value="de">🇩🇪 DE</option>
+          <option value="ar">🇸🇦 AR</option>
+          <option value="ja">🇯🇵 JA</option>
+          <option value="ko">🇰🇷 KO</option>
+        </select>
+      </div>
+      <div id="google_translate_element" style="display:none;"></div>
+      <a href="/earn" class="bw-sidebar-earn-btn font-mono" onclick="event.preventDefault(); toggleMobileSidebar(false); openEarnPortal();">💰 Earn With Beef Wire</a>
+    </div>
+
+    <!-- 4. FOOTER LINKS & PRIVATE ADMIN DESK -->
+    <footer id="site-footer" class="bw-sidebar-section" style="border:none; margin:0; padding:0; background:transparent;">
+      <div class="bw-sidebar-kicker font-mono">
+        <span>BEEF<span style="color:var(--red);">WIRE</span> DESK</span>
+        <span>INFO &amp; LEGAL</span>
+      </div>
+      <nav class="bw-sidebar-links font-mono" aria-label="Footer">
+        <a href="/about">About</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms of Service</a>
+        <a href="javascript:void(0)" onclick="toggleMobileSidebar(false); openCookieSettings();">Cookie Settings</a>
+        <a href="javascript:void(0)" onclick="toggleMobileSidebar(false); openVisitorReportModal();" style="color:#fca5a5; font-weight:700; grid-column:1 / -1;">🚩 Report Issue / User</a>
+      </nav>
+
+      <details id="footer-contact-form" class="bw-admin-details">
+        <summary class="font-mono">
+          <span>✉️ Contact Admin</span>
+          <span>▾</span>
+        </summary>
+        <form onsubmit="submitFooterContactForm(event)" style="display:flex; flex-direction:column; gap:8px;">
+          <input id="footer-contact-name" type="text" required placeholder="Your name or handle *" style="padding:8px 10px; border-radius:9px; background:rgba(9,9,11,0.88); border:1px solid var(--border); color:var(--fg); font-size:12px;" />
+          <input id="footer-contact-email" type="email" required placeholder="Your email address *" style="padding:8px 10px; border-radius:9px; background:rgba(9,9,11,0.88); border:1px solid var(--border); color:var(--fg); font-size:12px;" />
+          <select id="footer-contact-topic" style="padding:8px 10px; border-radius:9px; background:rgba(9,9,11,0.92); border:1px solid var(--border); color:var(--fg); font-size:12px;">
             <option value="General / Owner Inquiry">General / Owner Inquiry</option>
             <option value="Editorial / News Correction">Editorial / News Correction</option>
             <option value="Sponsorship / Advertising">Sponsorship / Advertising</option>
             <option value="DMCA / Legal">DMCA / Legal</option>
             <option value="Account / Technical Support">Account / Technical Support</option>
           </select>
-          <textarea id="footer-contact-message" required rows="2" placeholder="Write your message to the site owner/admin... *" style="grid-column:1 / -1; padding:9px 12px; border-radius:10px; background:rgba(9,9,11,0.85); border:1px solid var(--border); color:var(--fg); font-size:12.5px; resize:vertical;"></textarea>
-          <div style="grid-column:1 / -1; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
-            <span id="footer-contact-status" class="font-mono text-muted" style="font-size:11px;"></span>
-            <button type="submit" id="footer-contact-btn" class="btn btn-red font-mono" style="padding:8px 16px; font-size:11.5px; font-weight:800;">Send Private Message →</button>
-          </div>
+          <textarea id="footer-contact-message" required rows="2" placeholder="Private message to admin... *" style="padding:8px 10px; border-radius:9px; background:rgba(9,9,11,0.88); border:1px solid var(--border); color:var(--fg); font-size:12px; resize:vertical;"></textarea>
+          <span id="footer-contact-status" class="font-mono text-muted" style="font-size:10.5px;"></span>
+          <button type="submit" id="footer-contact-btn" class="btn btn-red font-mono" style="width:100%; padding:8px 12px; font-size:11px; font-weight:800;">Send Private Message →</button>
         </form>
+      </details>
+
+      <div class="font-mono text-muted" style="font-size:9.5px; line-height:1.45; opacity:0.8;">
+        Independent Hip-Hop Journalism, Court Docket &amp; 24/7 Cultural Archive.
       </div>
-    </div>
-  </footer>
+    </footer>
+  </aside>
+  </div><!-- /.bw-app-shell -->
+
+  <!-- UNIQUE MOBILE SIDEBAR FLOATING EDGE TRIGGER & BACKDROP -->
+  <button type="button" id="bw-mobile-desk-fab" class="bw-mobile-desk-fab font-mono" onclick="toggleMobileSidebar(true)" aria-label="Open Beef Wire Live Desk Sidebar" aria-controls="bw-sidebar" aria-expanded="false">
+    <span class="wire-live-dot" style="background:#fff; box-shadow:0 0 8px #fff;"></span>
+    <span class="bw-mobile-desk-fab-label">LIVE DESK</span>
+  </button>
+  <div id="bw-sidebar-backdrop" class="bw-sidebar-backdrop" onclick="toggleMobileSidebar(false)" aria-hidden="true"></div>
 
   <!-- FLOATING MINI RADIO PLAYER (PERSISTENT ACROSS TABS & SCROLL) -->
   <div id="mini-radio-bar" class="mini-radio-bar hidden" role="region" aria-label="24/7 Mini Radio Player">
@@ -4091,12 +4320,7 @@
     </div>
   </div>
 
-  <footer>
-    <div class="container font-mono" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;">
-      <span>BEEF WIRE // LIVE HIP-HOP NEWS, DRILL SCENES &amp; HATER TRACKER</span>
-      <span>POWERED BY NODE.JS + LIVE RSS AGGREGATOR</span>
-    </div>
-  </footer>
+
 
   <!-- DOSSIER MODAL -->
   <div id="dossier-modal" class="modal-backdrop hidden">
@@ -11208,6 +11432,31 @@
           });
         } catch {}
       }
+    })();
+
+    // ==================== MOBILE SIDEBAR DRAWER CONTROLS ====================
+    function toggleMobileSidebar(forceState) {
+      const sidebar = document.getElementById("bw-sidebar");
+      const backdrop = document.getElementById("bw-sidebar-backdrop");
+      const fab = document.getElementById("bw-mobile-desk-fab");
+      if (!sidebar) return;
+      const shouldOpen = typeof forceState === "boolean" ? forceState : !sidebar.classList.contains("open");
+      sidebar.classList.toggle("open", shouldOpen);
+      if (backdrop) backdrop.classList.toggle("open", shouldOpen);
+      if (fab) fab.setAttribute("aria-expanded", shouldOpen ? "true" : "false");
+      document.body.style.overflow = shouldOpen && window.innerWidth <= 1080 ? "hidden" : "";
+    }
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") toggleMobileSidebar(false);
+    });
+    (function initSidebarSwipe() {
+      const sidebar = document.getElementById("bw-sidebar");
+      if (!sidebar) return;
+      let startX = 0;
+      sidebar.addEventListener("touchstart", (e) => { startX = e.touches[0].clientX; }, { passive: true });
+      sidebar.addEventListener("touchend", (e) => {
+        if (e.changedTouches[0].clientX - startX > 65) toggleMobileSidebar(false);
+      }, { passive: true });
     })();
   </script>
 </body>
