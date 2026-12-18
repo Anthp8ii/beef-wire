@@ -2243,12 +2243,12 @@
       display: block;
     }
 
-    /* ==================== BEEF WIRE COMMAND SIDEBAR (DESKTOP + UNIQUE MOBILE DRAWER) ==================== */
+    /* ==================== BEEF WIRE COMMAND SIDEBAR (LEFT APP RAIL + UNIQUE MOBILE DRAWER) ==================== */
     .bw-app-shell {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 304px;
+      grid-template-columns: 276px minmax(0, 1fr);
       gap: 24px;
-      max-width: 1440px;
+      max-width: 1480px;
       width: 100%;
       margin: 0 auto;
       padding: 0 20px 40px;
@@ -2259,26 +2259,76 @@
       padding-left: 0;
       padding-right: 0;
       margin: 0;
+      min-width: 0;
     }
     .bw-sidebar {
       position: sticky;
-      top: 76px;
-      max-height: calc(100vh - 92px);
+      top: 72px;
+      max-height: calc(100vh - 86px);
       overflow-y: auto;
       scrollbar-width: thin;
       scrollbar-color: rgba(255,255,255,0.16) transparent;
       display: flex;
       flex-direction: column;
       gap: 14px;
-      padding: 16px;
+      padding: 14px;
       border-radius: 18px;
-      background: linear-gradient(168deg, rgba(16, 17, 24, 0.94) 0%, rgba(9, 10, 14, 0.98) 100%);
+      background: linear-gradient(168deg, rgba(16, 17, 24, 0.96) 0%, rgba(9, 10, 14, 0.99) 100%);
       border: 1px solid rgba(255, 255, 255, 0.11);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 18px 42px rgba(0, 0, 0, 0.55);
     }
     .bw-sidebar::-webkit-scrollbar { width: 4px; }
     .bw-sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.16); border-radius: 99px; }
 
+    /* Vertical App Navigation inside Sidebar */
+    .bw-sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .bw-sidebar-nav .nav-tab {
+      width: 100%;
+      justify-content: flex-start;
+      padding: 9px 12px;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid transparent;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+    .bw-sidebar-nav .nav-tab:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      transform: translateX(2px);
+    }
+    .bw-sidebar-nav .nav-tab.active {
+      background: linear-gradient(90deg, rgba(229, 9, 20, 0.24) 0%, rgba(229, 9, 20, 0.06) 100%);
+      border-color: rgba(229, 9, 20, 0.45);
+      color: #fff;
+      box-shadow: inset 3px 0 0 var(--red);
+    }
+    .bw-sidebar-nav .nav-tab svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .bw-mobile-menu-btn {
+      display: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
     .bw-sidebar-mobile-head {
       display: none;
       align-items: center;
@@ -2431,21 +2481,21 @@
     .bw-mobile-desk-fab {
       display: none;
       position: fixed;
-      right: 0;
+      left: 0;
       top: 50%;
       transform: translateY(-50%);
       z-index: 950;
       flex-direction: column;
       align-items: center;
       gap: 6px;
-      padding: 12px 9px;
-      border-radius: 14px 0 0 14px;
+      padding: 12px 8px;
+      border-radius: 0 14px 14px 0;
       background: linear-gradient(180deg, rgba(229, 9, 20, 0.94) 0%, rgba(136, 12, 18, 0.96) 100%);
       border: 1px solid rgba(255, 255, 255, 0.28);
-      border-right: none;
+      border-left: none;
       color: #fff;
       cursor: pointer;
-      box-shadow: -6px 8px 24px rgba(0, 0, 0, 0.55);
+      box-shadow: 6px 8px 24px rgba(0, 0, 0, 0.55);
     }
     .bw-mobile-desk-fab-label {
       writing-mode: vertical-rl;
@@ -2476,6 +2526,9 @@
         grid-template-columns: 1fr;
         padding: 0 14px 36px;
       }
+      .bw-mobile-menu-btn {
+        display: inline-flex;
+      }
       .bw-mobile-desk-fab {
         display: inline-flex;
       }
@@ -2485,17 +2538,17 @@
       .bw-sidebar {
         position: fixed;
         top: 0;
-        right: 0;
+        left: 0;
         bottom: 0;
-        width: min(88vw, 340px);
+        width: min(86vw, 320px);
         max-height: 100vh;
         z-index: 1000;
-        border-radius: 22px 0 0 22px;
-        border-right: none;
+        border-radius: 0 22px 22px 0;
+        border-left: none;
         padding: 18px 16px 28px;
-        transform: translateX(104%);
+        transform: translateX(-104%);
         transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-        box-shadow: -18px 0 48px rgba(0, 0, 0, 0.78);
+        box-shadow: 18px 0 48px rgba(0, 0, 0, 0.78);
       }
       .bw-sidebar.open {
         transform: translateX(0);
@@ -3586,48 +3639,16 @@
 
   <!-- ULTRA-SLIM STICKY HEADER -->
   <header>
-    <div class="container slim-header-inner">
-      <h1 class="slim-logo font-display" onclick="switchTab('frontpage'); window.scrollTo({top:0, behavior:'smooth'});">
-        <span class="slim-logo-emblem">
-          <img src="/images/beefwire_logo.jpg" alt="BEEF WIRE Logo" class="slim-logo-img" />
-        </span>
-        <span>BEEF<span>WIRE</span></span>
-      </h1>
-
-      <nav class="slim-nav" aria-label="Primary">
-        <button class="nav-tab active font-mono" data-tab="frontpage">
-          <svg class="icon-anim flame-flicker" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c.5 3.5-2.5 5.5-2.5 9a3.5 3.5 0 0 0 7 0c0-2-1-3.5-1-5.5 2.5 1.5 4.5 4.5 4.5 8a8 8 0 1 1-16 0c0-4 3-7.5 8-11.5z"/></svg>
-          Front Page
-        </button>
-        <button class="nav-tab font-mono" data-tab="livewire">
-          <svg class="icon-anim bolt-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-          Live Wire
-        </button>
-        <button class="nav-tab font-mono" data-tab="articles">
-          <svg class="icon-anim" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>
-          Articles
-        </button>
-        <button class="nav-tab font-mono" data-tab="directory">
-          <svg class="icon-anim" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>
-          Archive
-        </button>
-        <button class="nav-tab font-mono" data-tab="radar">
-          <svg class="icon-anim" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" opacity="0.5"/><line class="radar-sweep" x1="12" y1="12" x2="12" y2="3"/></svg>
-          Hater Radar
-        </button>
-        <button class="nav-tab font-mono" data-tab="roster">
-          <svg class="icon-anim" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
-          Roster
-        </button>
-        <button class="nav-tab font-mono" data-tab="timeline">
-          <svg class="icon-anim" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          Timeline
-        </button>
-        <button class="nav-tab font-mono" data-tab="memorials">
-          <svg class="icon-anim flame-flicker" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L14.5 7.5L20 8.5L16 12.5L17 18.5L12 15.5L7 18.5L8 12.5L4 8.5L9.5 7.5L12 2Z"/></svg>
-          Icons
-        </button>
-      </nav>
+    <div class="container slim-header-inner" style="max-width:1480px;">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <button type="button" class="bw-mobile-menu-btn" onclick="toggleMobileSidebar()" aria-label="Open Navigation & Live Desk">☰</button>
+        <h1 class="slim-logo font-display" onclick="switchTab('frontpage'); window.scrollTo({top:0, behavior:'smooth'});">
+          <span class="slim-logo-emblem">
+            <img src="/images/beefwire_logo.jpg" alt="BEEF WIRE Logo" class="slim-logo-img" />
+          </span>
+          <span>BEEF<span>WIRE</span></span>
+        </h1>
+      </div>
 
       <div class="slim-actions">
         <div class="global-search-wrap">
@@ -3650,6 +3671,200 @@
   </header>
 
   <div class="bw-app-shell">
+  <!-- INTEGRATED LEFT COMMAND SIDEBAR (NAV, LIVE DESK, CONTROLS, CRED & FOOTER) -->
+  <aside id="bw-sidebar" class="bw-sidebar" aria-label="Beef Wire Navigation & Live Desk Sidebar">
+    <div class="bw-sidebar-mobile-head">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span class="wire-live-pill" style="font-size:10px;"><span class="wire-live-dot"></span>LIVE DESK</span>
+        <span class="font-display" style="font-size:18px; letter-spacing:0.04em;">BEEF<span style="color:var(--red);">WIRE</span></span>
+      </div>
+      <button type="button" class="bw-sidebar-close" onclick="toggleMobileSidebar(false)" aria-label="Close Sidebar">✕</button>
+    </div>
+
+    <!-- 1. PRIMARY APP NAVIGATION -->
+    <div class="bw-sidebar-section">
+      <div class="bw-sidebar-kicker font-mono">
+        <span>NAVIGATION</span>
+        <span>SECTIONS</span>
+      </div>
+      <nav class="bw-sidebar-nav" aria-label="Primary">
+        <button class="nav-tab active font-mono" data-tab="frontpage" onclick="toggleMobileSidebar(false)">
+          <svg class="icon-anim flame-flicker" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c.5 3.5-2.5 5.5-2.5 9a3.5 3.5 0 0 0 7 0c0-2-1-3.5-1-5.5 2.5 1.5 4.5 4.5 4.5 8a8 8 0 1 1-16 0c0-4 3-7.5 8-11.5z"/></svg>
+          Front Page
+        </button>
+        <button class="nav-tab font-mono" data-tab="livewire" onclick="toggleMobileSidebar(false)">
+          <svg class="icon-anim bolt-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          Live Wire
+        </button>
+        <button class="nav-tab font-mono" data-tab="articles" onclick="toggleMobileSidebar(false)">
+          <svg class="icon-anim" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>
+          Articles
+        </button>
+        <button class="nav-tab font-mono" data-tab="directory" onclick="toggleMobileSidebar(false)">
+          <svg class="icon-anim" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>
+          Archive
+        </button>
+        <button class="nav-tab font-mono" data-tab="radar" onclick="toggleMobileSidebar(false)">
+          <svg class="icon-anim" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" opacity="0.5"/><line class="radar-sweep" x1="12" y1="12" x2="12" y2="3"/></svg>
+          Hater Radar
+        </button>
+        <button class="nav-tab font-mono" data-tab="roster" onclick="toggleMobileSidebar(false)">
+          <svg class="icon-anim" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+          Roster
+        </button>
+        <button class="nav-tab font-mono" data-tab="timeline" onclick="toggleMobileSidebar(false)">
+          <svg class="icon-anim" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Timeline
+        </button>
+        <button class="nav-tab font-mono" data-tab="memorials" onclick="toggleMobileSidebar(false)">
+          <svg class="icon-anim flame-flicker" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L14.5 7.5L20 8.5L16 12.5L17 18.5L12 15.5L7 18.5L8 12.5L4 8.5L9.5 7.5L12 2Z"/></svg>
+          Icons
+        </button>
+      </nav>
+    </div>
+
+    <!-- 2. LIVE DESK & STREET HEAT -->
+    <div class="bw-sidebar-section">
+      <div class="bw-sidebar-kicker font-mono">
+        <span class="wire-live-pill" style="font-size:10px;"><span class="wire-live-dot"></span>LIVE DESK</span>
+        <span>24/7 RADAR</span>
+      </div>
+      <div class="bw-heat-row">
+        <span id="wire-heat-label" class="wire-heat-label font-mono" style="font-size:10.5px;">Street Heat</span>
+        <span id="wire-heat-meter" class="wire-heat-meter" aria-hidden="true">
+          <span class="wire-heat-seg"></span>
+          <span class="wire-heat-seg"></span>
+          <span class="wire-heat-seg"></span>
+          <span class="wire-heat-seg"></span>
+          <span class="wire-heat-seg"></span>
+        </span>
+      </div>
+      <div id="stat-summary" class="bw-stat-stack">
+        <button type="button" class="wire-stat-tile tile-red" onclick="switchTab('directory'); toggleMobileSidebar(false);" title="Open Beef Archive">
+          <span class="wire-stat-num text-red"><span id="stat-beefs-count">--</span> <span id="stat-active-badge" class="wire-stat-badge">-- active</span></span>
+          <span class="wire-stat-sub font-mono">Beef Archive →</span>
+        </button>
+        <button type="button" class="wire-stat-tile tile-amber" onclick="switchTab('radar'); toggleMobileSidebar(false);" title="Open Hater Radar">
+          <span class="wire-stat-num text-amber" id="stat-rumors-count">--</span>
+          <span class="wire-stat-sub font-mono">Hater Radar →</span>
+        </button>
+        <button type="button" class="wire-stat-tile tile-green" onclick="switchTab('livewire'); toggleMobileSidebar(false);" title="Open Live RSS Wire">
+          <span class="wire-stat-num" style="color:var(--green);" id="stat-rss-count">--</span>
+          <span class="wire-stat-sub font-mono">Live Stories →</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 3. WIRE CRED & STREAK -->
+    <div class="bw-sidebar-section">
+      <div class="bw-sidebar-cred" aria-label="Wire Cred Rank and XP">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span class="stamp badge-red font-mono" id="cred-rank-badge" style="font-size:9.5px;">LURKER</span>
+            <span class="font-mono" id="cred-xp-label" style="font-size:11px; font-weight:700;">0 XP</span>
+          </div>
+          <span class="font-mono text-muted" id="cred-streak-label" style="font-size:10px; font-weight:700;">🔥 1-DAY STREAK</span>
+        </div>
+        <div class="cred-progress-track" style="width:100%;" title="Earn XP by watching videos, exploring tabs, and checking in daily">
+          <div id="cred-progress-fill" class="cred-progress-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. DESK CONTROLS & QUICK LINKS -->
+    <div class="bw-sidebar-section">
+      <div class="bw-sidebar-kicker font-mono">
+        <span>DESK CONTROLS</span>
+        <span>SCENE &amp; LANG</span>
+      </div>
+      <div class="bw-sidebar-controls-grid">
+        <button type="button" id="breaking-alerts-btn" class="wire-fb-pill" style="background:rgba(245,158,11,0.14); border-color:rgba(245,158,11,0.42); color:#fcd34d; cursor:pointer;" onclick="toggleBreakingAlerts()">
+          🔔 Alerts
+        </button>
+        <a class="wire-fb-pill" href="https://www.facebook.com/share/1DzrT8szfr/" target="_blank" rel="noopener noreferrer">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5.02 3.66 9.18 8.44 9.94v-7.03H7.9v-2.91h2.54V9.84c0-2.52 1.5-3.91 3.79-3.91 1.1 0 2.25.2 2.25.2v2.47h-1.27c-1.25 0-1.64.78-1.64 1.58v1.88h2.79l-.45 2.91h-2.34V22c4.78-.76 8.43-4.92 8.43-9.94z"/></svg>
+          Facebook ↗
+        </a>
+        <select id="region-scene-select" class="story-audio-select" onchange="applyRegionScene(this.value, true)" title="Filter by US State/City or Global Country">
+          <option value="ALL">📍 All Scenes</option>
+          <optgroup label="🇺🇸 United States (States &amp; Cities)">
+            <option value="us-ga">Georgia (Atlanta / Local)</option>
+            <option value="us-il">Illinois (Chicago Drill)</option>
+            <option value="us-ny">New York (NYC / Brooklyn / Bronx)</option>
+            <option value="us-ca">California (Los Angeles / Bay)</option>
+            <option value="us-fl">Florida (Miami / Pompano / Jax)</option>
+            <option value="us-la">Louisiana (Baton Rouge / NOLA)</option>
+            <option value="us-al">Alabama (Mobile / Regional)</option>
+            <option value="us-tn">Tennessee (Memphis)</option>
+            <option value="us-tx">Texas (Houston / Dallas)</option>
+            <option value="us-mi">Michigan (Detroit)</option>
+          </optgroup>
+          <optgroup label="🌍 Global (Countries &amp; Cities)">
+            <option value="uk-london">UK (London / UK Drill)</option>
+            <option value="fr-paris">France (Paris / European Rap)</option>
+            <option value="ca-toronto">Canada (Toronto)</option>
+            <option value="au-sydney">Australia (Sydney / Aus Drill)</option>
+            <option value="ng-lagos">Nigeria (Lagos / Afrobeats)</option>
+            <option value="za-joburg">South Africa (Johannesburg)</option>
+            <option value="latam">Latin America (PR / Colombia)</option>
+          </optgroup>
+        </select>
+        <select id="lang-switcher" class="story-audio-select" onchange="switchAppLanguage(this.value)" title="Translate BEEF WIRE">
+          <option value="en">🌐 EN</option>
+          <option value="es">🇪🇸 ES</option>
+          <option value="fr">🇫🇷 FR</option>
+          <option value="pt">🇧🇷 PT</option>
+          <option value="de">🇩🇪 DE</option>
+          <option value="ar">🇸🇦 AR</option>
+          <option value="ja">🇯🇵 JA</option>
+          <option value="ko">🇰🇷 KO</option>
+        </select>
+      </div>
+      <div id="google_translate_element" style="display:none;"></div>
+      <a href="/earn" class="bw-sidebar-earn-btn font-mono" onclick="event.preventDefault(); toggleMobileSidebar(false); openEarnPortal();">💰 Earn With Beef Wire</a>
+    </div>
+
+    <!-- 5. FOOTER LINKS & PRIVATE ADMIN DESK -->
+    <footer id="site-footer" class="bw-sidebar-section" style="border:none; margin:0; padding:0; background:transparent;">
+      <div class="bw-sidebar-kicker font-mono">
+        <span>BEEF<span style="color:var(--red);">WIRE</span> DESK</span>
+        <span>INFO &amp; LEGAL</span>
+      </div>
+      <nav class="bw-sidebar-links font-mono" aria-label="Footer">
+        <a href="/about">About</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms of Service</a>
+        <a href="javascript:void(0)" onclick="toggleMobileSidebar(false); openCookieSettings();">Cookie Settings</a>
+        <a href="javascript:void(0)" onclick="toggleMobileSidebar(false); openVisitorReportModal();" style="color:#fca5a5; font-weight:700; grid-column:1 / -1;">🚩 Report Issue / User</a>
+      </nav>
+
+      <details id="footer-contact-form" class="bw-admin-details">
+        <summary class="font-mono">
+          <span>✉️ Contact Admin</span>
+          <span>▾</span>
+        </summary>
+        <form onsubmit="submitFooterContactForm(event)" style="display:flex; flex-direction:column; gap:8px;">
+          <input id="footer-contact-name" type="text" required placeholder="Your name or handle *" style="padding:8px 10px; border-radius:9px; background:rgba(9,9,11,0.88); border:1px solid var(--border); color:var(--fg); font-size:12px;" />
+          <input id="footer-contact-email" type="email" required placeholder="Your email address *" style="padding:8px 10px; border-radius:9px; background:rgba(9,9,11,0.88); border:1px solid var(--border); color:var(--fg); font-size:12px;" />
+          <select id="footer-contact-topic" style="padding:8px 10px; border-radius:9px; background:rgba(9,9,11,0.92); border:1px solid var(--border); color:var(--fg); font-size:12px;">
+            <option value="General / Owner Inquiry">General / Owner Inquiry</option>
+            <option value="Editorial / News Correction">Editorial / News Correction</option>
+            <option value="Sponsorship / Advertising">Sponsorship / Advertising</option>
+            <option value="DMCA / Legal">DMCA / Legal</option>
+            <option value="Account / Technical Support">Account / Technical Support</option>
+          </select>
+          <textarea id="footer-contact-message" required rows="2" placeholder="Private message to admin... *" style="padding:8px 10px; border-radius:9px; background:rgba(9,9,11,0.88); border:1px solid var(--border); color:var(--fg); font-size:12px; resize:vertical;"></textarea>
+          <span id="footer-contact-status" class="font-mono text-muted" style="font-size:10.5px;"></span>
+          <button type="submit" id="footer-contact-btn" class="btn btn-red font-mono" style="width:100%; padding:8px 12px; font-size:11px; font-weight:800;">Send Private Message →</button>
+        </form>
+      </details>
+
+      <div class="font-mono text-muted" style="font-size:9.5px; line-height:1.45; opacity:0.8;">
+        Independent Hip-Hop Journalism, Court Docket &amp; 24/7 Cultural Archive.
+      </div>
+    </footer>
+  </aside>
+
   <main class="container" style="padding-top: 18px;">
     <div id="site-broadcast-banner" class="site-broadcast-banner hidden" role="status"></div>
     <!-- AUTO-SLIDING MULTI-ARTIST NEWS CAROUSEL -->
@@ -4094,158 +4309,6 @@
     </section>
 
   </main>
-
-  <!-- INTEGRATED COMMAND SIDEBAR (LIVE DESK, CONTROLS, CRED & FOOTER) -->
-  <aside id="bw-sidebar" class="bw-sidebar" aria-label="Beef Wire Live Desk & Navigation Sidebar">
-    <div class="bw-sidebar-mobile-head">
-      <div style="display:flex; align-items:center; gap:8px;">
-        <span class="wire-live-pill" style="font-size:10px;"><span class="wire-live-dot"></span>LIVE DESK</span>
-        <span class="font-display" style="font-size:18px; letter-spacing:0.04em;">BEEF<span style="color:var(--red);">WIRE</span></span>
-      </div>
-      <button type="button" class="bw-sidebar-close" onclick="toggleMobileSidebar(false)" aria-label="Close Live Desk">✕</button>
-    </div>
-
-    <!-- 1. LIVE DESK & STREET HEAT -->
-    <div class="bw-sidebar-section">
-      <div class="bw-sidebar-kicker font-mono">
-        <span class="wire-live-pill" style="font-size:10px;"><span class="wire-live-dot"></span>LIVE DESK</span>
-        <span>24/7 RADAR</span>
-      </div>
-      <div class="bw-heat-row">
-        <span id="wire-heat-label" class="wire-heat-label font-mono" style="font-size:10.5px;">Street Heat</span>
-        <span id="wire-heat-meter" class="wire-heat-meter" aria-hidden="true">
-          <span class="wire-heat-seg"></span>
-          <span class="wire-heat-seg"></span>
-          <span class="wire-heat-seg"></span>
-          <span class="wire-heat-seg"></span>
-          <span class="wire-heat-seg"></span>
-        </span>
-      </div>
-      <div id="stat-summary" class="bw-stat-stack">
-        <button type="button" class="wire-stat-tile tile-red" onclick="switchTab('directory'); toggleMobileSidebar(false);" title="Open Beef Archive">
-          <span class="wire-stat-num text-red"><span id="stat-beefs-count">--</span> <span id="stat-active-badge" class="wire-stat-badge">-- active</span></span>
-          <span class="wire-stat-sub font-mono">Beef Archive →</span>
-        </button>
-        <button type="button" class="wire-stat-tile tile-amber" onclick="switchTab('radar'); toggleMobileSidebar(false);" title="Open Hater Radar">
-          <span class="wire-stat-num text-amber" id="stat-rumors-count">--</span>
-          <span class="wire-stat-sub font-mono">Hater Radar →</span>
-        </button>
-        <button type="button" class="wire-stat-tile tile-green" onclick="switchTab('livewire'); toggleMobileSidebar(false);" title="Open Live RSS Wire">
-          <span class="wire-stat-num" style="color:var(--green);" id="stat-rss-count">--</span>
-          <span class="wire-stat-sub font-mono">Live Stories →</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- 2. WIRE CRED & STREAK -->
-    <div class="bw-sidebar-section">
-      <div class="bw-sidebar-cred" aria-label="Wire Cred Rank and XP">
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-          <div style="display:flex; align-items:center; gap:6px;">
-            <span class="stamp badge-red font-mono" id="cred-rank-badge" style="font-size:9.5px;">LURKER</span>
-            <span class="font-mono" id="cred-xp-label" style="font-size:11px; font-weight:700;">0 XP</span>
-          </div>
-          <span class="font-mono text-muted" id="cred-streak-label" style="font-size:10px; font-weight:700;">🔥 1-DAY STREAK</span>
-        </div>
-        <div class="cred-progress-track" style="width:100%;" title="Earn XP by watching videos, exploring tabs, and checking in daily">
-          <div id="cred-progress-fill" class="cred-progress-fill"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 3. DESK CONTROLS & QUICK LINKS -->
-    <div class="bw-sidebar-section">
-      <div class="bw-sidebar-kicker font-mono">
-        <span>DESK CONTROLS</span>
-        <span>SCENE &amp; LANG</span>
-      </div>
-      <div class="bw-sidebar-controls-grid">
-        <button type="button" id="breaking-alerts-btn" class="wire-fb-pill" style="background:rgba(245,158,11,0.14); border-color:rgba(245,158,11,0.42); color:#fcd34d; cursor:pointer;" onclick="toggleBreakingAlerts()">
-          🔔 Alerts
-        </button>
-        <a class="wire-fb-pill" href="https://www.facebook.com/share/1DzrT8szfr/" target="_blank" rel="noopener noreferrer">
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5.02 3.66 9.18 8.44 9.94v-7.03H7.9v-2.91h2.54V9.84c0-2.52 1.5-3.91 3.79-3.91 1.1 0 2.25.2 2.25.2v2.47h-1.27c-1.25 0-1.64.78-1.64 1.58v1.88h2.79l-.45 2.91h-2.34V22c4.78-.76 8.43-4.92 8.43-9.94z"/></svg>
-          Facebook ↗
-        </a>
-        <select id="region-scene-select" class="story-audio-select" onchange="applyRegionScene(this.value, true)" title="Filter by US State/City or Global Country">
-          <option value="ALL">📍 All Scenes</option>
-          <optgroup label="🇺🇸 United States (States &amp; Cities)">
-            <option value="us-ga">Georgia (Atlanta / Local)</option>
-            <option value="us-il">Illinois (Chicago Drill)</option>
-            <option value="us-ny">New York (NYC / Brooklyn / Bronx)</option>
-            <option value="us-ca">California (Los Angeles / Bay)</option>
-            <option value="us-fl">Florida (Miami / Pompano / Jax)</option>
-            <option value="us-la">Louisiana (Baton Rouge / NOLA)</option>
-            <option value="us-al">Alabama (Mobile / Regional)</option>
-            <option value="us-tn">Tennessee (Memphis)</option>
-            <option value="us-tx">Texas (Houston / Dallas)</option>
-            <option value="us-mi">Michigan (Detroit)</option>
-          </optgroup>
-          <optgroup label="🌍 Global (Countries &amp; Cities)">
-            <option value="uk-london">UK (London / UK Drill)</option>
-            <option value="fr-paris">France (Paris / European Rap)</option>
-            <option value="ca-toronto">Canada (Toronto)</option>
-            <option value="au-sydney">Australia (Sydney / Aus Drill)</option>
-            <option value="ng-lagos">Nigeria (Lagos / Afrobeats)</option>
-            <option value="za-joburg">South Africa (Johannesburg)</option>
-            <option value="latam">Latin America (PR / Colombia)</option>
-          </optgroup>
-        </select>
-        <select id="lang-switcher" class="story-audio-select" onchange="switchAppLanguage(this.value)" title="Translate BEEF WIRE">
-          <option value="en">🌐 EN</option>
-          <option value="es">🇪🇸 ES</option>
-          <option value="fr">🇫🇷 FR</option>
-          <option value="pt">🇧🇷 PT</option>
-          <option value="de">🇩🇪 DE</option>
-          <option value="ar">🇸🇦 AR</option>
-          <option value="ja">🇯🇵 JA</option>
-          <option value="ko">🇰🇷 KO</option>
-        </select>
-      </div>
-      <div id="google_translate_element" style="display:none;"></div>
-      <a href="/earn" class="bw-sidebar-earn-btn font-mono" onclick="event.preventDefault(); toggleMobileSidebar(false); openEarnPortal();">💰 Earn With Beef Wire</a>
-    </div>
-
-    <!-- 4. FOOTER LINKS & PRIVATE ADMIN DESK -->
-    <footer id="site-footer" class="bw-sidebar-section" style="border:none; margin:0; padding:0; background:transparent;">
-      <div class="bw-sidebar-kicker font-mono">
-        <span>BEEF<span style="color:var(--red);">WIRE</span> DESK</span>
-        <span>INFO &amp; LEGAL</span>
-      </div>
-      <nav class="bw-sidebar-links font-mono" aria-label="Footer">
-        <a href="/about">About</a>
-        <a href="/privacy">Privacy Policy</a>
-        <a href="/terms">Terms of Service</a>
-        <a href="javascript:void(0)" onclick="toggleMobileSidebar(false); openCookieSettings();">Cookie Settings</a>
-        <a href="javascript:void(0)" onclick="toggleMobileSidebar(false); openVisitorReportModal();" style="color:#fca5a5; font-weight:700; grid-column:1 / -1;">🚩 Report Issue / User</a>
-      </nav>
-
-      <details id="footer-contact-form" class="bw-admin-details">
-        <summary class="font-mono">
-          <span>✉️ Contact Admin</span>
-          <span>▾</span>
-        </summary>
-        <form onsubmit="submitFooterContactForm(event)" style="display:flex; flex-direction:column; gap:8px;">
-          <input id="footer-contact-name" type="text" required placeholder="Your name or handle *" style="padding:8px 10px; border-radius:9px; background:rgba(9,9,11,0.88); border:1px solid var(--border); color:var(--fg); font-size:12px;" />
-          <input id="footer-contact-email" type="email" required placeholder="Your email address *" style="padding:8px 10px; border-radius:9px; background:rgba(9,9,11,0.88); border:1px solid var(--border); color:var(--fg); font-size:12px;" />
-          <select id="footer-contact-topic" style="padding:8px 10px; border-radius:9px; background:rgba(9,9,11,0.92); border:1px solid var(--border); color:var(--fg); font-size:12px;">
-            <option value="General / Owner Inquiry">General / Owner Inquiry</option>
-            <option value="Editorial / News Correction">Editorial / News Correction</option>
-            <option value="Sponsorship / Advertising">Sponsorship / Advertising</option>
-            <option value="DMCA / Legal">DMCA / Legal</option>
-            <option value="Account / Technical Support">Account / Technical Support</option>
-          </select>
-          <textarea id="footer-contact-message" required rows="2" placeholder="Private message to admin... *" style="padding:8px 10px; border-radius:9px; background:rgba(9,9,11,0.88); border:1px solid var(--border); color:var(--fg); font-size:12px; resize:vertical;"></textarea>
-          <span id="footer-contact-status" class="font-mono text-muted" style="font-size:10.5px;"></span>
-          <button type="submit" id="footer-contact-btn" class="btn btn-red font-mono" style="width:100%; padding:8px 12px; font-size:11px; font-weight:800;">Send Private Message →</button>
-        </form>
-      </details>
-
-      <div class="font-mono text-muted" style="font-size:9.5px; line-height:1.45; opacity:0.8;">
-        Independent Hip-Hop Journalism, Court Docket &amp; 24/7 Cultural Archive.
-      </div>
-    </footer>
-  </aside>
   </div><!-- /.bw-app-shell -->
 
   <!-- UNIQUE MOBILE SIDEBAR FLOATING EDGE TRIGGER & BACKDROP -->
@@ -11455,7 +11518,7 @@
       let startX = 0;
       sidebar.addEventListener("touchstart", (e) => { startX = e.touches[0].clientX; }, { passive: true });
       sidebar.addEventListener("touchend", (e) => {
-        if (e.changedTouches[0].clientX - startX > 65) toggleMobileSidebar(false);
+        if (startX - e.changedTouches[0].clientX > 65) toggleMobileSidebar(false);
       }, { passive: true });
     })();
   </script>
