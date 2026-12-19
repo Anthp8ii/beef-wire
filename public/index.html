@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#08080c" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/jpeg" href="/images/beefwire_logo.jpg" />
@@ -356,13 +356,21 @@
     .text-muted { color: var(--muted); }
 
     /* Grids */
-    .hero-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; margin-bottom: 40px; }
-    .card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-    .radar-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .hero-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); gap: clamp(16px, 1.6vw, 28px); margin-bottom: 40px; }
+    .card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 1.4vw, 24px); }
+    .radar-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 1.4vw, 24px); }
 
+    @media (min-width: 1640px) {
+      .card-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .radar-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (min-width: 2160px) {
+      .card-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .radar-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
     @media (max-width: 960px) {
       .hero-grid { grid-template-columns: 1fr; }
-      .card-grid { grid-template-columns: repeat(2, 1fr); }
+      .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 640px) {
       .card-grid, .radar-grid { grid-template-columns: 1fr; }
@@ -2246,12 +2254,12 @@
     /* ==================== BEEF WIRE COMMAND SIDEBAR (LEFT APP RAIL + UNIQUE MOBILE DRAWER) ==================== */
     .bw-app-shell {
       display: grid;
-      grid-template-columns: 276px minmax(0, 1fr);
-      gap: 20px;
+      grid-template-columns: clamp(256px, 18vw, 320px) minmax(0, 1fr);
+      gap: clamp(16px, 1.5vw, 28px);
       max-width: none;
       width: 100%;
       margin: 0;
-      padding: 0 18px 40px;
+      padding: 0 clamp(14px, 1.6vw, 28px) 40px;
       align-items: start;
     }
     .bw-app-shell.sidebar-collapsed {
@@ -3650,7 +3658,7 @@
 
   <!-- ULTRA-SLIM STICKY HEADER -->
   <header>
-    <div class="container slim-header-inner" style="max-width:none; width:100%; padding:0 18px;">
+    <div class="container slim-header-inner" style="max-width:none; width:100%; padding:0 clamp(14px, 1.6vw, 28px);">
       <div style="display:flex; align-items:center; gap:10px;">
         <button type="button" class="bw-mobile-menu-btn" onclick="toggleMobileSidebar()" aria-label="Open Navigation & Live Desk">☰</button>
         <h1 class="slim-logo font-display" onclick="switchTab('frontpage'); window.scrollTo({top:0, behavior:'smooth'});">
