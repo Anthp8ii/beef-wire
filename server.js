@@ -3144,21 +3144,32 @@ async function renderBrandedStoryImage(story, isBreaking) {
 
   const badgeText = isBreaking ? "BREAKING NEWS" : "TOP HIP-HOP STORY";
   const badgeColor = isBreaking ? "#e50914" : "#f59e0b";
-  const headlineLines = wrapSvgLines(story?.title || "Breaking Hip-Hop Wire Update", 24, 4);
-  const snippetLines = wrapSvgLines(
-    String(story?.snippet || "Tap into the BEEF WIRE app for the full story, timelines & 24/7 radio.").replace(/https?:\/\/\S+/gi, ""),
-    44,
-    2
-  );
+  const headlineLines = wrapSvgLines(story?.title || "Breaking Hip-Hop Wire Update", 24, 3);
+  const rawSnippet = String(story?.snippet || "").replace(/https?:\/\/\S+/gi, "").trim();
+  const snippetLines = rawSnippet ? wrapSvgLines(rawSnippet, 44, 4) : [];
   const sourceLabel = escapeSvgText(story?.source || "BEEF WIRE DESK").toUpperCase();
 
+  // Build smart topic tags for the Story card
+  const tagList = ["#BeefWire", "#HipHopNews"];
+  const catText = `${story?.category || ""} ${story?.title || ""}`.toLowerCase();
+  if (isBreaking) tagList.push("#BreakingNews");
+  if (/court|indict|trial|judge|prison|arrest|federal|docket/.test(catText)) tagList.push("#CourtDocket");
+  else if (/drill|chicago|uk drill|ny drill/.test(catText)) tagList.push("#DrillMusic");
+  else if (/beef|feud|diss|rival/.test(catText)) tagList.push("#RapBeef");
+  else tagList.push("#HipHopCulture");
+  const tagsLine = escapeSvgText(tagList.slice(0, 4).join("   "));
+
+  const headlineStartY = 1190;
   const headlineTspans = headlineLines
-    .map((line, i) => `<tspan x="72" dy="${i === 0 ? 0 : 76}">${escapeSvgText(line)}</tspan>`)
+    .map((line, i) => `<tspan x="72" dy="${i === 0 ? 0 : 74}">${escapeSvgText(line)}</tspan>`)
     .join("");
-  const snippetStartY = 1230 + headlineLines.length * 76 + 24;
+  const snippetStartY = headlineStartY + headlineLines.length * 74 + 18;
   const snippetTspans = snippetLines
-    .map((line, i) => `<tspan x="72" dy="${i === 0 ? 0 : 44}">${escapeSvgText(line)}</tspan>`)
+    .map((line, i) => `<tspan x="72" dy="${i === 0 ? 0 : 42}">${escapeSvgText(line)}</tspan>`)
     .join("");
+  const snippetBlock = snippetLines.length
+    ? `<text x="72" y="${snippetStartY}" font-family="DejaVu Sans, Arial, sans-serif" font-size="29" font-weight="500" fill="#d1d5db">${snippetTspans}</text>`
+    : "";
 
   const overlaySvg = Buffer.from(`
     <svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">
@@ -3166,8 +3177,8 @@ async function renderBrandedStoryImage(story, isBreaking) {
         <linearGradient id="topGrad" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="#08080c" stop-opacity="0.92"/>
           <stop offset="28%" stop-color="#08080c" stop-opacity="0.25"/>
-          <stop offset="52%" stop-color="#08080c" stop-opacity="0.15"/>
-          <stop offset="72%" stop-color="#08080c" stop-opacity="0.88"/>
+          <stop offset="50%" stop-color="#08080c" stop-opacity="0.18"/>
+          <stop offset="68%" stop-color="#08080c" stop-opacity="0.90"/>
           <stop offset="100%" stop-color="#08080c" stop-opacity="0.98"/>
         </linearGradient>
       </defs>
@@ -3180,14 +3191,17 @@ async function renderBrandedStoryImage(story, isBreaking) {
       <text x="834" y="143" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="800" fill="#ffffff" letter-spacing="2">${badgeText}</text>
 
       <!-- Red Accent Divider -->
-      <rect x="72" y="1148" width="120" height="8" rx="4" fill="${badgeColor}"/>
-      <text x="212" y="1160" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#f87171" letter-spacing="2">VIA ${sourceLabel}</text>
+      <rect x="72" y="1108" width="120" height="8" rx="4" fill="${badgeColor}"/>
+      <text x="212" y="1120" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#f87171" letter-spacing="2">VIA ${sourceLabel}</text>
 
       <!-- Headline -->
-      <text x="72" y="1230" font-family="DejaVu Sans, Arial, sans-serif" font-size="60" font-weight="900" fill="#ffffff">${headlineTspans}</text>
+      <text x="72" y="${headlineStartY}" font-family="DejaVu Sans, Arial, sans-serif" font-size="58" font-weight="900" fill="#ffffff">${headlineTspans}</text>
 
-      <!-- Brief Body -->
-      <text x="72" y="${snippetStartY}" font-family="DejaVu Sans, Arial, sans-serif" font-size="30" font-weight="500" fill="#d1d5db">${snippetTspans}</text>
+      <!-- Brief Body (only when needed) -->
+      ${snippetBlock}
+
+      <!-- Smart Tags -->
+      <text x="72" y="1680" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="700" fill="#fca5a5" letter-spacing="1">${tagsLine}</text>
 
       <!-- Bottom App CTA Banner -->
       <rect x="64" y="1720" width="952" height="118" rx="20" fill="#e50914"/>
