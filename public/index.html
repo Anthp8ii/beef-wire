@@ -2251,23 +2251,149 @@
       display: block;
     }
 
-    /* ==================== BEEF WIRE COMMAND SIDEBAR (LEFT APP RAIL + UNIQUE MOBILE DRAWER) ==================== */
+    /* ==================== BEEF WIRE 3-COLUMN LIVE NEWSROOM SHELL ==================== */
     .bw-app-shell {
       display: grid;
-      grid-template-columns: clamp(256px, 18vw, 320px) minmax(0, 1fr);
-      gap: clamp(16px, 1.5vw, 28px);
+      grid-template-columns: clamp(220px, 15.5vw, 256px) minmax(0, 1fr) clamp(280px, 20vw, 336px);
+      gap: clamp(14px, 1.3vw, 22px);
       max-width: none;
       width: 100%;
       margin: 0;
-      padding: 0 clamp(14px, 1.6vw, 28px) 40px;
+      padding: 0 clamp(14px, 1.4vw, 24px) 40px;
       align-items: start;
     }
     .bw-app-shell.sidebar-collapsed {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 0;
+      grid-template-columns: minmax(0, 1fr) clamp(280px, 20vw, 336px);
+      gap: clamp(14px, 1.3vw, 22px);
     }
     .bw-app-shell.sidebar-collapsed > .bw-sidebar {
       display: none;
+    }
+    .bw-right-rail {
+      position: sticky;
+      top: 72px;
+      max-height: calc(100vh - 86px);
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255,255,255,0.16) transparent;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .bw-right-rail::-webkit-scrollbar { width: 4px; }
+    .bw-right-rail::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.16); border-radius: 99px; }
+    .bw-rail-card {
+      padding: 14px;
+      border-radius: 16px;
+      background: linear-gradient(168deg, rgba(16, 17, 24, 0.96) 0%, rgba(9, 10, 14, 0.99) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 14px 32px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .bw-rail-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #fff;
+    }
+    .bw-rail-wire-item {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-left: 2px solid var(--red);
+      text-decoration: none;
+      color: #e5e7eb;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+      cursor: pointer;
+    }
+    .bw-rail-wire-item:hover {
+      background: rgba(229, 9, 20, 0.1);
+      border-color: rgba(229, 9, 20, 0.4);
+      transform: translateX(2px);
+    }
+    .bw-rail-wire-meta {
+      font-size: 10px;
+      color: #f87171;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .bw-rail-wire-title {
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: #f3f4f6;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .bw-rail-radar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 11.5px;
+      color: #e5e7eb;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .bw-rail-radar-row:hover { background: rgba(245, 158, 11, 0.12); }
+    .bw-rail-radar-heat {
+      font-size: 10px;
+      font-weight: 800;
+      color: #fbbf24;
+      white-space: nowrap;
+    }
+    .bw-rail-radio-btn {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid rgba(229, 9, 20, 0.55);
+      background: linear-gradient(135deg, rgba(229, 9, 20, 0.28) 0%, rgba(185, 28, 28, 0.18) 100%);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: filter 0.15s ease, transform 0.15s ease;
+    }
+    .bw-rail-radio-btn:hover { filter: brightness(1.15); transform: translateY(-1px); }
+    @media (max-width: 1279px) {
+      .bw-app-shell {
+        grid-template-columns: clamp(236px, 20vw, 272px) minmax(0, 1fr);
+      }
+      .bw-app-shell.sidebar-collapsed {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+      }
+      .bw-right-rail {
+        display: none;
+      }
     }
     @media (min-width: 1400px) {
       .bw-app-shell.sidebar-collapsed .card-grid {
@@ -2277,7 +2403,7 @@
         grid-template-columns: repeat(3, minmax(0, 1fr));
       }
       .bw-app-shell.sidebar-collapsed .hero-grid {
-        grid-template-columns: minmax(0, 2.2fr) minmax(340px, 1fr);
+        grid-template-columns: minmax(0, 2.2fr) minmax(320px, 1fr);
       }
     }
     @media (min-width: 1920px) {
@@ -4347,6 +4473,49 @@
     </section>
 
   </main>
+
+  <!-- RIGHT STICKY LIVE NEWSROOM RAIL (DESKTOP >= 1280px) -->
+  <aside id="bw-right-rail" class="bw-right-rail" aria-label="Live Wire, Hater Radar and 24/7 Radio">
+    <!-- 1. LIVE WIRE FEED -->
+    <div class="bw-rail-card">
+      <div class="bw-rail-head font-mono">
+        <span style="display:flex; align-items:center; gap:7px;">
+          <span class="wire-live-dot"></span>
+          <span>LIVE WIRE</span>
+        </span>
+        <button type="button" onclick="switchTab('livewire')" style="background:none; border:none; color:#f87171; font-size:10px; font-weight:700; cursor:pointer; letter-spacing:0.08em;">ALL ↗</button>
+      </div>
+      <div id="bw-right-wire-list" style="display:flex; flex-direction:column; gap:8px;">
+        <div class="font-mono" style="font-size:11px; color:var(--muted);">Syncing live wire...</div>
+      </div>
+    </div>
+
+    <!-- 2. HATER RADAR -->
+    <div class="bw-rail-card">
+      <div class="bw-rail-head font-mono">
+        <span>📡 HATER RADAR</span>
+        <button type="button" onclick="switchTab('radar')" style="background:none; border:none; color:#fbbf24; font-size:10px; font-weight:700; cursor:pointer; letter-spacing:0.08em;">RADAR ↗</button>
+      </div>
+      <div id="bw-right-radar-list" style="display:flex; flex-direction:column; gap:7px;">
+        <div class="font-mono" style="font-size:11px; color:var(--muted);">Scanning heat levels...</div>
+      </div>
+    </div>
+
+    <!-- 3. 24/7 BEEF WIRE FM -->
+    <div class="bw-rail-card">
+      <div class="bw-rail-head font-mono">
+        <span>📻 24/7 BEEF WIRE FM</span>
+        <span style="color:#4ade80; font-size:10px;">● ON AIR</span>
+      </div>
+      <div id="bw-right-radio-status" style="font-size:12px; color:#d1d5db; line-height:1.4;">
+        Non-stop hip-hop newsroom radio, diss tracks &amp; live briefings.
+      </div>
+      <button type="button" class="bw-rail-radio-btn font-mono" onclick="openRadioFullscreenApp(true)">
+        <span>▶</span>
+        <span>OPEN LIVE RADIO</span>
+      </button>
+    </div>
+  </aside>
   </div><!-- /.bw-app-shell -->
 
   <!-- UNIQUE MOBILE SIDEBAR FLOATING EDGE TRIGGER & BACKDROP -->
@@ -11568,6 +11737,34 @@
         }
       } catch {}
     })();
+    function syncRightNewsroomRail() {
+      const wireEl = document.getElementById("bw-right-wire-list");
+      const radarEl = document.getElementById("bw-right-radar-list");
+      if (wireEl && typeof liveFeed !== "undefined" && Array.isArray(liveFeed.items) && liveFeed.items.length) {
+        wireEl.innerHTML = liveFeed.items.slice(0, 5).map(item => {
+          const title = (item.title || "Breaking update").replace(/</g, "&lt;");
+          const src = (item.source || "WIRE").replace(/</g, "&lt;");
+          const href = item.link || "#";
+          return `<a class="bw-rail-wire-item" href="${href}" target="_blank" rel="noopener noreferrer">
+            <div class="bw-rail-wire-meta font-mono"><span>${src}</span><span>LIVE</span></div>
+            <div class="bw-rail-wire-title">${title}</div>
+          </a>`;
+        }).join("");
+      }
+      if (radarEl && typeof rumors !== "undefined" && Array.isArray(rumors) && rumors.length) {
+        radarEl.innerHTML = rumors.slice(0, 4).map(r => {
+          const total = (r.smokeVotes || 0) + (r.capVotes || 0) || 1;
+          const pct = Math.round(((r.smokeVotes || 0) / total) * 100);
+          const label = (r.title || r.subject || "Active Rumor").replace(/</g, "&lt;");
+          return `<div class="bw-rail-radar-row" onclick="switchTab('radar')">
+            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${label}</span>
+            <span class="bw-rail-radar-heat font-mono">${pct}% HEAT</span>
+          </div>`;
+        }).join("");
+      }
+    }
+    setTimeout(syncRightNewsroomRail, 1200);
+    setInterval(syncRightNewsroomRail, 15000);
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape") toggleMobileSidebar(false);
     });
