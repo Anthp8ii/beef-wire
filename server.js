@@ -2933,15 +2933,14 @@ function selectTopHeadline(items, now = Date.now()) {
   return { story: pool[slotIndex % pool.length], isBreaking: false };
 }
 
-function buildFacebookCaption(story, isBreaking, siteUrl) {
-  const base = (siteUrl || process.env.SITE_URL || "https://beef-wire.onrender.com").replace(/\/+$/, "");
-  const storyUrl = `${base}/?story=${encodeURIComponent(story.id)}`;
+function buildFacebookCaption(story, isBreaking) {
   const header = isBreaking
-    ? `🚨 BREAKING ON BEEF WIRE: ${story.title}`
-    : `🎙️ TOP STORY ON BEEF WIRE: ${story.title}`;
-  const snippet = story.snippet ? `\n\n${story.snippet}` : "";
-  const sourceLine = story.source ? `\n\nVia ${story.source} • Culture Meets Context.` : "";
-  return `${header}${snippet}${sourceLine}\n\n🎧 Listen to The Voice of BEEF WIRE & cast your blind vote:\n${storyUrl}\n\n#BeefWire #HipHopNews #HipHopCulture`;
+    ? `🚨🔥 BREAKING NEWS: ${story.title}`
+    : `🎙️🔥 TOP STORY: ${story.title}`;
+  const cleanSnippet = String(story.snippet || "").replace(/https?:\/\/\S+/gi, "").trim();
+  const briefBody = cleanSnippet ? `\n\n📰 ${cleanSnippet}` : "";
+  const sourceLine = story.source ? `\n📌 Source: ${story.source}` : "";
+  return `${header}${briefBody}${sourceLine}\n\n📲 Want the full story, live beef timelines, court dockets & 24/7 hip-hop radio? Head over to the BEEF WIRE app now! 🎧🔥\n\n💬 Drop your take in the comments 👇\n\n#BeefWire #HipHopNews #HipHopCulture #BreakingNews`;
 }
 
 async function publishHeadlineToFacebook({ force = false, siteUrl = "" } = {}) {
@@ -2962,11 +2961,10 @@ async function publishHeadlineToFacebook({ force = false, siteUrl = "" } = {}) {
   }
 
   const base = (siteUrl || process.env.SITE_URL || "https://beefwire.live").replace(/\/+$/, "");
-  const storyUrl = `${base}/?story=${encodeURIComponent(story.id)}`;
-  const caption = buildFacebookCaption(story, isBreaking, base);
+  const caption = buildFacebookCaption(story, isBreaking);
   const imageUrl = story.image && /^https?:\/\//i.test(story.image) ? story.image : `${base}/images/beefwire_cover.jpg`;
 
-  // Try Photo Post first so Facebook displays the full article image; fall back to Link Feed post
+  // Try Photo Post first so Facebook displays the full article image; fall back to text-only Feed post (no external links)
   let fbResult = null;
   let postType = "photo";
   try {
@@ -2983,7 +2981,7 @@ async function publishHeadlineToFacebook({ force = false, siteUrl = "" } = {}) {
     const feedRes = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(pageId)}/feed`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: caption, link: storyUrl, access_token: accessToken })
+      body: JSON.stringify({ message: caption, access_token: accessToken })
     });
     const feedJson = await feedRes.json();
     if (!feedRes.ok || feedJson.error) {
@@ -3010,7 +3008,7 @@ async function publishHeadlineToFacebook({ force = false, siteUrl = "" } = {}) {
   return { ok: true, posted: true, ...store.fbAutoPost.lastPost };
 }
 
-async function publishMusicImageToFacebook({ imageUrl, title, artist = "", link = "", caption = "" } = {}) {
+async function publishMusicImageToFacebook({ imageUrl, title, artist = "", caption = "" } = {}) {
   const pageId = (process.env.FB_PAGE_ID || "").trim();
   const accessToken = (process.env.FB_PAGE_ACCESS_TOKEN || "").trim();
   if (!pageId || !accessToken) {
@@ -3018,9 +3016,8 @@ async function publishMusicImageToFacebook({ imageUrl, title, artist = "", link 
   }
   const base = (process.env.SITE_URL || "https://beefwire.live").replace(/\/+$/, "");
   const finalImage = imageUrl && /^https?:\/\//i.test(imageUrl) ? imageUrl : `${base}/images/beefwire_cover.jpg`;
-  const finalLink = link && /^https?:\/\//i.test(link) ? link : base;
   const headline = artist ? `${artist} — ${title}` : (title || "New Music Drop");
-  const finalCaption = (caption || `🎵 NEW MUSIC ON BEEF WIRE FM: ${headline}\n\nListen live 24/7 & vote on the wire: ${finalLink}\n\n#HipHop #NewMusic #BeefWireFM`).trim();
+  const finalCaption = (caption || `🎵🔥 NEW MUSIC DROP: ${headline}\n\n📲 Tap into the BEEF WIRE app to hear it on 24/7 FM, catch the latest hip-hop news & vote live! 🎧💥\n\n#HipHop #NewMusic #BeefWire #BeefWireFM`).trim();
 
   const photoRes = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(pageId)}/photos`, {
     method: "POST",
