@@ -3092,9 +3092,241 @@ app.post("/api/facebook/publish-music", requireOwnerAdmin, async (req, res) => {
   }
 });
 
-// Auto-check every 30 minutes when Facebook credentials are configured
+// ==================== BRANDED 9:16 FACEBOOK STORY GENERATOR & 3-HOUR AUTO-PUBLISHER ====================
+function escapeSvgText(str) {
+  return String(str || "")
+    .replace(/https?:\/\/\S+/gi, "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;")
+    .trim();
+}
+
+function wrapSvgLines(text, maxCharsPerLine, maxLines) {
+  const words = String(text || "").replace(/\s+/g, " ").trim().split(" ").filter(Boolean);
+  const lines = [];
+  let current = "";
+  for (const word of words) {
+    const candidate = current ? `${current} ${word}` : word;
+    if (candidate.length <= maxCharsPerLine) {
+      current = candidate;
+    } else {
+      if (current) lines.push(current);
+      current = word;
+      if (lines.length >= maxLines - 1) break;
+    }
+  }
+  if (current && lines.length < maxLines) lines.push(current);
+  if (lines.length === maxLines && words.join(" ").length > lines.join(" ").length) {
+    lines[maxLines - 1] = lines[maxLines - 1].replace(/[.,;:\s]*$/, "") + "...";
+  }
+  return lines;
+}
+
+async function renderBrandedStoryImage(story, isBreaking) {
+  const sharp = require("sharp");
+  const W = 1080;
+  const H = 1920;
+  const fallbackCoverPath = path.join(__dirname, "public", "images", "beefwire_cover.jpg");
+
+  let bgBuffer = null;
+  if (story?.image && /^https?:\/\//i.test(story.image)) {
+    try {
+      const imgRes = await fetch(story.image, { signal: AbortSignal.timeout(8000) });
+      if (imgRes.ok) bgBuffer = Buffer.from(await imgRes.arrayBuffer());
+    } catch {}
+  }
+  if (!bgBuffer && fs.existsSync(fallbackCoverPath)) {
+    bgBuffer = fs.readFileSync(fallbackCoverPath);
+  }
+
+  const badgeText = isBreaking ? "BREAKING NEWS" : "TOP HIP-HOP STORY";
+  const badgeColor = isBreaking ? "#e50914" : "#f59e0b";
+  const headlineLines = wrapSvgLines(story?.title || "Breaking Hip-Hop Wire Update", 24, 4);
+  const snippetLines = wrapSvgLines(
+    String(story?.snippet || "Tap into the BEEF WIRE app for the full story, timelines & 24/7 radio.").replace(/https?:\/\/\S+/gi, ""),
+    44,
+    2
+  );
+  const sourceLabel = escapeSvgText(story?.source || "BEEF WIRE DESK").toUpperCase();
+
+  const headlineTspans = headlineLines
+    .map((line, i) => `<tspan x="72" dy="${i === 0 ? 0 : 76}">${escapeSvgText(line)}</tspan>`)
+    .join("");
+  const snippetStartY = 1230 + headlineLines.length * 76 + 24;
+  const snippetTspans = snippetLines
+    .map((line, i) => `<tspan x="72" dy="${i === 0 ? 0 : 44}">${escapeSvgText(line)}</tspan>`)
+    .join("");
+
+  const overlaySvg = Buffer.from(`
+    <svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="topGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#08080c" stop-opacity="0.92"/>
+          <stop offset="28%" stop-color="#08080c" stop-opacity="0.25"/>
+          <stop offset="52%" stop-color="#08080c" stop-opacity="0.15"/>
+          <stop offset="72%" stop-color="#08080c" stop-opacity="0.88"/>
+          <stop offset="100%" stop-color="#08080c" stop-opacity="0.98"/>
+        </linearGradient>
+      </defs>
+      <rect width="${W}" height="${H}" fill="url(#topGrad)"/>
+
+      <!-- Top Brand Bar -->
+      <rect x="64" y="88" width="952" height="92" rx="18" fill="#0d0e14" fill-opacity="0.86" stroke="#ffffff" stroke-opacity="0.16" stroke-width="2"/>
+      <text x="104" y="148" font-family="DejaVu Sans, Arial, sans-serif" font-size="40" font-weight="900" fill="#ffffff" letter-spacing="3">BEEF <tspan fill="#e50914">WIRE</tspan></text>
+      <rect x="680" y="108" width="308" height="52" rx="26" fill="${badgeColor}"/>
+      <text x="834" y="143" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="800" fill="#ffffff" letter-spacing="2">${badgeText}</text>
+
+      <!-- Red Accent Divider -->
+      <rect x="72" y="1148" width="120" height="8" rx="4" fill="${badgeColor}"/>
+      <text x="212" y="1160" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#f87171" letter-spacing="2">VIA ${sourceLabel}</text>
+
+      <!-- Headline -->
+      <text x="72" y="1230" font-family="DejaVu Sans, Arial, sans-serif" font-size="60" font-weight="900" fill="#ffffff">${headlineTspans}</text>
+
+      <!-- Brief Body -->
+      <text x="72" y="${snippetStartY}" font-family="DejaVu Sans, Arial, sans-serif" font-size="30" font-weight="500" fill="#d1d5db">${snippetTspans}</text>
+
+      <!-- Bottom App CTA Banner -->
+      <rect x="64" y="1720" width="952" height="118" rx="20" fill="#e50914"/>
+      <text x="540" y="1772" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="900" fill="#ffffff" letter-spacing="2">SEE THE FULL STORY IN THE BEEF WIRE APP</text>
+      <text x="540" y="1814" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#fee2e2" letter-spacing="3">BEEFWIRE.LIVE  •  TIMELINES  •  24/7 FM RADIO</text>
+    </svg>
+  `);
+
+  const baseImage = bgBuffer
+    ? sharp(bgBuffer).resize(W, H, { fit: "cover", position: "center" })
+    : sharp({ create: { width: W, height: H, channels: 4, background: { r: 8, g: 8, b: 12, alpha: 1 } } });
+
+  return baseImage
+    .composite([{ input: overlaySvg, top: 0, left: 0 }])
+    .jpeg({ quality: 88 })
+    .toBuffer();
+}
+
+function selectNextStoryForFbStory(items, postedIds = []) {
+  const list = Array.isArray(items) ? items : [];
+  if (!list.length) return { story: null, isBreaking: false };
+  const postedSet = new Set(postedIds);
+
+  // 1. Prefer an unposted breaking news story
+  const top = selectTopHeadline(list);
+  if (top.story && top.isBreaking && !postedSet.has(top.story.id)) {
+    return { story: top.story, isBreaking: true };
+  }
+
+  // 2. Otherwise fall back to the newest unposted regular article from the app
+  const regular = list.find(item => item && item.id && !postedSet.has(item.id));
+  if (regular) {
+    return { story: regular, isBreaking: false };
+  }
+
+  // 3. If all current feed items were posted, rotate using the top headline
+  return { story: top.story || list[0], isBreaking: Boolean(top.isBreaking) };
+}
+
+async function publishStoryToFacebook({ force = false } = {}) {
+  const pageId = (process.env.FB_PAGE_ID || "").trim();
+  const accessToken = (process.env.FB_PAGE_ACCESS_TOKEN || "").trim();
+  if (!pageId || !accessToken) {
+    return { ok: false, skipped: true, reason: "Set FB_PAGE_ID and FB_PAGE_ACCESS_TOKEN in Render to enable Facebook Story auto-posting." };
+  }
+
+  const feed = await fetchLiveFeeds(false);
+  const store = readStore();
+  if (!store.fbAutoStory) store.fbAutoStory = { postedIds: [], lastStory: null };
+
+  const { story, isBreaking } = selectNextStoryForFbStory(feed.items || [], force ? [] : store.fbAutoStory.postedIds);
+  if (!story) return { ok: false, skipped: true, reason: "No live stories available yet." };
+
+  if (!force && store.fbAutoStory.postedIds.includes(story.id)) {
+    return { ok: true, skipped: true, reason: "Story already posted to Facebook Stories.", storyId: story.id, lastStory: store.fbAutoStory.lastStory };
+  }
+
+  const jpgBuffer = await renderBrandedStoryImage(story, isBreaking);
+
+  // Step 1: Upload branded 9:16 JPEG as an unpublished photo to get photo_id
+  const form = new FormData();
+  form.append("published", "false");
+  form.append("access_token", accessToken);
+  form.append("source", new Blob([jpgBuffer], { type: "image/jpeg" }), "beefwire-story.jpg");
+
+  const uploadRes = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(pageId)}/photos`, {
+    method: "POST",
+    body: form
+  });
+  const uploadJson = await uploadRes.json();
+  if (!uploadRes.ok || uploadJson.error || !uploadJson.id) {
+    throw new Error(uploadJson.error?.message || `Photo upload failed (HTTP ${uploadRes.status})`);
+  }
+
+  // Step 2: Publish the uploaded photo as a Facebook Page Story
+  const storyRes = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(pageId)}/photo_stories`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ photo_id: uploadJson.id, access_token: accessToken })
+  });
+  const storyJson = await storyRes.json();
+  if (!storyRes.ok || storyJson.error) {
+    throw new Error(storyJson.error?.message || `Photo Story publish failed (HTTP ${storyRes.status})`);
+  }
+
+  if (!store.fbAutoStory.postedIds.includes(story.id)) {
+    store.fbAutoStory.postedIds.push(story.id);
+    if (store.fbAutoStory.postedIds.length > 100) store.fbAutoStory.postedIds.shift();
+  }
+  store.fbAutoStory.lastStory = {
+    storyId: story.id,
+    title: story.title,
+    isBreaking,
+    photoId: uploadJson.id,
+    fbStoryPostId: storyJson.post_id || storyJson.id || null,
+    postedAt: new Date().toISOString()
+  };
+  writeStore(store);
+
+  return { ok: true, posted: true, postType: "story", ...store.fbAutoStory.lastStory };
+}
+
+app.get("/api/facebook/story-image", async (req, res) => {
+  try {
+    const feed = await fetchLiveFeeds(false);
+    const store = readStore();
+    const { story, isBreaking } = selectNextStoryForFbStory(feed.items || [], store.fbAutoStory?.postedIds || []);
+    if (!story) return res.status(404).send("No stories available");
+    const jpg = await renderBrandedStoryImage(story, isBreaking);
+    res.setHeader("Content-Type", "image/jpeg");
+    res.setHeader("Cache-Control", "no-store");
+    res.send(jpg);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post("/api/facebook/publish-story", async (req, res) => {
+  try {
+    const force = Boolean(req.body?.force);
+    const result = await publishStoryToFacebook({ force });
+    res.status(result.ok ? 200 : 400).json(result);
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+// Auto-post a branded 9:16 Facebook Page Story every 3 hours
 setInterval(() => {
   if ((process.env.FB_PAGE_ID || "").trim() && (process.env.FB_PAGE_ACCESS_TOKEN || "").trim()) {
+    publishStoryToFacebook({ force: false }).catch(err => {
+      console.error("[Facebook Auto-Story Error]", err.message);
+    });
+  }
+}, 3 * 60 * 60 * 1000);
+
+// Feed auto-posts are HELD until FB_AUTO_POST_ENABLED=true is set
+setInterval(() => {
+  if (process.env.FB_AUTO_POST_ENABLED === "true" && (process.env.FB_PAGE_ID || "").trim() && (process.env.FB_PAGE_ACCESS_TOKEN || "").trim()) {
     publishHeadlineToFacebook({ force: false }).catch(err => {
       console.error("[Facebook Auto-Post Error]", err.message);
     });
