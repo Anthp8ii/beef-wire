@@ -3329,6 +3329,181 @@ app.post("/api/facebook/publish-story", async (req, res) => {
   }
 });
 
+// ==================== ARTIST NEWS STORY & BEEF WIRE FM AUDIO VIDEO STORY ====================
+function pickBeefWireAudioFile() {
+  const breaksDir = path.join(__dirname, "public", "audio", "breaks");
+  try {
+    if (fs.existsSync(breaksDir)) {
+      const files = fs.readdirSync(breaksDir).filter(f => f.endsWith(".mp3"));
+      if (files.length) {
+        return path.join(breaksDir, files[Math.floor(Math.random() * files.length)]);
+      }
+    }
+  } catch {}
+  const briefing = path.join(__dirname, "public", "audio", "briefing.mp3");
+  return fs.existsSync(briefing) ? briefing : null;
+}
+
+async function buildArtistStoryPayload({ artist = "", photoUrl = "", headline = "", snippet = "" } = {}) {
+  const feed = await fetchLiveFeeds(false);
+  const items = feed.items || [];
+  const cleanArtist = String(artist || "").trim();
+  let matched = null;
+  if (cleanArtist) {
+    const rx = new RegExp(cleanArtist.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+    matched = items.find(i => rx.test(`${i.title || ""} ${i.snippet || ""}`)) || null;
+  }
+  const baseStory = matched || items[0] || { id: `artist-${Date.now()}`, title: `${cleanArtist || "Hip-Hop"} Latest Update`, snippet: "", source: "BEEF WIRE DESK" };
+  return {
+    id: baseStory.id || `artist-${Date.now()}`,
+    title: headline || baseStory.title,
+    snippet: snippet || baseStory.snippet || "",
+    image: photoUrl || baseStory.image || "",
+    source: cleanArtist ? `${cleanArtist.toUpperCase()} UPDATE` : (baseStory.source || "BEEF WIRE DESK"),
+    category: cleanArtist ? `${cleanArtist} ${baseStory.category || ""}` : (baseStory.category || "HIP-HOP NEWS")
+  };
+}
+
+async function publishVideoStoryWithAudio(pageId, accessToken, jpgBuffer, audioPath) {
+  const { execFile } = require("child_process");
+  const os = require("os");
+  const tmpId = `bw-story-${Date.now()}`;
+  const imgPath = path.join(os.tmpdir(), `${tmpId}.jpg`);
+  const mp4Path = path.join(os.tmpdir(), `${tmpId}.mp4`);
+  fs.writeFileSync(imgPath, jpgBuffer);
+
+  try {
+    await new Promise((resolve, reject) => {
+      execFile(
+        "ffmpeg",
+        [
+          "-y", "-loop", "1", "-i", imgPath, "-i", audioPath,
+          "-c:v", "libx264", "-t", "12", "-pix_fmt", "yuv420p",
+          "-vf", "scale=1080:1920", "-c:a", "aac", "-b:a", "128k",
+          "-shortest", "-movflags", "+faststart", mp4Path
+        ],
+        { timeout: 45000 },
+        (err) => (err ? reject(err) : resolve())
+      );
+    });
+
+    const mp4Buffer = fs.readFileSync(mp4Path);
+    // Step 1: Start Video Story upload session
+    const startRes = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(pageId)}/video_stories`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ upload_phase: "start", access_token: accessToken })
+    });
+    const startJson = await startRes.json();
+    if (!startRes.ok || startJson.error || !startJson.video_id || !startJson.upload_url) {
+      throw new Error(startJson.error?.message || "Video Story start failed");
+    }
+
+    // Step 2: Upload MP4 binary to rupload URL
+    const upRes = await fetch(startJson.upload_url, {
+      method: "POST",
+      headers: {
+        Authorization: `OAuth ${accessToken}`,
+        offset: "0",
+        file_size: String(mp4Buffer.length),
+        "Content-Type": "application/octet-stream"
+      },
+      body: mp4Buffer
+    });
+    const upJson = await upRes.json();
+    if (!upRes.ok || upJson.error) {
+      throw new Error(upJson.error?.message || "Video Story binary upload failed");
+    }
+
+    // Step 3: Finish & publish Video Story
+    const finRes = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(pageId)}/video_stories`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ upload_phase: "finish", video_id: startJson.video_id, access_token: accessToken })
+    });
+    const finJson = await finRes.json();
+    if (!finRes.ok || finJson.error) {
+      throw new Error(finJson.error?.message || "Video Story finish failed");
+    }
+    return { postType: "video_story", videoId: startJson.video_id, fbStoryPostId: finJson.post_id || startJson.video_id };
+  } finally {
+    try { fs.unlinkSync(imgPath); } catch {}
+    try { fs.unlinkSync(mp4Path); } catch {}
+  }
+}
+
+app.get("/api/facebook/artist-story-image", async (req, res) => {
+  try {
+    const story = await buildArtistStoryPayload({
+      artist: req.query.artist,
+      photoUrl: req.query.photoUrl,
+      headline: req.query.headline,
+      snippet: req.query.snippet
+    });
+    const jpg = await renderBrandedStoryImage(story, true);
+    res.setHeader("Content-Type", "image/jpeg");
+    res.setHeader("Cache-Control", "no-store");
+    res.send(jpg);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post("/api/facebook/publish-artist-story", async (req, res) => {
+  try {
+    const pageId = (process.env.FB_PAGE_ID || "").trim();
+    const accessToken = (process.env.FB_PAGE_ACCESS_TOKEN || "").trim();
+    if (!pageId || !accessToken) {
+      return res.status(400).json({ ok: false, error: "Set FB_PAGE_ID and FB_PAGE_ACCESS_TOKEN in Render." });
+    }
+    const { artist = "", photoUrl = "", headline = "", snippet = "", withAudio = true } = req.body || {};
+    const story = await buildArtistStoryPayload({ artist, photoUrl, headline, snippet });
+    const jpgBuffer = await renderBrandedStoryImage(story, true);
+
+    const audioPath = withAudio ? pickBeefWireAudioFile() : null;
+    if (audioPath) {
+      try {
+        const videoResult = await publishVideoStoryWithAudio(pageId, accessToken, jpgBuffer, audioPath);
+        return res.json({ ok: true, posted: true, artist: artist || null, title: story.title, ...videoResult, postedAt: new Date().toISOString() });
+      } catch (videoErr) {
+        console.warn("[Artist Video Story fallback to Photo Story]", videoErr.message);
+      }
+    }
+
+    // Fallback: publish as branded 9:16 Photo Story
+    const form = new FormData();
+    form.append("published", "false");
+    form.append("access_token", accessToken);
+    form.append("source", new Blob([jpgBuffer], { type: "image/jpeg" }), "beefwire-artist-story.jpg");
+    const uploadRes = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(pageId)}/photos`, { method: "POST", body: form });
+    const uploadJson = await uploadRes.json();
+    if (!uploadRes.ok || uploadJson.error || !uploadJson.id) {
+      throw new Error(uploadJson.error?.message || "Photo upload failed");
+    }
+    const storyRes = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(pageId)}/photo_stories`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ photo_id: uploadJson.id, access_token: accessToken })
+    });
+    const storyJson = await storyRes.json();
+    if (!storyRes.ok || storyJson.error) {
+      throw new Error(storyJson.error?.message || "Photo Story publish failed");
+    }
+    res.json({
+      ok: true,
+      posted: true,
+      postType: "story",
+      artist: artist || null,
+      title: story.title,
+      photoId: uploadJson.id,
+      fbStoryPostId: storyJson.post_id || storyJson.id || null,
+      postedAt: new Date().toISOString()
+    });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
 // Auto-post a branded 9:16 Facebook Page Story every 3 hours
 setInterval(() => {
   if ((process.env.FB_PAGE_ID || "").trim() && (process.env.FB_PAGE_ACCESS_TOKEN || "").trim()) {
