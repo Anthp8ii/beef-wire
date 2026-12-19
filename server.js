@@ -2961,7 +2961,7 @@ async function publishHeadlineToFacebook({ force = false, siteUrl = "" } = {}) {
     return { ok: true, skipped: true, reason: "Top headline already posted to Facebook.", storyId: story.id, lastPost: store.fbAutoPost.lastPost };
   }
 
-  const base = (siteUrl || process.env.SITE_URL || "https://beef-wire.onrender.com").replace(/\/+$/, "");
+  const base = (siteUrl || process.env.SITE_URL || "https://beefwire.live").replace(/\/+$/, "");
   const storyUrl = `${base}/?story=${encodeURIComponent(story.id)}`;
   const caption = buildFacebookCaption(story, isBreaking, base);
   const imageUrl = story.image && /^https?:\/\//i.test(story.image) ? story.image : `${base}/images/beefwire_cover.jpg`;
@@ -3010,6 +3010,37 @@ async function publishHeadlineToFacebook({ force = false, siteUrl = "" } = {}) {
   return { ok: true, posted: true, ...store.fbAutoPost.lastPost };
 }
 
+async function publishMusicImageToFacebook({ imageUrl, title, artist = "", link = "", caption = "" } = {}) {
+  const pageId = (process.env.FB_PAGE_ID || "").trim();
+  const accessToken = (process.env.FB_PAGE_ACCESS_TOKEN || "").trim();
+  if (!pageId || !accessToken) {
+    return { ok: false, skipped: true, reason: "Set FB_PAGE_ID and FB_PAGE_ACCESS_TOKEN in Render to enable Facebook posting." };
+  }
+  const base = (process.env.SITE_URL || "https://beefwire.live").replace(/\/+$/, "");
+  const finalImage = imageUrl && /^https?:\/\//i.test(imageUrl) ? imageUrl : `${base}/images/beefwire_cover.jpg`;
+  const finalLink = link && /^https?:\/\//i.test(link) ? link : base;
+  const headline = artist ? `${artist} — ${title}` : (title || "New Music Drop");
+  const finalCaption = (caption || `🎵 NEW MUSIC ON BEEF WIRE FM: ${headline}\n\nListen live 24/7 & vote on the wire: ${finalLink}\n\n#HipHop #NewMusic #BeefWireFM`).trim();
+
+  const photoRes = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(pageId)}/photos`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ url: finalImage, caption: finalCaption, published: true, access_token: accessToken })
+  });
+  const photoJson = await photoRes.json();
+  if (!photoRes.ok || photoJson.error) {
+    throw new Error(photoJson.error?.message || `HTTP ${photoRes.status}`);
+  }
+  return {
+    ok: true,
+    posted: true,
+    postType: "photo",
+    fbPostId: photoJson.post_id || photoJson.id || null,
+    image: finalImage,
+    postedAt: new Date().toISOString()
+  };
+}
+
 app.get("/api/facebook/config", (req, res) => {
   res.json({
     appId: (process.env.FB_APP_ID || "1473774910751769").trim(),
@@ -3024,10 +3055,10 @@ app.get("/api/facebook/status", async (req, res) => {
     const feed = await fetchLiveFeeds(false);
     const { story, isBreaking } = selectTopHeadline(feed.items || []);
     const store = readStore();
-    const base = `${req.protocol}://${req.get("host")}`;
+    const base = (process.env.SITE_URL || `${req.protocol}://${req.get("host")}`).replace(/\/+$/, "");
     res.json({
       configured,
-      requiredEnv: ["FB_PAGE_ID", "FB_PAGE_ACCESS_TOKEN", "SITE_URL (optional)"],
+      requiredEnv: ["FB_PAGE_ID", "FB_PAGE_ACCESS_TOKEN", "SITE_URL (optional, defaults to https://beefwire.live)"],
       lastPost: store.fbAutoPost?.lastPost || null,
       nextHeadlinePreview: story ? {
         id: story.id,
@@ -3046,8 +3077,18 @@ app.get("/api/facebook/status", async (req, res) => {
 app.post("/api/facebook/publish", async (req, res) => {
   try {
     const force = Boolean(req.body?.force);
-    const base = `${req.protocol}://${req.get("host")}`;
+    const base = (process.env.SITE_URL || `${req.protocol}://${req.get("host")}`).replace(/\/+$/, "");
     const result = await publishHeadlineToFacebook({ force, siteUrl: base });
+    res.status(result.ok ? 200 : 400).json(result);
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.post("/api/facebook/publish-music", requireOwnerAdmin, async (req, res) => {
+  try {
+    const { imageUrl, title, artist, link, caption } = req.body || {};
+    const result = await publishMusicImageToFacebook({ imageUrl, title, artist, link, caption });
     res.status(result.ok ? 200 : 400).json(result);
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
@@ -3982,78 +4023,17 @@ app.post("/api/memorials/:id/tribute", (req, res) => {
   res.json({ id: icon.id, tributes: store.memorialTributes[icon.id] });
 });
 
-// ==================== FACEBOOK GRAPH API AUTO-POSTER ====================
-const FB_PAGE_ID = (process.env.FB_PAGE_ID || "").trim();
-const FB_PAGE_ACCESS_TOKEN = (process.env.FB_PAGE_ACCESS_TOKEN || "").trim();
-const PUBLIC_SITE_URL = (process.env.PUBLIC_SITE_URL || "https://beef-wire.onrender.com").replace(/\/$/, "");
-
-async function postArticleToFacebook(item) {
-  if (!FB_PAGE_ID || !FB_PAGE_ACCESS_TOKEN) {
-    return { posted: false, reason: "Set FB_PAGE_ID and FB_PAGE_ACCESS_TOKEN in Render to enable auto-posting." };
-  }
-  const storyLink = item.storyId
-    ? `${PUBLIC_SITE_URL}/?story=${encodeURIComponent(item.storyId)}`
-    : PUBLIC_SITE_URL;
-  const tag = item.category || "HIP-HOP WIRE";
-  const message = `🚨 ${tag}: ${item.title}\n\nRead the full breakdown & vote live on BEEF WIRE 👇\n#HipHopNews #BeefWire #HipHop`;
-
-  const resp = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(FB_PAGE_ID)}/feed`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      message,
-      link: storyLink,
-      access_token: FB_PAGE_ACCESS_TOKEN
-    })
-  });
-  const data = await resp.json();
-  if (!resp.ok) {
-    console.error("Facebook Graph API error:", data);
-    return { posted: false, error: data.error?.message || "Facebook API error" };
-  }
-  return { posted: true, postId: data.id };
-}
-
-async function syncLatestArticlesToFacebook(maxPerRun = 1) {
-  if (!FB_PAGE_ID || !FB_PAGE_ACCESS_TOKEN) return { skipped: true };
-  try {
-    const feed = await fetchLiveFeeds(true);
-    const store = readStore();
-    if (!store.postedToFacebook) store.postedToFacebook = [];
-    const postedSet = new Set(store.postedToFacebook);
-    let postedCount = 0;
-
-    for (const item of (feed.items || [])) {
-      if (postedCount >= maxPerRun) break;
-      const key = item.storyId || item.link;
-      if (!key || postedSet.has(key)) continue;
-
-      const result = await postArticleToFacebook(item);
-      if (result.posted) {
-        store.postedToFacebook.unshift(key);
-        store.postedToFacebook = store.postedToFacebook.slice(0, 200);
-        writeStore(store);
-        postedSet.add(key);
-        postedCount++;
-        console.log(`[FB Auto-Post] Published to Page ${FB_PAGE_ID}: ${item.title}`);
-      }
-    }
-    return { postedCount };
-  } catch (err) {
-    console.error("FB auto-post sync error:", err.message);
-    return { error: err.message };
-  }
-}
+// ==================== FACEBOOK GRAPH API AUTO-POSTER (UNIFIED) ====================
+const PUBLIC_SITE_URL = (process.env.PUBLIC_SITE_URL || process.env.SITE_URL || "https://beefwire.live").replace(/\/$/, "");
 
 app.post("/api/facebook/post-latest", async (req, res) => {
-  const result = await syncLatestArticlesToFacebook(1);
-  res.json(result);
+  try {
+    const result = await publishHeadlineToFacebook({ force: Boolean(req.body?.force), siteUrl: PUBLIC_SITE_URL });
+    res.status(result.ok ? 200 : 400).json(result);
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
 });
-
-// Auto-post new breaking articles to Facebook Page every 15 minutes
-setInterval(() => {
-  syncLatestArticlesToFacebook(1);
-}, 15 * 60 * 1000);
 
 // ==================== LIVE WIRE CHAT, BRACKET, REQUESTS, RSS, EMBED & ADMIN ====================
 app.get("/api/chat", (req, res) => {
