@@ -2269,6 +2269,25 @@
     .bw-app-shell.sidebar-collapsed > .bw-sidebar {
       display: none;
     }
+    @media (min-width: 1400px) {
+      .bw-app-shell.sidebar-collapsed .card-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .bw-app-shell.sidebar-collapsed .radar-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .bw-app-shell.sidebar-collapsed .hero-grid {
+        grid-template-columns: minmax(0, 2.2fr) minmax(340px, 1fr);
+      }
+    }
+    @media (min-width: 1920px) {
+      .bw-app-shell.sidebar-collapsed .card-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+      .bw-app-shell.sidebar-collapsed .radar-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
     .bw-app-shell > main.container {
       max-width: 100%;
       width: 100%;
@@ -11522,10 +11541,15 @@
       const sidebar = document.getElementById("bw-sidebar");
       const backdrop = document.getElementById("bw-sidebar-backdrop");
       const fab = document.getElementById("bw-mobile-desk-fab");
+      const menuBtn = document.querySelector(".bw-mobile-menu-btn");
       if (!sidebar) return;
       if (window.innerWidth > 1080) {
         if (typeof forceState === "boolean") return;
-        if (shell) shell.classList.toggle("sidebar-collapsed");
+        if (shell) {
+          const isCollapsed = shell.classList.toggle("sidebar-collapsed");
+          try { localStorage.setItem("bw_sidebar_collapsed", isCollapsed ? "1" : "0"); } catch {}
+          if (menuBtn) menuBtn.setAttribute("aria-expanded", isCollapsed ? "false" : "true");
+        }
         return;
       }
       const shouldOpen = typeof forceState === "boolean" ? forceState : !sidebar.classList.contains("open");
@@ -11534,6 +11558,16 @@
       if (fab) fab.setAttribute("aria-expanded", shouldOpen ? "true" : "false");
       document.body.style.overflow = shouldOpen ? "hidden" : "";
     }
+    (function restoreDesktopSidebarState() {
+      try {
+        if (window.innerWidth > 1080 && localStorage.getItem("bw_sidebar_collapsed") === "1") {
+          const shell = document.querySelector(".bw-app-shell");
+          const menuBtn = document.querySelector(".bw-mobile-menu-btn");
+          if (shell) shell.classList.add("sidebar-collapsed");
+          if (menuBtn) menuBtn.setAttribute("aria-expanded", "false");
+        }
+      } catch {}
+    })();
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape") toggleMobileSidebar(false);
     });
