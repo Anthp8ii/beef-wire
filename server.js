@@ -3377,12 +3377,12 @@ async function publishVideoStoryWithAudio(pageId, accessToken, jpgBuffer, audioP
       execFile(
         "ffmpeg",
         [
-          "-y", "-loop", "1", "-i", imgPath, "-i", audioPath,
-          "-c:v", "libx264", "-t", "12", "-pix_fmt", "yuv420p",
-          "-vf", "scale=1080:1920", "-c:a", "aac", "-b:a", "128k",
+          "-y", "-threads", "1", "-loop", "1", "-i", imgPath, "-i", audioPath,
+          "-c:v", "libx264", "-preset", "ultrafast", "-tune", "stillimage", "-t", "10",
+          "-pix_fmt", "yuv420p", "-vf", "scale=720:1280", "-c:a", "aac", "-b:a", "96k",
           "-shortest", "-movflags", "+faststart", mp4Path
         ],
-        { timeout: 45000 },
+        { timeout: 35000 },
         (err) => (err ? reject(err) : resolve())
       );
     });
@@ -3456,7 +3456,7 @@ app.post("/api/facebook/publish-artist-story", async (req, res) => {
     if (!pageId || !accessToken) {
       return res.status(400).json({ ok: false, error: "Set FB_PAGE_ID and FB_PAGE_ACCESS_TOKEN in Render." });
     }
-    const { artist = "", photoUrl = "", headline = "", snippet = "", withAudio = true } = req.body || {};
+    const { artist = "", photoUrl = "", headline = "", snippet = "", withAudio = false } = req.body || {};
     const story = await buildArtistStoryPayload({ artist, photoUrl, headline, snippet });
     const jpgBuffer = await renderBrandedStoryImage(story, true);
 
