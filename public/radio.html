@@ -773,7 +773,7 @@
     let activeCategory = "ALL";
 
     function classifyTrackMeta(t) {
-      const hay = `${t.title || ""} ${t.sub || ""} ${t.tag || ""} ${t.origin || ""} ${t.genre || ""}`.toUpperCase();
+      const hay = `${t.title || ""} ${t.tag || ""} ${t.origin || ""} ${t.genre || ""}`.toUpperCase();
       let origin = t.origin || "📍 USA // HIP-HOP";
       let genre = t.genre || "HIP-HOP";
       const cats = ["ALL"];
@@ -1176,8 +1176,10 @@
           const mapped = items.map((it, i) => classifyTrackMeta({
             id: it.id || it.ytId || `track-${i}`,
             title: it.title || it.track || "BEEF WIRE FM Track",
-            sub: it.artist || it.subtitle || data.stationName || "BEEF WIRE 24/7 FM",
-            tag: it.tag || "",
+            sub: it.artist || it.badge || data.stationName || "BEEF WIRE 24/7 FM",
+            tag: it.badge || it.tag || "",
+            origin: it.origin || "",
+            genre: it.genre || "",
             ytId: it.ytId || it.videoId || "",
             src: it.audioUrl || it.url || it.src || "",
             artwork: it.artwork || it.thumbnail || (it.ytId ? `https://i.ytimg.com/vi/${it.ytId}/hqdefault.jpg` : "/images/beefwire_logo.jpg")
