@@ -3838,6 +3838,9 @@ async function publishStoryToInstagram({ force = false, index = 0 } = {}) {
     throw new Error(createJson.error?.message || `IG Story container failed (HTTP ${createRes.status})`);
   }
 
+  // Instagram Stories containers need a few seconds to finish processing before media_publish
+  await new Promise(resolve => setTimeout(resolve, 3500));
+
   const pubRes = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(igUserId)}/media_publish`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
