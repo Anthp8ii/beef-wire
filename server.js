@@ -2943,6 +2943,40 @@ function buildFacebookCaption(story, isBreaking) {
   return `${header}${briefBody}${sourceLine}\n\n📲 Want the full story, live beef timelines, court dockets & 24/7 hip-hop radio? Head over to the BEEF WIRE app now! 🎧🔥\n\n💬 Drop your take in the comments 👇\n\n#BeefWire #HipHopNews #HipHopCulture #BreakingNews`;
 }
 
+function buildRelatableFirstComment(story, isBreaking) {
+  const title = String(story?.title || "").trim();
+  const text = `${title} ${story?.snippet || ""} ${story?.category || ""}`.toLowerCase();
+  if (/court|indict|trial|judge|prison|arrest|bond|federal|docket|lawsuit|foreclosure|guilty|sentence/.test(text)) {
+    return `⚖️ Real talk — do you think this is fair or are they doing too much? Full breakdown & receipts up now on beefwire.live — drop your honest take below 👇`;
+  }
+  if (/beef|feud|diss|rival|shots|clap back|responds|beefing/.test(text)) {
+    return `🔥 Be honest — who's really up on the scoreboard right now? Check the full timeline & vote live on beefwire.live 👇`;
+  }
+  if (/drill|album|track|song|drop|stream|livestream|concert|tour|freestyle/.test(text)) {
+    return `🎧 Y'all rocking with this or skipping it? Tap into beefwire.live for the full update & 24/7 BEEF WIRE FM radio 👇`;
+  }
+  if (isBreaking) {
+    return `🚨 Just broke on the wire — did you see this coming? Full story & live community reactions on beefwire.live — sound off below 👇`;
+  }
+  return `👀 What's your honest take on this? Full story, timelines & 24/7 radio on beefwire.live — drop your thoughts below 👇`;
+}
+
+async function postFirstCommentToFacebook(fbPostId, accessToken, message) {
+  if (!fbPostId || !accessToken || !message) return null;
+  try {
+    const res = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(fbPostId)}/comments`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message, access_token: accessToken })
+    });
+    const json = await res.json();
+    if (res.ok && json && json.id) return json.id;
+  } catch (err) {
+    console.warn("[FB First Comment Warning]", err.message);
+  }
+  return null;
+}
+
 async function resolvePageAccessToken(pageId, rawToken) {
   if (!pageId || !rawToken) return rawToken;
   try {
@@ -3005,13 +3039,18 @@ async function publishHeadlineToFacebook({ force = false, siteUrl = "" } = {}) {
     store.fbAutoPost.postedIds.push(story.id);
     if (store.fbAutoPost.postedIds.length > 100) store.fbAutoPost.postedIds.shift();
   }
+  const fbPostId = fbResult.post_id || fbResult.id || null;
+  const firstCommentText = buildRelatableFirstComment(story, isBreaking);
+  const firstCommentId = await postFirstCommentToFacebook(fbPostId, accessToken, firstCommentText);
+
   store.fbAutoPost.lastPost = {
     storyId: story.id,
     title: story.title,
     image: imageUrl,
     isBreaking,
     postType,
-    fbPostId: fbResult.post_id || fbResult.id || null,
+    fbPostId,
+    firstCommentId,
     postedAt: new Date().toISOString()
   };
   writeStore(store);
@@ -3758,11 +3797,29 @@ async function publishPostToInstagram({ force = false, index = 0 } = {}) {
     store.igAutoPost.postedIds.push(story.id);
     if (store.igAutoPost.postedIds.length > 100) store.igAutoPost.postedIds.shift();
   }
+  const igMediaId = pubJson.id || null;
+  let firstCommentId = null;
+  if (igMediaId) {
+    try {
+      const commentMsg = buildRelatableFirstComment(story, isBreaking);
+      const cRes = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(igMediaId)}/comments`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: commentMsg, access_token: accessToken })
+      });
+      const cJson = await cRes.json();
+      if (cRes.ok && cJson && cJson.id) firstCommentId = cJson.id;
+    } catch (err) {
+      console.warn("[IG First Comment Warning]", err.message);
+    }
+  }
+
   store.igAutoPost.lastPost = {
     storyId: story.id,
     title: story.title,
     igUserId,
-    igMediaId: pubJson.id || null,
+    igMediaId,
+    firstCommentId,
     imageUrl,
     postedAt: new Date().toISOString()
   };
