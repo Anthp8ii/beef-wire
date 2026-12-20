@@ -1017,30 +1017,108 @@ const RADIO_MUSIC_ROTATION = [
 const RADIO_STATIONS_BUILTIN = [
   {
     id: "all-cities-fm",
-    name: "ALL CITIES: Hip-Hop, Trap & Drill",
-    icon: "🌎",
-    vibe: "ATL • CHI • NY • LA • BR • MEM • HOU • UK • TOR",
+    name: "BEEF WIRE 24/7: Hip-Hop, Trap & Drill",
+    icon: "⚡",
+    vibe: "DRILL • TRAP • BEEF • CLASSICS • STREET • MELODIC • CLUB • RAGE",
     builtin: true,
     tracks: [
-      { ytId: "T6eK-2OQtew", artist: "Kendrick Lamar", title: "Not Like Us", tag: "LA / WEST COAST", origin: "📍 COMPTON, CA", genre: "WEST COAST // BEEF" },
-      { ytId: "N9bKBAA22Go", artist: "Future & Metro Boomin", title: "Like That", tag: "ATLANTA TRAP", origin: "📍 ATLANTA, GA", genre: "TRAP // BEEF" },
-      { ytId: "ZkXG3ZrXlbc", artist: "Drake", title: "Family Matters", tag: "TORONTO", origin: "📍 TORONTO, ON", genre: "GLOBAL // BEEF" },
-      { ytId: "YWyHZNBz6FE", artist: "Chief Keef", title: "Love Sosa", tag: "CHICAGO DRILL", origin: "📍 CHICAGO, IL", genre: "CHICAGO DRILL" },
-      { ytId: "oorVWW9ywG0", artist: "Pop Smoke", title: "Dior", tag: "NY DRILL", origin: "📍 BROOKLYN, NY", genre: "NY DRILL" },
-      { ytId: "_VuJA-VQRcY", artist: "Central Cee", title: "Doja", tag: "UK DRILL", origin: "📍 LONDON, UK", genre: "UK DRILL" },
-      { ytId: "B9synWjqBn8", artist: "Travis Scott ft. Playboi Carti", title: "FE!N", tag: "HOUSTON TRAP", origin: "📍 HOUSTON, TX", genre: "TRAP" },
-      { ytId: "DmWWqogr_r8", artist: "21 Savage", title: "a lot", tag: "ATLANTA TRAP", origin: "📍 ATLANTA, GA", genre: "TRAP" },
-      { ytId: "MHryuYVyHaQ", artist: "Lil Baby", title: "Freestyle", tag: "ATLANTA TRAP", origin: "📍 ATLANTA, GA", genre: "TRAP" },
-      { ytId: "5D3crqpClPY", artist: "50 Cent", title: "Many Men (Wish Death)", tag: "NEW YORK CLASSIC", origin: "📍 QUEENS, NY", genre: "EAST COAST // BEEF" },
-      { ytId: "Z4N8lzKNfy4", artist: "Lil Durk ft. J. Cole", title: "All My Life", tag: "CHICAGO", origin: "📍 CHICAGO, IL", genre: "CHICAGO RAP" },
-      { ytId: "kwD8NE30aEI", artist: "Young Thug ft. Gunna", title: "Hot", tag: "ATLANTA TRAP", origin: "📍 ATLANTA, GA", genre: "TRAP" },
-      { ytId: "H5v3kku4y6Q", artist: "GloRilla", title: "Yeah Glo!", tag: "MEMPHIS", origin: "📍 MEMPHIS, TN", genre: "SOUTH // TRAP" },
-      { ytId: "a1B2oO6D1ps", artist: "Boosie Badazz", title: "Wipe Me Down", tag: "BATON ROUGE", origin: "📍 BATON ROUGE, LA", genre: "SOUTH CLASSIC" },
-      { ytId: "rBRTamq0v-Q", artist: "NBA YoungBoy", title: "Outside Today", tag: "BATON ROUGE", origin: "📍 BATON ROUGE, LA", genre: "SOUTH // TRAP" },
-      { ytId: "lQpVjx0vRFY", artist: "Megan Thee Stallion", title: "HISS", tag: "HOUSTON", origin: "📍 HOUSTON, TX", genre: "SOUTH // BEEF" },
-      { ytId: "G3Zfk2H7bL4", artist: "Cardi B", title: "Bodak Yellow", tag: "BRONX", origin: "📍 BRONX, NY", genre: "EAST COAST" },
-      { ytId: "HH3ethA07cQ", artist: "Ice Spice", title: "Munch (Feelin' U)", tag: "BRONX DRILL", origin: "📍 BRONX, NY", genre: "NY DRILL" },
-      { ytId: "e5QTpbxWk7k", artist: "Ice Cube", title: "No Vaseline", tag: "WEST COAST", origin: "📍 LOS ANGELES, CA", genre: "WEST COAST // BEEF" }
+      // --- RAP BEEF & DISS ANTHEMS ---
+      { ytId: "T6eK-2OQtew", artist: "Kendrick Lamar", title: "Not Like Us", tag: "BEEF ANTHEM", origin: "📍 COMPTON, CA", genre: "RAP BEEF // WEST COAST", cats: ["BEEF", "CLUB"] },
+      { ytId: "N9bKBAA22Go", artist: "Future, Metro Boomin & Kendrick Lamar", title: "Like That", tag: "TRAP // BEEF", origin: "📍 ATLANTA, GA", genre: "TRAP // RAP BEEF", cats: ["TRAP", "BEEF", "CLUB"] },
+      { ytId: "ZkXG3ZrXlbc", artist: "Drake", title: "Family Matters", tag: "RAP BEEF", origin: "📍 TORONTO, ON", genre: "RAP BEEF // MELODIC", cats: ["BEEF", "MELODIC"] },
+      { ytId: "5D3crqpClPY", artist: "50 Cent", title: "Many Men (Wish Death)", tag: "CLASSIC // BEEF", origin: "📍 QUEENS, NY", genre: "90s/2000s CLASSIC // STREET", cats: ["CLASSICS", "BEEF", "STREET"] },
+      { ytId: "41qC3w3UUkU", artist: "2Pac", title: "Hit 'Em Up", tag: "90s CLASSIC // BEEF", origin: "📍 LOS ANGELES, CA", genre: "90s CLASSIC // RAP BEEF", cats: ["CLASSICS", "BEEF", "STREET"] },
+      { ytId: "0ePQKD9iBfU", artist: "Nas", title: "Ether", tag: "NYC CLASSIC // BEEF", origin: "📍 QUEENS, NY", genre: "90s/2000s CLASSIC // RAP BEEF", cats: ["CLASSICS", "BEEF"] },
+      { ytId: "e5QTpbxWk7k", artist: "Ice Cube", title: "No Vaseline", tag: "90s CLASSIC // BEEF", origin: "📍 LOS ANGELES, CA", genre: "90s CLASSIC // RAP BEEF", cats: ["CLASSICS", "BEEF", "STREET"] },
+      { ytId: "lQpVjx0vRFY", artist: "Megan Thee Stallion", title: "HISS", tag: "RAP BEEF", origin: "📍 HOUSTON, TX", genre: "RAP BEEF // TRAP", cats: ["BEEF", "TRAP"] },
+
+      // --- 90s & 2000s CLASSICS ---
+      { ytId: "yoYZf-lBF_U", artist: "Mobb Deep", title: "Shook Ones, Pt. II", tag: "90s CLASSIC", origin: "📍 QUEENSBRIDGE, NY", genre: "90s CLASSIC // STREET", cats: ["CLASSICS", "STREET"] },
+      { ytId: "glEiPXAYE-U", artist: "The Notorious B.I.G.", title: "Hypnotize", tag: "90s CLASSIC", origin: "📍 BROOKLYN, NY", genre: "90s CLASSIC // CLUB", cats: ["CLASSICS", "CLUB"] },
+      { ytId: "PBwAxmrE194", artist: "Wu-Tang Clan", title: "C.R.E.A.M.", tag: "90s CLASSIC", origin: "📍 STATEN ISLAND, NY", genre: "90s CLASSIC // STREET", cats: ["CLASSICS", "STREET"] },
+      { ytId: "hI8A14Qcv68", artist: "Nas", title: "N.Y. State of Mind", tag: "90s CLASSIC", origin: "📍 QUEENS, NY", genre: "90s CLASSIC // STREET", cats: ["CLASSICS", "STREET"] },
+      { ytId: "fGeHu6f_4qc", artist: "Dr. Dre", title: "Let Me Ride", tag: "90s CLASSIC", origin: "📍 COMPTON, CA", genre: "90s CLASSIC // WEST COAST", cats: ["CLASSICS"] },
+      { ytId: "i4B5VcoaS9s", artist: "Dr. Dre ft. Snoop Dogg", title: "Nuthin' But A \"G\" Thang", tag: "90s CLASSIC", origin: "📍 COMPTON, CA", genre: "90s CLASSIC // CLUB", cats: ["CLASSICS", "CLUB"] },
+      { ytId: "tW2VSP51R-M", artist: "2Pac", title: "Picture Me Rollin'", tag: "90s CLASSIC", origin: "📍 LOS ANGELES, CA", genre: "90s CLASSIC // STREET", cats: ["CLASSICS", "STREET"] },
+      { ytId: "a1B2oO6D1ps", artist: "Boosie Badazz", title: "Wipe Me Down", tag: "2000s CLASSIC", origin: "📍 BATON ROUGE, LA", genre: "2000s CLASSIC // CLUB", cats: ["CLASSICS", "TRAP", "CLUB"] },
+
+      // --- TRAP & HEAVY 808s ---
+      { ytId: "B9synWjqBn8", artist: "Travis Scott ft. Playboi Carti", title: "FE!N", tag: "TRAP // RAGE", origin: "📍 HOUSTON, TX", genre: "RAGE // TRAP", cats: ["TRAP", "RAGE", "CLUB"] },
+      { ytId: "DmWWqogr_r8", artist: "21 Savage", title: "a lot", tag: "TRAP // STREET", origin: "📍 ATLANTA, GA", genre: "TRAP // STREET", cats: ["TRAP", "STREET"] },
+      { ytId: "rSD0Fa23JT0", artist: "21 Savage", title: "Bank Account", tag: "TRAP", origin: "📍 ATLANTA, GA", genre: "TRAP // STREET", cats: ["TRAP", "STREET"] },
+      { ytId: "MHryuYVyHaQ", artist: "Lil Baby", title: "Freestyle", tag: "TRAP // STREET", origin: "📍 ATLANTA, GA", genre: "TRAP // STREET", cats: ["TRAP", "STREET"] },
+      { ytId: "Q5kyjmrCeFo", artist: "Lil Baby & Gunna", title: "Drip Too Hard", tag: "TRAP // MELODIC", origin: "📍 ATLANTA, GA", genre: "TRAP // MELODIC", cats: ["TRAP", "MELODIC", "CLUB"] },
+      { ytId: "kwD8NE30aEI", artist: "Young Thug ft. Gunna", title: "Hot", tag: "TRAP // CLUB", origin: "📍 ATLANTA, GA", genre: "TRAP // CLUB", cats: ["TRAP", "CLUB"] },
+      { ytId: "xvZqHgFz51I", artist: "Future", title: "Mask Off", tag: "TRAP", origin: "📍 ATLANTA, GA", genre: "TRAP // CLUB", cats: ["TRAP", "CLUB"] },
+      { ytId: "H5v3kku4y6Q", artist: "GloRilla", title: "Yeah Glo!", tag: "TRAP // CLUB", origin: "📍 MEMPHIS, TN", genre: "TRAP // CLUB", cats: ["TRAP", "CLUB"] },
+      { ytId: "rBRTamq0v-Q", artist: "NBA YoungBoy", title: "Outside Today", tag: "TRAP // STREET", origin: "📍 BATON ROUGE, LA", genre: "TRAP // STREET", cats: ["TRAP", "STREET", "MELODIC"] },
+      { ytId: "G3Zfk2H7bL4", artist: "Cardi B", title: "Bodak Yellow", tag: "CLUB // TRAP", origin: "📍 BRONX, NY", genre: "CLUB // TRAP", cats: ["CLUB", "TRAP"] },
+
+      // --- CHICAGO DRILL ---
+      { ytId: "YWyHZNBz6FE", artist: "Chief Keef", title: "Love Sosa", tag: "CHICAGO DRILL", origin: "📍 CHICAGO, IL", genre: "DRILL // STREET", cats: ["DRILL", "STREET", "CLASSICS"] },
+      { ytId: "2WcRXJ4piHg", artist: "Chief Keef ft. Lil Reese", title: "I Don't Like", tag: "CHICAGO DRILL", origin: "📍 CHICAGO, IL", genre: "DRILL // STREET", cats: ["DRILL", "STREET", "CLASSICS"] },
+      { ytId: "Z4N8lzKNfy4", artist: "Lil Durk ft. J. Cole", title: "All My Life", tag: "MELODIC // DRILL", origin: "📍 CHICAGO, IL", genre: "MELODIC RAP", cats: ["MELODIC", "DRILL"] },
+      { ytId: "_q6go0G49A0", artist: "Lil Durk", title: "AHHH HA", tag: "CHICAGO DRILL", origin: "📍 CHICAGO, IL", genre: "DRILL // BEEF", cats: ["DRILL", "BEEF", "STREET"] },
+      { ytId: "lO7T9KLI7qA", artist: "King Von ft. Lil Durk", title: "Crazy Story (Remix)", tag: "CHICAGO DRILL", origin: "📍 CHICAGO, IL", genre: "DRILL // STREET", cats: ["DRILL", "STREET"] },
+      { ytId: "gGTUz4OndiM", artist: "Polo G ft. Lil Tjay", title: "Pop Out", tag: "MELODIC // DRILL", origin: "📍 CHICAGO, IL", genre: "MELODIC // DRILL", cats: ["MELODIC", "DRILL"] },
+
+      // --- NY & BRONX DRILL (EXISTING + YOUTUBE PLAYLIST) ---
+      { ytId: "oorVWW9ywG0", artist: "Pop Smoke", title: "Dior", tag: "NY DRILL", origin: "📍 BROOKLYN, NY", genre: "DRILL // CLUB", cats: ["DRILL", "CLUB", "STREET"] },
+      { ytId: "usu0XY4QNB0", artist: "Pop Smoke", title: "Welcome To The Party", tag: "NY DRILL", origin: "📍 BROOKLYN, NY", genre: "DRILL // STREET", cats: ["DRILL", "STREET", "CLUB"] },
+      { ytId: "HH3ethA07cQ", artist: "Ice Spice", title: "Munch (Feelin' U)", tag: "BRONX DRILL", origin: "📍 BRONX, NY", genre: "DRILL // CLUB", cats: ["DRILL", "CLUB"] },
+      { ytId: "AQ-3aRhvFwU", artist: "Fivio Foreign", title: "Big Drip", tag: "NY DRILL", origin: "📍 BROOKLYN, NY", genre: "DRILL // STREET", cats: ["DRILL", "STREET", "CLUB"] },
+      { ytId: "pu3qG5-8l4M", artist: "Fivio Foreign", title: "For Nothin", tag: "NY DRILL", origin: "📍 BROOKLYN, NY", genre: "DRILL // STREET", cats: ["DRILL", "STREET"] },
+      { ytId: "ToRiflECtU8", artist: "Lil Tjay ft. Fivio Foreign & Pop Smoke", title: "Zoo York", tag: "NY DRILL", origin: "📍 BRONX, NY", genre: "DRILL // MELODIC", cats: ["DRILL", "MELODIC", "STREET"] },
+      { ytId: "mwznbHHjnXk", artist: "Lil Tjay ft. Fivio Foreign & Kay Flock", title: "Not In The Mood", tag: "NY DRILL", origin: "📍 BRONX, NY", genre: "DRILL // STREET", cats: ["DRILL", "STREET", "MELODIC"] },
+      { ytId: "KSd4nGoNftg", artist: "Nicki Minaj ft. Fivio Foreign", title: "We Go Up", tag: "NY DRILL // CLUB", origin: "📍 QUEENS, NY", genre: "DRILL // CLUB", cats: ["DRILL", "CLUB"] },
+      { ytId: "Vn5uuR9Q0hE", artist: "Dthang x Bando x Tdot", title: "Talk Facts", tag: "BRONX DRILL", origin: "📍 BRONX, NY", genre: "DRILL // STREET", cats: ["DRILL", "STREET"] },
+      { ytId: "zXV4GX6Whyw", artist: "Lil Mabu", title: "MATHEMATICAL DISRESPECT", tag: "NY DRILL // RAGE", origin: "📍 NEW YORK, NY", genre: "DRILL // RAGE", cats: ["DRILL", "RAGE"] },
+
+      // --- UK DRILL & LONDON SCENE (YOUTUBE PLAYLIST) ---
+      { ytId: "pDddlvCfTiw", artist: "Central Cee ft. Lil Baby", title: "BAND4BAND", tag: "UK DRILL // TRAP", origin: "📍 LONDON, UK", genre: "DRILL // TRAP", cats: ["DRILL", "TRAP", "CLUB"] },
+      { ytId: "JmeUtPih4U8", artist: "Central Cee", title: "BOOGA", tag: "UK DRILL", origin: "📍 LONDON, UK", genre: "DRILL // STREET", cats: ["DRILL", "STREET"] },
+      { ytId: "Ag2fJaNbw3Q", artist: "Central Cee", title: "LIMITLESS", tag: "UK DRILL // MELODIC", origin: "📍 LONDON, UK", genre: "MELODIC // DRILL", cats: ["DRILL", "MELODIC"] },
+      { ytId: "pSY3i5XHHXo", artist: "Central Cee x Dave", title: "Sprinter", tag: "UK DRILL // CLUB", origin: "📍 LONDON, UK", genre: "DRILL // CLUB", cats: ["DRILL", "CLUB", "MELODIC"] },
+      { ytId: "BqucGvLxrEk", artist: "Central Cee", title: "Let Go", tag: "MELODIC RAP", origin: "📍 LONDON, UK", genre: "MELODIC // UK RAP", cats: ["MELODIC", "DRILL"] },
+      { ytId: "_VuJA-VQRcY", artist: "Central Cee", title: "Doja", tag: "UK DRILL // CLUB", origin: "📍 LONDON, UK", genre: "DRILL // CLUB", cats: ["DRILL", "CLUB"] },
+      { ytId: "oP7KHC129RQ", artist: "Central Cee", title: "Obsessed With You", tag: "MELODIC // DRILL", origin: "📍 LONDON, UK", genre: "MELODIC // DRILL", cats: ["MELODIC", "DRILL", "CLUB"] },
+      { ytId: "ZlnLvLDP4Zg", artist: "Central Cee ft. Rondodasosa, Baby Gang, Morad & More", title: "Eurovision", tag: "EURO DRILL // RAGE", origin: "📍 LONDON / EUROPE", genre: "DRILL // RAGE", cats: ["DRILL", "RAGE", "STREET"] },
+      { ytId: "YrzBrVCMxaU", artist: "Tion Wayne x Russ Millions", title: "We Won", tag: "UK DRILL", origin: "📍 LONDON, UK", genre: "DRILL // CLUB", cats: ["DRILL", "CLUB"] },
+      { ytId: "BS3HgiHPYcs", artist: "Tion Wayne x Russ Millions ft. ArrDee, Fivio Foreign & More", title: "Body 2 (Remix)", tag: "UK DRILL // CLUB", origin: "📍 LONDON, UK", genre: "DRILL // CLUB", cats: ["DRILL", "CLUB"] },
+      { ytId: "5LGdhPpXcAk", artist: "Tion Wayne x Russ Millions ft. Capo Plaza & Rondodasosa", title: "Body (Remix)", tag: "UK // ITALIAN DRILL", origin: "📍 LONDON / MILAN", genre: "DRILL // CLUB", cats: ["DRILL", "CLUB"] },
+      { ytId: "ibVqF9NuGDU", artist: "Tion Wayne", title: "Healing", tag: "MELODIC // UK RAP", origin: "📍 LONDON, UK", genre: "MELODIC // DRILL", cats: ["MELODIC", "DRILL"] },
+      { ytId: "1nONX7VqIko", artist: "Tion Wayne ft. La Roux", title: "IFTK", tag: "UK DRILL // CLUB", origin: "📍 LONDON, UK", genre: "CLUB // DRILL", cats: ["CLUB", "DRILL", "MELODIC"] },
+      { ytId: "xBJHMzFcAsI", artist: "Russ Millions x Uzi", title: "International", tag: "UK DRILL", origin: "📍 LONDON, UK", genre: "DRILL // CLUB", cats: ["DRILL", "CLUB"] },
+      { ytId: "jASk2zcbl2o", artist: "Russ Millions x NLE Choppa", title: "Badman", tag: "UK DRILL // TRAP", origin: "📍 LONDON / MEMPHIS", genre: "DRILL // TRAP", cats: ["DRILL", "TRAP", "STREET"] },
+      { ytId: "a5QaJX1FtpA", artist: "Russ Millions", title: "One Man", tag: "UK DRILL", origin: "📍 LONDON, UK", genre: "DRILL // STREET", cats: ["DRILL", "STREET"] },
+      { ytId: "RU8RwWckYnI", artist: "Russ Millions", title: "BABA (Toma Tussi)", tag: "UK DRILL // CLUB", origin: "📍 LONDON, UK", genre: "DRILL // CLUB", cats: ["DRILL", "CLUB"] },
+      { ytId: "OH11BCYwD_A", artist: "Russ Millions x YV x Buni", title: "6AM In Dubai", tag: "UK DRILL", origin: "📍 LONDON, UK", genre: "DRILL // STREET", cats: ["DRILL", "STREET"] },
+      { ytId: "EDlMdJDowuc", artist: "ArrDee ft. Kyla", title: "Hello Mate", tag: "UK RAP // CLUB", origin: "📍 BRIGHTON, UK", genre: "CLUB // MELODIC", cats: ["CLUB", "MELODIC", "DRILL"] },
+      { ytId: "5O8nXZKTrdI", artist: "ArrDee", title: "Come & Go", tag: "MELODIC // UK RAP", origin: "📍 BRIGHTON, UK", genre: "MELODIC // DRILL", cats: ["MELODIC", "DRILL"] },
+      { ytId: "_83AOaZ3Iyg", artist: "Benzz", title: "Je M'appelle", tag: "UK DRILL // RAGE", origin: "📍 LONDON, UK", genre: "DRILL // CLUB", cats: ["DRILL", "CLUB", "RAGE"] },
+      { ytId: "oFqVvjq6BGM", artist: "Dave ft. Stormzy", title: "Clash", tag: "UK RAP // STREET", origin: "📍 LONDON, UK", genre: "STREET // UK RAP", cats: ["STREET", "DRILL"] },
+      { ytId: "-t6KX7-m8iI", artist: "JBEE", title: "Next Up? [S4.E2]", tag: "UK DRILL // MELODIC", origin: "📍 LONDON, UK", genre: "MELODIC // DRILL", cats: ["MELODIC", "DRILL"] },
+      { ytId: "Oludqq_LDtQ", artist: "JBEE", title: "4AM", tag: "MELODIC // UK DRILL", origin: "📍 LONDON, UK", genre: "MELODIC // DRILL", cats: ["MELODIC", "DRILL"] },
+      { ytId: "E6V0IXyeqG4", artist: "#TPL BM (OTP)", title: "London View", tag: "UK DRILL", origin: "📍 LONDON, UK", genre: "DRILL // STREET", cats: ["DRILL", "STREET"] },
+
+      // --- FRENCH & ITALIAN EURO DRILL (YOUTUBE PLAYLIST) ---
+      { ytId: "lbeUyW6axeA", artist: "GAZO x Freeze Corleone 667", title: "DRILL FR 4", tag: "FRENCH DRILL", origin: "📍 PARIS, FRANCE", genre: "DRILL // STREET", cats: ["DRILL", "STREET"] },
+      { ytId: "yWLQdXBIK_0", artist: "GAZO", title: "A$AP", tag: "FRENCH DRILL", origin: "📍 PARIS, FRANCE", genre: "DRILL // STREET", cats: ["DRILL", "STREET"] },
+      { ytId: "kTKsXM8CYOY", artist: "Rondodasosa, Neima Ezza, Sacky & More", title: "SEVEN 7oo", tag: "ITALIAN DRILL", origin: "📍 MILAN, ITALY", genre: "DRILL // STREET", cats: ["DRILL", "STREET"] },
+      { ytId: "V2mnB2gYEMs", artist: "Rondodasosa", title: "Face To Face (Exposing Me RMX)", tag: "ITALIAN DRILL", origin: "📍 MILAN, ITALY", genre: "DRILL // STREET", cats: ["DRILL", "STREET"] },
+      { ytId: "kOv7jMLlhYo", artist: "Rondodasosa", title: "STURDY", tag: "ITALIAN DRILL", origin: "📍 MILAN, ITALY", genre: "DRILL // CLUB", cats: ["DRILL", "CLUB"] },
+      { ytId: "0DbLp9tYvBA", artist: "Baby Gang ft. Sacky & Gazo", title: "Shoot", tag: "EURO DRILL", origin: "📍 MILAN / PARIS", genre: "DRILL // STREET", cats: ["DRILL", "STREET"] },
+
+      // --- RAGE, EXPERIMENTAL & DRILL CROSSOVER REMIXES (YOUTUBE PLAYLIST) ---
+      { ytId: "s_TUESTU7_4", artist: "Lil Uzi Vert", title: "What You Saying", tag: "RAGE // EXPERIMENTAL", origin: "📍 PHILADELPHIA, PA", genre: "RAGE // EXPERIMENTAL", cats: ["RAGE", "TRAP"] },
+      { ytId: "z7DbZS6l6Vk", artist: "Ed Sheeran ft. Tion Wayne & Central Cee", title: "Bad Habits (Fumez The Engineer Remix)", tag: "DRILL REMIX // CLUB", origin: "📍 LONDON, UK", genre: "MELODIC // DRILL REMIX", cats: ["MELODIC", "CLUB", "DRILL"] },
+      { ytId: "96GAc2600xg", artist: "Sam Smith", title: "Fire On Fire (Drill Remix)", tag: "DRILL REMIX", origin: "📍 GLOBAL // REMIX", genre: "MELODIC // DRILL REMIX", cats: ["MELODIC", "DRILL", "RAGE"] },
+      { ytId: "gQK2su_Z4Hk", artist: "Maroon 5", title: "Payphone (Drill Remix)", tag: "DRILL REMIX", origin: "📍 GLOBAL // REMIX", genre: "CLUB // DRILL REMIX", cats: ["CLUB", "DRILL", "RAGE"] },
+
+      // --- MELODIC & CLUB CROSSOVER ---
+      { ytId: "az6m9IE8h4o", artist: "Drake", title: "In My Feelings", tag: "CLUB // MELODIC", origin: "📍 TORONTO, ON", genre: "CLUB // MELODIC", cats: ["CLUB", "MELODIC"] },
+      { ytId: "48ydDUQ16RE", artist: "French Montana ft. Swae Lee", title: "Unforgettable", tag: "CLUB // MELODIC", origin: "📍 BRONX, NY", genre: "CLUB // MELODIC", cats: ["CLUB", "MELODIC"] },
+      { ytId: "gRPNA5lF7Hg", artist: "Bryson Tiller", title: "Don't", tag: "MELODIC // R&B", origin: "📍 LOUISVILLE, KY", genre: "MELODIC RAP // R&B", cats: ["MELODIC"] }
     ]
   },
   {
@@ -1892,6 +1970,9 @@ app.get("/api/radio/playlist", async (req, res) => {
         type: "youtube",
         ytId: track.ytId,
         badge: track.isLocal ? `📍 LOCAL ARTIST • ${track.sub && track.sub !== "ALL" ? track.sub : "INDIE"}` : `🎵 ${track.tag || "LIVE FM"}`,
+        origin: track.origin || "",
+        genre: track.genre || "",
+        cats: Array.isArray(track.cats) ? track.cats : [],
         title: track.artist && !track.title.toLowerCase().includes(track.artist.toLowerCase())
           ? `${track.artist} — ${track.title}`
           : track.title,

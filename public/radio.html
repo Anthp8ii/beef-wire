@@ -141,6 +141,45 @@
       align-items: center;
       justify-content: space-between;
     }
+    .genre-wall-card .g-vibe {
+      font-size: 9px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.55);
+      margin-top: 2px;
+    }
+    .g-thumbs {
+      display: flex;
+      align-items: center;
+      margin-top: 12px;
+    }
+    .g-thumbs img {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #0d0e14;
+      margin-left: -8px;
+      background: #161822;
+    }
+    .g-thumbs img:first-child { margin-left: 0; }
+    .wall-live-btn {
+      margin-top: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(229, 9, 20, 0.55);
+      background: linear-gradient(135deg, rgba(229, 9, 20, 0.28), rgba(255, 85, 0, 0.22));
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .wall-live-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(229, 9, 20, 0.35); }
 
     /* ==================== STAGE 2: SOUNDCLOUD SINGLE-CARD PLAYER ==================== */
     .player-view {
@@ -511,8 +550,9 @@
     </div>
 
     <div class="wall-hero">
-      <h1 class="font-display" style="font-size:clamp(26px, 4vw, 40px); margin-bottom:6px;">PICK YOUR GENRE OR CITY PLAYLIST</h1>
-      <p style="font-size:13px; color:var(--muted);">Tap any playlist card to launch the full-screen interactive player. Swipe left or right to skip tracks.</p>
+      <h1 class="font-display" style="font-size:clamp(26px, 4vw, 40px); margin-bottom:6px;">PICK YOUR HIP-HOP VIBE</h1>
+      <p style="font-size:13px; color:var(--muted);">Pick a Hip-Hop subgenre or vibe to launch the full-screen interactive player. Swipe left or right to skip tracks.</p>
+      <button type="button" class="wall-live-btn font-mono" onclick="openGenrePlaylist('ALL')">🔴 TUNE INTO 24/7 LIVE STREAM →</button>
     </div>
 
     <div id="wall-grid" class="wall-grid"></div>
@@ -529,18 +569,20 @@
         <div class="sc-title-stack">
           <div id="sc-title" class="sc-dark-tag title">BEEF WIRE 24/7 FM</div>
           <div id="sc-artist" class="sc-dark-tag artist">Loading track...</div>
-          <div id="sc-meta" class="sc-dark-tag meta font-mono">📍 ALL CITIES • LIVE 24/7</div>
+          <div id="sc-meta" class="sc-dark-tag meta font-mono">📍 LIVE WIRE FM • 24/7</div>
         </div>
         <div class="sc-top-right">
           <button type="button" class="sc-circle-btn" onclick="showPlaylistWall()" title="Back to Genre Playlist Wall">⌄</button>
           <select id="sc-playlist-select" class="sc-playlist-select font-mono" onchange="openGenrePlaylist(this.value)" aria-label="Switch Genre Playlist">
-            <option value="ALL">🌎 All Cities 24/7</option>
-            <option value="TRAP">🔥 Trap &amp; South</option>
-            <option value="DRILL">⚡ Drill (CHI/NY/UK)</option>
-            <option value="BEEF">🥊 Beef Anthems</option>
-            <option value="WEST">👑 West Coast</option>
-            <option value="EAST">🗽 East Coast</option>
-            <option value="GLOBAL">🌐 UK &amp; Global</option>
+            <option value="ALL">⚡ 24/7 Live Wire FM</option>
+            <option value="DRILL">💣 Drill (UK / NY / CHI / EU)</option>
+            <option value="TRAP">🔥 Trap &amp; Heavy 808s</option>
+            <option value="BEEF">🥊 Rap Beef &amp; Diss Tracks</option>
+            <option value="CLASSICS">👑 90s &amp; 2000s Classics</option>
+            <option value="STREET">💀 Street &amp; Gangsta Rap</option>
+            <option value="MELODIC">💫 Melodic Rap &amp; Crossover</option>
+            <option value="CLUB">🔊 Club &amp; Party Anthems</option>
+            <option value="RAGE">⚡ Rage &amp; Experimental</option>
           </select>
         </div>
       </div>
@@ -609,13 +651,15 @@
 
   <script>
     const GENRE_CARDS = [
-      { id: "ALL", icon: "🌎", title: "ALL CITIES 24/7 LIVE", artists: "Kendrick, Future, Drake, Chief Keef, Pop Smoke, Central Cee, 21 Savage & more", accent: "rgba(229,9,20,0.32)" },
-      { id: "TRAP", icon: "🔥", title: "TRAP & SOUTH", artists: "Future, Young Thug, Lil Baby, 21 Savage, Travis Scott, Boosie, GloRilla, NBA YoungBoy", accent: "rgba(249,115,22,0.3)" },
-      { id: "DRILL", icon: "⚡", title: "DRILL (CHI / NY / UK)", artists: "Chief Keef, Pop Smoke, Central Cee, Ice Spice, Lil Durk", accent: "rgba(239,68,68,0.28)" },
-      { id: "BEEF", icon: "🥊", title: "RAP BEEF ANTHEMS", artists: "Kendrick Lamar, Drake, Future & Metro, 50 Cent, Ice Cube, Megan Thee Stallion", accent: "rgba(220,38,38,0.34)" },
-      { id: "WEST", icon: "👑", title: "WEST COAST & LA", artists: "Kendrick Lamar, Dr. Dre, 2Pac, Ice Cube", accent: "rgba(245,158,11,0.28)" },
-      { id: "EAST", icon: "🗽", title: "EAST COAST & NY", artists: "50 Cent, Pop Smoke, Cardi B, Ice Spice, French Montana", accent: "rgba(59,130,246,0.26)" },
-      { id: "GLOBAL", icon: "🌐", title: "UK & GLOBAL RAP", artists: "Central Cee, Drake & Global Heavyweights", accent: "rgba(168,85,247,0.28)" }
+      { id: "ALL", icon: "⚡", title: "24/7 LIVE WIRE FM", vibe: "GLOBAL LIVE SYNC", artists: "Non-stop Hip-Hop, Drill, Trap, Classics & Beef Anthems synced worldwide", accent: "rgba(229,9,20,0.34)" },
+      { id: "DRILL", icon: "💣", title: "DRILL", vibe: "UK • NY • CHI • EURO", artists: "Central Cee, Pop Smoke, Chief Keef, Russ Millions, Tion Wayne, Fivio, Gazo, Rondodasosa", accent: "rgba(239,68,68,0.3)" },
+      { id: "TRAP", icon: "🔥", title: "TRAP & HEAVY 808s", vibe: "808s • HI-HATS • BASS", artists: "Future, Metro Boomin, Travis Scott, Lil Baby, 21 Savage, Young Thug, GloRilla, NBA YoungBoy", accent: "rgba(249,115,22,0.3)" },
+      { id: "BEEF", icon: "🥊", title: "RAP BEEF & DISS TRACKS", vibe: "HISTORIC FEUDS", artists: "Kendrick Lamar, Drake, 2Pac, Nas, 50 Cent, Ice Cube, Megan Thee Stallion, Lil Durk", accent: "rgba(220,38,38,0.34)" },
+      { id: "CLASSICS", icon: "👑", title: "90s & 2000s CLASSICS", vibe: "GOLDEN ERA LEGENDS", artists: "2Pac, Notorious B.I.G., Dr. Dre, Nas, Mobb Deep, Wu-Tang Clan, 50 Cent, Boosie", accent: "rgba(245,158,11,0.28)" },
+      { id: "STREET", icon: "💀", title: "STREET & GANGSTA RAP", vibe: "RAW & UNFILTERED", artists: "King Von, Chief Keef, 50 Cent, 21 Savage, Mobb Deep, Pop Smoke, Fivio, Dthang, Gazo", accent: "rgba(100,116,139,0.34)" },
+      { id: "MELODIC", icon: "💫", title: "MELODIC RAP & CROSSOVER", vibe: "VIBE & HOOKS", artists: "Lil Tjay, Central Cee, Dave, Drake, Polo G, Lil Durk, Tion Wayne, ArrDee, JBEE, Bryson Tiller", accent: "rgba(168,85,247,0.3)" },
+      { id: "CLUB", icon: "🔊", title: "CLUB & PARTY ANTHEMS", vibe: "HIGH ENERGY", artists: "Central Cee & Lil Baby, Travis Scott, Cardi B, GloRilla, Pop Smoke, Tion Wayne & Russ Millions", accent: "rgba(236,72,153,0.28)" },
+      { id: "RAGE", icon: "⚡", title: "RAGE & EXPERIMENTAL", vibe: "HIGH OCTANE // REMIXES", artists: "Lil Uzi Vert, Travis Scott ft. Playboi Carti, Lil Mabu, Central Cee Eurovision, Drill Remixes", accent: "rgba(59,130,246,0.3)" }
     ];
 
     let ALL_TRACKS = [];
@@ -646,40 +690,39 @@
     };
 
     function classifyTrackMeta(t) {
-      const hay = `${t.title || ""} ${t.tag || ""} ${t.origin || ""} ${t.genre || ""}`.toUpperCase();
-      let origin = t.origin || "📍 USA // HIP-HOP";
-      let genre = t.genre || "HIP-HOP";
-      const cats = ["ALL"];
-      if (/ATLANTA|ATL|FUTURE|YOUNG THUG|LIL BABY|21 SAVAGE|METRO|GUNNA/.test(hay)) { if (!t.origin) origin = "📍 ATLANTA, GA"; if (!t.genre) genre = "TRAP"; cats.push("TRAP"); }
-      else if (/BATON ROUGE|BOOSIE|NBA YOUNGBOY|YOUNGBOY/.test(hay)) { if (!t.origin) origin = "📍 BATON ROUGE, LA"; if (!t.genre) genre = "SOUTH // TRAP"; cats.push("TRAP"); }
-      else if (/MEMPHIS|GLORILLA/.test(hay)) { if (!t.origin) origin = "📍 MEMPHIS, TN"; if (!t.genre) genre = "SOUTH // TRAP"; cats.push("TRAP"); }
-      else if (/TRAVIS SCOTT|MEGAN THEE STALLION|HOUSTON/.test(hay)) { if (!t.origin) origin = "📍 HOUSTON, TX"; if (!t.genre) genre = "SOUTH // TRAP"; cats.push("TRAP"); }
-      else if (/CHICAGO|CHIEF KEEF|LIL DURK|KING VON|CHIRAQ/.test(hay)) { if (!t.origin) origin = "📍 CHICAGO, IL"; if (!t.genre) genre = "CHICAGO DRILL"; cats.push("DRILL"); }
-      else if (/POP SMOKE|ICE SPICE|NY DRILL|BRONX DRILL|BROOKLYN/.test(hay)) { if (!t.origin) origin = "📍 NEW YORK, NY"; if (!t.genre) genre = "NY DRILL"; cats.push("DRILL", "EAST"); }
-      else if (/50 CENT|CARDI B|FRENCH MONTANA|NEW YORK|QUEENS|BRONX|EAST COAST/.test(hay)) { if (!t.origin) origin = "📍 NEW YORK, NY"; if (!t.genre) genre = "EAST COAST"; cats.push("EAST"); }
-      else if (/CENTRAL CEE|UK DRILL|LONDON/.test(hay)) { if (!t.origin) origin = "📍 LONDON, UK"; if (!t.genre) genre = "UK DRILL"; cats.push("DRILL", "GLOBAL"); }
-      else if (/DRAKE|TORONTO|OVO/.test(hay)) { if (!t.origin) origin = "📍 TORONTO, ON"; if (!t.genre) genre = "GLOBAL RAP"; cats.push("GLOBAL"); }
-      else if (/KENDRICK|COMPTON|DR\. DRE|2PAC|ICE CUBE|WEST COAST|LOS ANGELES/.test(hay)) { if (!t.origin) origin = "📍 COMPTON / LA"; if (!t.genre) genre = "WEST COAST"; cats.push("WEST"); }
-      if (/NOT LIKE US|FAMILY MATTERS|LIKE THAT|NO VASELINE|MANY MEN|HISS|BEEF|DISS/.test(hay)) {
-        if (!t.genre) genre = "BEEF ANTHEM";
-        if (!cats.includes("BEEF")) cats.push("BEEF");
+      const origin = t.origin || "📍 GLOBAL // HIP-HOP";
+      const genre = t.genre || "HIP-HOP";
+      const cats = new Set(["ALL", ...(Array.isArray(t.cats) ? t.cats : [])]);
+      if (cats.size === 1) {
+        const hay = `${t.artist || ""} ${t.title || ""} ${t.tag || ""} ${genre}`.toUpperCase();
+        if (/DRILL|CENTRAL CEE|POP SMOKE|CHIEF KEEF|FIVIO|TION WAYNE|RUSS MILLIONS|GAZO|RONDODASOSA|DTHANG|ICE SPICE|LIL DURK|KING VON/.test(hay)) cats.add("DRILL");
+        if (/TRAP|FUTURE|YOUNG THUG|LIL BABY|21 SAVAGE|METRO|GUNNA|TRAVIS SCOTT|GLORILLA|YOUNGBOY|BOOSIE/.test(hay)) cats.add("TRAP");
+        if (/BEEF|DISS|NOT LIKE US|FAMILY MATTERS|LIKE THAT|NO VASELINE|MANY MEN|HIT 'EM UP|ETHER|HISS/.test(hay)) cats.add("BEEF");
+        if (/90S|2000S|CLASSIC|2PAC|BIGGIE|NOTORIOUS|DR\. DRE|NAS|MOBB DEEP|WU-TANG|50 CENT|ICE CUBE/.test(hay)) cats.add("CLASSICS");
+        if (/STREET|GANGSTA|KING VON|50 CENT|21 SAVAGE|MOBB DEEP|POP SMOKE|GAZO/.test(hay)) cats.add("STREET");
+        if (/MELODIC|LIL TJAY|POLO G|DRAKE|BRYSON TILLER|ARRDEE|JBEE|DAVE/.test(hay)) cats.add("MELODIC");
+        if (/CLUB|PARTY|CARDI B|GLORILLA|FRENCH MONTANA|SPRINTER|BODY|DIOR/.test(hay)) cats.add("CLUB");
+        if (/RAGE|LIL UZI|PLAYBOI CARTI|FE!N|LIL MABU|REMIX/.test(hay)) cats.add("RAGE");
       }
-      return { ...t, origin, genre, cats };
+      return { ...t, origin, genre, cats: Array.from(cats) };
     }
 
     function renderGenreWall() {
       const grid = document.getElementById("wall-grid");
       grid.innerHTML = GENRE_CARDS.map(g => {
-        const count = g.id === "ALL" ? ALL_TRACKS.length : ALL_TRACKS.filter(t => t.cats.includes(g.id)).length;
+        const list = g.id === "ALL" ? ALL_TRACKS : ALL_TRACKS.filter(t => t.cats.includes(g.id));
+        const thumbs = list.slice(0, 4).map(t => `<img src="${t.artwork}" alt="" loading="lazy" />`).join("");
         return `
           <button type="button" class="genre-wall-card" style="background:linear-gradient(155deg, ${g.accent}, rgba(10,10,16,0.96));" onclick="openGenrePlaylist('${g.id}')">
             <div>
               <div class="g-icon">${g.icon}</div>
               <div class="g-title font-display">${g.title}</div>
+              <div class="g-vibe font-mono">${g.vibe}</div>
               <div class="g-artists">${g.artists}</div>
+              ${thumbs ? `<div class="g-thumbs">${thumbs}</div>` : ""}
             </div>
             <div class="g-cta font-mono">
-              <span>${count || "LIVE"} TRACKS</span>
+              <span>${list.length || "LIVE"} TRACKS</span>
               <span>TAP TO PLAY →</span>
             </div>
           </button>
@@ -1004,6 +1047,7 @@
               tag: it.badge || it.tag || "",
               origin: it.origin || "",
               genre: it.genre || "",
+              cats: Array.isArray(it.cats) ? it.cats : [],
               ytId: it.ytId || it.videoId || "",
               src: it.audioUrl || it.url || it.src || "",
               artwork: it.artwork || it.thumbnail || (it.ytId ? `https://i.ytimg.com/vi/${it.ytId}/hqdefault.jpg` : "/images/beefwire_logo.jpg")
