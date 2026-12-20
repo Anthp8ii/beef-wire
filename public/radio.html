@@ -346,6 +346,36 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+    .live-feed-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 2px 0;
+    }
+    .live-feed-strip::-webkit-scrollbar { display: none; }
+    .live-feed-chip {
+      flex: 0 0 auto;
+      max-width: 240px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 10.5px;
+      color: #e5e7eb;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .live-feed-chip:hover { border-color: var(--red); background: rgba(229, 9, 20, 0.16); }
+    .nick-input {
+      width: 108px;
+      flex: 0 0 auto !important;
+      font-weight: 700;
+      text-align: center;
+    }
     .float-emoji {
       position: fixed;
       z-index: 9999;
@@ -414,6 +444,7 @@
       </div>
 
       <div id="pop-bar" class="pop-bar font-mono">⚡ Synced with live BEEF WIRE FM stations — swipe or tap Play!</div>
+      <div id="live-feed-strip" class="live-feed-strip font-mono" aria-label="Live listener comments"></div>
 
       <div class="dock-mid">
         <div class="transport">
@@ -433,6 +464,7 @@
       </div>
 
       <form class="comment-form" onsubmit="submitComment(event)">
+        <input id="guest-nick" class="nick-input font-mono" type="text" maxlength="20" placeholder="Your Name" aria-label="Display Name" />
         <input id="comment-input" type="text" maxlength="180" placeholder="Drop a timed comment at 0:00..." autocomplete="off" />
         <button type="submit" class="pill-btn active font-mono">Post</button>
       </form>
@@ -521,6 +553,18 @@
         const init = (c.user || "L").charAt(0).toUpperCase().replace(/</g, "");
         return `<span class="sc-pin" data-idx="${idx}" data-pct="${pct}" style="left:${pct}%;" onclick="event.stopPropagation(); showPop(${idx});">${init}</span>`;
       }).join("");
+
+      const strip = document.getElementById("live-feed-strip");
+      if (strip) {
+        strip.innerHTML = comments.length
+          ? comments.slice(-6).reverse().map((c, rIdx) => {
+              const origIdx = comments.length - 1 - rIdx;
+              const u = (c.user || "Guest").replace(/</g, "&lt;");
+              const tx = (c.text || "").replace(/</g, "&lt;");
+              return `<span class="live-feed-chip" onclick="showPop(${origIdx})"><strong style="color:#f97316;">${u}</strong> <span style="color:#9ca3af;">@${c.timeLabel || "0:00"}</span> ${tx}</span>`;
+            }).join("")
+          : `<span class="live-feed-chip" style="color:#9ca3af;">💬 Be the first to drop a comment on this track!</span>`;
+      }
     }
 
     window.showPop = function(idx) {
@@ -763,8 +807,11 @@
     window.submitComment = async function(ev) {
       ev.preventDefault();
       const input = document.getElementById("comment-input");
+      const nickEl = document.getElementById("guest-nick");
       const text = input.value.trim();
       if (!text) return;
+      const user = (nickEl?.value || "").trim() || "Guest";
+      try { localStorage.setItem("bw_radio_nick", user); } catch {}
       const { cur, pct } = getCurrentPlayback();
       const t = PLAYLIST[trackIdx];
       input.value = "";
@@ -772,7 +819,7 @@
         const res = await fetch(`/api/radio/social/${encodeURIComponent(t.id)}/comment`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ user: "Listener", text, pct, timeLabel: fmtTime(cur) })
+          body: JSON.stringify({ user, text, pct, timeLabel: fmtTime(cur) })
         });
         const d = await res.json();
         if (d.ok) {
@@ -783,6 +830,47 @@
         }
       } catch {}
     };
+
+    // Restore guest nickname & poll live comments/reactions every 5s so all listeners see each other
+    (function initGuestNickAndLiveSocialSync() {
+      const nickEl = document.getElementById("guest-nick");
+      try {
+        const saved = localStorage.getItem("bw_radio_nick");
+        if (nickEl && saved) nickEl.value = saved;
+      } catch {}
+
+      setInterval(async () => {
+        const t = PLAYLIST[trackIdx];
+        if (!t) return;
+        const prevLike = social.likes || 0;
+        const prevFire = social.reactions?.fire || 0;
+        const prevHundred = social.reactions?.hundred || 0;
+        const prevSkull = social.reactions?.skull || 0;
+        const prevCap = social.reactions?.cap || 0;
+        try {
+          const res = await fetch(`/api/radio/social/${encodeURIComponent(t.id)}`);
+          if (!res.ok) return;
+          const d = await res.json();
+          if (!d.ok) return;
+          const spawnRemote = (emoji) => {
+            const el = document.createElement("div");
+            el.className = "float-emoji";
+            el.textContent = emoji;
+            el.style.left = `${20 + Math.random() * 60}%`;
+            el.style.top = `${window.innerHeight - 130}px`;
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 1000);
+          };
+          if ((d.likes || 0) > prevLike) spawnRemote("❤️");
+          if ((d.reactions?.fire || 0) > prevFire) spawnRemote("🔥");
+          if ((d.reactions?.hundred || 0) > prevHundred) spawnRemote("💯");
+          if ((d.reactions?.skull || 0) > prevSkull) spawnRemote("💀");
+          if ((d.reactions?.cap || 0) > prevCap) spawnRemote("🧢");
+          social = d;
+          renderSocial();
+        } catch {}
+      }, 5000);
+    })();
 
     async function loadStationsAndPlaylist(stationId = "main-fm") {
       try {
