@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#08080c" />
+  <title>BEEF WIRE FM — 24/7 Live Visual Hip-Hop Radio App</title>
+  <meta name="description" content="Tune in to 24/7 BEEF WIRE FM — full-screen interactive visual hip-hop radio with live waveform comments, reactions, diss tracks, and breaking newsroom briefings." />
+  <meta property="og:title" content="BEEF WIRE FM — 24/7 Live Visual Hip-Hop Radio" />
+  <meta property="og:description" content="Full-screen interactive hip-hop radio with live visualizers, timed comments, and reactions." />
+  <meta property="og:image" content="https://beefwire.live/images/beefwire_cover.jpg" />
+  <meta property="og:url" content="https://beefwire.live/radio" />
+  <link rel="icon" type="image/jpeg" href="/images/beefwire_logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #06060a;
+      --red: #e50914;
+      --amber: #f97316;
+      --fg: #ffffff;
+      --muted: #9ca3af;
+      --glass: rgba(12, 13, 20, 0.72);
+      --border: rgba(255, 255, 255, 0.12);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: "Space Grotesk", system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-display { font-family: "Anton", sans-serif; letter-spacing: 0.04em; }
+    .font-mono { font-family: "JetBrains Mono", monospace; }
+
+    /* Full-Screen Visual FX Canvas */
+    #radio-fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      display: block;
+    }
+
+    /* Full-Screen App Shell */
+    .radio-app-shell {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: max(14px, env(safe-area-inset-top)) clamp(14px, 2.5vw, 32px) max(16px, env(safe-area-inset-bottom));
+      background: radial-gradient(circle at 50% 42%, rgba(229, 9, 20, 0.09) 0%, rgba(6, 6, 10, 0.65) 75%);
+    }
+
+    /* Top Bar */
+    .radio-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 14px 6px 6px;
+      border-radius: 999px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      text-decoration: none;
+      color: #fff;
+    }
+    .brand-pill img {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid var(--red);
+    }
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 10px var(--red);
+      animation: pulseDot 1.4s infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pill-btn {
+      padding: 8px 13px;
+      border-radius: 999px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+    .pill-btn:hover { background: rgba(229, 9, 20, 0.25); border-color: rgba(229, 9, 20, 0.6); transform: translateY(-1px); }
+    .pill-btn.active { background: var(--red); border-color: var(--red); }
+
+    /* Center Stage */
+    .radio-center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 14px;
+      min-height: 0;
+      padding: 10px 0;
+    }
+    .center-emblem-wrap {
+      position: relative;
+      width: clamp(132px, 22vw, 204px);
+      height: clamp(132px, 22vw, 204px);
+      border-radius: 50%;
+      padding: 6px;
+      background: linear-gradient(135deg, rgba(229, 9, 20, 0.85), rgba(249, 115, 22, 0.45));
+      box-shadow: 0 0 48px rgba(229, 9, 20, 0.45);
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+    .center-emblem-wrap:hover { transform: scale(1.04); }
+    .center-emblem-wrap.playing { animation: spinSlow 24s linear infinite; }
+    @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .center-emblem-wrap img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+      background: #08080c;
+    }
+    .track-title {
+      font-size: clamp(22px, 3.6vw, 38px);
+      line-height: 1.12;
+      max-width: 780px;
+      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.85);
+    }
+    .track-sub {
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* Bottom Interactive Console */
+    .radio-dock {
+      width: 100%;
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 14px 16px;
+      border-radius: 22px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+    .sc-wave-stage {
+      position: relative;
+      width: 100%;
+      height: 54px;
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      padding: 4px 4px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      cursor: pointer;
+      user-select: none;
+    }
+    .sc-wave-bar {
+      flex: 1 1 0;
+      min-width: 2px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.22);
+      transition: background 0.12s ease;
+    }
+    .sc-wave-bar.played {
+      background: linear-gradient(180deg, #ff3b30 0%, #e50914 60%, #f97316 100%);
+    }
+    .sc-markers {
+      position: absolute;
+      left: 4px;
+      right: 4px;
+      bottom: 2px;
+      height: 14px;
+      pointer-events: none;
+    }
+    .sc-pin {
+      position: absolute;
+      bottom: 0;
+      transform: translateX(-50%);
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--red);
+      border: 1.5px solid #fff;
+      font-size: 8px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    .dock-mid {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .transport {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .play-big {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #e50914, #f97316);
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+      box-shadow: 0 0 24px rgba(229, 9, 20, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .reactions-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .react-pill {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .react-pill:hover { background: rgba(229, 9, 20, 0.25); border-color: var(--red); }
+    .comment-form {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+    }
+    .comment-form input {
+      flex: 1;
+      min-width: 0;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: #fff;
+      font-size: 12px;
+      outline: none;
+    }
+    .comment-form input:focus { border-color: var(--red); }
+    .pop-bar {
+      font-size: 11.5px;
+      color: #e5e7eb;
+      text-align: center;
+      min-height: 18px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .float-emoji {
+      position: fixed;
+      z-index: 9999;
+      font-size: 26px;
+      pointer-events: none;
+      animation: floatUp 1s ease-out forwards;
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(0.9); }
+      100% { opacity: 0; transform: translateY(-90px) scale(1.45); }
+    }
+    @media (max-width: 640px) {
+      .dock-mid { justify-content: center; }
+      .radio-dock { padding: 12px; border-radius: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="radio-fx-canvas"></canvas>
+
+  <div class="radio-app-shell">
+    <header class="radio-top">
+      <a href="/" class="brand-pill">
+        <img src="/images/beefwire_logo.jpg" alt="BEEF WIRE" />
+        <div>
+          <div class="font-display" style="font-size:18px; line-height:1;">BEEF <span style="color:var(--red);">WIRE</span> FM</div>
+          <div class="font-mono" style="font-size:9.5px; color:var(--muted); display:flex; align-items:center; gap:5px; margin-top:2px;">
+            <span class="live-dot"></span> 24/7 VISUAL RADIO
+          </div>
+        </div>
+      </a>
+      <div class="top-controls font-mono">
+        <button type="button" class="pill-btn active" data-fx="rings" onclick="setFxMode('rings', this)">⚡ Rings</button>
+        <button type="button" class="pill-btn" data-fx="bars" onclick="setFxMode('bars', this)">🔥 Bars</button>
+        <button type="button" class="pill-btn" data-fx="particles" onclick="setFxMode('particles', this)">🌌 Sparks</button>
+        <a href="/" class="pill-btn">📰 Full News App ↗</a>
+      </div>
+    </header>
+
+    <main class="radio-center">
+      <div id="emblem-wrap" class="center-emblem-wrap" onclick="togglePlay()" title="Tap to Play / Pause">
+        <img src="/images/beefwire_logo.jpg" alt="BEEF WIRE FM" />
+      </div>
+      <h1 id="track-title" class="track-title font-display">BEEF WIRE 24/7 LIVE BRIEFING</h1>
+      <div id="track-sub" class="track-sub font-mono">TAP PLAY TO ACTIVATE VISUALIZER &amp; AUDIO</div>
+    </main>
+
+    <section class="radio-dock" aria-label="Interactive Radio Controls">
+      <div class="sc-wave-stage" id="wave-stage" onclick="seekAudio(event)" title="Tap anywhere to seek">
+        <div id="wave-bars" style="display:flex; align-items:flex-end; gap:2px; width:100%; height:100%; pointer-events:none;"></div>
+        <div id="wave-markers" class="sc-markers"></div>
+      </div>
+
+      <div id="pop-bar" class="pop-bar font-mono">⚡ Tap the waveform to seek or drop a timed comment below</div>
+
+      <div class="dock-mid">
+        <div class="transport">
+          <button type="button" class="pill-btn font-mono" onclick="prevTrack()" title="Previous">⏮</button>
+          <button type="button" id="play-btn" class="play-big" onclick="togglePlay()" title="Play / Pause">▶</button>
+          <button type="button" class="pill-btn font-mono" onclick="nextTrack()" title="Next">⏭</button>
+          <span id="time-readout" class="font-mono" style="font-size:11px; color:var(--muted); margin-left:4px;">0:00 / 0:00</span>
+        </div>
+
+        <div class="reactions-row font-mono">
+          <button type="button" class="react-pill" onclick="sendReaction('like', event)">❤️ <span id="cnt-like">0</span></button>
+          <button type="button" class="react-pill" onclick="sendReaction('fire', event)">🔥 <span id="cnt-fire">0</span></button>
+          <button type="button" class="react-pill" onclick="sendReaction('hundred', event)">💯 <span id="cnt-hundred">0</span></button>
+          <button type="button" class="react-pill" onclick="sendReaction('skull', event)">💀 <span id="cnt-skull">0</span></button>
+          <button type="button" class="react-pill" onclick="sendReaction('cap', event)">🧢 <span id="cnt-cap">0</span></button>
+        </div>
+      </div>
+
+      <form class="comment-form" onsubmit="submitComment(event)">
+        <input id="comment-input" type="text" maxlength="180" placeholder="Drop a timed comment at 0:00..." autocomplete="off" />
+        <button type="submit" class="pill-btn active font-mono">Post</button>
+      </form>
+    </section>
+  </div>
+
+  <audio id="radio-audio" crossorigin="anonymous" preload="metadata"></audio>
+
+  <script>
+    const PLAYLIST = [
+      { id: "bw-briefing", title: "BEEF WIRE 24/7 LIVE BRIEFING", sub: "DREX & MAYA • NEWSROOM FM", src: "/audio/briefing.mp3" },
+      { id: "bw-drake-glo", title: "WIRE BREAK: DRAKE TO GLORILLA", sub: "BEEF WIRE FM • LIVE ROTATION", src: "/audio/breaks/break_drake_to_glo.mp3" },
+      { id: "bw-future-50", title: "WIRE BREAK: FUTURE TO 50 CENT", sub: "BEEF WIRE FM • LIVE ROTATION", src: "/audio/breaks/break_future_to_50.mp3" },
+      { id: "bw-kendrick-durk", title: "WIRE BREAK: KENDRICK TO LIL DURK", sub: "BEEF WIRE FM • LIVE ROTATION", src: "/audio/breaks/break_kendrick_to_durk.mp3" },
+      { id: "bw-pop-cench", title: "WIRE BREAK: POP SMOKE TO CENTRAL CEE", sub: "BEEF WIRE FM • DRILL DESK", src: "/audio/breaks/break_pop_to_cench.mp3" },
+      { id: "bw-travis-keef", title: "WIRE BREAK: TRAVIS SCOTT TO CHIEF KEEF", sub: "BEEF WIRE FM • LIVE ROTATION", src: "/audio/breaks/break_travis_to_keef.mp3" }
+    ];
+
+    const audio = document.getElementById("radio-audio");
+    const playBtn = document.getElementById("play-btn");
+    const emblemWrap = document.getElementById("emblem-wrap");
+    let trackIdx = 0;
+    let fxMode = "rings";
+    let social = { likes: 0, reactions: { fire: 0, cap: 0, skull: 0, hundred: 0 }, comments: [] };
+    let audioCtx = null, analyser = null, dataArray = null;
+
+    function fmtTime(sec) {
+      if (!isFinite(sec) || sec < 0) return "0:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? "0" : ""}${s}`;
+    }
+
+    function buildWave(id) {
+      let seed = 0;
+      for (let i = 0; i < id.length; i++) seed = (seed * 31 + id.charCodeAt(i)) % 9973;
+      const html = [];
+      for (let i = 0; i < 64; i++) {
+        const h = Math.max(18, Math.min(100, Math.round((Math.sin(i * 0.28 + seed) * 0.35 + 0.55) * 85 + ((seed * (i + 3)) % 22))));
+        html.push(`<span class="sc-wave-bar" style="height:${h}%;"></span>`);
+      }
+      document.getElementById("wave-bars").innerHTML = html.join("");
+    }
+
+    async function loadSocial(id) {
+      try {
+        const res = await fetch(`/api/radio/social/${encodeURIComponent(id)}`);
+        if (!res.ok) return;
+        const d = await res.json();
+        if (d.ok) { social = d; renderSocial(); }
+      } catch {}
+    }
+
+    function renderSocial() {
+      document.getElementById("cnt-like").textContent = social.likes || 0;
+      document.getElementById("cnt-fire").textContent = social.reactions?.fire || 0;
+      document.getElementById("cnt-hundred").textContent = social.reactions?.hundred || 0;
+      document.getElementById("cnt-skull").textContent = social.reactions?.skull || 0;
+      document.getElementById("cnt-cap").textContent = social.reactions?.cap || 0;
+      const comments = Array.isArray(social.comments) ? social.comments.slice(-24) : [];
+      document.getElementById("wave-markers").innerHTML = comments.map((c, idx) => {
+        const pct = Math.max(2, Math.min(98, Number(c.pct) || 0));
+        const init = (c.user || "L").charAt(0).toUpperCase().replace(/</g, "");
+        return `<span class="sc-pin" data-idx="${idx}" data-pct="${pct}" style="left:${pct}%;" onclick="event.stopPropagation(); showPop(${idx});">${init}</span>`;
+      }).join("");
+    }
+
+    window.showPop = function(idx) {
+      const comments = Array.isArray(social.comments) ? social.comments.slice(-24) : [];
+      const c = comments[idx];
+      if (!c) return;
+      const safeU = (c.user || "Listener").replace(/</g, "&lt;");
+      const safeT = (c.text || "").replace(/</g, "&lt;");
+      document.getElementById("pop-bar").innerHTML = `<span style="color:#f97316;font-weight:800;">${safeU}</span> <span style="color:#9ca3af;">@${c.timeLabel || "0:00"}</span> ${safeT}`;
+    };
+
+    function loadTrack(idx, autoPlay = false) {
+      trackIdx = (idx + PLAYLIST.length) % PLAYLIST.length;
+      const t = PLAYLIST[trackIdx];
+      document.getElementById("track-title").textContent = t.title;
+      document.getElementById("track-sub").textContent = t.sub;
+      audio.src = t.src;
+      buildWave(t.id);
+      loadSocial(t.id);
+      if (autoPlay) audio.play().catch(() => {});
+    }
+
+    function ensureAnalyser() {
+      if (audioCtx) return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new Ctx();
+        const src = audioCtx.createMediaElementSource(audio);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 128;
+        src.connect(analyser);
+        analyser.connect(audioCtx.destination);
+        dataArray = new Uint8Array(analyser.frequencyBinCount);
+      } catch {}
+    }
+
+    window.togglePlay = function() {
+      ensureAnalyser();
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      if (audio.paused) audio.play().catch(() => {});
+      else audio.pause();
+    };
+    window.nextTrack = () => loadTrack(trackIdx + 1, true);
+    window.prevTrack = () => loadTrack(trackIdx - 1, true);
+    window.seekAudio = function(ev) {
+      if (!audio.duration) return;
+      const rect = document.getElementById("wave-stage").getBoundingClientRect();
+      const pct = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
+      audio.currentTime = pct * audio.duration;
+    };
+    window.setFxMode = function(mode, btn) {
+      fxMode = mode;
+      document.querySelectorAll("[data-fx]").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    };
+
+    window.sendReaction = async function(type, ev) {
+      const map = { like: "❤️", fire: "🔥", hundred: "💯", skull: "💀", cap: "🧢" };
+      const el = document.createElement("div");
+      el.className = "float-emoji";
+      el.textContent = map[type] || "🔥";
+      el.style.left = `${(ev?.clientX || window.innerWidth / 2) - 12}px`;
+      el.style.top = `${(ev?.clientY || window.innerHeight - 100) - 18}px`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1000);
+      const t = PLAYLIST[trackIdx];
+      try {
+        const res = await fetch(`/api/radio/social/${encodeURIComponent(t.id)}/react`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ type })
+        });
+        const d = await res.json();
+        if (d.ok) { social = d; renderSocial(); }
+      } catch {}
+    };
+
+    window.submitComment = async function(ev) {
+      ev.preventDefault();
+      const input = document.getElementById("comment-input");
+      const text = input.value.trim();
+      if (!text) return;
+      const pct = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0;
+      const timeLabel = fmtTime(audio.currentTime);
+      const t = PLAYLIST[trackIdx];
+      input.value = "";
+      try {
+        const res = await fetch(`/api/radio/social/${encodeURIComponent(t.id)}/comment`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ user: "Listener", text, pct, timeLabel })
+        });
+        const d = await res.json();
+        if (d.ok) {
+          social = d;
+          renderSocial();
+          const list = (social.comments || []).slice(-24);
+          if (list.length) showPop(list.length - 1);
+        }
+      } catch {}
+    };
+
+    audio.addEventListener("play", () => { playBtn.textContent = "⏸"; emblemWrap.classList.add("playing"); });
+    audio.addEventListener("pause", () => { playBtn.textContent = "▶"; emblemWrap.classList.remove("playing"); });
+    audio.addEventListener("ended", () => nextTrack());
+    audio.addEventListener("timeupdate", () => {
+      const pct = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0;
+      document.getElementById("time-readout").textContent = `${fmtTime(audio.currentTime)} / ${fmtTime(audio.duration)}`;
+      const bars = document.querySelectorAll("#wave-bars .sc-wave-bar");
+      const played = Math.round((pct / 100) * bars.length);
+      bars.forEach((b, i) => b.classList.toggle("played", i < played));
+      const input = document.getElementById("comment-input");
+      if (document.activeElement !== input) input.placeholder = `Drop a timed comment at ${fmtTime(audio.currentTime)}...`;
+      document.querySelectorAll("#wave-markers .sc-pin").forEach(pin => {
+        const p = parseFloat(pin.dataset.pct || "0");
+        if (Math.abs(p - pct) <= 1.8 && pct > 0) showPop(parseInt(pin.dataset.idx, 10));
+      });
+    });
+
+    // Full-Screen Reactive Canvas Visualizer
+    const canvas = document.getElementById("radio-fx-canvas");
+    const ctx = canvas.getContext("2d");
+    const sparks = Array.from({ length: 70 }, () => ({
+      x: Math.random(), y: Math.random(), vx: (Math.random() - 0.5) * 0.002, vy: -Math.random() * 0.003 - 0.0008, r: Math.random() * 2.5 + 1
+    }));
+    function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    window.addEventListener("resize", resize);
+    resize();
+
+    let tick = 0;
+    function drawFx() {
+      requestAnimationFrame(drawFx);
+      tick += 0.02;
+      const W = canvas.width, H = canvas.height, cx = W / 2, cy = H * 0.44;
+      ctx.fillStyle = "rgba(6, 6, 10, 0.22)";
+      ctx.fillRect(0, 0, W, H);
+
+      let energy = audio.paused ? 0.18 + Math.sin(tick * 2) * 0.06 : 0.45 + Math.sin(tick * 5) * 0.18;
+      if (analyser && dataArray && !audio.paused) {
+        analyser.getByteFrequencyData(dataArray);
+        const avg = dataArray.reduce((a, b) => a + b, 0) / dataArray.length;
+        energy = Math.max(0.2, avg / 180);
+      }
+
+      if (fxMode === "rings") {
+        for (let r = 0; r < 5; r++) {
+          const rad = 95 + r * 58 + energy * 90 + Math.sin(tick * 2 + r) * 14;
+          ctx.beginPath();
+          ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+          ctx.strokeStyle = r % 2 === 0 ? `rgba(229, 9, 20, ${0.38 - r * 0.06})` : `rgba(249, 115, 22, ${0.28 - r * 0.04})`;
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        }
+      } else if (fxMode === "bars") {
+        const count = 48;
+        const bw = W / count;
+        for (let i = 0; i < count; i++) {
+          const v = (analyser && dataArray && !audio.paused)
+            ? dataArray[i % dataArray.length] / 255
+            : Math.abs(Math.sin(tick * 3 + i * 0.35)) * energy;
+          const bh = Math.max(16, v * H * 0.55);
+          const grad = ctx.createLinearGradient(0, H, 0, H - bh);
+          grad.addColorStop(0, "rgba(229, 9, 20, 0.75)");
+          grad.addColorStop(1, "rgba(249, 115, 22, 0.25)");
+          ctx.fillStyle = grad;
+          ctx.fillRect(i * bw + 2, H - bh, bw - 4, bh);
+        }
+      } else {
+        for (const s of sparks) {
+          s.x += s.vx * (1 + energy * 4);
+          s.y += s.vy * (1 + energy * 5);
+          if (s.y < 0) { s.y = 1; s.x = Math.random(); }
+          if (s.x < 0) s.x = 1;
+          if (s.x > 1) s.x = 0;
+          ctx.beginPath();
+          ctx.arc(s.x * W, s.y * H, s.r * (1 + energy), 0, Math.PI * 2);
+          ctx.fillStyle = Math.random() > 0.3 ? "rgba(229, 9, 20, 0.75)" : "rgba(249, 115, 22, 0.75)";
+          ctx.fill();
+        }
+      }
+    }
+    drawFx();
+    loadTrack(0, false);
+  </script>
+</body>
+</html>

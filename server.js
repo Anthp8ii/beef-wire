@@ -4745,7 +4745,7 @@ app.get("/terms", (req, res) => {
 });
 
 app.get("/radio", (req, res) => {
-  res.sendFile(path.join(__dirname, "public", "index.html"));
+  res.sendFile(path.join(__dirname, "public", "radio.html"));
 });
 
 app.get("/earn", (req, res) => {
