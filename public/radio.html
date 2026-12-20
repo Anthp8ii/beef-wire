@@ -180,6 +180,26 @@
       transition: transform 0.18s ease, box-shadow 0.18s ease;
     }
     .wall-live-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(229, 9, 20, 0.35); }
+    .g-preview-btn {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(0, 0, 0, 0.45);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .g-preview-btn:hover { background: rgba(255, 85, 0, 0.35); border-color: rgba(255, 85, 0, 0.7); }
+    .g-preview-btn.playing {
+      background: linear-gradient(135deg, rgba(229, 9, 20, 0.85), rgba(255, 85, 0, 0.85));
+      border-color: #ff5500;
+      box-shadow: 0 0 14px rgba(255, 85, 0, 0.55);
+      animation: previewPulse 1.2s ease-in-out infinite;
+    }
+    @keyframes previewPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
 
     /* ==================== STAGE 2: SOUNDCLOUD SINGLE-CARD PLAYER ==================== */
     .player-view {
@@ -707,13 +727,94 @@
       return { ...t, origin, genre, cats: Array.from(cats) };
     }
 
+    let activePreviewCat = null;
+    let previewFadeTimer = null;
+    let previewEndTimer = null;
+    let volFadeRaf = null;
+
+    function fadePlayerVolume(fromVol, toVol, durationMs = 1200, onDone = null) {
+      if (volFadeRaf) cancelAnimationFrame(volFadeRaf);
+      const start = performance.now();
+      const applyVol = (v) => {
+        const clamped = Math.max(0, Math.min(100, Math.round(v)));
+        try { if (ytReady && ytPlayer?.setVolume) ytPlayer.setVolume(clamped); } catch {}
+        try { audio.volume = clamped / 100; } catch {}
+      };
+      applyVol(fromVol);
+      const step = (now) => {
+        const pct = Math.min(1, (now - start) / Math.max(1, durationMs));
+        applyVol(fromVol + (toVol - fromVol) * pct);
+        if (pct < 1) {
+          volFadeRaf = requestAnimationFrame(step);
+        } else {
+          volFadeRaf = null;
+          if (typeof onDone === "function") onDone();
+        }
+      };
+      volFadeRaf = requestAnimationFrame(step);
+    }
+
+    function stopGenrePreview(immediate = false) {
+      clearTimeout(previewFadeTimer);
+      clearTimeout(previewEndTimer);
+      const wasActive = Boolean(activePreviewCat);
+      activePreviewCat = null;
+      document.querySelectorAll(".g-preview-btn.playing").forEach(btn => {
+        btn.classList.remove("playing");
+        btn.textContent = "🎧 PREVIEW";
+      });
+      if (!wasActive) return;
+      if (immediate) {
+        if (volFadeRaf) cancelAnimationFrame(volFadeRaf);
+        try { if (ytReady && ytPlayer?.pauseVideo) ytPlayer.pauseVideo(); } catch {}
+      } else {
+        fadePlayerVolume(100, 0, 800, () => {
+          try { if (ytReady && ytPlayer?.pauseVideo) ytPlayer.pauseVideo(); } catch {}
+        });
+      }
+    }
+
+    window.previewGenreTrack = function(ev, catId) {
+      ev.stopPropagation();
+      ev.preventDefault();
+      if (activePreviewCat === catId) {
+        stopGenrePreview(false);
+        return;
+      }
+      stopGenrePreview(true);
+      const list = catId === "ALL" ? ALL_TRACKS : ALL_TRACKS.filter(t => t.cats.includes(catId));
+      const featured = list[0];
+      if (!featured || !featured.ytId || !ytReady || !ytPlayer?.loadVideoById) return;
+
+      activePreviewCat = catId;
+      const btn = ev.currentTarget;
+      if (btn) {
+        btn.classList.add("playing");
+        btn.textContent = "⏹ PREVIEWING";
+      }
+
+      // Jump straight to the hook (~45s), fade in 0->100 over 1.4s, play 12s, fade out 100->0 over 2s
+      try {
+        ytPlayer.setVolume(0);
+        ytPlayer.loadVideoById({ videoId: featured.ytId, startSeconds: 45 });
+      } catch {}
+      fadePlayerVolume(0, 100, 1400);
+
+      previewFadeTimer = setTimeout(() => {
+        if (activePreviewCat !== catId) return;
+        fadePlayerVolume(100, 0, 2000, () => {
+          if (activePreviewCat === catId) stopGenrePreview(true);
+        });
+      }, 12000);
+    };
+
     function renderGenreWall() {
       const grid = document.getElementById("wall-grid");
       grid.innerHTML = GENRE_CARDS.map(g => {
         const list = g.id === "ALL" ? ALL_TRACKS : ALL_TRACKS.filter(t => t.cats.includes(g.id));
         const thumbs = list.slice(0, 4).map(t => `<img src="${t.artwork}" alt="" loading="lazy" />`).join("");
         return `
-          <button type="button" class="genre-wall-card" style="background:linear-gradient(155deg, ${g.accent}, rgba(10,10,16,0.96));" onclick="openGenrePlaylist('${g.id}')">
+          <div role="button" tabindex="0" class="genre-wall-card" style="background:linear-gradient(155deg, ${g.accent}, rgba(10,10,16,0.96));" onclick="openGenrePlaylist('${g.id}')" onkeydown="if(event.key==='Enter')openGenrePlaylist('${g.id}')">
             <div>
               <div class="g-icon">${g.icon}</div>
               <div class="g-title font-display">${g.title}</div>
@@ -723,14 +824,15 @@
             </div>
             <div class="g-cta font-mono">
               <span>${list.length || "LIVE"} TRACKS</span>
-              <span>TAP TO PLAY →</span>
+              <button type="button" class="g-preview-btn font-mono" onclick="previewGenreTrack(event, '${g.id}')">🎧 PREVIEW</button>
             </div>
-          </button>
+          </div>
         `;
       }).join("");
     }
 
     window.showPlaylistWall = function() {
+      stopGenrePreview(true);
       document.getElementById("player-view").classList.add("hidden");
       document.getElementById("wall-view").classList.remove("hidden");
       toggleLyricsPanel(false);
@@ -738,6 +840,7 @@
     };
 
     window.openGenrePlaylist = function(catId = "ALL") {
+      stopGenrePreview(true);
       activeCategory = catId;
       const sel = document.getElementById("sc-playlist-select");
       if (sel) sel.value = catId;
@@ -789,6 +892,7 @@
 
     function loadTrack(idx, autoPlay = true, startOffsetSec = 0) {
       if (!PLAYLIST.length) return;
+      stopGenrePreview(true);
       try { audio.pause(); } catch {}
       try { if (ytReady && ytPlayer?.pauseVideo) ytPlayer.pauseVideo(); } catch {}
       isPlaying = false;
@@ -807,11 +911,19 @@
       if (!document.getElementById("lyrics-panel").classList.contains("hidden")) loadTrackLyrics(t);
 
       if (t.ytId && ytReady && ytPlayer?.loadVideoById) {
-        if (autoPlay) ytPlayer.loadVideoById({ videoId: t.ytId, startSeconds: Math.floor(startOffsetSec) });
-        else ytPlayer.cueVideoById({ videoId: t.ytId, startSeconds: Math.floor(startOffsetSec) });
+        if (autoPlay) {
+          try { ytPlayer.setVolume(0); } catch {}
+          ytPlayer.loadVideoById({ videoId: t.ytId, startSeconds: Math.floor(startOffsetSec) });
+          fadePlayerVolume(0, 100, 1200);
+        } else {
+          ytPlayer.cueVideoById({ videoId: t.ytId, startSeconds: Math.floor(startOffsetSec) });
+        }
       } else if (t.src) {
         audio.src = t.src;
-        if (autoPlay) audio.play().catch(() => {});
+        if (autoPlay) {
+          audio.volume = 0;
+          audio.play().then(() => fadePlayerVolume(0, 100, 1200)).catch(() => {});
+        }
       }
       syncPlayUI();
     }
@@ -820,16 +932,33 @@
       const t = PLAYLIST[trackIdx];
       if (!t) return;
       if (t.ytId && ytReady && ytPlayer) {
-        if (isPlaying) { ytPlayer.pauseVideo(); isPlaying = false; }
-        else { ytPlayer.getVideoData?.()?.video_id === t.ytId ? ytPlayer.playVideo() : ytPlayer.loadVideoById(t.ytId); isPlaying = true; }
+        if (isPlaying) {
+          fadePlayerVolume(100, 0, 350, () => { try { ytPlayer.pauseVideo(); } catch {} });
+          isPlaying = false;
+        } else {
+          try { ytPlayer.setVolume(0); } catch {}
+          ytPlayer.getVideoData?.()?.video_id === t.ytId ? ytPlayer.playVideo() : ytPlayer.loadVideoById(t.ytId);
+          fadePlayerVolume(0, 100, 900);
+          isPlaying = true;
+        }
         syncPlayUI();
       } else {
-        if (audio.paused) audio.play().catch(() => {});
-        else audio.pause();
+        if (audio.paused) {
+          audio.volume = 0;
+          audio.play().then(() => fadePlayerVolume(0, 100, 900)).catch(() => {});
+        } else {
+          fadePlayerVolume(100, 0, 350, () => audio.pause());
+        }
       }
     };
-    window.nextTrack = () => loadTrack(trackIdx + 1, true, 0);
-    window.prevTrack = () => loadTrack(trackIdx - 1, true, 0);
+    window.nextTrack = () => {
+      if (isPlaying) fadePlayerVolume(100, 0, 420, () => loadTrack(trackIdx + 1, true, 0));
+      else loadTrack(trackIdx + 1, true, 0);
+    };
+    window.prevTrack = () => {
+      if (isPlaying) fadePlayerVolume(100, 0, 420, () => loadTrack(trackIdx - 1, true, 0));
+      else loadTrack(trackIdx - 1, true, 0);
+    };
 
     // Swipe Left / Right Gesture on Single Card Stage
     (function initSwipeGesture() {

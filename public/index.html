@@ -7569,12 +7569,25 @@
         deck.classList.remove("hidden");
         const isNativeList = item.type === "youtube_playlist" && item.playlistId;
         if (ytRadioPlayer && typeof ytRadioPlayer.loadVideoById === "function") {
+          const targetVol = radioMuted ? 0 : 100;
+          try { ytRadioPlayer.setVolume(0); } catch {}
           if (isNativeList && typeof ytRadioPlayer.loadPlaylist === "function") {
             ytRadioPlayer.loadPlaylist({ listType: "playlist", list: item.playlistId });
           } else {
             ytRadioPlayer.loadVideoById(item.ytId);
           }
-          if (radioMuted) ytRadioPlayer.mute(); else ytRadioPlayer.unMute();
+          if (radioMuted) {
+            ytRadioPlayer.mute();
+          } else {
+            ytRadioPlayer.unMute();
+            const fadeStart = performance.now();
+            const fadeStep = (now) => {
+              const pct = Math.min(1, (now - fadeStart) / 1200);
+              try { ytRadioPlayer.setVolume(Math.round(targetVol * pct)); } catch {}
+              if (pct < 1) requestAnimationFrame(fadeStep);
+            };
+            requestAnimationFrame(fadeStep);
+          }
         } else if (window.YT && YT.Player) {
           ytRadioPlayer = new YT.Player("radio-yt-player", {
             width: "220",
@@ -7586,10 +7599,20 @@
             events: {
               onReady: (ev) => {
                 if (radioMuted) ev.target.mute();
+                else try { ev.target.setVolume(0); } catch {}
                 if (isNativeList && typeof ev.target.loadPlaylist === "function") {
                   ev.target.loadPlaylist({ listType: "playlist", list: item.playlistId });
                 } else {
                   ev.target.playVideo();
+                }
+                if (!radioMuted) {
+                  const fadeStart = performance.now();
+                  const fadeStep = (now) => {
+                    const pct = Math.min(1, (now - fadeStart) / 1200);
+                    try { ev.target.setVolume(Math.round(100 * pct)); } catch {}
+                    if (pct < 1) requestAnimationFrame(fadeStep);
+                  };
+                  requestAnimationFrame(fadeStep);
                 }
               },
               onStateChange: (ev) => {
