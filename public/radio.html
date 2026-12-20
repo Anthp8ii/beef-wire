@@ -121,31 +121,67 @@
     .pill-btn:hover { background: rgba(229, 9, 20, 0.25); border-color: rgba(229, 9, 20, 0.6); transform: translateY(-1px); }
     .pill-btn.active { background: var(--red); border-color: var(--red); }
 
-    /* Center Stage */
+    /* Center Stage — Swipe-to-Play Now-Playing Carousel */
     .radio-center {
       flex: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      text-align: center;
-      gap: 14px;
       min-height: 0;
-      padding: 10px 0;
+      width: 100%;
+      padding: 6px 0;
+    }
+    .hero-carousel {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px calc(50% - 175px);
+      scrollbar-width: none;
+    }
+    .hero-carousel::-webkit-scrollbar { display: none; }
+    .hero-track-card {
+      flex: 0 0 350px;
+      scroll-snap-align: center;
+      scroll-snap-stop: always;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+      padding: 22px 20px;
+      border-radius: 26px;
+      background: linear-gradient(165deg, rgba(20, 21, 32, 0.88) 0%, rgba(10, 10, 16, 0.94) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65);
+      opacity: 0.48;
+      transform: scale(0.88);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+      cursor: pointer;
+    }
+    .hero-track-card.active {
+      opacity: 1;
+      transform: scale(1);
+      border-color: rgba(229, 9, 20, 0.78);
+      box-shadow: 0 0 42px rgba(229, 9, 20, 0.35), 0 22px 54px rgba(0, 0, 0, 0.75);
     }
     .center-emblem-wrap {
       position: relative;
-      width: clamp(132px, 22vw, 204px);
-      height: clamp(132px, 22vw, 204px);
+      width: clamp(118px, 19vw, 168px);
+      height: clamp(118px, 19vw, 168px);
       border-radius: 50%;
-      padding: 6px;
-      background: linear-gradient(135deg, rgba(229, 9, 20, 0.85), rgba(249, 115, 22, 0.45));
-      box-shadow: 0 0 48px rgba(229, 9, 20, 0.45);
-      cursor: pointer;
-      transition: transform 0.2s ease;
+      padding: 5px;
+      background: linear-gradient(135deg, rgba(229, 9, 20, 0.9), rgba(249, 115, 22, 0.5));
+      box-shadow: 0 0 38px rgba(229, 9, 20, 0.45);
     }
-    .center-emblem-wrap:hover { transform: scale(1.04); }
-    .center-emblem-wrap.playing { animation: spinSlow 24s linear infinite; }
+    .hero-track-card.active.playing .center-emblem-wrap { animation: spinSlow 24s linear infinite; }
     @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     .center-emblem-wrap img {
       width: 100%;
@@ -156,16 +192,26 @@
       background: #08080c;
     }
     .track-title {
-      font-size: clamp(22px, 3.6vw, 38px);
-      line-height: 1.12;
-      max-width: 780px;
-      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.85);
+      font-size: clamp(20px, 2.8vw, 28px);
+      line-height: 1.15;
+      color: #fff;
     }
     .track-sub {
-      font-size: 12px;
+      font-size: 11px;
       color: var(--muted);
       letter-spacing: 0.08em;
       text-transform: uppercase;
+    }
+    .swipe-hint {
+      font-size: 10.5px;
+      color: rgba(255, 255, 255, 0.55);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+    @media (max-width: 640px) {
+      .hero-carousel { padding: 8px calc(50% - 145px); gap: 14px; }
+      .hero-track-card { flex: 0 0 290px; padding: 18px 16px; }
     }
 
     /* Bottom Interactive Console */
@@ -413,16 +459,9 @@
     </header>
 
     <main class="radio-center">
-      <div id="emblem-wrap" class="center-emblem-wrap" onclick="togglePlay()" title="Tap to Play / Pause">
-        <img src="/images/beefwire_logo.jpg" alt="BEEF WIRE FM" />
-      </div>
-      <h1 id="track-title" class="track-title font-display">BEEF WIRE 24/7 LIVE BRIEFING</h1>
-      <div id="track-sub" class="track-sub font-mono">TAP PLAY TO ACTIVATE VISUALIZER &amp; AUDIO</div>
+      <div id="hero-carousel" class="hero-carousel" aria-label="Swipe left or right to switch and play tracks"></div>
+      <div class="swipe-hint font-mono">← SWIPE LEFT OR RIGHT TO PLAY NEXT TRACK →</div>
     </main>
-
-    <div class="playlist-carousel-wrap" aria-label="Slide left or right to switch tracks">
-      <div id="playlist-carousel" class="playlist-carousel"></div>
-    </div>
 
     <section class="radio-dock" aria-label="Interactive Radio Controls">
       <div class="sc-wave-stage" id="wave-stage" onclick="seekAudio(event)" title="Tap anywhere to seek">
@@ -470,8 +509,9 @@
 
     const audio = document.getElementById("radio-audio");
     const playBtn = document.getElementById("play-btn");
-    const emblemWrap = document.getElementById("emblem-wrap");
     let trackIdx = 0;
+    let isProgrammaticScroll = false;
+    let swipeDebounce = null;
     let fxMode = "rings";
     let social = { likes: 0, reactions: { fire: 0, cap: 0, skull: 0, hundred: 0 }, comments: [] };
     let audioCtx = null, analyser = null, dataArray = null;
@@ -526,32 +566,82 @@
       document.getElementById("pop-bar").innerHTML = `<span style="color:#f97316;font-weight:800;">${safeU}</span> <span style="color:#9ca3af;">@${c.timeLabel || "0:00"}</span> ${safeT}`;
     };
 
-    function renderPlaylistCards() {
-      const el = document.getElementById("playlist-carousel");
+    function buildHeroCarousel() {
+      const el = document.getElementById("hero-carousel");
       if (!el) return;
       el.innerHTML = PLAYLIST.map((t, i) => `
-        <button type="button" class="playlist-card ${i === trackIdx ? "active" : ""}" onclick="loadTrack(${i}, true)">
-          <img src="/images/beefwire_logo.jpg" alt="${t.title}" />
-          <div class="playlist-card-meta">
-            <div class="playlist-card-tag font-mono">${i === trackIdx ? "● NOW PLAYING" : `TRACK 0${i + 1}`}</div>
-            <div class="playlist-card-title">${t.title}</div>
+        <article class="hero-track-card ${i === trackIdx ? "active" : ""}" data-idx="${i}" onclick="onHeroCardClick(${i})">
+          <div class="font-mono" style="font-size:10px; font-weight:800; letter-spacing:0.12em; color:${i === trackIdx ? "#f87171" : "#9ca3af"};">
+            ${i === trackIdx ? "● NOW PLAYING" : `TRACK 0${i + 1}`}
           </div>
-        </button>
+          <div class="center-emblem-wrap">
+            <img src="/images/beefwire_logo.jpg" alt="${t.title}" />
+          </div>
+          <h2 class="track-title font-display">${t.title}</h2>
+          <div class="track-sub font-mono">${t.sub}</div>
+        </article>
       `).join("");
-      const activeCard = el.querySelector(".playlist-card.active");
-      if (activeCard) activeCard.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+
+      el.addEventListener("scroll", () => {
+        if (isProgrammaticScroll) return;
+        clearTimeout(swipeDebounce);
+        swipeDebounce = setTimeout(() => {
+          const centerX = el.scrollLeft + el.clientWidth / 2;
+          let bestIdx = trackIdx;
+          let bestDist = Infinity;
+          el.querySelectorAll(".hero-track-card").forEach((card, i) => {
+            const cardCenter = card.offsetLeft + card.offsetWidth / 2;
+            const d = Math.abs(cardCenter - centerX);
+            if (d < bestDist) { bestDist = d; bestIdx = i; }
+          });
+          if (bestIdx !== trackIdx) {
+            loadTrack(bestIdx, true, false);
+          }
+        }, 120);
+      }, { passive: true });
     }
 
-    function loadTrack(idx, autoPlay = false) {
+    function updateHeroCardStates() {
+      const el = document.getElementById("hero-carousel");
+      if (!el) return;
+      el.querySelectorAll(".hero-track-card").forEach((card, i) => {
+        const isActive = i === trackIdx;
+        card.classList.toggle("active", isActive);
+        card.classList.toggle("playing", isActive && !audio.paused);
+        const badge = card.querySelector(".font-mono");
+        if (badge) {
+          badge.textContent = isActive ? "● NOW PLAYING" : `TRACK 0${i + 1}`;
+          badge.style.color = isActive ? "#f87171" : "#9ca3af";
+        }
+      });
+    }
+
+    window.onHeroCardClick = function(idx) {
+      if (idx === trackIdx) togglePlay();
+      else loadTrack(idx, true, true);
+    };
+
+    function loadTrack(idx, autoPlay = false, scrollCarousel = true) {
       trackIdx = (idx + PLAYLIST.length) % PLAYLIST.length;
       const t = PLAYLIST[trackIdx];
-      document.getElementById("track-title").textContent = t.title;
-      document.getElementById("track-sub").textContent = t.sub;
       audio.src = t.src;
       buildWave(t.id);
       loadSocial(t.id);
-      renderPlaylistCards();
-      if (autoPlay) audio.play().catch(() => {});
+      updateHeroCardStates();
+      if (scrollCarousel) {
+        const el = document.getElementById("hero-carousel");
+        const card = el?.querySelector(`.hero-track-card[data-idx="${trackIdx}"]`);
+        if (card) {
+          isProgrammaticScroll = true;
+          card.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+          setTimeout(() => { isProgrammaticScroll = false; }, 450);
+        }
+      }
+      if (autoPlay) {
+        ensureAnalyser();
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+        audio.play().catch(() => {});
+      }
     }
 
     function ensureAnalyser() {
@@ -634,8 +724,8 @@
       } catch {}
     };
 
-    audio.addEventListener("play", () => { playBtn.textContent = "⏸"; emblemWrap.classList.add("playing"); });
-    audio.addEventListener("pause", () => { playBtn.textContent = "▶"; emblemWrap.classList.remove("playing"); });
+    audio.addEventListener("play", () => { playBtn.textContent = "⏸"; updateHeroCardStates(); });
+    audio.addEventListener("pause", () => { playBtn.textContent = "▶"; updateHeroCardStates(); });
     audio.addEventListener("ended", () => nextTrack());
     audio.addEventListener("timeupdate", () => {
       const pct = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0;
@@ -714,7 +804,8 @@
       }
     }
     drawFx();
-    loadTrack(0, false);
+    buildHeroCarousel();
+    loadTrack(0, false, false);
   </script>
 </body>
 </html>
