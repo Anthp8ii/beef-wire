@@ -1189,114 +1189,77 @@ const RADIO_STATIONS_BUILTIN = [
       { ytId: "xxFjwI1qYmc", artist: "Belly Gang Kushington ft. 21 Savage", title: "WTF GOIN", tag: "TRAP // STREET", origin: "📍 ATLANTA, GA", genre: "TRAP // STREET", cats: ["TRAP", "STREET"] },
       { ytId: "GCt1MqHqVaA", artist: "Yungeen Ace", title: "Flow State", tag: "STREET // MELODIC", origin: "📍 JACKSONVILLE, FL", genre: "STREET // MELODIC", cats: ["STREET", "MELODIC"] }
     ]
-  },
-  {
-    id: "main-fm",
-    name: "BEEF WIRE Main FM",
-    icon: "🔥",
-    vibe: "24/7 Hip-Hop & Beef Anthems",
-    builtin: true,
-    tracks: [
-      ...RADIO_MUSIC_ROTATION,
-      { ytId: "fGeHu6f_4qc", artist: "Dr. Dre", title: "Let Me Ride", tag: "WEST COAST" },
-      { ytId: "EnRPI8vfF1Q", artist: "Kent Jones", title: "Don't Mind", tag: "MAIN FM" },
-      { ytId: "sRrImOO1bug", artist: "GoldLink", title: "Crew", tag: "MAIN FM" },
-      { ytId: "2ZWKuZpeitE", artist: "WILLOW", title: "Wait a Minute!", tag: "MAIN FM" },
-      { ytId: "NpHVj250icc", artist: "J'calm", title: "Call My Name", tag: "MAIN FM" },
-      { ytId: "e5QTpbxWk7k", artist: "Ice Cube", title: "No Vaseline", tag: "WEST COAST" },
-      { ytId: "WdlyIH2DX60", artist: "Dr. Dre", title: "Xxplosive", tag: "WEST COAST" },
-      { ytId: "tW2VSP51R-M", artist: "2Pac", title: "Picture Me Rollin'", tag: "WEST COAST" },
-      { ytId: "i4B5VcoaS9s", artist: "Dr. Dre", title: "Nuthin' But A \"G\" Thang", tag: "WEST COAST" },
-      { ytId: "gRPNA5lF7Hg", artist: "Bryson Tiller", title: "Don't", tag: "MAIN FM" },
-      { ytId: "mEhYtnHQAUw", artist: "Doja Cat", title: "Say So", tag: "MAIN FM" },
-      { ytId: "mfha0a8IXKs", artist: "Hozier", title: "Too Sweet", tag: "MAIN FM" },
-      { ytId: "ui7M7j7caHA", artist: "Doja Cat", title: "Kiss Me More", tag: "MAIN FM" },
-      { ytId: "az6m9IE8h4o", artist: "Drake", title: "In My Feelings", tag: "TORONTO" },
-      { ytId: "48ydDUQ16RE", artist: "French Montana", title: "Unforgettable", tag: "NEW YORK" }
-    ]
-  },
+  }
+];
+
+// Dynamically populate all 8 Hip-Hop Subgenre & Vibe stations from the master catalog so BOTH radio apps stay 100% in sync
+const MASTER_HIPHOP_TRACKS = RADIO_STATIONS_BUILTIN[0].tracks;
+RADIO_STATIONS_BUILTIN.push(
   {
     id: "drill-fm",
-    name: "Drill Heat FM",
+    name: "Drill (UK / NY / CHI / EU)",
     icon: "💣",
-    vibe: "Chicago, NY & UK Drill 24/7",
+    vibe: "UK, NY, Chicago & Euro Drill 24/7",
     builtin: true,
-    tracks: [
-      { ytId: "YWyHZNBz6FE", artist: "Chief Keef", title: "Love Sosa", tag: "CHICAGO DRILL" },
-      { ytId: "oorVWW9ywG0", artist: "Pop Smoke", title: "Dior", tag: "NY DRILL" },
-      { ytId: "Z4N8lzKNfy4", artist: "Lil Durk ft. J. Cole", title: "All My Life", tag: "CHICAGO" },
-      { ytId: "_VuJA-VQRcY", artist: "Central Cee", title: "Doja", tag: "UK DRILL" },
-      { ytId: "HH3ethA07cQ", artist: "Ice Spice", title: "Munch (Feelin' U)", tag: "BRONX DRILL" },
-      { ytId: "AQ-3aRhvFwU", artist: "Fivio Foreign", title: "Big Drip", tag: "BROOKLYN DRILL" },
-      { ytId: "gGTUz4OndiM", artist: "Polo G ft. Lil Tjay", title: "Pop Out", tag: "CHICAGO" },
-      { ytId: "-jEShhcnxIM", artist: "Lil Durk", title: "F*ck U Thought", tag: "CHICAGO DRILL" },
-      { ytId: "yYiOKWX9Q1w", artist: "G Herbo", title: "Thug", tag: "CHICAGO DRILL" },
-      { ytId: "IpffX4rqGAA", artist: "Lil Durk", title: "Monitoring Me", tag: "CHICAGO DRILL" },
-      { ytId: "DOcVSCICTLU", artist: "Chief Keef", title: "Harry Potter", tag: "CHICAGO DRILL" },
-      { ytId: "CtasJUQ5A1A", artist: "Yung Gravy", title: "BAEWATCH", tag: "DRILL FM" },
-      { ytId: "HuAfl76f7y4", artist: "Polo G ft. King Von", title: "95 Bulls", tag: "CHICAGO DRILL" },
-      { ytId: "f1poeZFKBRo", artist: "G Herbo", title: "Reason", tag: "CHICAGO DRILL" },
-      { ytId: "2seS3W2VQ_Y", artist: "Chief Keef ft. Ballout", title: "Talking Ish", tag: "CHICAGO DRILL" },
-      { ytId: "_q6go0G49A0", artist: "Lil Durk", title: "AHHH HA", tag: "CHICAGO DRILL" },
-      { ytId: "lO7T9KLI7qA", artist: "King Von ft. Lil Durk", title: "Crazy Story (Remix)", tag: "CHICAGO DRILL" },
-      { ytId: "2WcRXJ4piHg", artist: "Chief Keef ft. Lil Reese", title: "I Don't Like", tag: "CHICAGO DRILL" },
-      { ytId: "8wmwWou2OW0", artist: "King Von", title: "2 A.M.", tag: "CHICAGO DRILL" },
-      { ytId: "VJafhIzVvBk", artist: "Lil Zay Osama & Lil Durk", title: "F*** My Cousin Pt. II", tag: "CHICAGO DRILL" },
-      { ytId: "XRNjRcKZc1A", artist: "King Von", title: "Grandson for President (Remix)", tag: "CHICAGO DRILL" },
-      { ytId: "L9C9WiBBeRk", artist: "MIRA", title: "Love Again", tag: "DRILL FM" }
-    ]
+    tracks: MASTER_HIPHOP_TRACKS.filter(t => (t.cats || []).includes("DRILL"))
+  },
+  {
+    id: "trap-fm",
+    name: "Trap & Heavy 808s",
+    icon: "🔥",
+    vibe: "808s • Hi-Hats • Heavy Bass",
+    builtin: true,
+    tracks: MASTER_HIPHOP_TRACKS.filter(t => (t.cats || []).includes("TRAP"))
   },
   {
     id: "beef-classics",
-    name: "Diss & Beef Classics",
-    icon: "⚔️",
-    vibe: "Legendary Rap Feuds & Diss Tracks",
+    name: "Rap Beef & Diss Tracks",
+    icon: "🥊",
+    vibe: "Legendary Rap Feuds & Diss Anthems",
     builtin: true,
-    tracks: [
-      { ytId: "T6eK-2OQtew", artist: "Kendrick Lamar", title: "Not Like Us", tag: "DRAKE BEEF" },
-      { ytId: "ZkXG3ZrXlbc", artist: "Drake", title: "Family Matters", tag: "KENDRICK BEEF" },
-      { ytId: "N9bKBAA22Go", artist: "Future, Metro Boomin & Kendrick", title: "Like That", tag: "BIG 3 BEEF" },
-      { ytId: "5D3crqpClPY", artist: "50 Cent", title: "Many Men (Wish Death)", tag: "G-UNIT" },
-      { ytId: "lQpVjx0vRFY", artist: "Megan Thee Stallion", title: "HISS", tag: "HOUSTON" },
-      { ytId: "41qC3w3UUkU", artist: "2Pac", title: "Hit 'Em Up", tag: "90S CLASSIC" },
-      { ytId: "0ePQKD9iBfU", artist: "Nas", title: "Ether", tag: "NYC CLASSIC" },
-      { ytId: "bvRc7pwnt0U", artist: "Ice Cube", title: "No Vaseline", tag: "WEST COAST" }
-    ]
+    tracks: MASTER_HIPHOP_TRACKS.filter(t => (t.cats || []).includes("BEEF"))
   },
   {
-    id: "south-trap",
-    name: "Down South & Trap",
-    icon: "🌴",
-    vibe: "Atlanta, Houston, Memphis & Baton Rouge",
+    id: "classics-fm",
+    name: "90s & 2000s Classics",
+    icon: "👑",
+    vibe: "Golden Era Hip-Hop Legends",
     builtin: true,
-    tracks: [
-      { ytId: "B9synWjqBn8", artist: "Travis Scott ft. Playboi Carti", title: "FE!N", tag: "HOUSTON" },
-      { ytId: "H5v3kku4y6Q", artist: "GloRilla", title: "Yeah Glo!", tag: "MEMPHIS" },
-      { ytId: "a1B2oO6D1ps", artist: "Boosie Badazz (Trill Family)", title: "Wipe Me Down", tag: "BATON ROUGE" },
-      { ytId: "Q5kyjmrCeFo", artist: "Lil Baby & Gunna", title: "Drip Too Hard", tag: "ATLANTA" },
-      { ytId: "rSD0Fa23JT0", artist: "21 Savage", title: "Bank Account", tag: "ATLANTA" },
-      { ytId: "rBRTamq0v-Q", artist: "NBA YoungBoy", title: "Outside Today", tag: "BATON ROUGE" },
-      { ytId: "kwD8NE30aEI", artist: "Young Thug ft. Gunna", title: "Hot", tag: "ATLANTA" },
-      { ytId: "xvZqHgFz51I", artist: "Future", title: "Mask Off", tag: "ATLANTA" }
-    ]
+    tracks: MASTER_HIPHOP_TRACKS.filter(t => (t.cats || []).includes("CLASSICS"))
   },
   {
-    id: "ny-legends",
-    name: "East Coast & NY FM",
-    icon: "🗽",
-    vibe: "Golden Era NYC to Modern Bronx",
+    id: "street-fm",
+    name: "Street & Gangsta Rap",
+    icon: "💀",
+    vibe: "Raw & Unfiltered Street Anthems",
     builtin: true,
-    tracks: [
-      { ytId: "5D3crqpClPY", artist: "50 Cent", title: "Many Men (Wish Death)", tag: "QUEENS" },
-      { ytId: "oorVWW9ywG0", artist: "Pop Smoke", title: "Dior", tag: "BROOKLYN" },
-      { ytId: "G3Zfk2H7bL4", artist: "Cardi B", title: "Bodak Yellow", tag: "BRONX" },
-      { ytId: "yoYZf-lBF_U", artist: "Mobb Deep", title: "Shook Ones, Pt. II", tag: "QUEENSBRIDGE" },
-      { ytId: "glEiPXAYE-U", artist: "The Notorious B.I.G.", title: "Hypnotize", tag: "BROOKLYN" },
-      { ytId: "PBwAxmrE194", artist: "Wu-Tang Clan", title: "C.R.E.A.M.", tag: "STATEN ISLAND" },
-      { ytId: "hI8A14Qcv68", artist: "Nas", title: "N.Y. State of Mind", tag: "QUEENS" }
-    ]
+    tracks: MASTER_HIPHOP_TRACKS.filter(t => (t.cats || []).includes("STREET"))
+  },
+  {
+    id: "melodic-fm",
+    name: "Melodic Rap & Crossover",
+    icon: "💫",
+    vibe: "Vibe, Hooks & Melodic Flows",
+    builtin: true,
+    tracks: MASTER_HIPHOP_TRACKS.filter(t => (t.cats || []).includes("MELODIC"))
+  },
+  {
+    id: "club-fm",
+    name: "Club & Party Anthems",
+    icon: "🔊",
+    vibe: "High-Energy Club Bangers",
+    builtin: true,
+    tracks: MASTER_HIPHOP_TRACKS.filter(t => (t.cats || []).includes("CLUB"))
+  },
+  {
+    id: "rage-fm",
+    name: "Rage & Experimental",
+    icon: "⚡",
+    vibe: "High-Octane Rage & Drill Remixes",
+    builtin: true,
+    tracks: MASTER_HIPHOP_TRACKS.filter(t => (t.cats || []).includes("RAGE"))
   }
-];
+);
 
 const RADIO_STATIONS_FILE = path.join(__dirname, "data", "radio_stations.json");
 
@@ -1921,7 +1884,7 @@ app.get("/api/radio/playlist", async (req, res) => {
   try {
     if (!feedCache.items.length) await fetchLiveFeeds(false);
     res.set("Cache-Control", "no-store, no-cache, must-revalidate");
-    const stationId = String(req.query.station || "main-fm").trim();
+    const stationId = String(req.query.station || "all-cities-fm").trim();
     const directPlaylistId = extractYouTubePlaylistId(req.query.playlistId || "");
     const region = String(req.query.region || "ALL").trim().toUpperCase();
     const sub = String(req.query.sub || "ALL").trim().toUpperCase();
