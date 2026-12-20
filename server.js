@@ -3197,7 +3197,7 @@ async function renderBrandedStoryImage(story, isBreaking) {
 
       <!-- Top Brand Bar -->
       <rect x="64" y="88" width="952" height="92" rx="18" fill="#0d0e14" fill-opacity="0.86" stroke="#ffffff" stroke-opacity="0.16" stroke-width="2"/>
-      <text x="104" y="148" font-family="DejaVu Sans, Arial, sans-serif" font-size="40" font-weight="900" fill="#ffffff" letter-spacing="3">BEEF <tspan fill="#e50914">WIRE</tspan></text>
+      <text x="164" y="148" font-family="DejaVu Sans, Arial, sans-serif" font-size="40" font-weight="900" fill="#ffffff" letter-spacing="3">BEEF <tspan fill="#e50914">WIRE</tspan></text>
       <rect x="680" y="108" width="308" height="52" rx="26" fill="${badgeColor}"/>
       <text x="834" y="143" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="800" fill="#ffffff" letter-spacing="2">${badgeText}</text>
 
@@ -3225,8 +3225,20 @@ async function renderBrandedStoryImage(story, isBreaking) {
     ? sharp(bgBuffer).resize(W, H, { fit: "cover", position: "center" })
     : sharp({ create: { width: W, height: H, channels: 4, background: { r: 8, g: 8, b: 12, alpha: 1 } } });
 
+  const composites = [{ input: overlaySvg, top: 0, left: 0 }];
+  const logoPath = path.join(__dirname, "public", "images", "beefwire_logo.jpg");
+  if (fs.existsSync(logoPath)) {
+    const roundMask = Buffer.from(`<svg width="68" height="68"><rect x="0" y="0" width="68" height="68" rx="14" fill="#fff"/></svg>`);
+    const logoBuf = await sharp(logoPath)
+      .resize(68, 68, { fit: "cover" })
+      .composite([{ input: roundMask, blend: "dest-in" }])
+      .png()
+      .toBuffer();
+    composites.push({ input: logoBuf, top: 100, left: 80 });
+  }
+
   return baseImage
-    .composite([{ input: overlaySvg, top: 0, left: 0 }])
+    .composite(composites)
     .jpeg({ quality: 88 })
     .toBuffer();
 }
@@ -3586,7 +3598,7 @@ async function renderInstagramFeedCard(story, isBreaking, style = "auto") {
 
       <!-- Top Brand Bar -->
       <rect x="56" y="48" width="968" height="82" rx="16" fill="#0d0e14" fill-opacity="0.86" stroke="#ffffff" stroke-opacity="0.16" stroke-width="2"/>
-      <text x="92" y="102" font-family="DejaVu Sans, Arial, sans-serif" font-size="36" font-weight="900" fill="#ffffff" letter-spacing="3">BEEF <tspan fill="#e50914">WIRE</tspan></text>
+      <text x="148" y="102" font-family="DejaVu Sans, Arial, sans-serif" font-size="36" font-weight="900" fill="#ffffff" letter-spacing="3">BEEF <tspan fill="#e50914">WIRE</tspan></text>
       <rect x="704" y="65" width="292" height="48" rx="24" fill="${accent}"/>
       <text x="850" y="97" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="800" fill="#ffffff" letter-spacing="2">${badgeText}</text>
 
@@ -3610,8 +3622,20 @@ async function renderInstagramFeedCard(story, isBreaking, style = "auto") {
     ? sharp(bgBuffer).resize(W, H, { fit: "cover", position: "center" })
     : sharp({ create: { width: W, height: H, channels: 4, background: { r: 8, g: 8, b: 12, alpha: 1 } } });
 
+  const composites = [{ input: overlaySvg, top: 0, left: 0 }];
+  const logoPath = path.join(__dirname, "public", "images", "beefwire_logo.jpg");
+  if (fs.existsSync(logoPath)) {
+    const roundMask = Buffer.from(`<svg width="60" height="60"><rect x="0" y="0" width="60" height="60" rx="12" fill="#fff"/></svg>`);
+    const logoBuf = await sharp(logoPath)
+      .resize(60, 60, { fit: "cover" })
+      .composite([{ input: roundMask, blend: "dest-in" }])
+      .png()
+      .toBuffer();
+    composites.push({ input: logoBuf, top: 59, left: 72 });
+  }
+
   return baseImage
-    .composite([{ input: overlaySvg, top: 0, left: 0 }])
+    .composite(composites)
     .jpeg({ quality: 90 })
     .toBuffer();
 }
