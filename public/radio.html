@@ -478,6 +478,8 @@
         <button type="button" id="live-sync-btn" class="pill-btn active" onclick="tuneIntoLiveBroadcast(true)" title="Sync with everyone listening right now">🔴 LIVE SYNC</button>
         <button type="button" class="pill-btn" onclick="toggleTrackDrawer()" title="Quick Search & Select Track">🔍 Tracks</button>
         <button type="button" class="pill-btn active" data-fx="tunnel" onclick="setFxMode('tunnel', this)">⚡ 3D Tunnel</button>
+        <button type="button" class="pill-btn" data-fx="stage" onclick="setFxMode('stage', this)">🎛️ Stage</button>
+        <button type="button" class="pill-btn" data-fx="aura" onclick="setFxMode('aura', this)">🌊 Aura</button>
         <button type="button" class="pill-btn" data-fx="grid" onclick="setFxMode('grid', this)">🔥 3D Grid</button>
         <button type="button" class="pill-btn" data-fx="warp" onclick="setFxMode('warp', this)">🌌 3D Warp</button>
         <a href="/" class="pill-btn">📰 News ↗</a>
@@ -1081,30 +1083,111 @@
       }
 
       if (fxMode === "tunnel") {
-        // 3D Neon Rings flying toward the camera
+        // Volumetric 3D Neon Tunnel with center bloom
+        const bloom = ctx.createRadialGradient(cx, cy, 10, cx, cy, Math.max(W, H) * 0.45);
+        bloom.addColorStop(0, `rgba(229, 9, 20, ${0.14 + bass * 0.22})`);
+        bloom.addColorStop(0.5, `rgba(249, 115, 22, ${0.05 + bass * 0.08})`);
+        bloom.addColorStop(1, "rgba(5, 5, 9, 0)");
+        ctx.fillStyle = bloom;
+        ctx.fillRect(0, 0, W, H);
+
         for (const r of rings) {
-          r.z -= 0.008 + energy * 0.016;
+          r.z -= 0.008 + energy * 0.017;
           if (r.z <= 0.04) r.z = 1;
           const scale = 1 / r.z;
-          const rad = 52 * scale;
-          const alpha = Math.min(0.8, (1 - r.z) * 0.85);
+          const rad = 54 * scale;
+          const alpha = Math.min(0.85, (1 - r.z) * 0.9);
           ctx.beginPath();
           ctx.arc(cx, cy, rad, 0, Math.PI * 2);
           ctx.strokeStyle = (Math.floor(r.z * 10) % 2 === 0)
             ? `rgba(229, 9, 20, ${alpha})`
-            : `rgba(249, 115, 22, ${alpha * 0.75})`;
-          ctx.lineWidth = Math.max(1.2, 3.2 * (1 - r.z));
+            : `rgba(249, 115, 22, ${alpha * 0.78})`;
+          ctx.lineWidth = Math.max(1.2, 3.6 * (1 - r.z));
           ctx.stroke();
         }
+      } else if (fxMode === "stage") {
+        // Realistic Concert Stage: Sweeping Volumetric Spotlights + Drifting Haze + Bass Floor Flash
+        const floorGlow = ctx.createRadialGradient(cx, H, 20, cx, H, W * 0.65);
+        floorGlow.addColorStop(0, `rgba(229, 9, 20, ${0.18 + bass * 0.35})`);
+        floorGlow.addColorStop(0.6, `rgba(249, 115, 22, ${0.06 + bass * 0.1})`);
+        floorGlow.addColorStop(1, "rgba(5, 5, 9, 0)");
+        ctx.fillStyle = floorGlow;
+        ctx.fillRect(0, 0, W, H);
+
+        const beams = [
+          { ox: W * 0.12, angle: Math.sin(tick * 0.9) * 0.42 + 0.55, color: "229, 9, 20" },
+          { ox: W * 0.36, angle: Math.cos(tick * 0.75) * 0.38 + 0.15, color: "249, 115, 22" },
+          { ox: W * 0.64, angle: -Math.cos(tick * 0.8) * 0.38 - 0.15, color: "229, 9, 20" },
+          { ox: W * 0.88, angle: -Math.sin(tick * 0.95) * 0.42 - 0.55, color: "255, 180, 60" }
+        ];
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        for (const b of beams) {
+          const len = Math.max(W, H) * 1.25;
+          const spread = 0.14 + bass * 0.08;
+          const x1 = b.ox + Math.sin(b.angle - spread) * len;
+          const y1 = Math.cos(b.angle - spread) * len;
+          const x2 = b.ox + Math.sin(b.angle + spread) * len;
+          const y2 = Math.cos(b.angle + spread) * len;
+          const grad = ctx.createLinearGradient(b.ox, 0, (x1 + x2) / 2, H);
+          grad.addColorStop(0, `rgba(${b.color}, ${0.32 + bass * 0.25})`);
+          grad.addColorStop(0.7, `rgba(${b.color}, ${0.08 + bass * 0.08})`);
+          grad.addColorStop(1, `rgba(${b.color}, 0)`);
+          ctx.beginPath();
+          ctx.moveTo(b.ox, -10);
+          ctx.lineTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.closePath();
+          ctx.fillStyle = grad;
+          ctx.fill();
+        }
+        ctx.restore();
+      } else if (fxMode === "aura") {
+        // Realistic Liquid Plasma Aura & Glowing Bokeh Orbs
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        for (let k = 0; k < 4; k++) {
+          const ox = cx + Math.sin(tick * (0.6 + k * 0.25) + k * 2) * (W * 0.28);
+          const oy = cy + Math.cos(tick * (0.5 + k * 0.2) + k) * (H * 0.22);
+          const rad = (140 + k * 55) * (1 + bass * 0.45);
+          const g = ctx.createRadialGradient(ox, oy, 10, ox, oy, rad);
+          const col = k % 2 === 0 ? "229, 9, 20" : (k === 1 ? "249, 115, 22" : "168, 85, 247");
+          g.addColorStop(0, `rgba(${col}, ${0.26 + bass * 0.18})`);
+          g.addColorStop(1, `rgba(${col}, 0)`);
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(ox, oy, rad, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // Flowing silk soundwaves
+        for (let w = 0; w < 3; w++) {
+          ctx.beginPath();
+          for (let x = 0; x <= W; x += 18) {
+            const y = cy + Math.sin(x * 0.008 + tick * (2.2 + w) + w * 2) * (35 + bass * 85) + Math.cos(x * 0.003 - tick) * 24;
+            if (x === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = w === 0 ? "rgba(229, 9, 20, 0.55)" : (w === 1 ? "rgba(249, 115, 22, 0.45)" : "rgba(255, 255, 255, 0.2)");
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+        }
+        ctx.restore();
       } else if (fxMode === "grid") {
-        // 3D Synthwave Horizon Grid + Rising 3D Pillars
+        // 3D Synthwave Horizon Grid + Glowing Sun + Mirrored Pillars
         const horizon = H * 0.52;
-        ctx.strokeStyle = "rgba(229, 9, 20, 0.28)";
+        const sun = ctx.createRadialGradient(cx, horizon - 30, 10, cx, horizon - 30, 150 + bass * 45);
+        sun.addColorStop(0, "rgba(249, 115, 22, 0.55)");
+        sun.addColorStop(0.5, "rgba(229, 9, 20, 0.25)");
+        sun.addColorStop(1, "rgba(5, 5, 9, 0)");
+        ctx.fillStyle = sun;
+        ctx.fillRect(0, 0, W, horizon + 20);
+
+        ctx.strokeStyle = "rgba(229, 9, 20, 0.3)";
         ctx.lineWidth = 1.2;
         for (let i = -10; i <= 10; i++) {
           ctx.beginPath();
           ctx.moveTo(cx + i * 30, horizon);
-          ctx.lineTo(cx + i * 190, H);
+          ctx.lineTo(cx + i * 195, H);
           ctx.stroke();
         }
         for (let row = 0; row < 10; row++) {
@@ -1113,7 +1196,7 @@
           ctx.beginPath();
           ctx.moveTo(0, y);
           ctx.lineTo(W, y);
-          ctx.strokeStyle = `rgba(249, 115, 22, ${p * 0.45})`;
+          ctx.strokeStyle = `rgba(249, 115, 22, ${p * 0.48})`;
           ctx.stroke();
         }
         const cols = 32;
@@ -1121,21 +1204,27 @@
         for (let i = 0; i < cols; i++) {
           const v = Math.abs(Math.sin(tick * 3.5 + i * 0.45)) * energy;
           const bh = Math.max(14, v * H * 0.36);
-          ctx.fillStyle = "rgba(229, 9, 20, 0.48)";
+          ctx.fillStyle = "rgba(229, 9, 20, 0.52)";
           ctx.fillRect(i * bw + 3, horizon - bh, bw - 6, bh);
+          ctx.fillStyle = "rgba(229, 9, 20, 0.14)";
+          ctx.fillRect(i * bw + 3, horizon, bw - 6, bh * 0.35);
         }
       } else {
-        // 3D Z-Axis Starfield / Ember Warp
+        // 3D Starfield Warp with Realistic Motion-Blur Streaks
         for (const s of stars) {
-          s.z -= 0.009 + energy * 0.022;
-          if (s.z <= 0.02) { s.z = 1; s.x = (Math.random() - 0.5) * 2; s.y = (Math.random() - 0.5) * 2; }
-          const px = cx + (s.x / s.z) * (W * 0.42);
-          const py = cy + (s.y / s.z) * (H * 0.42);
-          const size = Math.max(1.2, (1 - s.z) * 5.2);
+          const prevZ = s.z;
+          s.z -= 0.01 + energy * 0.026;
+          if (s.z <= 0.02) { s.z = 1; s.x = (Math.random() - 0.5) * 2; s.y = (Math.random() - 0.5) * 2; continue; }
+          const px = cx + (s.x / s.z) * (W * 0.44);
+          const py = cy + (s.y / s.z) * (H * 0.44);
+          const ox = cx + (s.x / prevZ) * (W * 0.44);
+          const oy = cy + (s.y / prevZ) * (H * 0.44);
           ctx.beginPath();
-          ctx.arc(px, py, size, 0, Math.PI * 2);
-          ctx.fillStyle = s.z < 0.45 ? "rgba(249, 115, 22, 0.85)" : "rgba(229, 9, 20, 0.78)";
-          ctx.fill();
+          ctx.moveTo(ox, oy);
+          ctx.lineTo(px, py);
+          ctx.strokeStyle = s.z < 0.45 ? "rgba(249, 115, 22, 0.88)" : "rgba(229, 9, 20, 0.78)";
+          ctx.lineWidth = Math.max(1.2, (1 - s.z) * 3.4);
+          ctx.stroke();
         }
       }
     }
