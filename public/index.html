@@ -3897,79 +3897,101 @@
       0% { opacity: 1; transform: translateY(0) scale(0.9); }
       100% { opacity: 0; transform: translateY(-64px) scale(1.35); }
     }
-    /* ==================== THEME SWITCHER: DAYLIGHT EDITORIAL (LIGHT DEFAULT) ==================== */
+    /* ==================== THEME SWITCHER: STUDIO SLATE (SOFT LIGHT THEME) ==================== */
     html[data-theme="light"] {
-      --bg: #f1f3f8;
-      --surface: #ffffff;
-      --surface-2: #e9edf5;
-      --border: rgba(15, 23, 42, 0.11);
-      --border-hover: rgba(15, 23, 42, 0.24);
+      --bg: #d9dee8;
+      --surface: #e8ecf3;
+      --surface-2: #dde2ec;
+      --border: rgba(15, 23, 42, 0.14);
+      --border-hover: rgba(15, 23, 42, 0.28);
       --fg: #0f172a;
-      --muted: #475569;
+      --muted: #334155;
       --red: #dc2626;
       --red-dark: #b91c1c;
-      --amber: #d97706;
-      --green: #16a34a;
+      --amber: #b45309;
+      --green: #15803d;
     }
     html[data-theme="light"] body::before {
-      opacity: 0.04;
-      filter: grayscale(70%) brightness(1.3);
+      opacity: 0.05;
+      filter: grayscale(80%) brightness(1.1);
     }
     html[data-theme="light"] body::after {
-      background: linear-gradient(180deg, rgba(241, 243, 248, 0.72) 0%, rgba(241, 243, 248, 0.9) 55%, rgba(241, 243, 248, 0.98) 100%);
+      background: linear-gradient(180deg, rgba(217, 222, 232, 0.78) 0%, rgba(217, 222, 232, 0.92) 55%, rgba(217, 222, 232, 0.98) 100%);
     }
     html[data-theme="light"] header {
-      background: rgba(255, 255, 255, 0.92) !important;
-      border-bottom: 1px solid rgba(15, 23, 42, 0.1) !important;
-      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      background: rgba(232, 236, 243, 0.95) !important;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.14) !important;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.08);
     }
     html[data-theme="light"] .slim-logo,
     html[data-theme="light"] .bw-mobile-menu-btn,
     html[data-theme="light"] .bw-sidebar-nav .nav-tab,
     html[data-theme="light"] .bw-rail-head,
     html[data-theme="light"] .bw-rail-wire-title,
-    html[data-theme="light"] .bw-rail-radar-row {
+    html[data-theme="light"] .bw-rail-radar-row,
+    html[data-theme="light"] .bw-sidebar-links a {
       color: #0f172a;
     }
     html[data-theme="light"] .bw-mobile-menu-btn {
-      background: rgba(15, 23, 42, 0.06);
-      border-color: rgba(15, 23, 42, 0.14);
+      background: rgba(15, 23, 42, 0.08);
+      border-color: rgba(15, 23, 42, 0.18);
     }
     html[data-theme="light"] .bw-sidebar,
     html[data-theme="light"] .bw-rail-card,
     html[data-theme="light"] .card,
     html[data-theme="light"] .modal-box {
-      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
-      border-color: rgba(15, 23, 42, 0.11) !important;
-      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.07) !important;
+      background: linear-gradient(180deg, #eceff5 0%, #e3e7f0 100%) !important;
+      border-color: rgba(15, 23, 42, 0.14) !important;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.09) !important;
       color: #0f172a;
     }
     html[data-theme="light"] .bw-sidebar-nav .nav-tab:hover,
     html[data-theme="light"] .bw-rail-wire-item,
-    html[data-theme="light"] .bw-rail-radar-row {
-      background: rgba(15, 23, 42, 0.04);
-      border-color: rgba(15, 23, 42, 0.09);
+    html[data-theme="light"] .bw-rail-radar-row,
+    html[data-theme="light"] .bw-sidebar .wire-stat-tile {
+      background: rgba(15, 23, 42, 0.06);
+      border-color: rgba(15, 23, 42, 0.12);
+      color: #0f172a;
     }
     html[data-theme="light"] .bw-sidebar-nav .nav-tab.active {
-      background: linear-gradient(90deg, rgba(220, 38, 38, 0.14) 0%, rgba(220, 38, 38, 0.04) 100%);
-      color: #b91c1c;
+      background: linear-gradient(90deg, rgba(220, 38, 38, 0.16) 0%, rgba(220, 38, 38, 0.05) 100%);
+      border-color: rgba(220, 38, 38, 0.4);
+      color: #991b1b;
     }
     html[data-theme="light"] .global-search-input,
     html[data-theme="light"] input,
     html[data-theme="light"] select,
     html[data-theme="light"] textarea {
-      background: #f1f5f9;
+      background: #dfe4ee;
       color: #0f172a;
-      border-color: rgba(15, 23, 42, 0.16);
+      border-color: rgba(15, 23, 42, 0.18);
     }
-    html[data-theme="light"] .btn:not(.btn-red):not(.btn-primary):not(.btn-light):not(.google-signin-btn) {
-      background: #ffffff;
+    html[data-theme="light"] .btn {
+      background: #d5dbe8;
       color: #0f172a;
-      border-color: rgba(15, 23, 42, 0.16);
+      border: 1px solid rgba(15, 23, 42, 0.18);
+      box-shadow: none;
     }
-    html[data-theme="light"] .bw-rail-radio-btn {
-      background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
-      color: #ffffff;
+    html[data-theme="light"] .btn:hover {
+      background: #c7cfe0;
+    }
+    html[data-theme="light"] .btn-red,
+    html[data-theme="light"] .bw-rail-radio-btn,
+    html[data-theme="light"] .bw-sidebar-earn-btn {
+      background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%) !important;
+      color: #ffffff !important;
+      border-color: #b91c1c !important;
+    }
+    html[data-theme="light"] .btn-primary {
+      background: #1e293b !important;
+      color: #ffffff !important;
+      border-color: #0f172a !important;
+    }
+    html[data-theme="light"] .pill,
+    html[data-theme="light"] .wire-fb-pill {
+      background: #d5dbe8;
+      color: #0f172a;
+      border-color: rgba(15, 23, 42, 0.18);
     }
     html[data-theme="light"] #bw-right-radio-status {
       color: #334155 !important;
@@ -12299,12 +12321,12 @@
       if (btn) btn.textContent = next === "dark" ? "☀️ Light" : "🌙 Dark";
     };
     window.toggleAppTheme = function() {
-      const cur = document.documentElement.getAttribute("data-theme") || "light";
+      const cur = document.documentElement.getAttribute("data-theme") || "dark";
       window.applyAppTheme(cur === "dark" ? "light" : "dark");
     };
     (function initAppTheme() {
-      let saved = "light";
-      try { saved = localStorage.getItem("bw_theme") || "light"; } catch {}
+      let saved = "dark";
+      try { saved = localStorage.getItem("bw_theme") || "dark"; } catch {}
       window.applyAppTheme(saved);
     })();
   </script>
