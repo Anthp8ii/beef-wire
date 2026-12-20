@@ -394,6 +394,7 @@
         <select id="station-select" class="station-select font-mono" onchange="switchStation(this.value)" aria-label="Select Radio Station">
           <option value="main-fm">🔥 BEEF WIRE MAIN FM</option>
         </select>
+        <button type="button" id="live-sync-btn" class="pill-btn active" onclick="tuneIntoLiveBroadcast(true)" title="Sync with everyone listening right now">🔴 LIVE SYNC</button>
         <button type="button" class="pill-btn active" data-fx="tunnel" onclick="setFxMode('tunnel', this)">⚡ 3D Tunnel</button>
         <button type="button" class="pill-btn" data-fx="grid" onclick="setFxMode('grid', this)">🔥 3D Grid</button>
         <button type="button" class="pill-btn" data-fx="warp" onclick="setFxMode('warp', this)">🌌 3D Warp</button>
@@ -604,7 +605,40 @@
       isPlaying = false;
     }
 
-    function loadTrack(idx, autoPlay = false, scrollCarousel = true) {
+    function getTrackDurationSec(t) {
+      if (t && Number(t.durationSec) > 10) return Number(t.durationSec);
+      return t?.ytId ? 210 : 95;
+    }
+
+    function getGlobalLivePosition() {
+      if (!PLAYLIST.length) return { idx: 0, offsetSec: 0 };
+      const durations = PLAYLIST.map(getTrackDurationSec);
+      const totalSec = durations.reduce((a, b) => a + b, 0) || 1;
+      const nowSec = Math.floor(Date.now() / 1000) % totalSec;
+      let acc = 0;
+      for (let i = 0; i < PLAYLIST.length; i++) {
+        if (nowSec < acc + durations[i]) {
+          return { idx: i, offsetSec: nowSec - acc };
+        }
+        acc += durations[i];
+      }
+      return { idx: 0, offsetSec: 0 };
+    }
+
+    function setLiveSyncBadge(synced) {
+      const btn = document.getElementById("live-sync-btn");
+      if (!btn) return;
+      btn.classList.toggle("active", synced);
+      btn.textContent = synced ? "🔴 LIVE SYNC" : "↻ REJOIN LIVE";
+    }
+
+    window.tuneIntoLiveBroadcast = function(autoPlay = true) {
+      const { idx, offsetSec } = getGlobalLivePosition();
+      setLiveSyncBadge(true);
+      loadTrack(idx, autoPlay, true, offsetSec);
+    };
+
+    function loadTrack(idx, autoPlay = false, scrollCarousel = true, startOffsetSec = 0) {
       if (!PLAYLIST.length) return;
       stopAllPlayback();
       trackIdx = (idx + PLAYLIST.length) % PLAYLIST.length;
@@ -625,11 +659,17 @@
 
       if (t.ytId) {
         if (ytReady && ytPlayer?.loadVideoById) {
-          if (autoPlay) ytPlayer.loadVideoById(t.ytId);
-          else ytPlayer.cueVideoById(t.ytId);
+          if (autoPlay) ytPlayer.loadVideoById({ videoId: t.ytId, startSeconds: Math.floor(startOffsetSec) });
+          else ytPlayer.cueVideoById({ videoId: t.ytId, startSeconds: Math.floor(startOffsetSec) });
         }
       } else if (t.src) {
         audio.src = t.src;
+        const applyOffset = () => {
+          if (startOffsetSec > 0 && audio.duration) {
+            audio.currentTime = Math.min(startOffsetSec, Math.max(0, audio.duration - 2));
+          }
+        };
+        audio.addEventListener("loadedmetadata", applyOffset, { once: true });
         if (autoPlay) {
           ensureAnalyser();
           if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
@@ -777,9 +817,8 @@
           if (mapped.length) PLAYLIST = mapped;
         }
       } catch {}
-      trackIdx = 0;
       buildHeroCarousel();
-      loadTrack(0, autoPlay, true);
+      tuneIntoLiveBroadcast(autoPlay);
     };
 
     audio.addEventListener("play", () => { isPlaying = true; syncPlayUI(); });
