@@ -2995,19 +2995,92 @@ function buildFacebookCaption(story, isBreaking, customTags = "") {
 function buildRelatableFirstComment(story, isBreaking) {
   const title = String(story?.title || "").trim();
   const text = `${title} ${story?.snippet || ""} ${story?.category || ""}`.toLowerCase();
+
+  const pools = {
+    court: [
+      "⚖️ Real talk — do you think this is fair or are they doing too much? Full breakdown on beefwire.live 👇",
+      "⚖️ Honest question: is the system reaching here or did they bring this on themselves? Sound off below 👇",
+      "📄 We pulled the full court breakdown on beefwire.live — what's your verdict on this one? 👇",
+      "🏛️ Be real with me — how do you see this case playing out? Drop your prediction below 👇",
+      "⚖️ Everybody's got an opinion on this case… where do y'all stand? Full docket on beefwire.live 👇",
+      "👀 Guilty or getting railroaded? Let's hear the real takes in the comments 👇",
+      "📋 Full receipts & legal timeline are up on beefwire.live — did you expect this twist? 👇",
+      "⚖️ Would you take a deal or fight it to trial? Tell us what you think below 👇",
+      "🚨 Another wild day on the hip-hop court docket — who's in the wrong here? 👇",
+      "⚖️ Do y'all think they're beating this or nah? Full story on beefwire.live 👇",
+      "📂 We've been tracking every filing on beefwire.live — what's your honest reaction? 👇",
+      "⚖️ Courtroom drama never slows down in hip-hop… drop your honest take below 👇"
+    ],
+    beef: [
+      "🔥 Be honest — who's really up on the scoreboard right now? Full timeline on beefwire.live 👇",
+      "⚡ Who's winning this beef so far? Vote live on beefwire.live & drop your pick below 👇",
+      "🎤 Was that a real diss or just clout chasing? Let's hear it in the comments 👇",
+      "🔥 Scale of 1 to 10, how heated is this beef getting? Full timeline on beefwire.live 👇",
+      "👀 Who needs to drop a response track next? Sound off below 👇",
+      "🏆 If this goes round for round, who's taking the W? Vote on beefwire.live 👇",
+      "🔥 Real beef or industry promo? Drop 💨 for Smoke or 🧢 for Cap below 👇",
+      "⚡ We mapped the whole rivalry from day one on beefwire.live — whose side are you on? 👇",
+      "🎙️ Did they go too far or is everything fair in rap beef? Let's debate 👇",
+      "🔥 Who had the hardest bar in this whole back-and-forth? Drop it below 👇",
+      "👀 Think they'll ever squash this or is it up forever? Tell us below 👇",
+      "⚡ Vote Smoke or Cap on the Hater Radar at beefwire.live — who's really winning? 👇"
+    ],
+    music: [
+      "🎧 Y'all rocking with this or skipping it? Full update & 24/7 radio on beefwire.live 👇",
+      "🔥 Fire or mid? Give it an honest rating from 1–10 in the comments 👇",
+      "🎵 Adding this to the playlist or passing? Tap into 24/7 BEEF WIRE FM at beefwire.live/radio 👇",
+      "🎧 Who else had this on repeat already? Drop your favorite moment below 👇",
+      "🔥 Real talk — did they deliver or did it miss the mark? Sound off 👇",
+      "📻 We're spinning non-stop hip-hop & briefings at beefwire.live/radio — what's your take on this drop? 👇",
+      "🎤 Best verse of the week or nah? Let's hear y'all in the comments 👇",
+      "🔥 Be honest: does this live up to the hype? Full story on beefwire.live 👇",
+      "🎧 Who would you want to hear jump on the remix? Drop a name below 👇",
+      "💥 Instant classic or forgotten by next week? Vote & comment below 👇",
+      "🎵 Rate this drop using only emojis 👇 Full coverage on beefwire.live!",
+      "📻 Tap into beefwire.live/radio for the 24/7 visual FM experience — y'all feeling this one? 👇"
+    ],
+    breaking: [
+      "🚨 Just broke on the wire — did you see this coming? Full story on beefwire.live 👇",
+      "⚡ Breaking news hitting the culture right now — what's your first reaction? 👇",
+      "🚨 Didn't have this on the 2026 hip-hop bingo card… what do y'all think? 👇",
+      "🔥 Wild update just dropped — head to beefwire.live for the full breakdown & sound off below 👇",
+      "👀 Wait… is this real life right now? Drop your honest reaction in the comments 👇",
+      "🚨 Fresh off the wire! Are y'all surprised by this or saw it coming a mile away? 👇",
+      "⚡ Things are moving fast today — read the full update on beefwire.live & drop your take 👇",
+      "🚨 Who's gonna respond to this first? Let's hear your predictions below 👇",
+      "🔥 Breaking on BEEF WIRE — how does this change things moving forward? 👇",
+      "👀 Everybody's talking about this right now… what's the real story? Sound off 👇",
+      "🚨 Tap into beefwire.live for live updates — drop a 🔥 or 💀 for your reaction 👇",
+      "⚡ Just hit the newsroom desk — is this a W or an L? Tell us below 👇"
+    ],
+    general: [
+      "👀 What's your honest take on this? Full story & 24/7 radio on beefwire.live 👇",
+      "💬 Real talk — W or L? Drop your thoughts in the comments below 👇",
+      "🔥 Agree or disagree? Let's hear the real hip-hop heads sound off 👇",
+      "👀 Nobody's talking about this enough — what do y'all think? Full story on beefwire.live 👇",
+      "🎙️ If you were in their shoes, how would you handle this? Tell us below 👇",
+      "💯 Keep it 100 in the comments — are they right or wrong here? 👇",
+      "📰 Full breakdown & live community votes up now on beefwire.live — where do you stand? 👇",
+      "👀 Did they make the right move or fumble it? Drop your take below 👇",
+      "🔥 Hip-hop never has a slow day… what's your reaction to this one? 👇",
+      "💬 Tag somebody who needs to see this & drop your honest opinion below 👇",
+      "⚡ Vote live on beefwire.live — is this Smoke 💨 or Cap 🧢? 👇",
+      "🎧 Catch the full story & 24/7 FM radio on beefwire.live — sound off in the comments 👇"
+    ]
+  };
+
+  let pool = pools.general;
   if (/court|indict|trial|judge|prison|arrest|bond|federal|docket|lawsuit|foreclosure|guilty|sentence/.test(text)) {
-    return `⚖️ Real talk — do you think this is fair or are they doing too much? Full breakdown & receipts up now on beefwire.live — drop your honest take below 👇`;
+    pool = pools.court;
+  } else if (/beef|feud|diss|rival|shots|clap back|responds|beefing/.test(text)) {
+    pool = pools.beef;
+  } else if (/drill|album|track|song|drop|stream|livestream|concert|tour|freestyle/.test(text)) {
+    pool = pools.music;
+  } else if (isBreaking) {
+    pool = pools.breaking;
   }
-  if (/beef|feud|diss|rival|shots|clap back|responds|beefing/.test(text)) {
-    return `🔥 Be honest — who's really up on the scoreboard right now? Check the full timeline & vote live on beefwire.live 👇`;
-  }
-  if (/drill|album|track|song|drop|stream|livestream|concert|tour|freestyle/.test(text)) {
-    return `🎧 Y'all rocking with this or skipping it? Tap into beefwire.live for the full update & 24/7 BEEF WIRE FM radio 👇`;
-  }
-  if (isBreaking) {
-    return `🚨 Just broke on the wire — did you see this coming? Full story & live community reactions on beefwire.live — sound off below 👇`;
-  }
-  return `👀 What's your honest take on this? Full story, timelines & 24/7 radio on beefwire.live — drop your thoughts below 👇`;
+
+  return pool[Math.floor(Math.random() * pool.length)];
 }
 
 async function postFirstCommentToFacebook(fbPostId, accessToken, message) {
