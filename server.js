@@ -3504,6 +3504,145 @@ app.post("/api/facebook/publish-artist-story", async (req, res) => {
   }
 });
 
+// ==================== INSTAGRAM 4:5 (1080x1350) BRANDED CARD GENERATOR ====================
+function buildInstagramCaption(story, isBreaking) {
+  const hook = isBreaking
+    ? `🚨 BREAKING: ${story.title}`
+    : `🎙️ ON THE WIRE: ${story.title}`;
+  const cleanSnippet = String(story.snippet || "").replace(/https?:\/\/\S+/gi, "").trim();
+  const body = cleanSnippet ? `\n\n${cleanSnippet}` : "";
+  const sourceLine = story.source ? `\n📌 Via ${story.source}` : "";
+  return `${hook}${body}${sourceLine}\n\n📲 Full breakdown, timelines & 24/7 FM radio on beefwire.live — link in bio 🔗\n💬 What's your take? Drop it below 👇\n\n#BeefWire #HipHopNews #HipHopCulture #RapBeef #BreakingNews`;
+}
+
+async function renderInstagramFeedCard(story, isBreaking, style = "auto") {
+  const sharp = require("sharp");
+  const W = 1080;
+  const H = 1350;
+  const fallbackCoverPath = path.join(__dirname, "public", "images", "beefwire_cover.jpg");
+
+  let bgBuffer = null;
+  if (story?.image && /^https?:\/\//i.test(story.image)) {
+    try {
+      const imgRes = await fetch(story.image, { signal: AbortSignal.timeout(8000) });
+      if (imgRes.ok) bgBuffer = Buffer.from(await imgRes.arrayBuffer());
+    } catch {}
+  }
+  if (!bgBuffer && fs.existsSync(fallbackCoverPath)) {
+    bgBuffer = fs.readFileSync(fallbackCoverPath);
+  }
+
+  const catText = `${story?.category || ""} ${story?.title || ""}`.toLowerCase();
+  let mode = style;
+  if (mode === "auto") {
+    if (/court|indict|trial|judge|prison|arrest|federal|docket/.test(catText)) mode = "docket";
+    else if (isBreaking) mode = "breaking";
+    else mode = "wire";
+  }
+
+  const accent = mode === "docket" ? "#f59e0b" : (mode === "breaking" ? "#e50914" : "#ef4444");
+  const badgeText = mode === "docket" ? "COURT DOCKET" : (mode === "breaking" ? "BREAKING WIRE" : "HIP-HOP WIRE");
+  const headlineLines = wrapSvgLines(story?.title || "Breaking Hip-Hop Wire Update", 25, 3);
+  const rawSnippet = String(story?.snippet || "").replace(/https?:\/\/\S+/gi, "").trim();
+  const snippetLines = rawSnippet ? wrapSvgLines(rawSnippet, 46, 3) : [];
+  const sourceLabel = escapeSvgText(story?.source || "BEEF WIRE DESK").toUpperCase();
+
+  const headlineStartY = 820;
+  const headlineTspans = headlineLines
+    .map((line, i) => `<tspan x="64" dy="${i === 0 ? 0 : 68}">${escapeSvgText(line)}</tspan>`)
+    .join("");
+  const snippetStartY = headlineStartY + headlineLines.length * 68 + 18;
+  const snippetTspans = snippetLines
+    .map((line, i) => `<tspan x="64" dy="${i === 0 ? 0 : 40}">${escapeSvgText(line)}</tspan>`)
+    .join("");
+  const snippetBlock = snippetLines.length
+    ? `<text x="64" y="${snippetStartY}" font-family="DejaVu Sans, Arial, sans-serif" font-size="27" font-weight="500" fill="#d1d5db">${snippetTspans}</text>`
+    : "";
+
+  const overlaySvg = Buffer.from(`
+    <svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="igGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#08080c" stop-opacity="0.88"/>
+          <stop offset="25%" stop-color="#08080c" stop-opacity="0.18"/>
+          <stop offset="52%" stop-color="#08080c" stop-opacity="0.35"/>
+          <stop offset="72%" stop-color="#08080c" stop-opacity="0.94"/>
+          <stop offset="100%" stop-color="#08080c" stop-opacity="0.99"/>
+        </linearGradient>
+      </defs>
+      <rect width="${W}" height="${H}" fill="url(#igGrad)"/>
+
+      <!-- Top Brand Bar -->
+      <rect x="56" y="48" width="968" height="82" rx="16" fill="#0d0e14" fill-opacity="0.86" stroke="#ffffff" stroke-opacity="0.16" stroke-width="2"/>
+      <text x="92" y="102" font-family="DejaVu Sans, Arial, sans-serif" font-size="36" font-weight="900" fill="#ffffff" letter-spacing="3">BEEF <tspan fill="#e50914">WIRE</tspan></text>
+      <rect x="704" y="65" width="292" height="48" rx="24" fill="${accent}"/>
+      <text x="850" y="97" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="800" fill="#ffffff" letter-spacing="2">${badgeText}</text>
+
+      <!-- Accent Bar & Source -->
+      <rect x="64" y="742" width="110" height="7" rx="3.5" fill="${accent}"/>
+      <text x="192" y="753" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="700" fill="#f87171" letter-spacing="2">VIA ${sourceLabel}</text>
+
+      <!-- Headline -->
+      <text x="64" y="${headlineStartY}" font-family="DejaVu Sans, Arial, sans-serif" font-size="54" font-weight="900" fill="#ffffff">${headlineTspans}</text>
+
+      <!-- Brief Summary -->
+      ${snippetBlock}
+
+      <!-- Bottom CTA Strip -->
+      <rect x="56" y="1218" width="968" height="82" rx="16" fill="${accent}"/>
+      <text x="540" y="1269" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" font-weight="900" fill="#ffffff" letter-spacing="2">FULL STORY IN BIO  •  BEEFWIRE.LIVE</text>
+    </svg>
+  `);
+
+  const baseImage = bgBuffer
+    ? sharp(bgBuffer).resize(W, H, { fit: "cover", position: "center" })
+    : sharp({ create: { width: W, height: H, channels: 4, background: { r: 8, g: 8, b: 12, alpha: 1 } } });
+
+  return baseImage
+    .composite([{ input: overlaySvg, top: 0, left: 0 }])
+    .jpeg({ quality: 90 })
+    .toBuffer();
+}
+
+app.get("/api/instagram/card-image", async (req, res) => {
+  try {
+    const feed = await fetchLiveFeeds(false);
+    const items = feed.items || [];
+    const idx = Math.max(0, parseInt(req.query.index || "0", 10) || 0);
+    const top = selectTopHeadline(items);
+    const story = idx === 0 && top.story ? top.story : (items[idx] || items[0]);
+    if (!story) return res.status(404).send("No stories available");
+    const jpg = await renderInstagramFeedCard(story, idx === 0 ? top.isBreaking : false, String(req.query.style || "auto"));
+    res.setHeader("Content-Type", "image/jpeg");
+    res.setHeader("Cache-Control", "no-store");
+    res.send(jpg);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get("/api/instagram/preview", async (req, res) => {
+  try {
+    const feed = await fetchLiveFeeds(false);
+    const items = feed.items || [];
+    const idx = Math.max(0, parseInt(req.query.index || "0", 10) || 0);
+    const top = selectTopHeadline(items);
+    const story = idx === 0 && top.story ? top.story : (items[idx] || items[0]);
+    if (!story) return res.status(404).json({ error: "No stories available" });
+    const base = (process.env.SITE_URL || "https://www.beefwire.live").replace(/\/+$/, "");
+    res.json({
+      ok: true,
+      storyId: story.id,
+      title: story.title,
+      source: story.source || "BEEF WIRE",
+      imageUrl: `${base}/api/instagram/card-image?index=${idx}`,
+      caption: buildInstagramCaption(story, idx === 0 ? top.isBreaking : false)
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // Auto-post a branded 9:16 Facebook Page Story every 3 hours
 setInterval(() => {
   if ((process.env.FB_PAGE_ID || "").trim() && (process.env.FB_PAGE_ACCESS_TOKEN || "").trim()) {
