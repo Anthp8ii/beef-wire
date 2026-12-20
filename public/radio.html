@@ -773,27 +773,29 @@
     let activeCategory = "ALL";
 
     function classifyTrackMeta(t) {
-      const hay = `${t.title || ""} ${t.sub || ""} ${t.tag || ""}`.toUpperCase();
-      let origin = "📍 USA // HIP-HOP";
-      let genre = "HIP-HOP";
+      const hay = `${t.title || ""} ${t.sub || ""} ${t.tag || ""} ${t.origin || ""} ${t.genre || ""}`.toUpperCase();
+      let origin = t.origin || "📍 USA // HIP-HOP";
+      let genre = t.genre || "HIP-HOP";
       const cats = ["ALL"];
 
-      if (/ATLANTA|ATL|FUTURE|YOUNG THUG|LIL BABY|21 SAVAGE|METRO|GLORILLA/.test(hay)) { origin = "📍 ATLANTA, GA"; genre = "TRAP"; cats.push("TRAP"); }
-      else if (/CHICAGO|CHIEF KEEF|LIL DURK|KING VON|CHIRAQ/.test(hay)) { origin = "📍 CHICAGO, IL"; genre = "CHICAGO DRILL"; cats.push("DRILL"); }
-      else if (/POP SMOKE|NY DRILL|BROOKLYN|BRONX/.test(hay)) { origin = "📍 NEW YORK, NY"; genre = "NY DRILL"; cats.push("DRILL", "EAST"); }
-      else if (/50 CENT|NEW YORK|QUEENS|EAST COAST|JAY-Z|NAS/.test(hay)) { origin = "📍 NEW YORK, NY"; genre = "EAST COAST"; cats.push("EAST"); }
-      else if (/CENTRAL CEE|UK DRILL|LONDON/.test(hay)) { origin = "📍 LONDON, UK"; genre = "UK DRILL"; cats.push("DRILL", "GLOBAL"); }
-      else if (/DRAKE|TORONTO|OVO/.test(hay)) { origin = "📍 TORONTO, ON"; genre = "GLOBAL RAP"; cats.push("GLOBAL", "BEEF"); }
-      else if (/KENDRICK|COMPTON|DR\. DRE|2PAC|ICE CUBE|WEST COAST|LA /.test(hay)) { origin = "📍 COMPTON / LA"; genre = "WEST COAST"; cats.push("WEST"); }
-      else if (/TRAVIS SCOTT|HOUSTON/.test(hay)) { origin = "📍 HOUSTON, TX"; genre = "TRAP"; cats.push("TRAP"); }
-      else if (/MEMPHIS/.test(hay)) { origin = "📍 MEMPHIS, TN"; genre = "TRAP"; cats.push("TRAP"); }
-      else if (/BRIEFING|WIRE BREAK/.test(hay)) { origin = "📍 BEEF WIRE HQ"; genre = "FM BRIEFING"; }
+      if (/ATLANTA|ATL|FUTURE|YOUNG THUG|LIL BABY|21 SAVAGE|METRO|GUNNA/.test(hay)) { if (!t.origin) origin = "📍 ATLANTA, GA"; if (!t.genre) genre = "TRAP"; cats.push("TRAP"); }
+      else if (/BATON ROUGE|BOOSIE|NBA YOUNGBOY|YOUNGBOY/.test(hay)) { if (!t.origin) origin = "📍 BATON ROUGE, LA"; if (!t.genre) genre = "SOUTH // TRAP"; cats.push("TRAP"); }
+      else if (/MEMPHIS|GLORILLA/.test(hay)) { if (!t.origin) origin = "📍 MEMPHIS, TN"; if (!t.genre) genre = "SOUTH // TRAP"; cats.push("TRAP"); }
+      else if (/TRAVIS SCOTT|MEGAN THEE STALLION|HOUSTON/.test(hay)) { if (!t.origin) origin = "📍 HOUSTON, TX"; if (!t.genre) genre = "SOUTH // TRAP"; cats.push("TRAP"); }
+      else if (/CHICAGO|CHIEF KEEF|LIL DURK|KING VON|CHIRAQ/.test(hay)) { if (!t.origin) origin = "📍 CHICAGO, IL"; if (!t.genre) genre = "CHICAGO DRILL"; cats.push("DRILL"); }
+      else if (/POP SMOKE|ICE SPICE|NY DRILL|BRONX DRILL|BROOKLYN/.test(hay)) { if (!t.origin) origin = "📍 NEW YORK, NY"; if (!t.genre) genre = "NY DRILL"; cats.push("DRILL", "EAST"); }
+      else if (/50 CENT|CARDI B|FRENCH MONTANA|NEW YORK|QUEENS|BRONX|EAST COAST|JAY-Z|NAS/.test(hay)) { if (!t.origin) origin = "📍 NEW YORK, NY"; if (!t.genre) genre = "EAST COAST"; cats.push("EAST"); }
+      else if (/CENTRAL CEE|UK DRILL|LONDON/.test(hay)) { if (!t.origin) origin = "📍 LONDON, UK"; if (!t.genre) genre = "UK DRILL"; cats.push("DRILL", "GLOBAL"); }
+      else if (/DRAKE|TORONTO|OVO/.test(hay)) { if (!t.origin) origin = "📍 TORONTO, ON"; if (!t.genre) genre = "GLOBAL RAP"; cats.push("GLOBAL"); }
+      else if (/KENDRICK|COMPTON|DR\. DRE|2PAC|ICE CUBE|WEST COAST|LOS ANGELES/.test(hay)) { if (!t.origin) origin = "📍 COMPTON / LA"; if (!t.genre) genre = "WEST COAST"; cats.push("WEST"); }
+      else if (/BRYSON TILLER|DOJA CAT|WILLOW|HOZIER|GOLDLINK|KENT JONES|J'CALM/.test(hay)) { if (!t.origin) origin = "📍 MAIN FM"; if (!t.genre) genre = "R&B / CROSSOVER"; }
+      else if (/BRIEFING|WIRE BREAK/.test(hay)) { if (!t.origin) origin = "📍 BEEF WIRE HQ"; if (!t.genre) genre = "FM BRIEFING"; }
 
-      if (/NOT LIKE US|FAMILY MATTERS|LIKE THAT|NO VASELINE|MANY MEN|BEEF|DISS|FEUD/.test(hay)) {
-        genre = "BEEF ANTHEM";
+      if (/NOT LIKE US|FAMILY MATTERS|LIKE THAT|NO VASELINE|MANY MEN|HISS|BEEF|DISS|FEUD/.test(hay)) {
+        if (!t.genre) genre = "BEEF ANTHEM";
         if (!cats.includes("BEEF")) cats.push("BEEF");
       }
-      return { ...t, origin: t.origin || origin, genre: t.genre || genre, cats };
+      return { ...t, origin, genre, cats };
     }
 
     window.applyPlaylistCategory = function(cat, btn) {
