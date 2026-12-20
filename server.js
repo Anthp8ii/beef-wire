@@ -2943,12 +2943,23 @@ function buildFacebookCaption(story, isBreaking) {
   return `${header}${briefBody}${sourceLine}\n\n📲 Want the full story, live beef timelines, court dockets & 24/7 hip-hop radio? Head over to the BEEF WIRE app now! 🎧🔥\n\n💬 Drop your take in the comments 👇\n\n#BeefWire #HipHopNews #HipHopCulture #BreakingNews`;
 }
 
+async function resolvePageAccessToken(pageId, rawToken) {
+  if (!pageId || !rawToken) return rawToken;
+  try {
+    const res = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(pageId)}?fields=access_token&access_token=${encodeURIComponent(rawToken)}`);
+    const json = await res.json();
+    if (res.ok && json && json.access_token) return json.access_token;
+  } catch {}
+  return rawToken;
+}
+
 async function publishHeadlineToFacebook({ force = false, siteUrl = "" } = {}) {
   const pageId = (process.env.FB_PAGE_ID || "").trim();
-  const accessToken = (process.env.FB_PAGE_ACCESS_TOKEN || "").trim();
-  if (!pageId || !accessToken) {
+  const rawToken = (process.env.FB_PAGE_ACCESS_TOKEN || "").trim();
+  if (!pageId || !rawToken) {
     return { ok: false, skipped: true, reason: "Set FB_PAGE_ID and FB_PAGE_ACCESS_TOKEN environment variables to enable Facebook auto-posting." };
   }
+  const accessToken = await resolvePageAccessToken(pageId, rawToken);
 
   const feed = await fetchLiveFeeds(false);
   const { story, isBreaking } = selectTopHeadline(feed.items || []);
@@ -3243,10 +3254,11 @@ function selectNextStoryForFbStory(items, postedIds = []) {
 
 async function publishStoryToFacebook({ force = false } = {}) {
   const pageId = (process.env.FB_PAGE_ID || "").trim();
-  const accessToken = (process.env.FB_PAGE_ACCESS_TOKEN || "").trim();
-  if (!pageId || !accessToken) {
+  const rawToken = (process.env.FB_PAGE_ACCESS_TOKEN || "").trim();
+  if (!pageId || !rawToken) {
     return { ok: false, skipped: true, reason: "Set FB_PAGE_ID and FB_PAGE_ACCESS_TOKEN in Render to enable Facebook Story auto-posting." };
   }
+  const accessToken = await resolvePageAccessToken(pageId, rawToken);
 
   const feed = await fetchLiveFeeds(false);
   const store = readStore();
