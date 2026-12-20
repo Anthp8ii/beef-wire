@@ -3608,11 +3608,14 @@ app.get("/api/instagram/card-image", async (req, res) => {
   try {
     const feed = await fetchLiveFeeds(false);
     const items = feed.items || [];
+    const reqStoryId = String(req.query.storyId || "").trim();
     const idx = Math.max(0, parseInt(req.query.index || "0", 10) || 0);
     const top = selectTopHeadline(items);
-    const story = idx === 0 && top.story ? top.story : (items[idx] || items[0]);
+    let story = reqStoryId ? items.find(i => i.id === reqStoryId) : null;
+    if (!story) story = idx === 0 && top.story ? top.story : (items[idx] || items[0]);
     if (!story) return res.status(404).send("No stories available");
-    const jpg = await renderInstagramFeedCard(story, idx === 0 ? top.isBreaking : false, String(req.query.style || "auto"));
+    const isBreaking = reqStoryId ? (top.story?.id === story.id && top.isBreaking) : (idx === 0 ? top.isBreaking : false);
+    const jpg = await renderInstagramFeedCard(story, isBreaking, String(req.query.style || "auto"));
     res.setHeader("Content-Type", "image/jpeg");
     res.setHeader("Cache-Control", "no-store");
     res.send(jpg);
@@ -3635,13 +3638,131 @@ app.get("/api/instagram/preview", async (req, res) => {
       storyId: story.id,
       title: story.title,
       source: story.source || "BEEF WIRE",
-      imageUrl: `${base}/api/instagram/card-image?index=${idx}`,
+      imageUrl: `${base}/api/instagram/card-image?storyId=${encodeURIComponent(story.id)}`,
       caption: buildInstagramCaption(story, idx === 0 ? top.isBreaking : false)
     });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
+
+async function getLinkedInstagramUserId(pageId, accessToken) {
+  const envIg = (process.env.IG_USER_ID || "").trim();
+  if (envIg) return envIg;
+  const res = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(pageId)}?fields=instagram_business_account&access_token=${encodeURIComponent(accessToken)}`);
+  const json = await res.json();
+  if (!res.ok || json.error) {
+    throw new Error(json.error?.message || `Failed to lookup linked Instagram account (HTTP ${res.status})`);
+  }
+  return json.instagram_business_account?.id || null;
+}
+
+async function publishPostToInstagram({ force = false, index = 0 } = {}) {
+  const pageId = (process.env.FB_PAGE_ID || "").trim();
+  const accessToken = (process.env.FB_PAGE_ACCESS_TOKEN || "").trim();
+  if (!pageId || !accessToken) {
+    return { ok: false, skipped: true, reason: "Set FB_PAGE_ID and FB_PAGE_ACCESS_TOKEN in Render." };
+  }
+  const igUserId = await getLinkedInstagramUserId(pageId, accessToken);
+  if (!igUserId) {
+    return { ok: false, skipped: true, reason: "No linked Instagram Business/Creator account found on this Facebook Page (or token needs instagram_basic & instagram_content_publish)." };
+  }
+
+  const feed = await fetchLiveFeeds(false);
+  const items = feed.items || [];
+  const store = readStore();
+  if (!store.igAutoPost) store.igAutoPost = { postedIds: [], lastPost: null };
+
+  const top = selectTopHeadline(items);
+  let story = index === 0 && top.story ? top.story : (items[index] || items[0]);
+  if (!force && story && store.igAutoPost.postedIds.includes(story.id)) {
+    story = items.find(i => i && i.id && !store.igAutoPost.postedIds.includes(i.id)) || story;
+  }
+  if (!story) return { ok: false, skipped: true, reason: "No live stories available yet." };
+
+  const base = (process.env.SITE_URL || "https://www.beefwire.live").replace(/\/+$/, "");
+  const imageUrl = `${base}/api/instagram/card-image?storyId=${encodeURIComponent(story.id)}`;
+  const isBreaking = Boolean(top.story?.id === story.id && top.isBreaking);
+  const caption = buildInstagramCaption(story, isBreaking);
+
+  // Step 1: Create Instagram media container
+  const createRes = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(igUserId)}/media`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ image_url: imageUrl, caption, access_token: accessToken })
+  });
+  const createJson = await createRes.json();
+  if (!createRes.ok || createJson.error || !createJson.id) {
+    throw new Error(createJson.error?.message || `IG media container failed (HTTP ${createRes.status})`);
+  }
+
+  // Step 2: Publish Instagram media container
+  const pubRes = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(igUserId)}/media_publish`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ creation_id: createJson.id, access_token: accessToken })
+  });
+  const pubJson = await pubRes.json();
+  if (!pubRes.ok || pubJson.error) {
+    throw new Error(pubJson.error?.message || `IG publish failed (HTTP ${pubRes.status})`);
+  }
+
+  if (!store.igAutoPost.postedIds.includes(story.id)) {
+    store.igAutoPost.postedIds.push(story.id);
+    if (store.igAutoPost.postedIds.length > 100) store.igAutoPost.postedIds.shift();
+  }
+  store.igAutoPost.lastPost = {
+    storyId: story.id,
+    title: story.title,
+    igUserId,
+    igMediaId: pubJson.id || null,
+    imageUrl,
+    postedAt: new Date().toISOString()
+  };
+  writeStore(store);
+
+  return { ok: true, posted: true, platform: "instagram", ...store.igAutoPost.lastPost };
+}
+
+app.get("/api/instagram/status", async (req, res) => {
+  try {
+    const pageId = (process.env.FB_PAGE_ID || "").trim();
+    const accessToken = (process.env.FB_PAGE_ACCESS_TOKEN || "").trim();
+    if (!pageId || !accessToken) {
+      return res.json({ configured: false, reason: "FB_PAGE_ID and FB_PAGE_ACCESS_TOKEN not set." });
+    }
+    const igUserId = await getLinkedInstagramUserId(pageId, accessToken);
+    const store = readStore();
+    res.json({
+      configured: Boolean(igUserId),
+      igUserId: igUserId || null,
+      autoPostEnabled: process.env.IG_AUTO_POST_ENABLED === "true",
+      lastPost: store.igAutoPost?.lastPost || null
+    });
+  } catch (err) {
+    res.status(500).json({ configured: false, error: err.message });
+  }
+});
+
+app.post("/api/instagram/publish", async (req, res) => {
+  try {
+    const force = Boolean(req.body?.force);
+    const index = Math.max(0, parseInt(req.body?.index || "0", 10) || 0);
+    const result = await publishPostToInstagram({ force, index });
+    res.status(result.ok ? 200 : 400).json(result);
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+// Optional 4-hour Instagram auto-poster (enable via IG_AUTO_POST_ENABLED=true in Render)
+setInterval(() => {
+  if (process.env.IG_AUTO_POST_ENABLED === "true" && (process.env.FB_PAGE_ID || "").trim() && (process.env.FB_PAGE_ACCESS_TOKEN || "").trim()) {
+    publishPostToInstagram({ force: false }).catch(err => {
+      console.error("[Instagram Auto-Post Error]", err.message);
+    });
+  }
+}, 4 * 60 * 60 * 1000);
 
 // Auto-post a branded 9:16 Facebook Page Story every 3 hours
 setInterval(() => {
