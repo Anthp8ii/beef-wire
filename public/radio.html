@@ -226,6 +226,63 @@
       letter-spacing: 0.14em;
       text-transform: uppercase;
     }
+    .cat-filter-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+      max-width: 960px;
+      padding: 0 8px;
+    }
+    .cat-chip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(14, 15, 24, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #d1d5db;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: all 0.15s ease;
+    }
+    .cat-chip:hover { border-color: rgba(229, 9, 20, 0.6); color: #fff; }
+    .cat-chip.active {
+      background: linear-gradient(135deg, #e50914, #f97316);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 0 14px rgba(229, 9, 20, 0.45);
+    }
+    .origin-badges {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      transform: translateZ(16px);
+    }
+    .origin-badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #e5e7eb;
+    }
+    .genre-badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      background: rgba(229, 9, 20, 0.22);
+      border: 1px solid rgba(229, 9, 20, 0.5);
+      color: #fca5a5;
+    }
 
     /* Bottom SoundCloud Interactive Dock */
     .radio-dock {
@@ -553,6 +610,15 @@
     </aside>
 
     <main class="radio-center">
+      <div id="cat-filter-strip" class="cat-filter-strip font-mono" aria-label="Filter playlist by vibe or region">
+        <button type="button" class="cat-chip active" data-cat="ALL" onclick="applyPlaylistCategory('ALL', this)">🌎 All Cities</button>
+        <button type="button" class="cat-chip" data-cat="TRAP" onclick="applyPlaylistCategory('TRAP', this)">🔥 Trap &amp; South</button>
+        <button type="button" class="cat-chip" data-cat="DRILL" onclick="applyPlaylistCategory('DRILL', this)">⚡ Drill (CHI/NY/UK)</button>
+        <button type="button" class="cat-chip" data-cat="BEEF" onclick="applyPlaylistCategory('BEEF', this)">🥊 Beef Anthems</button>
+        <button type="button" class="cat-chip" data-cat="WEST" onclick="applyPlaylistCategory('WEST', this)">👑 West Coast</button>
+        <button type="button" class="cat-chip" data-cat="EAST" onclick="applyPlaylistCategory('EAST', this)">🗽 East Coast</button>
+        <button type="button" class="cat-chip" data-cat="GLOBAL" onclick="applyPlaylistCategory('GLOBAL', this)">🌐 UK &amp; Global</button>
+      </div>
       <div id="hero-carousel" class="hero-carousel" aria-label="3D Swipe-to-Play Carousel"></div>
       <div class="swipe-hint font-mono">← SWIPE 3D CARDS LEFT OR RIGHT TO PLAY NEXT TRACK →</div>
     </main>
@@ -703,6 +769,47 @@
       document.getElementById("pop-bar").innerHTML = `<span style="color:#f97316;font-weight:800;">${safeU}</span> <span style="color:#9ca3af;">@${c.timeLabel || "0:00"}</span> ${safeT}`;
     };
 
+    let FULL_STATION_PLAYLIST = [...FALLBACK_PLAYLIST];
+    let activeCategory = "ALL";
+
+    function classifyTrackMeta(t) {
+      const hay = `${t.title || ""} ${t.sub || ""} ${t.tag || ""}`.toUpperCase();
+      let origin = "📍 USA // HIP-HOP";
+      let genre = "HIP-HOP";
+      const cats = ["ALL"];
+
+      if (/ATLANTA|ATL|FUTURE|YOUNG THUG|LIL BABY|21 SAVAGE|METRO|GLORILLA/.test(hay)) { origin = "📍 ATLANTA, GA"; genre = "TRAP"; cats.push("TRAP"); }
+      else if (/CHICAGO|CHIEF KEEF|LIL DURK|KING VON|CHIRAQ/.test(hay)) { origin = "📍 CHICAGO, IL"; genre = "CHICAGO DRILL"; cats.push("DRILL"); }
+      else if (/POP SMOKE|NY DRILL|BROOKLYN|BRONX/.test(hay)) { origin = "📍 NEW YORK, NY"; genre = "NY DRILL"; cats.push("DRILL", "EAST"); }
+      else if (/50 CENT|NEW YORK|QUEENS|EAST COAST|JAY-Z|NAS/.test(hay)) { origin = "📍 NEW YORK, NY"; genre = "EAST COAST"; cats.push("EAST"); }
+      else if (/CENTRAL CEE|UK DRILL|LONDON/.test(hay)) { origin = "📍 LONDON, UK"; genre = "UK DRILL"; cats.push("DRILL", "GLOBAL"); }
+      else if (/DRAKE|TORONTO|OVO/.test(hay)) { origin = "📍 TORONTO, ON"; genre = "GLOBAL RAP"; cats.push("GLOBAL", "BEEF"); }
+      else if (/KENDRICK|COMPTON|DR\. DRE|2PAC|ICE CUBE|WEST COAST|LA /.test(hay)) { origin = "📍 COMPTON / LA"; genre = "WEST COAST"; cats.push("WEST"); }
+      else if (/TRAVIS SCOTT|HOUSTON/.test(hay)) { origin = "📍 HOUSTON, TX"; genre = "TRAP"; cats.push("TRAP"); }
+      else if (/MEMPHIS/.test(hay)) { origin = "📍 MEMPHIS, TN"; genre = "TRAP"; cats.push("TRAP"); }
+      else if (/BRIEFING|WIRE BREAK/.test(hay)) { origin = "📍 BEEF WIRE HQ"; genre = "FM BRIEFING"; }
+
+      if (/NOT LIKE US|FAMILY MATTERS|LIKE THAT|NO VASELINE|MANY MEN|BEEF|DISS|FEUD/.test(hay)) {
+        genre = "BEEF ANTHEM";
+        if (!cats.includes("BEEF")) cats.push("BEEF");
+      }
+      return { ...t, origin: t.origin || origin, genre: t.genre || genre, cats };
+    }
+
+    window.applyPlaylistCategory = function(cat, btn) {
+      activeCategory = cat || "ALL";
+      document.querySelectorAll("#cat-filter-strip .cat-chip").forEach(c => c.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      const filtered = activeCategory === "ALL"
+        ? FULL_STATION_PLAYLIST
+        : FULL_STATION_PLAYLIST.filter(t => (t.cats || []).includes(activeCategory));
+      PLAYLIST = filtered.length ? filtered : FULL_STATION_PLAYLIST;
+      trackIdx = 0;
+      buildHeroCarousel();
+      if (activeCategory === "ALL") tuneIntoLiveBroadcast(true);
+      else { setLiveSyncBadge(false); loadTrack(0, true, true); }
+    };
+
     function buildHeroCarousel() {
       const el = document.getElementById("hero-carousel");
       if (!el) return;
@@ -716,6 +823,10 @@
           </div>
           <h2 class="track-title font-display">${(t.title || "BEEF WIRE FM").replace(/</g, "&lt;")}</h2>
           <div class="track-sub font-mono">${(t.sub || "BEEF WIRE 24/7 FM").replace(/</g, "&lt;")}</div>
+          <div class="origin-badges font-mono">
+            <span class="origin-badge">${(t.origin || "📍 HIP-HOP").replace(/</g, "&lt;")}</span>
+            <span class="genre-badge">${(t.genre || "HIP-HOP").replace(/</g, "&lt;")}</span>
+          </div>
         </article>
       `).join("");
 
@@ -1060,15 +1171,19 @@
         if (res.ok) {
           const data = await res.json();
           const items = (data.queue || data.items || data.tracks || []).filter(Boolean);
-          const mapped = items.map((it, i) => ({
+          const mapped = items.map((it, i) => classifyTrackMeta({
             id: it.id || it.ytId || `track-${i}`,
             title: it.title || it.track || "BEEF WIRE FM Track",
             sub: it.artist || it.subtitle || data.stationName || "BEEF WIRE 24/7 FM",
+            tag: it.tag || "",
             ytId: it.ytId || it.videoId || "",
             src: it.audioUrl || it.url || it.src || "",
             artwork: it.artwork || it.thumbnail || (it.ytId ? `https://i.ytimg.com/vi/${it.ytId}/hqdefault.jpg` : "/images/beefwire_logo.jpg")
           })).filter(it => it.ytId || it.src);
-          if (mapped.length) PLAYLIST = mapped;
+          if (mapped.length) {
+            FULL_STATION_PLAYLIST = mapped;
+            PLAYLIST = mapped;
+          }
         }
       } catch {}
       buildHeroCarousel();
