@@ -1515,8 +1515,26 @@
       .slim-nav { order: 3; width: 100%; border-top: 1px solid var(--border); padding-top: 6px; }
     }
     @media (max-width: 640px) {
+      .slim-header-inner {
+        flex-wrap: wrap;
+        row-gap: 8px;
+      }
+      .slim-actions {
+        width: 100%;
+        margin-left: 0 !important;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
       .slim-actions .global-search-wrap,
-      .slim-actions .global-search-wrap:focus-within { width: 135px; }
+      .slim-actions .global-search-wrap:focus-within {
+        flex: 1 1 auto;
+        min-width: 0;
+        width: auto;
+      }
+      .slim-actions .global-search-input {
+        width: 100%;
+      }
     }
 
     /* Radio Broadcast Audio Player */
