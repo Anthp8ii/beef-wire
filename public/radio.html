@@ -561,9 +561,16 @@
     window.onYouTubeIframeAPIReady = function() {
       ytPlayer = new YT.Player("yt-player", {
         height: "1", width: "1",
-        playerVars: { autoplay: 0, controls: 0, playsinline: 1 },
+        playerVars: { autoplay: 1, controls: 0, playsinline: 1 },
         events: {
-          onReady: () => { ytReady = true; },
+          onReady: () => {
+            ytReady = true;
+            const t = PLAYLIST[trackIdx];
+            if (t && t.ytId && !isPlaying) {
+              const { offsetSec } = getGlobalLivePosition();
+              ytPlayer.loadVideoById({ videoId: t.ytId, startSeconds: Math.floor(offsetSec) });
+            }
+          },
           onStateChange: (e) => {
             if (e.data === YT.PlayerState.PLAYING) { isPlaying = true; syncPlayUI(); }
             else if (e.data === YT.PlayerState.PAUSED) { isPlaying = false; syncPlayUI(); }
@@ -980,7 +987,15 @@
           }
         }
       } catch {}
-      await switchStation(stationId, false);
+      await switchStation(stationId, true);
+      // Graceful browser autoplay unlock: if browser blocked sound, start on very first tap/key
+      const unlockOnce = () => {
+        if (!isPlaying) tuneIntoLiveBroadcast(true);
+        window.removeEventListener("pointerdown", unlockOnce);
+        window.removeEventListener("keydown", unlockOnce);
+      };
+      window.addEventListener("pointerdown", unlockOnce, { passive: true });
+      window.addEventListener("keydown", unlockOnce, { passive: true });
     }
 
     window.switchStation = async function(stationId, autoPlay = true) {
