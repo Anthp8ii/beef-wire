@@ -2933,14 +2933,63 @@ function selectTopHeadline(items, now = Date.now()) {
   return { story: pool[slotIndex % pool.length], isBreaking: false };
 }
 
-function buildFacebookCaption(story, isBreaking) {
+function normalizeTagList(input) {
+  if (!input) return [];
+  const raw = Array.isArray(input) ? input.join(" ") : String(input);
+  return raw
+    .split(/[\s,]+/)
+    .map(t => t.trim())
+    .filter(Boolean)
+    .map(t => (t.startsWith("#") ? t : `#${t.replace(/[^a-zA-Z0-9_]/g, "")}`))
+    .filter(t => t.length > 1);
+}
+
+function buildSmartTags(story, isBreaking, platform = "facebook", customTags = "") {
+  const store = readStore();
+  const saved = store.socialTags || {};
+  const overrideList = normalizeTagList(customTags);
+  if (overrideList.length) return overrideList.slice(0, 8);
+
+  const envBase = normalizeTagList(process.env.SOCIAL_DEFAULT_TAGS || "");
+  const platformBase = normalizeTagList(saved[platform] || saved.default || "");
+  const baseTags = platformBase.length ? platformBase : (envBase.length ? envBase : ["#BeefWire", "#HipHopNews"]);
+
+  const tags = new Set(baseTags);
+  const text = `${story?.title || ""} ${story?.snippet || ""} ${story?.category || ""}`.toLowerCase();
+
+  if (isBreaking) tags.add("#BreakingNews");
+  const topicRules = [
+    [/court|indict|trial|judge|prison|arrest|bond|federal|docket|lawsuit|foreclosure/, "#CourtDocket"],
+    [/drill|chiraq|uk drill|ny drill/, "#DrillMusic"],
+    [/beef|feud|diss|rival|shots/, "#RapBeef"],
+    [/drake|ovo/, "#Drake"],
+    [/kendrick|pgLang|not like us/i, "#KendrickLamar"],
+    [/future|metro boomin/, "#Future"],
+    [/lil durk|otf/, "#LilDurk"],
+    [/young thug|ysl/, "#YoungThug"],
+    [/50 cent|g-unit/, "#50Cent"],
+    [/wack 100/, "#Wack100"],
+    [/atlanta|georgia/, "#AtlantaHipHop"],
+    [/new york|brooklyn|bronx/, "#NYHipHop"],
+    [/chicago/, "#ChicagoDrill"],
+    [/london|england|wales|uk/, "#UKHipHop"]
+  ];
+  for (const [rx, tag] of topicRules) {
+    if (rx.test(text)) tags.add(tag);
+  }
+  if (tags.size < 4) tags.add("#HipHopCulture");
+  return Array.from(tags).slice(0, platform === "story" ? 4 : 6);
+}
+
+function buildFacebookCaption(story, isBreaking, customTags = "") {
   const header = isBreaking
     ? `🚨🔥 BREAKING NEWS: ${story.title}`
     : `🎙️🔥 TOP STORY: ${story.title}`;
   const cleanSnippet = String(story.snippet || "").replace(/https?:\/\/\S+/gi, "").trim();
   const briefBody = cleanSnippet ? `\n\n📰 ${cleanSnippet}` : "";
   const sourceLine = story.source ? `\n📌 Source: ${story.source}` : "";
-  return `${header}${briefBody}${sourceLine}\n\n📲 Want the full story, live beef timelines, court dockets & 24/7 hip-hop radio? Head over to the BEEF WIRE app now! 🎧🔥\n\n💬 Drop your take in the comments 👇\n\n#BeefWire #HipHopNews #HipHopCulture #BreakingNews`;
+  const tagsLine = buildSmartTags(story, isBreaking, "facebook", customTags).join(" ");
+  return `${header}${briefBody}${sourceLine}\n\n📲 Want the full story, live beef timelines, court dockets & 24/7 hip-hop radio? Head over to the BEEF WIRE app now! 🎧🔥\n\n💬 Drop your take in the comments 👇\n\n${tagsLine}`;
 }
 
 function buildRelatableFirstComment(story, isBreaking) {
@@ -3199,15 +3248,8 @@ async function renderBrandedStoryImage(story, isBreaking) {
   const snippetLines = rawSnippet ? wrapSvgLines(rawSnippet, 44, 4) : [];
   const sourceLabel = escapeSvgText(story?.source || "BEEF WIRE DESK").toUpperCase();
 
-  // Build smart topic tags for the Story card
-  const tagList = ["#BeefWire", "#HipHopNews"];
-  const catText = `${story?.category || ""} ${story?.title || ""}`.toLowerCase();
-  if (isBreaking) tagList.push("#BreakingNews");
-  if (/court|indict|trial|judge|prison|arrest|federal|docket/.test(catText)) tagList.push("#CourtDocket");
-  else if (/drill|chicago|uk drill|ny drill/.test(catText)) tagList.push("#DrillMusic");
-  else if (/beef|feud|diss|rival/.test(catText)) tagList.push("#RapBeef");
-  else tagList.push("#HipHopCulture");
-  const tagsLine = escapeSvgText(tagList.slice(0, 4).join("   "));
+  // Build smart/custom topic tags for the Story card
+  const tagsLine = escapeSvgText(buildSmartTags(story, isBreaking, "story").join("   "));
 
   const headlineStartY = 1190;
   const headlineTspans = headlineLines
@@ -3578,15 +3620,43 @@ app.post("/api/facebook/publish-artist-story", async (req, res) => {
   }
 });
 
+// ==================== CUSTOMIZABLE SOCIAL TAGS API ====================
+app.get("/api/social/tags", (req, res) => {
+  const store = readStore();
+  res.json({
+    ok: true,
+    tags: store.socialTags || {
+      default: "#BeefWire #HipHopNews",
+      facebook: "",
+      instagram: "",
+      story: ""
+    }
+  });
+});
+
+app.post("/api/social/tags", (req, res) => {
+  const store = readStore();
+  if (!store.socialTags) store.socialTags = {};
+  const body = req.body || {};
+  for (const key of ["default", "facebook", "instagram", "story"]) {
+    if (typeof body[key] === "string" || Array.isArray(body[key])) {
+      store.socialTags[key] = normalizeTagList(body[key]).join(" ");
+    }
+  }
+  writeStore(store);
+  res.json({ ok: true, tags: store.socialTags });
+});
+
 // ==================== INSTAGRAM 4:5 (1080x1350) BRANDED CARD GENERATOR ====================
-function buildInstagramCaption(story, isBreaking) {
+function buildInstagramCaption(story, isBreaking, customTags = "") {
   const hook = isBreaking
     ? `🚨 BREAKING: ${story.title}`
     : `🎙️ ON THE WIRE: ${story.title}`;
   const cleanSnippet = String(story.snippet || "").replace(/https?:\/\/\S+/gi, "").trim();
   const body = cleanSnippet ? `\n\n${cleanSnippet}` : "";
   const sourceLine = story.source ? `\n📌 Via ${story.source}` : "";
-  return `${hook}${body}${sourceLine}\n\n📲 Full breakdown, timelines & 24/7 FM radio on beefwire.live — link in bio 🔗\n💬 What's your take? Drop it below 👇\n\n#BeefWire #HipHopNews #HipHopCulture #RapBeef #BreakingNews`;
+  const tagsLine = buildSmartTags(story, isBreaking, "instagram", customTags).join(" ");
+  return `${hook}${body}${sourceLine}\n\n📲 Full breakdown, timelines & 24/7 FM radio on beefwire.live — link in bio 🔗\n💬 What's your take? Drop it below 👇\n\n${tagsLine}`;
 }
 
 async function renderInstagramFeedCard(story, isBreaking, style = "auto") {
