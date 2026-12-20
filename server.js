@@ -3331,8 +3331,19 @@ async function publishStoryToFacebook({ force = false } = {}) {
 app.get("/api/facebook/story-image", async (req, res) => {
   try {
     const feed = await fetchLiveFeeds(false);
+    const items = feed.items || [];
+    const reqStoryId = String(req.query.storyId || "").trim();
     const store = readStore();
-    const { story, isBreaking } = selectNextStoryForFbStory(feed.items || [], store.fbAutoStory?.postedIds || []);
+    let story = reqStoryId ? items.find(i => i.id === reqStoryId) : null;
+    let isBreaking = true;
+    if (!story) {
+      const picked = selectNextStoryForFbStory(items, store.fbAutoStory?.postedIds || []);
+      story = picked.story;
+      isBreaking = picked.isBreaking;
+    } else {
+      const top = selectTopHeadline(items);
+      isBreaking = Boolean(top.story?.id === story.id && top.isBreaking);
+    }
     if (!story) return res.status(404).send("No stories available");
     const jpg = await renderBrandedStoryImage(story, isBreaking);
     res.setHeader("Content-Type", "image/jpeg");
@@ -3785,6 +3796,80 @@ app.post("/api/instagram/publish", async (req, res) => {
     const force = Boolean(req.body?.force);
     const index = Math.max(0, parseInt(req.body?.index || "0", 10) || 0);
     const result = await publishPostToInstagram({ force, index });
+    res.status(result.ok ? 200 : 400).json(result);
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+async function publishStoryToInstagram({ force = false, index = 0 } = {}) {
+  const pageId = (process.env.FB_PAGE_ID || "").trim();
+  const accessToken = (process.env.FB_PAGE_ACCESS_TOKEN || "").trim();
+  if (!pageId || !accessToken) {
+    return { ok: false, skipped: true, reason: "Set FB_PAGE_ID and FB_PAGE_ACCESS_TOKEN in Render." };
+  }
+  const igUserId = await getLinkedInstagramUserId(pageId, accessToken);
+  if (!igUserId) {
+    return { ok: false, skipped: true, reason: "No linked Instagram Business/Creator account found." };
+  }
+
+  const feed = await fetchLiveFeeds(false);
+  const items = feed.items || [];
+  const store = readStore();
+  if (!store.igAutoStory) store.igAutoStory = { postedIds: [], lastStory: null };
+
+  const top = selectTopHeadline(items);
+  let story = index === 0 && top.story ? top.story : (items[index] || items[0]);
+  if (!force && story && store.igAutoStory.postedIds.includes(story.id)) {
+    story = items.find(i => i && i.id && !store.igAutoStory.postedIds.includes(i.id)) || story;
+  }
+  if (!story) return { ok: false, skipped: true, reason: "No live stories available yet." };
+
+  const base = (process.env.SITE_URL || "https://www.beefwire.live").replace(/\/+$/, "");
+  const imageUrl = `${base}/api/facebook/story-image?storyId=${encodeURIComponent(story.id)}`;
+
+  const createRes = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(igUserId)}/media`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ media_type: "STORIES", image_url: imageUrl, access_token: accessToken })
+  });
+  const createJson = await createRes.json();
+  if (!createRes.ok || createJson.error || !createJson.id) {
+    throw new Error(createJson.error?.message || `IG Story container failed (HTTP ${createRes.status})`);
+  }
+
+  const pubRes = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(igUserId)}/media_publish`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ creation_id: createJson.id, access_token: accessToken })
+  });
+  const pubJson = await pubRes.json();
+  if (!pubRes.ok || pubJson.error) {
+    throw new Error(pubJson.error?.message || `IG Story publish failed (HTTP ${pubRes.status})`);
+  }
+
+  if (!store.igAutoStory.postedIds.includes(story.id)) {
+    store.igAutoStory.postedIds.push(story.id);
+    if (store.igAutoStory.postedIds.length > 100) store.igAutoStory.postedIds.shift();
+  }
+  store.igAutoStory.lastStory = {
+    storyId: story.id,
+    title: story.title,
+    igUserId,
+    igStoryId: pubJson.id || null,
+    imageUrl,
+    postedAt: new Date().toISOString()
+  };
+  writeStore(store);
+
+  return { ok: true, posted: true, platform: "instagram", postType: "story", ...store.igAutoStory.lastStory };
+}
+
+app.post("/api/instagram/publish-story", async (req, res) => {
+  try {
+    const force = Boolean(req.body?.force);
+    const index = Math.max(0, parseInt(req.body?.index || "0", 10) || 0);
+    const result = await publishStoryToInstagram({ force, index });
     res.status(result.ok ? 200 : 400).json(result);
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
