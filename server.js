@@ -489,7 +489,7 @@ async function extractFullArticle(url) {
       signal: controller.signal,
       redirect: "follow",
       headers: {
-        "User-Agent": "Mozilla/5.0 (compatible; BeefWireBot/2.0; +https://beef-wire.onrender.com)",
+        "User-Agent": "Mozilla/5.0 (compatible; BeefWireBot/2.0; +https://beefwire.live)",
         "Accept": "text/html,application/xhtml+xml"
       }
     });
@@ -2191,7 +2191,7 @@ function requireOwnerAdmin(req, res, next) {
 
 // ==================== BRANDED EMAIL ENGINE (RESEND) ====================
 function getPublicSiteUrl() {
-  return (process.env.SITE_URL || "https://beef-wire.onrender.com").replace(/\/+$/, "");
+  return (process.env.SITE_URL || "https://beefwire.live").replace(/\/+$/, "");
 }
 
 function getEmailFromAddress() {
@@ -2517,7 +2517,7 @@ app.post("/api/admin/checker/run", requireOwnerAdmin, async (req, res) => {
 function buildFallbackSocialPosts({ kind, title, summary, tag, url, tone, customCta }) {
   const cleanTitle = (title || "Breaking Hip-Hop Update").trim();
   const cleanSummary = (summary || "").trim().slice(0, 260);
-  const siteLink = url || (process.env.SITE_URL || "https://beef-wire.onrender.com");
+  const siteLink = url || (process.env.SITE_URL || "https://beefwire.live");
   const cleanTag = (tag || "HipHop").replace(/[^a-zA-Z0-9]/g, "");
   const hashtags = `#BeefWire #HipHopNews #RapBeef #DrillScene ${cleanTag ? "#" + cleanTag : ""} #HipHop2026`.trim();
   const cta = (customCta || "Full breakdown & receipts live now on BEEF WIRE 🔥👇").trim();
@@ -2549,7 +2549,7 @@ app.post("/api/admin/social/compose", requireOwnerAdmin, async (req, res) => {
     return res.json({ ok: true, provider: "smart-template", posts: fallback });
   }
 
-  const targetLink = url || "https://beef-wire.onrender.com";
+  const targetLink = url || "https://beefwire.live";
   const prompt = `You are the Social Media Director for BEEF WIRE (hip-hop beefs, drill scene & court docket media brand).
 Turn this ${kind} into platform-optimized social media posts in the requested tone ("${tone}").
 Title: ${title}
@@ -4273,7 +4273,7 @@ app.get("/api/artists/:name", async (req, res) => {
 
       try {
         const wikiRes = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(rawName)}`, {
-          headers: { "User-Agent": "BeefWire/1.0 (+https://beef-wire.onrender.com)" }
+          headers: { "User-Agent": "BeefWire/1.0 (+https://beefwire.live)" }
         });
         if (wikiRes.ok) {
           const w = await wikiRes.json();
