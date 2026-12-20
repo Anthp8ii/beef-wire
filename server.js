@@ -3755,32 +3755,64 @@ app.post("/api/instagram/publish", async (req, res) => {
   }
 });
 
-// Optional 4-hour Instagram auto-poster (enable via IG_AUTO_POST_ENABLED=true in Render)
-setInterval(() => {
-  if (process.env.IG_AUTO_POST_ENABLED === "true" && (process.env.FB_PAGE_ID || "").trim() && (process.env.FB_PAGE_ACCESS_TOKEN || "").trim()) {
+// ==================== DAILY 7:45 AM MORNING DROP SCHEDULER ====================
+const DAILY_POST_TZ = (process.env.SCHEDULE_TZ || "America/New_York").trim();
+const DAILY_POST_HOUR = 7;
+const DAILY_POST_MINUTE = 45;
+
+function getLocalScheduleParts(tz = DAILY_POST_TZ) {
+  const now = new Date();
+  const fmt = new Intl.DateTimeFormat("en-US", {
+    timeZone: tz,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false
+  });
+  const parts = Object.fromEntries(fmt.formatToParts(now).map(p => [p.type, p.value]));
+  return {
+    dateKey: `${parts.year}-${parts.month}-${parts.day}`,
+    hour: parseInt(parts.hour, 10),
+    minute: parseInt(parts.minute, 10)
+  };
+}
+
+// Check once per minute; fire once daily at 7:45 AM (America/New_York by default)
+setInterval(async () => {
+  const hasFbCreds = Boolean((process.env.FB_PAGE_ID || "").trim() && (process.env.FB_PAGE_ACCESS_TOKEN || "").trim());
+  if (!hasFbCreds) return;
+
+  const { dateKey, hour, minute } = getLocalScheduleParts();
+  if (hour !== DAILY_POST_HOUR || minute !== DAILY_POST_MINUTE) return;
+
+  const store = readStore();
+  if (!store.dailySchedule) store.dailySchedule = {};
+  if (store.dailySchedule.lastRunDate === dateKey) return;
+
+  store.dailySchedule.lastRunDate = dateKey;
+  writeStore(store);
+
+  // 1. Publish daily branded 9:16 Facebook Story (breaking news first, fallback to top article)
+  publishStoryToFacebook({ force: false }).catch(err => {
+    console.error("[Daily 7:45 AM FB Story Error]", err.message);
+  });
+
+  // 2. Publish daily 4:5 Instagram Feed post (when IG_AUTO_POST_ENABLED=true)
+  if (process.env.IG_AUTO_POST_ENABLED === "true") {
     publishPostToInstagram({ force: false }).catch(err => {
-      console.error("[Instagram Auto-Post Error]", err.message);
+      console.error("[Daily 7:45 AM IG Post Error]", err.message);
     });
   }
-}, 4 * 60 * 60 * 1000);
 
-// Auto-post a branded 9:16 Facebook Page Story every 3 hours
-setInterval(() => {
-  if ((process.env.FB_PAGE_ID || "").trim() && (process.env.FB_PAGE_ACCESS_TOKEN || "").trim()) {
-    publishStoryToFacebook({ force: false }).catch(err => {
-      console.error("[Facebook Auto-Story Error]", err.message);
-    });
-  }
-}, 3 * 60 * 60 * 1000);
-
-// Feed auto-posts are HELD until FB_AUTO_POST_ENABLED=true is set
-setInterval(() => {
-  if (process.env.FB_AUTO_POST_ENABLED === "true" && (process.env.FB_PAGE_ID || "").trim() && (process.env.FB_PAGE_ACCESS_TOKEN || "").trim()) {
+  // 3. Publish daily Facebook Feed photo post (held unless FB_AUTO_POST_ENABLED=true)
+  if (process.env.FB_AUTO_POST_ENABLED === "true") {
     publishHeadlineToFacebook({ force: false }).catch(err => {
-      console.error("[Facebook Auto-Post Error]", err.message);
+      console.error("[Daily 7:45 AM FB Feed Error]", err.message);
     });
   }
-}, 30 * 60 * 1000);
+}, 60 * 1000);
 
 // ==================== DYNAMIC OPEN GRAPH / SEO METADATA & SITEMAP ====================
 function escapeMeta(str) {
