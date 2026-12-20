@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#06060a" />
-  <title>BEEF WIRE FM — 3D Interactive Visual Hip-Hop Radio App</title>
-  <meta name="description" content="Tune in to 24/7 BEEF WIRE FM — 3D full-screen interactive visual hip-hop radio with live stations, swipe-to-play 3D carousel, SoundCloud waveform comments, and reactions." />
-  <meta property="og:title" content="BEEF WIRE FM — 3D Visual Hip-Hop Radio" />
-  <meta property="og:description" content="3D full-screen interactive hip-hop radio with live stations, visualizers, timed comments, and reactions." />
+  <meta name="theme-color" content="#050509" />
+  <title>BEEF WIRE FM — 24/7 Visual Hip-Hop Radio &amp; Genre Playlists</title>
+  <meta name="description" content="Explore BEEF WIRE FM genre playlists — Trap, Drill, Beef Anthems, West Coast, East Coast & Global Hip-Hop in a full-screen SoundCloud-style 3D visual radio app." />
+  <meta property="og:title" content="BEEF WIRE FM — 24/7 Visual Hip-Hop Radio" />
+  <meta property="og:description" content="Tap a genre playlist and experience 24/7 synced hip-hop radio with live waveforms, timed comments, synced lyrics & 3D visuals." />
   <meta property="og:image" content="https://beefwire.live/images/beefwire_cover.jpg" />
   <meta property="og:url" content="https://beefwire.live/radio" />
   <link rel="icon" type="image/jpeg" href="/images/beefwire_logo.jpg" />
@@ -19,11 +19,12 @@
     :root {
       --bg: #050509;
       --red: #e50914;
+      --orange: #ff5500;
       --amber: #f97316;
       --fg: #ffffff;
       --muted: #9ca3af;
-      --glass: rgba(12, 13, 22, 0.74);
-      --border: rgba(255, 255, 255, 0.13);
+      --glass: rgba(12, 13, 20, 0.78);
+      --border: rgba(255, 255, 255, 0.14);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -46,499 +47,6 @@
       z-index: 0;
       display: block;
     }
-
-    .radio-app-shell {
-      position: relative;
-      z-index: 2;
-      width: 100%;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: max(12px, env(safe-area-inset-top)) clamp(12px, 2.2vw, 28px) max(14px, env(safe-area-inset-bottom));
-      background: radial-gradient(circle at 50% 42%, rgba(229, 9, 20, 0.08) 0%, rgba(5, 5, 9, 0.62) 78%);
-    }
-
-    /* Top Bar */
-    .radio-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .brand-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 6px 14px 6px 6px;
-      border-radius: 999px;
-      background: var(--glass);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(14px);
-      text-decoration: none;
-      color: #fff;
-    }
-    .brand-pill img {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 1.5px solid var(--red);
-    }
-    .live-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--red);
-      box-shadow: 0 0 10px var(--red);
-      animation: pulseDot 1.4s infinite;
-    }
-    @keyframes pulseDot {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(0.8); }
-    }
-    .top-controls {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      flex-wrap: wrap;
-    }
-    .pill-btn, .station-select {
-      padding: 7px 12px;
-      border-radius: 999px;
-      background: var(--glass);
-      border: 1px solid var(--border);
-      color: #fff;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      backdrop-filter: blur(12px);
-      text-decoration: none;
-      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
-    }
-    .station-select { max-width: 195px; }
-    .station-select option { background: #0d0e14; color: #fff; }
-    .pill-btn:hover { background: rgba(229, 9, 20, 0.28); border-color: rgba(229, 9, 20, 0.65); transform: translateY(-1px); }
-    .pill-btn.active { background: var(--red); border-color: var(--red); box-shadow: 0 0 18px rgba(229, 9, 20, 0.45); }
-
-    /* 3D Cover-Flow Center Stage */
-    .radio-center {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 0;
-      width: 100%;
-      perspective: 1200px;
-    }
-    .hero-carousel {
-      width: 100%;
-      max-width: 1040px;
-      display: flex;
-      align-items: center;
-      gap: 18px;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      scroll-behavior: smooth;
-      -webkit-overflow-scrolling: touch;
-      padding: 20px calc(50% - 165px);
-      scrollbar-width: none;
-      transform-style: preserve-3d;
-    }
-    .hero-carousel::-webkit-scrollbar { display: none; }
-    .hero-track-card {
-      flex: 0 0 330px;
-      scroll-snap-align: center;
-      scroll-snap-stop: always;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 11px;
-      padding: 20px 18px;
-      border-radius: 26px;
-      background: linear-gradient(160deg, rgba(24, 26, 40, 0.88) 0%, rgba(10, 10, 16, 0.94) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      backdrop-filter: blur(18px);
-      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.16);
-      opacity: 0.44;
-      transform: perspective(1000px) scale(0.84) translateZ(-70px) rotateY(22deg);
-      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
-      cursor: pointer;
-      transform-style: preserve-3d;
-      will-change: transform;
-    }
-    .hero-track-card.is-right {
-      transform: perspective(1000px) scale(0.84) translateZ(-70px) rotateY(-22deg);
-    }
-    .hero-track-card.active {
-      opacity: 1;
-      transform: perspective(1000px) translateY(var(--beat-y, 0px)) scale(var(--beat-scale, 1.02)) translateZ(50px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
-      border-color: rgba(229, 9, 20, 0.85);
-      box-shadow: 0 0 var(--beat-glow, 48px) rgba(229, 9, 20, 0.48), 0 28px 64px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-    }
-    .center-emblem-wrap {
-      position: relative;
-      width: clamp(114px, 17vw, 160px);
-      height: clamp(114px, 17vw, 160px);
-      border-radius: 50%;
-      padding: 5px;
-      background: linear-gradient(135deg, rgba(229, 9, 20, 0.95), rgba(249, 115, 22, 0.55));
-      box-shadow: 0 0 36px rgba(229, 9, 20, 0.5);
-      transform: translateZ(26px);
-    }
-    .hero-track-card.active.playing .center-emblem-wrap { animation: spinSlow 22s linear infinite; }
-    @keyframes spinSlow { from { transform: translateZ(26px) rotate(0deg); } to { transform: translateZ(26px) rotate(360deg); } }
-    .center-emblem-wrap img {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      object-fit: cover;
-      display: block;
-      background: #08080c;
-    }
-    .track-title {
-      font-size: clamp(18px, 2.5vw, 25px);
-      line-height: 1.15;
-      color: #fff;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      transform: translateZ(18px);
-    }
-    .track-sub {
-      font-size: 10.5px;
-      color: var(--muted);
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 100%;
-      transform: translateZ(12px);
-    }
-    .swipe-hint {
-      font-size: 10px;
-      color: rgba(255, 255, 255, 0.52);
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-    }
-    .cat-filter-strip {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 4px;
-      max-width: 960px;
-      padding: 0 8px;
-    }
-    .cat-chip {
-      padding: 5px 11px;
-      border-radius: 999px;
-      background: rgba(14, 15, 24, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #d1d5db;
-      font-size: 10.5px;
-      font-weight: 700;
-      cursor: pointer;
-      backdrop-filter: blur(10px);
-      transition: all 0.15s ease;
-    }
-    .cat-chip:hover { border-color: rgba(229, 9, 20, 0.6); color: #fff; }
-    .cat-chip.active {
-      background: linear-gradient(135deg, #e50914, #f97316);
-      border-color: transparent;
-      color: #fff;
-      box-shadow: 0 0 14px rgba(229, 9, 20, 0.45);
-    }
-    .origin-badges {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      transform: translateZ(16px);
-    }
-    .origin-badge {
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 9.5px;
-      font-weight: 800;
-      letter-spacing: 0.06em;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      color: #e5e7eb;
-    }
-    .genre-badge {
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 9.5px;
-      font-weight: 800;
-      letter-spacing: 0.06em;
-      background: rgba(229, 9, 20, 0.22);
-      border: 1px solid rgba(229, 9, 20, 0.5);
-      color: #fca5a5;
-    }
-
-    /* Bottom SoundCloud Interactive Dock */
-    .radio-dock {
-      width: 100%;
-      max-width: 880px;
-      margin: 0 auto;
-      padding: 13px 16px;
-      border-radius: 22px;
-      background: var(--glass);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(18px);
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
-    }
-    .sc-wave-stage {
-      position: relative;
-      width: 100%;
-      height: 50px;
-      display: flex;
-      align-items: flex-end;
-      gap: 2px;
-      padding: 4px 4px 13px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.03);
-      cursor: pointer;
-      user-select: none;
-    }
-    .sc-wave-bar {
-      flex: 1 1 0;
-      min-width: 2px;
-      border-radius: 99px;
-      background: rgba(255, 255, 255, 0.22);
-      transition: background 0.12s ease;
-    }
-    .sc-wave-bar.played {
-      background: linear-gradient(180deg, #ff3b30 0%, #e50914 60%, #f97316 100%);
-    }
-    .sc-markers {
-      position: absolute;
-      left: 4px;
-      right: 4px;
-      bottom: 2px;
-      height: 14px;
-      pointer-events: none;
-    }
-    .sc-pin {
-      position: absolute;
-      bottom: 0;
-      transform: translateX(-50%);
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: var(--red);
-      border: 1.5px solid #fff;
-      font-size: 8px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      pointer-events: auto;
-      cursor: pointer;
-    }
-    .dock-mid {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .transport { display: flex; align-items: center; gap: 8px; }
-    .play-big {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      border: none;
-      background: linear-gradient(135deg, #e50914, #f97316);
-      color: #fff;
-      font-size: 17px;
-      cursor: pointer;
-      box-shadow: 0 0 24px rgba(229, 9, 20, 0.55);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .reactions-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .react-pill {
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--border);
-      color: #fff;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .react-pill:hover { background: rgba(229, 9, 20, 0.25); border-color: var(--red); }
-    .comment-form { display: flex; gap: 8px; width: 100%; }
-    .comment-form input {
-      flex: 1;
-      min-width: 0;
-      padding: 8px 14px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--border);
-      color: #fff;
-      font-size: 12px;
-      outline: none;
-    }
-    .comment-form input:focus { border-color: var(--red); }
-    .pop-bar {
-      font-size: 11px;
-      color: #e5e7eb;
-      text-align: center;
-      min-height: 16px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .live-feed-strip {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      padding: 2px 0;
-    }
-    .live-feed-strip::-webkit-scrollbar { display: none; }
-    .live-feed-chip {
-      flex: 0 0 auto;
-      max-width: 240px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      font-size: 10.5px;
-      color: #e5e7eb;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      cursor: pointer;
-      transition: border-color 0.15s ease, background 0.15s ease;
-    }
-    .live-feed-chip:hover { border-color: var(--red); background: rgba(229, 9, 20, 0.16); }
-    .nick-input {
-      width: 108px;
-      flex: 0 0 auto !important;
-      font-weight: 700;
-      text-align: center;
-    }
-    .track-drawer {
-      position: fixed;
-      top: 72px;
-      right: clamp(12px, 2.2vw, 28px);
-      width: min(360px, calc(100vw - 24px));
-      max-height: 62vh;
-      z-index: 30;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      padding: 14px;
-      border-radius: 20px;
-      background: rgba(10, 11, 18, 0.94);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      backdrop-filter: blur(22px);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
-    }
-    .track-drawer.hidden { display: none; }
-    .track-drawer-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      overflow-y: auto;
-      max-height: 44vh;
-      scrollbar-width: thin;
-    }
-    .track-drawer-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 10px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      color: #fff;
-      cursor: pointer;
-      text-align: left;
-      transition: background 0.14s ease, border-color 0.14s ease;
-    }
-    .track-drawer-row:hover,
-    .track-drawer-row.active {
-      background: rgba(229, 9, 20, 0.2);
-      border-color: rgba(229, 9, 20, 0.6);
-    }
-    .track-drawer-row img {
-      width: 36px;
-      height: 36px;
-      border-radius: 8px;
-      object-fit: cover;
-      flex-shrink: 0;
-    }
-    .lyrics-panel {
-      position: fixed;
-      top: 72px;
-      left: clamp(12px, 2.2vw, 28px);
-      width: min(370px, calc(100vw - 24px));
-      max-height: 58vh;
-      z-index: 28;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      padding: 16px;
-      border-radius: 22px;
-      background: linear-gradient(165deg, rgba(22, 10, 16, 0.92) 0%, rgba(8, 9, 14, 0.95) 100%);
-      border: 1px solid rgba(229, 9, 20, 0.38);
-      backdrop-filter: blur(22px);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.82);
-    }
-    .lyrics-panel.hidden { display: none; }
-    .lyrics-scroll {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      overflow-y: auto;
-      max-height: 44vh;
-      padding: 6px 4px 24px;
-      scrollbar-width: none;
-    }
-    .lyrics-scroll::-webkit-scrollbar { display: none; }
-    .lyric-line {
-      font-size: 16px;
-      font-weight: 700;
-      line-height: 1.35;
-      color: rgba(255, 255, 255, 0.36);
-      transform-origin: left center;
-      transition: color 0.22s ease, transform 0.22s ease, text-shadow 0.22s ease;
-      cursor: pointer;
-    }
-    .lyric-line.past { color: rgba(255, 255, 255, 0.55); }
-    .lyric-line.active {
-      color: #ffffff;
-      transform: scale(1.05);
-      text-shadow: 0 0 18px rgba(229, 9, 20, 0.75);
-    }
-    .float-emoji {
-      position: fixed;
-      z-index: 9999;
-      font-size: 26px;
-      pointer-events: none;
-      animation: floatUp 1s ease-out forwards;
-    }
-    @keyframes floatUp {
-      0% { opacity: 1; transform: translateY(0) scale(0.9); }
-      100% { opacity: 0; transform: translateY(-90px) scale(1.45); }
-    }
-    /* Hidden YouTube Audio Engine */
     #yt-audio-host {
       position: fixed;
       width: 1px;
@@ -548,62 +56,437 @@
       bottom: 0;
       right: 0;
     }
-    .mobile-fx-cycle { display: none; }
-    @media (max-width: 640px) {
-      .radio-app-shell {
-        padding: max(8px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
-        gap: 6px;
-      }
-      .radio-top { flex-wrap: nowrap; gap: 6px; }
-      .brand-pill { padding: 4px 10px 4px 4px; gap: 7px; }
-      .brand-pill img { width: 28px; height: 28px; }
-      .station-select,
-      .fx-desktop-btn { display: none !important; }
-      .mobile-fx-cycle { display: inline-flex; }
-      .top-controls { gap: 5px; flex-wrap: nowrap; }
-      .pill-btn { padding: 6px 9px; font-size: 10px; }
 
-      .cat-filter-strip {
-        flex-wrap: nowrap;
-        justify-content: flex-start;
-        overflow-x: auto;
-        scrollbar-width: none;
-        width: 100%;
-        padding: 2px 4px;
-        margin-bottom: 0;
-        flex-shrink: 0;
-      }
-      .cat-filter-strip::-webkit-scrollbar { display: none; }
-      .cat-chip { flex: 0 0 auto; padding: 5px 10px; font-size: 10px; }
+    /* ==================== STAGE 1: GENRE PLAYLIST WALL ==================== */
+    .wall-view {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: max(18px, env(safe-area-inset-top)) clamp(14px, 3vw, 40px) max(34px, env(safe-area-inset-bottom));
+      background: radial-gradient(circle at 50% 10%, rgba(229, 9, 20, 0.18) 0%, rgba(5, 5, 9, 0.88) 65%);
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+    .wall-view.hidden { display: none; }
+    .wall-header {
+      max-width: 1120px;
+      margin: 0 auto 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: #fff;
+    }
+    .brand-row img {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid var(--red);
+      object-fit: cover;
+      box-shadow: 0 0 20px rgba(229, 9, 20, 0.45);
+    }
+    .wall-hero {
+      max-width: 1120px;
+      margin: 0 auto 22px;
+    }
+    .wall-grid {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 960px) { .wall-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+    .genre-wall-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 20px;
+      padding: 18px 16px;
+      min-height: 175px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: linear-gradient(155deg, rgba(24, 25, 36, 0.92), rgba(10, 10, 16, 0.96));
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+    }
+    .genre-wall-card:hover {
+      transform: translateY(-4px) scale(1.01);
+      border-color: var(--red);
+      box-shadow: 0 18px 42px rgba(229, 9, 20, 0.28);
+    }
+    .genre-wall-card .g-icon { font-size: 28px; margin-bottom: 6px; }
+    .genre-wall-card .g-title { font-size: 20px; line-height: 1.1; margin-bottom: 6px; }
+    .genre-wall-card .g-artists { font-size: 11.5px; color: #cbd5e1; line-height: 1.35; }
+    .genre-wall-card .g-cta {
+      margin-top: 12px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: #f87171;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
 
-      .hero-carousel {
-        padding: 4px 14px;
-        gap: 14px;
-      }
-      .hero-track-card {
-        flex: 0 0 calc(100vw - 28px);
-        padding: 16px 14px;
-        gap: 8px;
-        border-radius: 22px;
-      }
-      .center-emblem-wrap {
-        width: 112px;
-        height: 112px;
-      }
-      .track-title { font-size: 20px; }
-      .swipe-hint { font-size: 9px; }
+    /* ==================== STAGE 2: SOUNDCLOUD SINGLE-CARD PLAYER ==================== */
+    .player-view {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      transition: opacity 0.25s ease;
+    }
+    .player-view.hidden { display: none; }
 
-      .radio-dock {
-        padding: 10px 12px;
-        border-radius: 18px;
-        gap: 7px;
-      }
-      .sc-wave-stage { height: 40px; }
-      .live-feed-strip { display: none; }
-      .dock-mid { justify-content: space-between; gap: 6px; }
-      .react-pill { padding: 4px 7px; font-size: 10px; }
-      .nick-input { width: 78px; font-size: 11px; padding: 7px 8px; }
-      .comment-form input { padding: 7px 10px; font-size: 11.5px; }
+    /* Full-bleed blurred/reactive artwork backdrop */
+    .sc-backdrop-art {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background-size: cover;
+      background-position: center;
+      opacity: 0.34;
+      filter: blur(4px) saturate(1.25);
+      transform: scale(1.06);
+      transition: background-image 0.4s ease;
+      pointer-events: none;
+    }
+    .sc-backdrop-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(180deg, rgba(5, 5, 9, 0.72) 0%, rgba(5, 5, 9, 0.25) 38%, rgba(5, 5, 9, 0.85) 76%, rgba(5, 5, 9, 0.98) 100%);
+      pointer-events: none;
+    }
+
+    /* Single-Card Centered Container */
+    .sc-card-shell {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 560px;
+      height: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: max(14px, env(safe-area-inset-top)) 16px max(14px, env(safe-area-inset-bottom));
+    }
+
+    /* Top Row: Stacked Black-Box Track Info (Left) + Circular Controls (Right) */
+    .sc-top-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .sc-title-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      min-width: 0;
+      flex: 1;
+    }
+    .sc-dark-tag {
+      display: inline-block;
+      padding: 4px 10px;
+      background: rgba(8, 8, 12, 0.88);
+      border-radius: 4px;
+      color: #fff;
+      font-weight: 700;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sc-dark-tag.title { font-size: 16px; }
+    .sc-dark-tag.artist { font-size: 13px; color: #e2e8f0; font-weight: 600; }
+    .sc-dark-tag.meta { font-size: 10.5px; color: #f97316; font-weight: 700; letter-spacing: 0.06em; }
+
+    .sc-top-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .sc-circle-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.92);
+      color: #09090b;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      transition: transform 0.14s ease;
+    }
+    .sc-circle-btn:hover { transform: scale(1.08); }
+    .sc-playlist-select {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(8, 8, 12, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 700;
+      max-width: 155px;
+      cursor: pointer;
+    }
+    .sc-playlist-select option { background: #0d0e14; color: #fff; }
+
+    /* Center Swipeable Stage (Beat-Reactive Cover + Tap Play/Pause) */
+    .sc-swipe-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      touch-action: pan-y;
+      cursor: grab;
+      user-select: none;
+      min-height: 0;
+    }
+    .sc-hero-art-card {
+      width: clamp(190px, 52vw, 270px);
+      height: clamp(190px, 52vw, 270px);
+      border-radius: 24px;
+      overflow: hidden;
+      border: 2px solid rgba(229, 9, 20, 0.72);
+      box-shadow: 0 0 var(--beat-glow, 40px) rgba(229, 9, 20, 0.45), 0 24px 50px rgba(0, 0, 0, 0.75);
+      transform: translateY(var(--beat-y, 0px)) scale(var(--beat-scale, 1));
+      transition: transform 0.08s linear;
+      position: relative;
+      background: #08080c;
+    }
+    .sc-hero-art-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .sc-play-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.28);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      font-size: 46px;
+      color: #fff;
+    }
+    .sc-hero-art-card.paused .sc-play-overlay,
+    .sc-hero-art-card:hover .sc-play-overlay { opacity: 1; }
+    .sc-swipe-tip {
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.6);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    /* SoundCloud Mirrored Waveform + Timed Comment Pop */
+    .sc-bottom-block {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sc-avatar-pop {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 28px;
+      font-size: 11.5px;
+      color: #f3f4f6;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sc-avatar-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #e50914, #f97316);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .sc-wave-wrap {
+      position: relative;
+      width: 100%;
+      height: 74px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      user-select: none;
+    }
+    .sc-wave-top {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 46px;
+      width: 100%;
+    }
+    .sc-wave-mirror {
+      display: flex;
+      align-items: flex-start;
+      gap: 2px;
+      height: 22px;
+      width: 100%;
+      opacity: 0.42;
+      margin-top: 2px;
+    }
+    .sc-bar {
+      flex: 1 1 0;
+      min-width: 2px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.78);
+      transition: background 0.1s ease;
+    }
+    .sc-bar.played { background: var(--orange); }
+    .sc-time-pill {
+      position: absolute;
+      left: 50%;
+      top: 56%;
+      transform: translate(-50%, -50%);
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: rgba(0, 0, 0, 0.86);
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      pointer-events: none;
+      letter-spacing: 0.04em;
+    }
+
+    /* Rounded Comment Pill with Inline Emojis (Exact Screenshot Style) */
+    .sc-comment-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(12, 13, 20, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      backdrop-filter: blur(14px);
+    }
+    .sc-comment-pill input {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+    }
+    .sc-comment-pill input::placeholder { color: #cbd5e1; }
+    .sc-inline-emoji {
+      background: none;
+      border: none;
+      font-size: 19px;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .sc-inline-emoji:hover { transform: scale(1.22); }
+
+    /* Bottom Action Bar (Exact Screenshot Style) */
+    .sc-footer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 4px 2px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .sc-foot-btn {
+      background: none;
+      border: none;
+      color: #e5e7eb;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      padding: 6px 8px;
+      border-radius: 10px;
+    }
+    .sc-foot-btn:hover { background: rgba(255, 255, 255, 0.08); }
+    .sc-foot-btn.liked { color: var(--orange); }
+
+    /* Overlays: Lyrics & Quick Search */
+    .side-drawer {
+      position: fixed;
+      inset: auto 12px 84px 12px;
+      max-width: 440px;
+      margin: 0 auto;
+      max-height: 55vh;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px;
+      border-radius: 20px;
+      background: rgba(10, 11, 18, 0.96);
+      border: 1px solid rgba(229, 9, 20, 0.45);
+      backdrop-filter: blur(22px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+    }
+    .side-drawer.hidden { display: none; }
+    .drawer-list { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; max-height: 40vh; }
+    .drawer-row {
+      display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #fff; cursor: pointer; text-align: left;
+    }
+    .drawer-row.active, .drawer-row:hover { background: rgba(229, 9, 20, 0.22); border-color: var(--red); }
+    .drawer-row img { width: 36px; height: 36px; border-radius: 8px; object-fit: cover; }
+    .lyric-line { font-size: 15px; font-weight: 700; color: rgba(255, 255, 255, 0.36); cursor: pointer; transition: all 0.2s ease; padding: 2px 0; }
+    .lyric-line.past { color: rgba(255, 255, 255, 0.55); }
+    .lyric-line.active { color: #fff; transform: scale(1.03); text-shadow: 0 0 16px rgba(229, 9, 20, 0.8); }
+
+    .float-emoji {
+      position: fixed; z-index: 9999; font-size: 26px; pointer-events: none;
+      animation: floatUp 1s ease-out forwards;
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(0.9); }
+      100% { opacity: 0; transform: translateY(-95px) scale(1.45); }
+    }
+    .pill-link {
+      padding: 7px 13px; border-radius: 999px; background: var(--glass); border: 1px solid var(--border);
+      color: #fff; font-size: 11px; font-weight: 700; text-decoration: none; cursor: pointer;
     }
   </style>
 </head>
@@ -611,140 +494,148 @@
   <canvas id="radio-fx-canvas"></canvas>
   <div id="yt-audio-host"><div id="yt-player"></div></div>
 
-  <div class="radio-app-shell">
-    <header class="radio-top">
-      <a href="/" class="brand-pill">
-        <img src="/images/beefwire_logo.jpg" alt="BEEF WIRE" />
+  <!-- STAGE 1: GENRE & PLAYLIST WALL (LANDING VIEW) -->
+  <section id="wall-view" class="wall-view" aria-label="BEEF WIRE FM Genre Playlist Wall">
+    <div class="wall-header">
+      <a href="/" class="brand-row">
+        <img src="/images/beefwire_logo.jpg" alt="BEEF WIRE FM" />
         <div>
-          <div class="font-display" style="font-size:18px; line-height:1;">BEEF <span style="color:var(--red);">WIRE</span> 3D FM</div>
-          <div class="font-mono" style="font-size:9.5px; color:var(--muted); display:flex; align-items:center; gap:5px; margin-top:2px;">
-            <span class="live-dot"></span> 24/7 LIVE STATIONS
-          </div>
+          <div class="font-display" style="font-size:24px; line-height:1;">BEEF <span style="color:var(--red);">WIRE</span> FM</div>
+          <div class="font-mono" style="font-size:10px; color:var(--muted); letter-spacing:0.1em;">24/7 VISUAL HIP-HOP RADIO NETWORK</div>
         </div>
       </a>
-      <div class="top-controls font-mono">
-        <select id="station-select" class="station-select font-mono" onchange="switchStation(this.value)" aria-label="Select Radio Station">
-          <option value="main-fm">🔥 BEEF WIRE MAIN FM</option>
-        </select>
-        <button type="button" id="live-sync-btn" class="pill-btn active" onclick="tuneIntoLiveBroadcast(true)" title="Sync with everyone listening right now">🔴 LIVE</button>
-        <button type="button" class="pill-btn" onclick="toggleTrackDrawer()" title="Quick Search & Select Track">🔍</button>
-        <button type="button" id="lyrics-btn" class="pill-btn" onclick="toggleLyricsPanel()" title="Show Live Synced Lyrics">🎤</button>
-        <button type="button" class="pill-btn mobile-fx-cycle" onclick="cycleFxMode()" title="Switch 3D Visual FX">✨ FX</button>
-        <button type="button" class="pill-btn active fx-desktop-btn" data-fx="tunnel" onclick="setFxMode('tunnel', this)">⚡ 3D Tunnel</button>
-        <button type="button" class="pill-btn fx-desktop-btn" data-fx="stage" onclick="setFxMode('stage', this)">🎛️ Stage</button>
-        <button type="button" class="pill-btn fx-desktop-btn" data-fx="aura" onclick="setFxMode('aura', this)">🌊 Aura</button>
-        <button type="button" class="pill-btn fx-desktop-btn" data-fx="grid" onclick="setFxMode('grid', this)">🔥 3D Grid</button>
-        <button type="button" class="pill-btn fx-desktop-btn" data-fx="warp" onclick="setFxMode('warp', this)">🌌 3D Warp</button>
-        <a href="/" class="pill-btn" title="Back to BEEF WIRE News">📰</a>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="pill-link font-mono" style="background:var(--red); border-color:var(--red);" onclick="openGenrePlaylist('ALL')">🔴 Tune In Live 24/7</button>
+        <a href="/" class="pill-link font-mono">📰 News App ↗</a>
       </div>
-    </header>
+    </div>
 
-    <aside id="lyrics-panel" class="lyrics-panel hidden" aria-label="Live Synced Lyrics">
-      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-        <span class="font-mono" style="font-size:11px; font-weight:800; color:#f97316; letter-spacing:0.1em;">🎤 LIVE SYNCED LYRICS</span>
-        <button type="button" class="pill-btn font-mono" style="padding:4px 8px; font-size:10px;" onclick="toggleLyricsPanel(false)">✕</button>
-      </div>
-      <div id="lyrics-scroll" class="lyrics-scroll">
-        <div class="font-mono" style="font-size:12px; color:#9ca3af;">Loading synced lyrics...</div>
-      </div>
-    </aside>
+    <div class="wall-hero">
+      <h1 class="font-display" style="font-size:clamp(26px, 4vw, 40px); margin-bottom:6px;">PICK YOUR GENRE OR CITY PLAYLIST</h1>
+      <p style="font-size:13px; color:var(--muted);">Tap any playlist card to launch the full-screen interactive player. Swipe left or right to skip tracks.</p>
+    </div>
 
-    <aside id="track-drawer" class="track-drawer hidden" aria-label="Quick Search & Track Picker">
-      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-        <span class="font-mono" style="font-size:11px; font-weight:800; color:#f87171; letter-spacing:0.1em;">🔍 QUICK TRACK PICKER</span>
-        <div style="display:flex; gap:6px;">
-          <button type="button" class="pill-btn active font-mono" style="padding:4px 9px; font-size:10px;" onclick="tuneIntoLiveBroadcast(true); toggleTrackDrawer(false);">🔴 Live Sync</button>
-          <button type="button" class="pill-btn font-mono" style="padding:4px 8px; font-size:10px;" onclick="toggleTrackDrawer(false)">✕</button>
+    <div id="wall-grid" class="wall-grid"></div>
+  </section>
+
+  <!-- STAGE 2: SOUNDCLOUD SINGLE-CARD FULL-SCREEN PLAYER -->
+  <section id="player-view" class="player-view hidden" aria-label="Full-Screen Radio Player">
+    <div id="sc-backdrop-art" class="sc-backdrop-art"></div>
+    <div class="sc-backdrop-vignette"></div>
+
+    <div class="sc-card-shell">
+      <!-- Top Row -->
+      <div class="sc-top-row">
+        <div class="sc-title-stack">
+          <div id="sc-title" class="sc-dark-tag title">BEEF WIRE 24/7 FM</div>
+          <div id="sc-artist" class="sc-dark-tag artist">Loading track...</div>
+          <div id="sc-meta" class="sc-dark-tag meta font-mono">📍 ALL CITIES • LIVE 24/7</div>
         </div>
-      </div>
-      <input id="track-search-input" type="search" placeholder="Search song or artist..." oninput="renderTrackDrawer(this.value)" style="width:100%; padding:8px 12px; border-radius:999px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.16); color:#fff; font-size:12px; outline:none;" />
-      <div id="track-drawer-list" class="track-drawer-list"></div>
-    </aside>
-
-    <main class="radio-center">
-      <div id="cat-filter-strip" class="cat-filter-strip font-mono" aria-label="Filter playlist by vibe or region">
-        <button type="button" class="cat-chip active" data-cat="ALL" onclick="applyPlaylistCategory('ALL', this)">🌎 All Cities</button>
-        <button type="button" class="cat-chip" data-cat="TRAP" onclick="applyPlaylistCategory('TRAP', this)">🔥 Trap &amp; South</button>
-        <button type="button" class="cat-chip" data-cat="DRILL" onclick="applyPlaylistCategory('DRILL', this)">⚡ Drill (CHI/NY/UK)</button>
-        <button type="button" class="cat-chip" data-cat="BEEF" onclick="applyPlaylistCategory('BEEF', this)">🥊 Beef Anthems</button>
-        <button type="button" class="cat-chip" data-cat="WEST" onclick="applyPlaylistCategory('WEST', this)">👑 West Coast</button>
-        <button type="button" class="cat-chip" data-cat="EAST" onclick="applyPlaylistCategory('EAST', this)">🗽 East Coast</button>
-        <button type="button" class="cat-chip" data-cat="GLOBAL" onclick="applyPlaylistCategory('GLOBAL', this)">🌐 UK &amp; Global</button>
-      </div>
-      <div id="hero-carousel" class="hero-carousel" aria-label="3D Swipe-to-Play Carousel"></div>
-      <div class="swipe-hint font-mono">← SWIPE 3D CARDS LEFT OR RIGHT TO PLAY NEXT TRACK →</div>
-    </main>
-
-    <section class="radio-dock" aria-label="Interactive Radio Controls">
-      <div class="sc-wave-stage" id="wave-stage" onclick="seekAudio(event)" title="Tap anywhere to seek">
-        <div id="wave-bars" style="display:flex; align-items:flex-end; gap:2px; width:100%; height:100%; pointer-events:none;"></div>
-        <div id="wave-markers" class="sc-markers"></div>
-      </div>
-
-      <div id="pop-bar" class="pop-bar font-mono">⚡ Synced with live BEEF WIRE FM stations — swipe or tap Play!</div>
-      <div id="live-feed-strip" class="live-feed-strip font-mono" aria-label="Live listener comments"></div>
-
-      <div class="dock-mid">
-        <div class="transport">
-          <button type="button" class="pill-btn font-mono" onclick="prevTrack()" title="Previous">⏮</button>
-          <button type="button" id="play-btn" class="play-big" onclick="togglePlay()" title="Play / Pause">▶</button>
-          <button type="button" class="pill-btn font-mono" onclick="nextTrack()" title="Next">⏭</button>
-          <span id="time-readout" class="font-mono" style="font-size:11px; color:var(--muted); margin-left:4px;">0:00 / 0:00</span>
-        </div>
-
-        <div class="reactions-row font-mono">
-          <button type="button" class="react-pill" onclick="sendReaction('like', event)">❤️ <span id="cnt-like">0</span></button>
-          <button type="button" class="react-pill" onclick="sendReaction('fire', event)">🔥 <span id="cnt-fire">0</span></button>
-          <button type="button" class="react-pill" onclick="sendReaction('hundred', event)">💯 <span id="cnt-hundred">0</span></button>
-          <button type="button" class="react-pill" onclick="sendReaction('skull', event)">💀 <span id="cnt-skull">0</span></button>
-          <button type="button" class="react-pill" onclick="sendReaction('cap', event)">🧢 <span id="cnt-cap">0</span></button>
+        <div class="sc-top-right">
+          <button type="button" class="sc-circle-btn" onclick="showPlaylistWall()" title="Back to Genre Playlist Wall">⌄</button>
+          <select id="sc-playlist-select" class="sc-playlist-select font-mono" onchange="openGenrePlaylist(this.value)" aria-label="Switch Genre Playlist">
+            <option value="ALL">🌎 All Cities 24/7</option>
+            <option value="TRAP">🔥 Trap &amp; South</option>
+            <option value="DRILL">⚡ Drill (CHI/NY/UK)</option>
+            <option value="BEEF">🥊 Beef Anthems</option>
+            <option value="WEST">👑 West Coast</option>
+            <option value="EAST">🗽 East Coast</option>
+            <option value="GLOBAL">🌐 UK &amp; Global</option>
+          </select>
         </div>
       </div>
 
-      <form class="comment-form" onsubmit="submitComment(event)">
-        <input id="guest-nick" class="nick-input font-mono" type="text" maxlength="20" placeholder="Your Name" aria-label="Display Name" />
-        <input id="comment-input" type="text" maxlength="180" placeholder="Drop a timed comment at 0:00..." autocomplete="off" />
-        <button type="submit" class="pill-btn active font-mono">Post</button>
-      </form>
-    </section>
-  </div>
+      <!-- Center Swipeable Single Card -->
+      <div id="sc-swipe-stage" class="sc-swipe-stage">
+        <div id="sc-hero-card" class="sc-hero-art-card paused" onclick="togglePlay()">
+          <img id="sc-hero-img" src="/images/beefwire_logo.jpg" alt="Now Playing" />
+          <div id="sc-play-overlay" class="sc-play-overlay">▶</div>
+        </div>
+        <div class="sc-swipe-tip font-mono">← SWIPE LEFT / RIGHT TO CHANGE TRACK • TAP TO PLAY →</div>
+      </div>
+
+      <!-- Bottom SoundCloud Waveform + Comment Pill + Action Bar -->
+      <div class="sc-bottom-block">
+        <div id="sc-avatar-pop" class="sc-avatar-pop font-mono">
+          <span class="sc-avatar-badge">⚡</span>
+          <span>Tap the waveform to seek or drop a timed comment</span>
+        </div>
+
+        <div id="sc-wave-wrap" class="sc-wave-wrap" onclick="seekAudio(event)">
+          <div id="sc-wave-top" class="sc-wave-top"></div>
+          <div id="sc-wave-mirror" class="sc-wave-mirror"></div>
+          <div id="sc-time-pill" class="sc-time-pill font-mono">0:00 | 0:00</div>
+        </div>
+
+        <form class="sc-comment-pill" onsubmit="submitComment(event)">
+          <input id="comment-input" type="text" maxlength="160" placeholder="Comment..." autocomplete="off" />
+          <button type="button" class="sc-inline-emoji" onclick="sendReaction('fire', event)" title="Fire">🔥</button>
+          <button type="button" class="sc-inline-emoji" onclick="sendReaction('hundred', event)" title="100">💯</button>
+          <button type="button" class="sc-inline-emoji" onclick="sendReaction('skull', event)" title="Dead">💀</button>
+        </form>
+
+        <div class="sc-footer-bar font-mono">
+          <button type="button" id="foot-like-btn" class="sc-foot-btn liked" onclick="sendReaction('like', event)">❤️ <span id="cnt-like">0</span></button>
+          <button type="button" class="sc-foot-btn" onclick="document.getElementById('comment-input').focus()">💬 <span id="cnt-comments">0</span></button>
+          <button type="button" class="sc-foot-btn" onclick="toggleLyricsPanel()" title="Live Synced Lyrics">🎤</button>
+          <button type="button" class="sc-foot-btn" onclick="toggleTrackDrawer()" title="Search & Queue">☰</button>
+          <button type="button" class="sc-foot-btn" onclick="cycleFxMode()" title="Switch 3D Visual FX">✨</button>
+          <button type="button" id="live-sync-btn" class="sc-foot-btn" style="color:#f87171;" onclick="tuneIntoLiveBroadcast(true)" title="Rejoin 24/7 Live Sync">🔴</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Live Synced Lyrics Drawer -->
+  <aside id="lyrics-panel" class="side-drawer hidden" aria-label="Live Synced Lyrics">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <span class="font-mono" style="font-size:11px; font-weight:800; color:#f97316;">🎤 LIVE SYNCED LYRICS</span>
+      <button type="button" class="pill-link font-mono" style="padding:3px 9px;" onclick="toggleLyricsPanel(false)">✕</button>
+    </div>
+    <div id="lyrics-scroll" class="drawer-list"></div>
+  </aside>
+
+  <!-- Quick Search & Track Picker Drawer -->
+  <aside id="track-drawer" class="side-drawer hidden" aria-label="Quick Search Tracks">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <span class="font-mono" style="font-size:11px; font-weight:800; color:#f87171;">🔍 QUICK TRACK PICKER</span>
+      <button type="button" class="pill-link font-mono" style="padding:3px 9px;" onclick="toggleTrackDrawer(false)">✕</button>
+    </div>
+    <input id="track-search-input" type="search" placeholder="Search song or artist..." oninput="renderTrackDrawer(this.value)" style="width:100%; padding:8px 12px; border-radius:999px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.16); color:#fff; font-size:12px; outline:none;" />
+    <div id="track-drawer-list" class="drawer-list"></div>
+  </aside>
 
   <audio id="radio-audio" crossorigin="anonymous" preload="metadata"></audio>
 
   <script>
-    const FALLBACK_PLAYLIST = [
-      { id: "bw-briefing", title: "BEEF WIRE 24/7 LIVE BRIEFING", sub: "DREX & MAYA • NEWSROOM FM", src: "/audio/briefing.mp3", artwork: "/images/beefwire_logo.jpg" },
-      { id: "bw-drake-glo", title: "WIRE BREAK: DRAKE TO GLORILLA", sub: "BEEF WIRE FM • LIVE ROTATION", src: "/audio/breaks/break_drake_to_glo.mp3", artwork: "/images/beefwire_logo.jpg" },
-      { id: "bw-future-50", title: "WIRE BREAK: FUTURE TO 50 CENT", sub: "BEEF WIRE FM • LIVE ROTATION", src: "/audio/breaks/break_future_to_50.mp3", artwork: "/images/beefwire_logo.jpg" },
-      { id: "bw-kendrick-durk", title: "WIRE BREAK: KENDRICK TO LIL DURK", sub: "BEEF WIRE FM • LIVE ROTATION", src: "/audio/breaks/break_kendrick_to_durk.mp3", artwork: "/images/beefwire_logo.jpg" }
+    const GENRE_CARDS = [
+      { id: "ALL", icon: "🌎", title: "ALL CITIES 24/7 LIVE", artists: "Kendrick, Future, Drake, Chief Keef, Pop Smoke, Central Cee, 21 Savage & more", accent: "rgba(229,9,20,0.32)" },
+      { id: "TRAP", icon: "🔥", title: "TRAP & SOUTH", artists: "Future, Young Thug, Lil Baby, 21 Savage, Travis Scott, Boosie, GloRilla, NBA YoungBoy", accent: "rgba(249,115,22,0.3)" },
+      { id: "DRILL", icon: "⚡", title: "DRILL (CHI / NY / UK)", artists: "Chief Keef, Pop Smoke, Central Cee, Ice Spice, Lil Durk", accent: "rgba(239,68,68,0.28)" },
+      { id: "BEEF", icon: "🥊", title: "RAP BEEF ANTHEMS", artists: "Kendrick Lamar, Drake, Future & Metro, 50 Cent, Ice Cube, Megan Thee Stallion", accent: "rgba(220,38,38,0.34)" },
+      { id: "WEST", icon: "👑", title: "WEST COAST & LA", artists: "Kendrick Lamar, Dr. Dre, 2Pac, Ice Cube", accent: "rgba(245,158,11,0.28)" },
+      { id: "EAST", icon: "🗽", title: "EAST COAST & NY", artists: "50 Cent, Pop Smoke, Cardi B, Ice Spice, French Montana", accent: "rgba(59,130,246,0.26)" },
+      { id: "GLOBAL", icon: "🌐", title: "UK & GLOBAL RAP", artists: "Central Cee, Drake & Global Heavyweights", accent: "rgba(168,85,247,0.28)" }
     ];
 
-    let PLAYLIST = [...FALLBACK_PLAYLIST];
-    const audio = document.getElementById("radio-audio");
-    const playBtn = document.getElementById("play-btn");
-    let ytPlayer = null;
-    let ytReady = false;
-    let isPlaying = false;
+    let ALL_TRACKS = [];
+    let PLAYLIST = [];
+    let activeCategory = "ALL";
     let trackIdx = 0;
-    let isProgrammaticScroll = false;
-    let swipeDebounce = null;
+    let isPlaying = false;
+    let ytPlayer = null, ytReady = false;
     let fxMode = "tunnel";
     let social = { likes: 0, reactions: { fire: 0, cap: 0, skull: 0, hundred: 0 }, comments: [] };
+    let currentLyrics = [], activeLyricIdx = -1;
     let audioCtx = null, analyser = null, dataArray = null;
+    const audio = document.getElementById("radio-audio");
 
     window.onYouTubeIframeAPIReady = function() {
       ytPlayer = new YT.Player("yt-player", {
         height: "1", width: "1",
         playerVars: { autoplay: 1, controls: 0, playsinline: 1 },
         events: {
-          onReady: () => {
-            ytReady = true;
-            const t = PLAYLIST[trackIdx];
-            if (t && t.ytId && !isPlaying) {
-              const { offsetSec } = getGlobalLivePosition();
-              ytPlayer.loadVideoById({ videoId: t.ytId, startSeconds: Math.floor(offsetSec) });
-            }
-          },
+          onReady: () => { ytReady = true; },
           onStateChange: (e) => {
             if (e.data === YT.PlayerState.PLAYING) { isPlaying = true; syncPlayUI(); }
             else if (e.data === YT.PlayerState.PAUSED) { isPlaying = false; syncPlayUI(); }
@@ -754,28 +645,180 @@
       });
     };
 
-    function fmtTime(sec) {
-      if (!isFinite(sec) || sec < 0) return "0:00";
-      const m = Math.floor(sec / 60);
-      const s = Math.floor(sec % 60);
-      return `${m}:${s < 10 ? "0" : ""}${s}`;
+    function classifyTrackMeta(t) {
+      const hay = `${t.title || ""} ${t.tag || ""} ${t.origin || ""} ${t.genre || ""}`.toUpperCase();
+      let origin = t.origin || "📍 USA // HIP-HOP";
+      let genre = t.genre || "HIP-HOP";
+      const cats = ["ALL"];
+      if (/ATLANTA|ATL|FUTURE|YOUNG THUG|LIL BABY|21 SAVAGE|METRO|GUNNA/.test(hay)) { if (!t.origin) origin = "📍 ATLANTA, GA"; if (!t.genre) genre = "TRAP"; cats.push("TRAP"); }
+      else if (/BATON ROUGE|BOOSIE|NBA YOUNGBOY|YOUNGBOY/.test(hay)) { if (!t.origin) origin = "📍 BATON ROUGE, LA"; if (!t.genre) genre = "SOUTH // TRAP"; cats.push("TRAP"); }
+      else if (/MEMPHIS|GLORILLA/.test(hay)) { if (!t.origin) origin = "📍 MEMPHIS, TN"; if (!t.genre) genre = "SOUTH // TRAP"; cats.push("TRAP"); }
+      else if (/TRAVIS SCOTT|MEGAN THEE STALLION|HOUSTON/.test(hay)) { if (!t.origin) origin = "📍 HOUSTON, TX"; if (!t.genre) genre = "SOUTH // TRAP"; cats.push("TRAP"); }
+      else if (/CHICAGO|CHIEF KEEF|LIL DURK|KING VON|CHIRAQ/.test(hay)) { if (!t.origin) origin = "📍 CHICAGO, IL"; if (!t.genre) genre = "CHICAGO DRILL"; cats.push("DRILL"); }
+      else if (/POP SMOKE|ICE SPICE|NY DRILL|BRONX DRILL|BROOKLYN/.test(hay)) { if (!t.origin) origin = "📍 NEW YORK, NY"; if (!t.genre) genre = "NY DRILL"; cats.push("DRILL", "EAST"); }
+      else if (/50 CENT|CARDI B|FRENCH MONTANA|NEW YORK|QUEENS|BRONX|EAST COAST/.test(hay)) { if (!t.origin) origin = "📍 NEW YORK, NY"; if (!t.genre) genre = "EAST COAST"; cats.push("EAST"); }
+      else if (/CENTRAL CEE|UK DRILL|LONDON/.test(hay)) { if (!t.origin) origin = "📍 LONDON, UK"; if (!t.genre) genre = "UK DRILL"; cats.push("DRILL", "GLOBAL"); }
+      else if (/DRAKE|TORONTO|OVO/.test(hay)) { if (!t.origin) origin = "📍 TORONTO, ON"; if (!t.genre) genre = "GLOBAL RAP"; cats.push("GLOBAL"); }
+      else if (/KENDRICK|COMPTON|DR\. DRE|2PAC|ICE CUBE|WEST COAST|LOS ANGELES/.test(hay)) { if (!t.origin) origin = "📍 COMPTON / LA"; if (!t.genre) genre = "WEST COAST"; cats.push("WEST"); }
+      if (/NOT LIKE US|FAMILY MATTERS|LIKE THAT|NO VASELINE|MANY MEN|HISS|BEEF|DISS/.test(hay)) {
+        if (!t.genre) genre = "BEEF ANTHEM";
+        if (!cats.includes("BEEF")) cats.push("BEEF");
+      }
+      return { ...t, origin, genre, cats };
     }
 
-    function syncPlayUI() {
-      playBtn.textContent = isPlaying ? "⏸" : "▶";
-      updateHeroCardStates();
+    function renderGenreWall() {
+      const grid = document.getElementById("wall-grid");
+      grid.innerHTML = GENRE_CARDS.map(g => {
+        const count = g.id === "ALL" ? ALL_TRACKS.length : ALL_TRACKS.filter(t => t.cats.includes(g.id)).length;
+        return `
+          <button type="button" class="genre-wall-card" style="background:linear-gradient(155deg, ${g.accent}, rgba(10,10,16,0.96));" onclick="openGenrePlaylist('${g.id}')">
+            <div>
+              <div class="g-icon">${g.icon}</div>
+              <div class="g-title font-display">${g.title}</div>
+              <div class="g-artists">${g.artists}</div>
+            </div>
+            <div class="g-cta font-mono">
+              <span>${count || "LIVE"} TRACKS</span>
+              <span>TAP TO PLAY →</span>
+            </div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    window.showPlaylistWall = function() {
+      document.getElementById("player-view").classList.add("hidden");
+      document.getElementById("wall-view").classList.remove("hidden");
+      toggleLyricsPanel(false);
+      toggleTrackDrawer(false);
+    };
+
+    window.openGenrePlaylist = function(catId = "ALL") {
+      activeCategory = catId;
+      const sel = document.getElementById("sc-playlist-select");
+      if (sel) sel.value = catId;
+      const filtered = catId === "ALL" ? ALL_TRACKS : ALL_TRACKS.filter(t => t.cats.includes(catId));
+      PLAYLIST = filtered.length ? filtered : ALL_TRACKS;
+      document.getElementById("wall-view").classList.add("hidden");
+      document.getElementById("player-view").classList.remove("hidden");
+      if (catId === "ALL") tuneIntoLiveBroadcast(true);
+      else loadTrack(0, true, 0);
+    };
+
+    function fmtTime(sec) {
+      if (!isFinite(sec) || sec < 0) return "0:00";
+      const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? "0" : ""}${s}`;
     }
 
     function buildWave(id) {
       let seed = 0;
       for (let i = 0; i < id.length; i++) seed = (seed * 31 + id.charCodeAt(i)) % 9973;
-      const html = [];
+      const top = [], mir = [];
       for (let i = 0; i < 64; i++) {
-        const h = Math.max(18, Math.min(100, Math.round((Math.sin(i * 0.28 + seed) * 0.35 + 0.55) * 85 + ((seed * (i + 3)) % 22))));
-        html.push(`<span class="sc-wave-bar" style="height:${h}%;"></span>`);
+        const h = Math.max(20, Math.min(100, Math.round((Math.sin(i * 0.28 + seed) * 0.35 + 0.55) * 85 + ((seed * (i + 3)) % 22))));
+        top.push(`<span class="sc-bar" style="height:${h}%;"></span>`);
+        mir.push(`<span class="sc-bar" style="height:${h}%;"></span>`);
       }
-      document.getElementById("wave-bars").innerHTML = html.join("");
+      document.getElementById("sc-wave-top").innerHTML = top.join("");
+      document.getElementById("sc-wave-mirror").innerHTML = mir.join("");
     }
+
+    function getGlobalLivePosition() {
+      if (!PLAYLIST.length) return { idx: 0, offsetSec: 0 };
+      const totalSec = PLAYLIST.length * 210;
+      const nowSec = Math.floor(Date.now() / 1000) % totalSec;
+      return { idx: Math.floor(nowSec / 210) % PLAYLIST.length, offsetSec: nowSec % 210 };
+    }
+
+    window.tuneIntoLiveBroadcast = function(autoPlay = true) {
+      const { idx, offsetSec } = getGlobalLivePosition();
+      loadTrack(idx, autoPlay, offsetSec);
+    };
+
+    function syncPlayUI() {
+      const card = document.getElementById("sc-hero-card");
+      const ov = document.getElementById("sc-play-overlay");
+      if (card) card.classList.toggle("paused", !isPlaying);
+      if (ov) ov.textContent = isPlaying ? "⏸" : "▶";
+    }
+
+    function loadTrack(idx, autoPlay = true, startOffsetSec = 0) {
+      if (!PLAYLIST.length) return;
+      try { audio.pause(); } catch {}
+      try { if (ytReady && ytPlayer?.pauseVideo) ytPlayer.pauseVideo(); } catch {}
+      isPlaying = false;
+      trackIdx = (idx + PLAYLIST.length) % PLAYLIST.length;
+      const t = PLAYLIST[trackIdx];
+
+      const art = t.artwork || "/images/beefwire_logo.jpg";
+      document.getElementById("sc-title").textContent = t.title || "BEEF WIRE FM";
+      document.getElementById("sc-artist").textContent = t.artist || t.sub || "BEEF WIRE";
+      document.getElementById("sc-meta").textContent = `${t.origin}  •  ${t.genre}`;
+      document.getElementById("sc-hero-img").src = art;
+      document.getElementById("sc-backdrop-art").style.backgroundImage = `url('${art}')`;
+
+      buildWave(t.id);
+      loadSocial(t.id);
+      if (!document.getElementById("lyrics-panel").classList.contains("hidden")) loadTrackLyrics(t);
+
+      if (t.ytId && ytReady && ytPlayer?.loadVideoById) {
+        if (autoPlay) ytPlayer.loadVideoById({ videoId: t.ytId, startSeconds: Math.floor(startOffsetSec) });
+        else ytPlayer.cueVideoById({ videoId: t.ytId, startSeconds: Math.floor(startOffsetSec) });
+      } else if (t.src) {
+        audio.src = t.src;
+        if (autoPlay) audio.play().catch(() => {});
+      }
+      syncPlayUI();
+    }
+
+    window.togglePlay = function() {
+      const t = PLAYLIST[trackIdx];
+      if (!t) return;
+      if (t.ytId && ytReady && ytPlayer) {
+        if (isPlaying) { ytPlayer.pauseVideo(); isPlaying = false; }
+        else { ytPlayer.getVideoData?.()?.video_id === t.ytId ? ytPlayer.playVideo() : ytPlayer.loadVideoById(t.ytId); isPlaying = true; }
+        syncPlayUI();
+      } else {
+        if (audio.paused) audio.play().catch(() => {});
+        else audio.pause();
+      }
+    };
+    window.nextTrack = () => loadTrack(trackIdx + 1, true, 0);
+    window.prevTrack = () => loadTrack(trackIdx - 1, true, 0);
+
+    // Swipe Left / Right Gesture on Single Card Stage
+    (function initSwipeGesture() {
+      const stage = document.getElementById("sc-swipe-stage");
+      let startX = 0;
+      stage.addEventListener("touchstart", e => { startX = e.touches[0].clientX; }, { passive: true });
+      stage.addEventListener("touchend", e => {
+        const dx = e.changedTouches[0].clientX - startX;
+        if (dx < -48) nextTrack();
+        else if (dx > 48) prevTrack();
+      }, { passive: true });
+    })();
+
+    function getCurrentPlayback() {
+      const t = PLAYLIST[trackIdx];
+      if (t?.ytId && ytReady && ytPlayer?.getCurrentTime) {
+        const cur = ytPlayer.getCurrentTime() || 0, dur = ytPlayer.getDuration() || 0;
+        return { cur, dur, pct: dur ? (cur / dur) * 100 : 0 };
+      }
+      const cur = audio.currentTime || 0, dur = audio.duration || 0;
+      return { cur, dur, pct: dur ? (cur / dur) * 100 : 0 };
+    }
+
+    window.seekAudio = function(ev) {
+      const { dur } = getCurrentPlayback();
+      if (!dur) return;
+      const rect = document.getElementById("sc-wave-wrap").getBoundingClientRect();
+      const pct = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
+      const t = PLAYLIST[trackIdx];
+      if (t?.ytId && ytReady && ytPlayer?.seekTo) ytPlayer.seekTo(pct * dur, true);
+      else audio.currentTime = pct * dur;
+    };
 
     async function loadSocial(id) {
       try {
@@ -788,328 +831,14 @@
 
     function renderSocial() {
       document.getElementById("cnt-like").textContent = social.likes || 0;
-      document.getElementById("cnt-fire").textContent = social.reactions?.fire || 0;
-      document.getElementById("cnt-hundred").textContent = social.reactions?.hundred || 0;
-      document.getElementById("cnt-skull").textContent = social.reactions?.skull || 0;
-      document.getElementById("cnt-cap").textContent = social.reactions?.cap || 0;
-      const comments = Array.isArray(social.comments) ? social.comments.slice(-24) : [];
-      document.getElementById("wave-markers").innerHTML = comments.map((c, idx) => {
-        const pct = Math.max(2, Math.min(98, Number(c.pct) || 0));
-        const init = (c.user || "L").charAt(0).toUpperCase().replace(/</g, "");
-        return `<span class="sc-pin" data-idx="${idx}" data-pct="${pct}" style="left:${pct}%;" onclick="event.stopPropagation(); showPop(${idx});">${init}</span>`;
-      }).join("");
-
-      const strip = document.getElementById("live-feed-strip");
-      if (strip) {
-        strip.innerHTML = comments.length
-          ? comments.slice(-6).reverse().map((c, rIdx) => {
-              const origIdx = comments.length - 1 - rIdx;
-              const u = (c.user || "Guest").replace(/</g, "&lt;");
-              const tx = (c.text || "").replace(/</g, "&lt;");
-              return `<span class="live-feed-chip" onclick="showPop(${origIdx})"><strong style="color:#f97316;">${u}</strong> <span style="color:#9ca3af;">@${c.timeLabel || "0:00"}</span> ${tx}</span>`;
-            }).join("")
-          : `<span class="live-feed-chip" style="color:#9ca3af;">💬 Be the first to drop a comment on this track!</span>`;
+      const comments = Array.isArray(social.comments) ? social.comments : [];
+      document.getElementById("cnt-comments").textContent = comments.length;
+      if (comments.length) {
+        const latest = comments[comments.length - 1];
+        const init = (latest.user || "G").charAt(0).toUpperCase().replace(/</g, "");
+        document.getElementById("sc-avatar-pop").innerHTML = `<span class="sc-avatar-badge">${init}</span> <strong style="color:#f97316;">${(latest.user || "Guest").replace(/</g, "&lt;")}</strong> <span style="color:#9ca3af;">@${latest.timeLabel || "0:00"}</span> ${(latest.text || "").replace(/</g, "&lt;")}`;
       }
     }
-
-    window.showPop = function(idx) {
-      const comments = Array.isArray(social.comments) ? social.comments.slice(-24) : [];
-      const c = comments[idx];
-      if (!c) return;
-      const safeU = (c.user || "Listener").replace(/</g, "&lt;");
-      const safeT = (c.text || "").replace(/</g, "&lt;");
-      document.getElementById("pop-bar").innerHTML = `<span style="color:#f97316;font-weight:800;">${safeU}</span> <span style="color:#9ca3af;">@${c.timeLabel || "0:00"}</span> ${safeT}`;
-    };
-
-    let FULL_STATION_PLAYLIST = [...FALLBACK_PLAYLIST];
-    let activeCategory = "ALL";
-
-    function classifyTrackMeta(t) {
-      const hay = `${t.title || ""} ${t.tag || ""} ${t.origin || ""} ${t.genre || ""}`.toUpperCase();
-      let origin = t.origin || "📍 USA // HIP-HOP";
-      let genre = t.genre || "HIP-HOP";
-      const cats = ["ALL"];
-
-      if (/ATLANTA|ATL|FUTURE|YOUNG THUG|LIL BABY|21 SAVAGE|METRO|GUNNA/.test(hay)) { if (!t.origin) origin = "📍 ATLANTA, GA"; if (!t.genre) genre = "TRAP"; cats.push("TRAP"); }
-      else if (/BATON ROUGE|BOOSIE|NBA YOUNGBOY|YOUNGBOY/.test(hay)) { if (!t.origin) origin = "📍 BATON ROUGE, LA"; if (!t.genre) genre = "SOUTH // TRAP"; cats.push("TRAP"); }
-      else if (/MEMPHIS|GLORILLA/.test(hay)) { if (!t.origin) origin = "📍 MEMPHIS, TN"; if (!t.genre) genre = "SOUTH // TRAP"; cats.push("TRAP"); }
-      else if (/TRAVIS SCOTT|MEGAN THEE STALLION|HOUSTON/.test(hay)) { if (!t.origin) origin = "📍 HOUSTON, TX"; if (!t.genre) genre = "SOUTH // TRAP"; cats.push("TRAP"); }
-      else if (/CHICAGO|CHIEF KEEF|LIL DURK|KING VON|CHIRAQ/.test(hay)) { if (!t.origin) origin = "📍 CHICAGO, IL"; if (!t.genre) genre = "CHICAGO DRILL"; cats.push("DRILL"); }
-      else if (/POP SMOKE|ICE SPICE|NY DRILL|BRONX DRILL|BROOKLYN/.test(hay)) { if (!t.origin) origin = "📍 NEW YORK, NY"; if (!t.genre) genre = "NY DRILL"; cats.push("DRILL", "EAST"); }
-      else if (/50 CENT|CARDI B|FRENCH MONTANA|NEW YORK|QUEENS|BRONX|EAST COAST|JAY-Z|NAS/.test(hay)) { if (!t.origin) origin = "📍 NEW YORK, NY"; if (!t.genre) genre = "EAST COAST"; cats.push("EAST"); }
-      else if (/CENTRAL CEE|UK DRILL|LONDON/.test(hay)) { if (!t.origin) origin = "📍 LONDON, UK"; if (!t.genre) genre = "UK DRILL"; cats.push("DRILL", "GLOBAL"); }
-      else if (/DRAKE|TORONTO|OVO/.test(hay)) { if (!t.origin) origin = "📍 TORONTO, ON"; if (!t.genre) genre = "GLOBAL RAP"; cats.push("GLOBAL"); }
-      else if (/KENDRICK|COMPTON|DR\. DRE|2PAC|ICE CUBE|WEST COAST|LOS ANGELES/.test(hay)) { if (!t.origin) origin = "📍 COMPTON / LA"; if (!t.genre) genre = "WEST COAST"; cats.push("WEST"); }
-      else if (/BRYSON TILLER|DOJA CAT|WILLOW|HOZIER|GOLDLINK|KENT JONES|J'CALM/.test(hay)) { if (!t.origin) origin = "📍 MAIN FM"; if (!t.genre) genre = "R&B / CROSSOVER"; }
-      else if (/BRIEFING|WIRE BREAK/.test(hay)) { if (!t.origin) origin = "📍 BEEF WIRE HQ"; if (!t.genre) genre = "FM BRIEFING"; }
-
-      if (/NOT LIKE US|FAMILY MATTERS|LIKE THAT|NO VASELINE|MANY MEN|HISS|BEEF|DISS|FEUD/.test(hay)) {
-        if (!t.genre) genre = "BEEF ANTHEM";
-        if (!cats.includes("BEEF")) cats.push("BEEF");
-      }
-      return { ...t, origin, genre, cats };
-    }
-
-    window.applyPlaylistCategory = function(cat, btn) {
-      activeCategory = cat || "ALL";
-      document.querySelectorAll("#cat-filter-strip .cat-chip").forEach(c => c.classList.remove("active"));
-      if (btn) btn.classList.add("active");
-      const filtered = activeCategory === "ALL"
-        ? FULL_STATION_PLAYLIST
-        : FULL_STATION_PLAYLIST.filter(t => (t.cats || []).includes(activeCategory));
-      PLAYLIST = filtered.length ? filtered : FULL_STATION_PLAYLIST;
-      trackIdx = 0;
-      buildHeroCarousel();
-      if (activeCategory === "ALL") tuneIntoLiveBroadcast(true);
-      else { setLiveSyncBadge(false); loadTrack(0, true, true); }
-    };
-
-    function buildHeroCarousel() {
-      const el = document.getElementById("hero-carousel");
-      if (!el) return;
-      el.innerHTML = PLAYLIST.map((t, i) => `
-        <article class="hero-track-card ${i === trackIdx ? "active" : (i > trackIdx ? "is-right" : "")}" data-idx="${i}" onclick="onHeroCardClick(${i})">
-          <div class="font-mono" style="font-size:10px; font-weight:800; letter-spacing:0.12em; color:${i === trackIdx ? "#f87171" : "#9ca3af"};">
-            ${i === trackIdx ? "● NOW PLAYING" : `TRACK ${String(i + 1).padStart(2, "0")}`}
-          </div>
-          <div class="center-emblem-wrap">
-            <img src="${t.artwork || "/images/beefwire_logo.jpg"}" alt="${(t.title || "").replace(/"/g, "")}" onerror="this.src='/images/beefwire_logo.jpg'" />
-          </div>
-          <h2 class="track-title font-display">${(t.title || "BEEF WIRE FM").replace(/</g, "&lt;")}</h2>
-          <div class="track-sub font-mono">${(t.sub || "BEEF WIRE 24/7 FM").replace(/</g, "&lt;")}</div>
-          <div class="origin-badges font-mono">
-            <span class="origin-badge">${(t.origin || "📍 HIP-HOP").replace(/</g, "&lt;")}</span>
-            <span class="genre-badge">${(t.genre || "HIP-HOP").replace(/</g, "&lt;")}</span>
-          </div>
-        </article>
-      `).join("");
-
-      if (!el._bound) {
-        el._bound = true;
-        el.addEventListener("scroll", () => {
-          if (isProgrammaticScroll) return;
-          clearTimeout(swipeDebounce);
-          swipeDebounce = setTimeout(() => {
-            const centerX = el.scrollLeft + el.clientWidth / 2;
-            let bestIdx = trackIdx;
-            let bestDist = Infinity;
-            el.querySelectorAll(".hero-track-card").forEach((card, i) => {
-              const cardCenter = card.offsetLeft + card.offsetWidth / 2;
-              const d = Math.abs(cardCenter - centerX);
-              if (d < bestDist) { bestDist = d; bestIdx = i; }
-            });
-            if (bestIdx !== trackIdx) loadTrack(bestIdx, true, false);
-          }, 120);
-        }, { passive: true });
-
-        // 3D interactive tilt on pointer move
-        document.addEventListener("pointermove", (ev) => {
-          const active = el.querySelector(".hero-track-card.active");
-          if (!active) return;
-          const rx = ((ev.clientY / window.innerHeight) - 0.5) * -14;
-          const ry = ((ev.clientX / window.innerWidth) - 0.5) * 16;
-          active.style.setProperty("--tilt-x", `${rx.toFixed(1)}deg`);
-          active.style.setProperty("--tilt-y", `${ry.toFixed(1)}deg`);
-        }, { passive: true });
-      }
-    }
-
-    function updateHeroCardStates() {
-      const el = document.getElementById("hero-carousel");
-      if (!el) return;
-      el.querySelectorAll(".hero-track-card").forEach((card, i) => {
-        const isActive = i === trackIdx;
-        card.classList.toggle("active", isActive);
-        card.classList.toggle("is-right", i > trackIdx);
-        card.classList.toggle("playing", isActive && isPlaying);
-        const badge = card.querySelector(".font-mono");
-        if (badge) {
-          badge.textContent = isActive ? "● NOW PLAYING" : `TRACK ${String(i + 1).padStart(2, "0")}`;
-          badge.style.color = isActive ? "#f87171" : "#9ca3af";
-        }
-      });
-    }
-
-    window.onHeroCardClick = function(idx) {
-      if (idx === trackIdx) togglePlay();
-      else loadTrack(idx, true, true);
-    };
-
-    function stopAllPlayback() {
-      try { audio.pause(); } catch {}
-      try { if (ytReady && ytPlayer?.pauseVideo) ytPlayer.pauseVideo(); } catch {}
-      isPlaying = false;
-    }
-
-    function getTrackDurationSec(t) {
-      if (t && Number(t.durationSec) > 10) return Number(t.durationSec);
-      return t?.ytId ? 210 : 95;
-    }
-
-    function getGlobalLivePosition() {
-      if (!PLAYLIST.length) return { idx: 0, offsetSec: 0 };
-      const durations = PLAYLIST.map(getTrackDurationSec);
-      const totalSec = durations.reduce((a, b) => a + b, 0) || 1;
-      const nowSec = Math.floor(Date.now() / 1000) % totalSec;
-      let acc = 0;
-      for (let i = 0; i < PLAYLIST.length; i++) {
-        if (nowSec < acc + durations[i]) {
-          return { idx: i, offsetSec: nowSec - acc };
-        }
-        acc += durations[i];
-      }
-      return { idx: 0, offsetSec: 0 };
-    }
-
-    function setLiveSyncBadge(synced) {
-      const btn = document.getElementById("live-sync-btn");
-      if (!btn) return;
-      btn.classList.toggle("active", synced);
-      btn.textContent = synced ? "🔴 LIVE SYNC" : "↻ REJOIN LIVE";
-    }
-
-    window.tuneIntoLiveBroadcast = function(autoPlay = true) {
-      const { idx, offsetSec } = getGlobalLivePosition();
-      setLiveSyncBadge(true);
-      loadTrack(idx, autoPlay, true, offsetSec);
-    };
-
-    function loadTrack(idx, autoPlay = false, scrollCarousel = true, startOffsetSec = 0) {
-      if (!PLAYLIST.length) return;
-      stopAllPlayback();
-      trackIdx = (idx + PLAYLIST.length) % PLAYLIST.length;
-      const t = PLAYLIST[trackIdx];
-      buildWave(t.id);
-      loadSocial(t.id);
-      updateHeroCardStates();
-
-      if (scrollCarousel) {
-        const el = document.getElementById("hero-carousel");
-        const card = el?.querySelector(`.hero-track-card[data-idx="${trackIdx}"]`);
-        if (card) {
-          isProgrammaticScroll = true;
-          card.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-          setTimeout(() => { isProgrammaticScroll = false; }, 450);
-        }
-      }
-
-      if (t.ytId) {
-        if (ytReady && ytPlayer?.loadVideoById) {
-          if (autoPlay) ytPlayer.loadVideoById({ videoId: t.ytId, startSeconds: Math.floor(startOffsetSec) });
-          else ytPlayer.cueVideoById({ videoId: t.ytId, startSeconds: Math.floor(startOffsetSec) });
-        }
-      } else if (t.src) {
-        audio.src = t.src;
-        const applyOffset = () => {
-          if (startOffsetSec > 0 && audio.duration) {
-            audio.currentTime = Math.min(startOffsetSec, Math.max(0, audio.duration - 2));
-          }
-        };
-        audio.addEventListener("loadedmetadata", applyOffset, { once: true });
-        if (autoPlay) {
-          ensureAnalyser();
-          if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-          audio.play().catch(() => {});
-        }
-      }
-      syncPlayUI();
-    }
-
-    function ensureAnalyser() {
-      if (audioCtx) return;
-      try {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        audioCtx = new Ctx();
-        const src = audioCtx.createMediaElementSource(audio);
-        analyser = audioCtx.createAnalyser();
-        analyser.fftSize = 128;
-        src.connect(analyser);
-        analyser.connect(audioCtx.destination);
-        dataArray = new Uint8Array(analyser.frequencyBinCount);
-      } catch {}
-    }
-
-    window.togglePlay = function() {
-      const t = PLAYLIST[trackIdx];
-      if (!t) return;
-      if (t.ytId && ytReady && ytPlayer) {
-        if (isPlaying) { ytPlayer.pauseVideo(); isPlaying = false; }
-        else { ytPlayer.loadVideoById ? (ytPlayer.getVideoData?.()?.video_id === t.ytId ? ytPlayer.playVideo() : ytPlayer.loadVideoById(t.ytId)) : ytPlayer.playVideo(); isPlaying = true; }
-        syncPlayUI();
-      } else {
-        ensureAnalyser();
-        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-        if (audio.paused) audio.play().catch(() => {});
-        else audio.pause();
-      }
-    };
-    window.nextTrack = () => { setLiveSyncBadge(false); loadTrack(trackIdx + 1, true, true); };
-    window.prevTrack = () => { setLiveSyncBadge(false); loadTrack(trackIdx - 1, true, true); };
-
-    window.toggleTrackDrawer = function(forceOpen) {
-      const drawer = document.getElementById("track-drawer");
-      if (!drawer) return;
-      const open = typeof forceOpen === "boolean" ? forceOpen : drawer.classList.contains("hidden");
-      drawer.classList.toggle("hidden", !open);
-      if (open) {
-        renderTrackDrawer(document.getElementById("track-search-input")?.value || "");
-        setTimeout(() => document.getElementById("track-search-input")?.focus(), 50);
-      }
-    };
-
-    window.renderTrackDrawer = function(query = "") {
-      const listEl = document.getElementById("track-drawer-list");
-      if (!listEl) return;
-      const q = String(query || "").trim().toLowerCase();
-      const rows = PLAYLIST
-        .map((t, i) => ({ t, i }))
-        .filter(({ t }) => !q || `${t.title || ""} ${t.sub || ""}`.toLowerCase().includes(q));
-      listEl.innerHTML = rows.length
-        ? rows.map(({ t, i }) => `
-            <button type="button" class="track-drawer-row ${i === trackIdx ? "active" : ""}" onclick="setLiveSyncBadge(false); loadTrack(${i}, true, true); toggleTrackDrawer(false);">
-              <img src="${t.artwork || "/images/beefwire_logo.jpg"}" alt="" onerror="this.src='/images/beefwire_logo.jpg'" />
-              <div style="min-width:0; flex:1;">
-                <div style="font-size:12px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${(t.title || "Track").replace(/</g, "&lt;")}</div>
-                <div class="font-mono" style="font-size:10px; color:#9ca3af; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${(t.sub || "BEEF WIRE FM").replace(/</g, "&lt;")}</div>
-              </div>
-            </button>
-          `).join("")
-        : `<div class="font-mono" style="font-size:11px; color:#9ca3af; padding:10px; text-align:center;">No matching tracks found</div>`;
-    };
-
-    function getCurrentPlayback() {
-      const t = PLAYLIST[trackIdx];
-      if (t?.ytId && ytReady && ytPlayer?.getCurrentTime) {
-        const cur = ytPlayer.getCurrentTime() || 0;
-        const dur = ytPlayer.getDuration() || 0;
-        return { cur, dur, pct: dur ? (cur / dur) * 100 : 0 };
-      }
-      const cur = audio.currentTime || 0;
-      const dur = audio.duration || 0;
-      return { cur, dur, pct: dur ? (cur / dur) * 100 : 0 };
-    }
-
-    window.seekAudio = function(ev) {
-      const { dur } = getCurrentPlayback();
-      if (!dur) return;
-      const rect = document.getElementById("wave-stage").getBoundingClientRect();
-      const pct = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
-      const t = PLAYLIST[trackIdx];
-      if (t?.ytId && ytReady && ytPlayer?.seekTo) ytPlayer.seekTo(pct * dur, true);
-      else audio.currentTime = pct * dur;
-    };
-
-    window.setFxMode = function(mode, btn) {
-      fxMode = mode;
-      document.querySelectorAll("[data-fx]").forEach(b => b.classList.remove("active"));
-      if (btn) btn.classList.add("active");
-    };
-    window.cycleFxMode = function() {
-      const modes = ["tunnel", "stage", "aura", "grid", "warp"];
-      const next = modes[(modes.indexOf(fxMode) + 1) % modes.length];
-      const btn = document.querySelector(`[data-fx="${next}"]`);
-      window.setFxMode(next, btn);
-    };
 
     window.sendReaction = async function(type, ev) {
       const map = { like: "❤️", fire: "🔥", hundred: "💯", skull: "💀", cap: "🧢" };
@@ -1124,9 +853,7 @@
       if (!t) return;
       try {
         const res = await fetch(`/api/radio/social/${encodeURIComponent(t.id)}/react`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ type })
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type })
         });
         const d = await res.json();
         if (d.ok) { social = d; renderSocial(); }
@@ -1136,392 +863,157 @@
     window.submitComment = async function(ev) {
       ev.preventDefault();
       const input = document.getElementById("comment-input");
-      const nickEl = document.getElementById("guest-nick");
       const text = input.value.trim();
       if (!text) return;
-      const user = (nickEl?.value || "").trim() || "Guest";
-      try { localStorage.setItem("bw_radio_nick", user); } catch {}
       const { cur, pct } = getCurrentPlayback();
       const t = PLAYLIST[trackIdx];
       input.value = "";
       try {
         const res = await fetch(`/api/radio/social/${encodeURIComponent(t.id)}/comment`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ user, text, pct, timeLabel: fmtTime(cur) })
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ user: "Listener", text, pct, timeLabel: fmtTime(cur) })
         });
         const d = await res.json();
-        if (d.ok) {
-          social = d;
-          renderSocial();
-          const list = (social.comments || []).slice(-24);
-          if (list.length) showPop(list.length - 1);
-        }
+        if (d.ok) { social = d; renderSocial(); }
       } catch {}
     };
 
-    // Restore guest nickname & poll live comments/reactions every 5s so all listeners see each other
-    (function initGuestNickAndLiveSocialSync() {
-      const nickEl = document.getElementById("guest-nick");
-      try {
-        const saved = localStorage.getItem("bw_radio_nick");
-        if (nickEl && saved) nickEl.value = saved;
-      } catch {}
-
-      setInterval(async () => {
-        const t = PLAYLIST[trackIdx];
-        if (!t) return;
-        const prevLike = social.likes || 0;
-        const prevFire = social.reactions?.fire || 0;
-        const prevHundred = social.reactions?.hundred || 0;
-        const prevSkull = social.reactions?.skull || 0;
-        const prevCap = social.reactions?.cap || 0;
-        try {
-          const res = await fetch(`/api/radio/social/${encodeURIComponent(t.id)}`);
-          if (!res.ok) return;
-          const d = await res.json();
-          if (!d.ok) return;
-          const spawnRemote = (emoji) => {
-            const el = document.createElement("div");
-            el.className = "float-emoji";
-            el.textContent = emoji;
-            el.style.left = `${20 + Math.random() * 60}%`;
-            el.style.top = `${window.innerHeight - 130}px`;
-            document.body.appendChild(el);
-            setTimeout(() => el.remove(), 1000);
-          };
-          if ((d.likes || 0) > prevLike) spawnRemote("❤️");
-          if ((d.reactions?.fire || 0) > prevFire) spawnRemote("🔥");
-          if ((d.reactions?.hundred || 0) > prevHundred) spawnRemote("💯");
-          if ((d.reactions?.skull || 0) > prevSkull) spawnRemote("💀");
-          if ((d.reactions?.cap || 0) > prevCap) spawnRemote("🧢");
-          social = d;
-          renderSocial();
-        } catch {}
-      }, 5000);
-    })();
-
-    async function loadStationsAndPlaylist(stationId = "main-fm") {
-      try {
-        const stRes = await fetch("/api/radio/stations");
-        if (stRes.ok) {
-          const stData = await stRes.json();
-          const stations = Array.isArray(stData.stations) ? stData.stations : (Array.isArray(stData) ? stData : []);
-          const sel = document.getElementById("station-select");
-          if (sel && stations.length) {
-            sel.innerHTML = stations.map(s => `<option value="${s.id}">${s.name || s.id}</option>`).join("");
-            sel.value = stationId;
-          }
-        }
-      } catch {}
-      await switchStation(stationId, true);
-      // Graceful browser autoplay unlock: if browser blocked sound, start on very first tap/key
-      const unlockOnce = () => {
-        if (!isPlaying) tuneIntoLiveBroadcast(true);
-        window.removeEventListener("pointerdown", unlockOnce);
-        window.removeEventListener("keydown", unlockOnce);
-      };
-      window.addEventListener("pointerdown", unlockOnce, { passive: true });
-      window.addEventListener("keydown", unlockOnce, { passive: true });
-    }
-
-    window.switchStation = async function(stationId, autoPlay = true) {
-      try {
-        const res = await fetch(`/api/radio/playlist?station=${encodeURIComponent(stationId)}`);
-        if (res.ok) {
-          const data = await res.json();
-          const items = (data.queue || data.items || data.tracks || []).filter(Boolean);
-          const mapped = items.map((it, i) => classifyTrackMeta({
-            id: it.id || it.ytId || `track-${i}`,
-            title: it.title || it.track || "BEEF WIRE FM Track",
-            sub: it.artist || it.badge || data.stationName || "BEEF WIRE 24/7 FM",
-            tag: it.badge || it.tag || "",
-            origin: it.origin || "",
-            genre: it.genre || "",
-            ytId: it.ytId || it.videoId || "",
-            src: it.audioUrl || it.url || it.src || "",
-            artwork: it.artwork || it.thumbnail || (it.ytId ? `https://i.ytimg.com/vi/${it.ytId}/hqdefault.jpg` : "/images/beefwire_logo.jpg")
-          })).filter(it => it.ytId || it.src);
-          if (mapped.length) {
-            FULL_STATION_PLAYLIST = mapped;
-            PLAYLIST = mapped;
-          }
-        }
-      } catch {}
-      buildHeroCarousel();
-      tuneIntoLiveBroadcast(autoPlay);
-    };
-
-    audio.addEventListener("play", () => { isPlaying = true; syncPlayUI(); });
-    audio.addEventListener("pause", () => { isPlaying = false; syncPlayUI(); });
-    audio.addEventListener("ended", () => nextTrack());
-
-    let currentLyrics = [];
-    let activeLyricIdx = -1;
-
-    window.toggleLyricsPanel = function(forceOpen) {
-      const panel = document.getElementById("lyrics-panel");
-      const btn = document.getElementById("lyrics-btn");
-      if (!panel) return;
-      const open = typeof forceOpen === "boolean" ? forceOpen : panel.classList.contains("hidden");
-      panel.classList.toggle("hidden", !open);
-      if (btn) btn.classList.toggle("active", open);
+    window.toggleLyricsPanel = function(force) {
+      const p = document.getElementById("lyrics-panel");
+      const open = typeof force === "boolean" ? force : p.classList.contains("hidden");
+      p.classList.toggle("hidden", !open);
       if (open && PLAYLIST[trackIdx]) loadTrackLyrics(PLAYLIST[trackIdx]);
     };
 
     async function loadTrackLyrics(t) {
       const box = document.getElementById("lyrics-scroll");
-      if (!box || !t) return;
-      currentLyrics = [];
-      activeLyricIdx = -1;
-      box.innerHTML = `<div class="font-mono" style="font-size:12px; color:#9ca3af;">🎤 Searching synced lyrics for ${(t.title || "").replace(/</g, "&lt;")}...</div>`;
+      currentLyrics = []; activeLyricIdx = -1;
+      box.innerHTML = `<div class="font-mono" style="font-size:12px; color:#9ca3af;">🎤 Loading synced lyrics...</div>`;
       try {
-        const res = await fetch(`/api/radio/lyrics?artist=${encodeURIComponent(t.sub || "")}&title=${encodeURIComponent(t.title || "")}`);
-        const data = await res.json();
-        if (data && data.ok && Array.isArray(data.lines) && data.lines.length) {
-          currentLyrics = data.lines;
-          box.innerHTML = currentLyrics.map((l, i) =>
-            `<div class="lyric-line" data-lidx="${i}" onclick="seekToLyric(${l.time})">${l.text.replace(/</g, "&lt;")}</div>`
-          ).join("");
+        const res = await fetch(`/api/radio/lyrics?artist=${encodeURIComponent(t.artist || "")}&title=${encodeURIComponent(t.title || "")}`);
+        const d = await res.json();
+        if (d.ok && d.lines?.length) {
+          currentLyrics = d.lines;
+          box.innerHTML = currentLyrics.map((l, i) => `<div class="lyric-line" data-lidx="${i}" onclick="seekToLyric(${l.time})">${l.text.replace(/</g, "&lt;")}</div>`).join("");
         } else {
-          box.innerHTML = `<div class="font-mono" style="font-size:12px; color:#9ca3af;">🎧 Live broadcast / instrumental — synced lyrics not available for this track yet.</div>`;
+          box.innerHTML = `<div class="font-mono" style="font-size:12px; color:#9ca3af;">🎧 Synced lyrics not available for this track yet.</div>`;
         }
-      } catch {
-        box.innerHTML = `<div class="font-mono" style="font-size:12px; color:#9ca3af;">Lyrics unavailable right now.</div>`;
-      }
+      } catch {}
     }
-
-    window.seekToLyric = function(sec) {
+    window.seekToLyric = sec => {
       const t = PLAYLIST[trackIdx];
       if (t?.ytId && ytReady && ytPlayer?.seekTo) ytPlayer.seekTo(sec, true);
       else if (audio.duration) audio.currentTime = Math.min(sec, audio.duration);
     };
 
-    function syncLiveLyrics(curSec) {
-      if (!currentLyrics.length) return;
-      let idx = -1;
-      for (let i = 0; i < currentLyrics.length; i++) {
-        if (curSec >= currentLyrics[i].time) idx = i;
-        else break;
-      }
-      if (idx === activeLyricIdx) return;
-      activeLyricIdx = idx;
-      const box = document.getElementById("lyrics-scroll");
-      if (!box) return;
-      box.querySelectorAll(".lyric-line").forEach((el, i) => {
-        el.classList.toggle("active", i === idx);
-        el.classList.toggle("past", i < idx);
-      });
-      const activeEl = box.querySelector(`.lyric-line[data-lidx="${idx}"]`);
-      if (activeEl) activeEl.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
+    window.toggleTrackDrawer = function(force) {
+      const d = document.getElementById("track-drawer");
+      const open = typeof force === "boolean" ? force : d.classList.contains("hidden");
+      d.classList.toggle("hidden", !open);
+      if (open) renderTrackDrawer(document.getElementById("track-search-input").value);
+    };
 
+    window.renderTrackDrawer = function(q = "") {
+      const list = document.getElementById("track-drawer-list");
+      const query = String(q || "").trim().toLowerCase();
+      const rows = PLAYLIST.map((t, i) => ({ t, i })).filter(({ t }) => !query || `${t.title} ${t.artist} ${t.origin}`.toLowerCase().includes(query));
+      list.innerHTML = rows.map(({ t, i }) => `
+        <button type="button" class="drawer-row ${i === trackIdx ? "active" : ""}" onclick="loadTrack(${i}, true, 0); toggleTrackDrawer(false);">
+          <img src="${t.artwork || "/images/beefwire_logo.jpg"}" alt="" />
+          <div style="min-width:0; flex:1;">
+            <div style="font-size:12px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${(t.title || "").replace(/</g, "&lt;")}</div>
+            <div class="font-mono" style="font-size:10px; color:#9ca3af;">${t.origin} • ${t.genre}</div>
+          </div>
+        </button>
+      `).join("");
+    };
+
+    window.cycleFxMode = function() {
+      const modes = ["tunnel", "stage", "aura", "grid", "warp"];
+      fxMode = modes[(modes.indexOf(fxMode) + 1) % modes.length];
+    };
+
+    // Playback & Lyrics Sync Ticker
     setInterval(() => {
+      if (document.getElementById("player-view").classList.contains("hidden")) return;
       const { cur, dur, pct } = getCurrentPlayback();
-      document.getElementById("time-readout").textContent = `${fmtTime(cur)} / ${fmtTime(dur)}`;
-      const bars = document.querySelectorAll("#wave-bars .sc-wave-bar");
-      const played = Math.round((pct / 100) * bars.length);
-      bars.forEach((b, i) => b.classList.toggle("played", i < played));
-      const input = document.getElementById("comment-input");
-      if (document.activeElement !== input) input.placeholder = `Drop a timed comment at ${fmtTime(cur)}...`;
-      document.querySelectorAll("#wave-markers .sc-pin").forEach(pin => {
-        const p = parseFloat(pin.dataset.pct || "0");
-        if (Math.abs(p - pct) <= 1.8 && pct > 0) showPop(parseInt(pin.dataset.idx, 10));
-      });
-      syncLiveLyrics(cur);
+      document.getElementById("sc-time-pill").textContent = `${fmtTime(cur)} | ${fmtTime(dur)}`;
+      const topBars = document.querySelectorAll("#sc-wave-top .sc-bar");
+      const mirBars = document.querySelectorAll("#sc-wave-mirror .sc-bar");
+      const played = Math.round((pct / 100) * topBars.length);
+      topBars.forEach((b, i) => b.classList.toggle("played", i < played));
+      mirBars.forEach((b, i) => b.classList.toggle("played", i < played));
+      if (currentLyrics.length) {
+        let idx = -1;
+        for (let i = 0; i < currentLyrics.length; i++) { if (cur >= currentLyrics[i].time) idx = i; else break; }
+        if (idx !== activeLyricIdx) {
+          activeLyricIdx = idx;
+          const box = document.getElementById("lyrics-scroll");
+          box.querySelectorAll(".lyric-line").forEach((el, i) => { el.classList.toggle("active", i === idx); el.classList.toggle("past", i < idx); });
+          box.querySelector(`.lyric-line[data-lidx="${idx}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      }
     }, 300);
 
-    // ==================== 3D FULL-SCREEN VISUALIZER ENGINE ====================
+    // 3D Beat-Reactive Background FX
     const canvas = document.getElementById("radio-fx-canvas");
     const ctx = canvas.getContext("2d");
-    const stars = Array.from({ length: 120 }, () => ({
-      x: (Math.random() - 0.5) * 2,
-      y: (Math.random() - 0.5) * 2,
-      z: Math.random()
-    }));
-    const rings = Array.from({ length: 14 }, (_, i) => ({ z: i / 14 }));
-
+    const rings = Array.from({ length: 12 }, (_, i) => ({ z: i / 12 }));
     function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
     window.addEventListener("resize", resize);
     resize();
-
     let tick = 0;
-    function draw3DFx() {
-      requestAnimationFrame(draw3DFx);
+    function drawFx() {
+      requestAnimationFrame(drawFx);
       tick += 0.022;
-      const W = canvas.width, H = canvas.height, cx = W / 2, cy = H * 0.46;
+      const W = canvas.width, H = canvas.height, cx = W / 2, cy = H * 0.45;
       ctx.fillStyle = "rgba(5, 5, 9, 0.28)";
       ctx.fillRect(0, 0, W, H);
-
-      let energy = isPlaying ? 0.55 + Math.sin(tick * 6) * 0.22 : 0.18 + Math.sin(tick * 2) * 0.05;
-      let bass = isPlaying ? Math.max(0, Math.sin(tick * 7.5)) * 0.85 : 0;
-      if (analyser && dataArray && !audio.paused) {
-        analyser.getByteFrequencyData(dataArray);
-        const avg = dataArray.reduce((a, b) => a + b, 0) / dataArray.length;
-        const lowAvg = dataArray.slice(0, 8).reduce((a, b) => a + b, 0) / 8;
-        energy = Math.max(0.22, avg / 160);
-        bass = Math.min(1, lowAvg / 200);
+      const bass = isPlaying ? Math.max(0, Math.sin(tick * 7.5)) * 0.85 : 0;
+      const heroCard = document.getElementById("sc-hero-card");
+      if (heroCard) {
+        heroCard.style.setProperty("--beat-scale", (isPlaying ? 1 + bass * 0.055 : 1).toFixed(3));
+        heroCard.style.setProperty("--beat-y", `${(isPlaying ? -bass * 8 : 0).toFixed(1)}px`);
+        heroCard.style.setProperty("--beat-glow", `${Math.round(32 + bass * 48)}px`);
       }
-
-      // Bounce & pulse the active 3D Now-Playing card to the beat
-      const activeCard = document.querySelector(".hero-track-card.active");
-      if (activeCard) {
-        const bScale = isPlaying ? (1.01 + bass * 0.065) : 1.02;
-        const bY = isPlaying ? (-bass * 11) : 0;
-        const bGlow = isPlaying ? Math.round(36 + bass * 54) : 42;
-        activeCard.style.setProperty("--beat-scale", bScale.toFixed(3));
-        activeCard.style.setProperty("--beat-y", `${bY.toFixed(1)}px`);
-        activeCard.style.setProperty("--beat-glow", `${bGlow}px`);
-      }
-
-      if (fxMode === "tunnel") {
-        // Volumetric 3D Neon Tunnel with center bloom
-        const bloom = ctx.createRadialGradient(cx, cy, 10, cx, cy, Math.max(W, H) * 0.45);
-        bloom.addColorStop(0, `rgba(229, 9, 20, ${0.14 + bass * 0.22})`);
-        bloom.addColorStop(0.5, `rgba(249, 115, 22, ${0.05 + bass * 0.08})`);
-        bloom.addColorStop(1, "rgba(5, 5, 9, 0)");
-        ctx.fillStyle = bloom;
-        ctx.fillRect(0, 0, W, H);
-
-        for (const r of rings) {
-          r.z -= 0.008 + energy * 0.017;
-          if (r.z <= 0.04) r.z = 1;
-          const scale = 1 / r.z;
-          const rad = 54 * scale;
-          const alpha = Math.min(0.85, (1 - r.z) * 0.9);
-          ctx.beginPath();
-          ctx.arc(cx, cy, rad, 0, Math.PI * 2);
-          ctx.strokeStyle = (Math.floor(r.z * 10) % 2 === 0)
-            ? `rgba(229, 9, 20, ${alpha})`
-            : `rgba(249, 115, 22, ${alpha * 0.78})`;
-          ctx.lineWidth = Math.max(1.2, 3.6 * (1 - r.z));
-          ctx.stroke();
-        }
-      } else if (fxMode === "stage") {
-        // Realistic Concert Stage: Sweeping Volumetric Spotlights + Drifting Haze + Bass Floor Flash
-        const floorGlow = ctx.createRadialGradient(cx, H, 20, cx, H, W * 0.65);
-        floorGlow.addColorStop(0, `rgba(229, 9, 20, ${0.18 + bass * 0.35})`);
-        floorGlow.addColorStop(0.6, `rgba(249, 115, 22, ${0.06 + bass * 0.1})`);
-        floorGlow.addColorStop(1, "rgba(5, 5, 9, 0)");
-        ctx.fillStyle = floorGlow;
-        ctx.fillRect(0, 0, W, H);
-
-        const beams = [
-          { ox: W * 0.12, angle: Math.sin(tick * 0.9) * 0.42 + 0.55, color: "229, 9, 20" },
-          { ox: W * 0.36, angle: Math.cos(tick * 0.75) * 0.38 + 0.15, color: "249, 115, 22" },
-          { ox: W * 0.64, angle: -Math.cos(tick * 0.8) * 0.38 - 0.15, color: "229, 9, 20" },
-          { ox: W * 0.88, angle: -Math.sin(tick * 0.95) * 0.42 - 0.55, color: "255, 180, 60" }
-        ];
-        ctx.save();
-        ctx.globalCompositeOperation = "lighter";
-        for (const b of beams) {
-          const len = Math.max(W, H) * 1.25;
-          const spread = 0.14 + bass * 0.08;
-          const x1 = b.ox + Math.sin(b.angle - spread) * len;
-          const y1 = Math.cos(b.angle - spread) * len;
-          const x2 = b.ox + Math.sin(b.angle + spread) * len;
-          const y2 = Math.cos(b.angle + spread) * len;
-          const grad = ctx.createLinearGradient(b.ox, 0, (x1 + x2) / 2, H);
-          grad.addColorStop(0, `rgba(${b.color}, ${0.32 + bass * 0.25})`);
-          grad.addColorStop(0.7, `rgba(${b.color}, ${0.08 + bass * 0.08})`);
-          grad.addColorStop(1, `rgba(${b.color}, 0)`);
-          ctx.beginPath();
-          ctx.moveTo(b.ox, -10);
-          ctx.lineTo(x1, y1);
-          ctx.lineTo(x2, y2);
-          ctx.closePath();
-          ctx.fillStyle = grad;
-          ctx.fill();
-        }
-        ctx.restore();
-      } else if (fxMode === "aura") {
-        // Realistic Liquid Plasma Aura & Glowing Bokeh Orbs
-        ctx.save();
-        ctx.globalCompositeOperation = "lighter";
-        for (let k = 0; k < 4; k++) {
-          const ox = cx + Math.sin(tick * (0.6 + k * 0.25) + k * 2) * (W * 0.28);
-          const oy = cy + Math.cos(tick * (0.5 + k * 0.2) + k) * (H * 0.22);
-          const rad = (140 + k * 55) * (1 + bass * 0.45);
-          const g = ctx.createRadialGradient(ox, oy, 10, ox, oy, rad);
-          const col = k % 2 === 0 ? "229, 9, 20" : (k === 1 ? "249, 115, 22" : "168, 85, 247");
-          g.addColorStop(0, `rgba(${col}, ${0.26 + bass * 0.18})`);
-          g.addColorStop(1, `rgba(${col}, 0)`);
-          ctx.fillStyle = g;
-          ctx.beginPath();
-          ctx.arc(ox, oy, rad, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        // Flowing silk soundwaves
-        for (let w = 0; w < 3; w++) {
-          ctx.beginPath();
-          for (let x = 0; x <= W; x += 18) {
-            const y = cy + Math.sin(x * 0.008 + tick * (2.2 + w) + w * 2) * (35 + bass * 85) + Math.cos(x * 0.003 - tick) * 24;
-            if (x === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-          }
-          ctx.strokeStyle = w === 0 ? "rgba(229, 9, 20, 0.55)" : (w === 1 ? "rgba(249, 115, 22, 0.45)" : "rgba(255, 255, 255, 0.2)");
-          ctx.lineWidth = 2.2;
-          ctx.stroke();
-        }
-        ctx.restore();
-      } else if (fxMode === "grid") {
-        // 3D Synthwave Horizon Grid + Glowing Sun + Mirrored Pillars
-        const horizon = H * 0.52;
-        const sun = ctx.createRadialGradient(cx, horizon - 30, 10, cx, horizon - 30, 150 + bass * 45);
-        sun.addColorStop(0, "rgba(249, 115, 22, 0.55)");
-        sun.addColorStop(0.5, "rgba(229, 9, 20, 0.25)");
-        sun.addColorStop(1, "rgba(5, 5, 9, 0)");
-        ctx.fillStyle = sun;
-        ctx.fillRect(0, 0, W, horizon + 20);
-
-        ctx.strokeStyle = "rgba(229, 9, 20, 0.3)";
-        ctx.lineWidth = 1.2;
-        for (let i = -10; i <= 10; i++) {
-          ctx.beginPath();
-          ctx.moveTo(cx + i * 30, horizon);
-          ctx.lineTo(cx + i * 195, H);
-          ctx.stroke();
-        }
-        for (let row = 0; row < 10; row++) {
-          const p = ((row / 10) + (tick * 0.18)) % 1;
-          const y = horizon + Math.pow(p, 2.1) * (H - horizon);
-          ctx.beginPath();
-          ctx.moveTo(0, y);
-          ctx.lineTo(W, y);
-          ctx.strokeStyle = `rgba(249, 115, 22, ${p * 0.48})`;
-          ctx.stroke();
-        }
-        const cols = 32;
-        const bw = W / cols;
-        for (let i = 0; i < cols; i++) {
-          const v = Math.abs(Math.sin(tick * 3.5 + i * 0.45)) * energy;
-          const bh = Math.max(14, v * H * 0.36);
-          ctx.fillStyle = "rgba(229, 9, 20, 0.52)";
-          ctx.fillRect(i * bw + 3, horizon - bh, bw - 6, bh);
-          ctx.fillStyle = "rgba(229, 9, 20, 0.14)";
-          ctx.fillRect(i * bw + 3, horizon, bw - 6, bh * 0.35);
-        }
-      } else {
-        // 3D Starfield Warp with Realistic Motion-Blur Streaks
-        for (const s of stars) {
-          const prevZ = s.z;
-          s.z -= 0.01 + energy * 0.026;
-          if (s.z <= 0.02) { s.z = 1; s.x = (Math.random() - 0.5) * 2; s.y = (Math.random() - 0.5) * 2; continue; }
-          const px = cx + (s.x / s.z) * (W * 0.44);
-          const py = cy + (s.y / s.z) * (H * 0.44);
-          const ox = cx + (s.x / prevZ) * (W * 0.44);
-          const oy = cy + (s.y / prevZ) * (H * 0.44);
-          ctx.beginPath();
-          ctx.moveTo(ox, oy);
-          ctx.lineTo(px, py);
-          ctx.strokeStyle = s.z < 0.45 ? "rgba(249, 115, 22, 0.88)" : "rgba(229, 9, 20, 0.78)";
-          ctx.lineWidth = Math.max(1.2, (1 - s.z) * 3.4);
-          ctx.stroke();
-        }
+      for (const r of rings) {
+        r.z -= 0.007 + (isPlaying ? 0.015 : 0.004);
+        if (r.z <= 0.04) r.z = 1;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 52 / r.z, 0, Math.PI * 2);
+        ctx.strokeStyle = (Math.floor(r.z * 10) % 2 === 0) ? `rgba(229,9,20,${(1 - r.z) * 0.55})` : `rgba(255,85,0,${(1 - r.z) * 0.4})`;
+        ctx.lineWidth = Math.max(1, 3 * (1 - r.z));
+        ctx.stroke();
       }
     }
-    draw3DFx();
-    loadStationsAndPlaylist("all-cities-fm");
+    drawFx();
+
+    // Load all tracks on startup and show the Genre Playlist Wall
+    (async function initRadioApp() {
+      try {
+        const res = await fetch("/api/radio/playlist?station=all-cities-fm");
+        if (res.ok) {
+          const data = await res.json();
+          const items = (data.queue || data.items || data.tracks || []).filter(Boolean);
+          ALL_TRACKS = items.map((it, i) => {
+            const parts = String(it.title || "").split(" — ");
+            return classifyTrackMeta({
+              id: it.id || it.ytId || `track-${i}`,
+              title: parts.length > 1 ? parts.slice(1).join(" — ") : (it.title || "BEEF WIRE FM"),
+              artist: parts.length > 1 ? parts[0] : (it.artist || "BEEF WIRE"),
+              tag: it.badge || it.tag || "",
+              origin: it.origin || "",
+              genre: it.genre || "",
+              ytId: it.ytId || it.videoId || "",
+              src: it.audioUrl || it.url || it.src || "",
+              artwork: it.artwork || it.thumbnail || (it.ytId ? `https://i.ytimg.com/vi/${it.ytId}/hqdefault.jpg` : "/images/beefwire_logo.jpg")
+            });
+          }).filter(t => t.ytId || t.src);
+        }
+      } catch {}
+      PLAYLIST = [...ALL_TRACKS];
+      renderGenreWall();
+    })();
   </script>
 </body>
 </html>
