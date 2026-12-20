@@ -311,9 +311,82 @@
       0% { opacity: 1; transform: translateY(0) scale(0.9); }
       100% { opacity: 0; transform: translateY(-90px) scale(1.45); }
     }
+    /* Slidable Horizontal Playlist Cards */
+    .playlist-carousel-wrap {
+      width: 100%;
+      max-width: 880px;
+      margin: 0 auto 10px;
+      position: relative;
+    }
+    .playlist-carousel {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      padding: 4px 2px 8px;
+      scrollbar-width: none;
+    }
+    .playlist-carousel::-webkit-scrollbar { display: none; }
+    .playlist-card {
+      flex: 0 0 230px;
+      scroll-snap-align: center;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: rgba(14, 15, 24, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(14px);
+      cursor: pointer;
+      text-align: left;
+      color: #fff;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+    .playlist-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(229, 9, 20, 0.55);
+      background: rgba(229, 9, 20, 0.14);
+    }
+    .playlist-card.active {
+      border-color: var(--red);
+      background: linear-gradient(135deg, rgba(229, 9, 20, 0.28) 0%, rgba(16, 17, 26, 0.92) 100%);
+      box-shadow: 0 8px 24px rgba(229, 9, 20, 0.35);
+    }
+    .playlist-card img {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .playlist-card-meta {
+      min-width: 0;
+      flex: 1;
+    }
+    .playlist-card-tag {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #f87171;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+    .playlist-card-title {
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     @media (max-width: 640px) {
       .dock-mid { justify-content: center; }
       .radio-dock { padding: 12px; border-radius: 18px; }
+      .playlist-card { flex: 0 0 205px; }
     }
   </style>
 </head>
@@ -346,6 +419,10 @@
       <h1 id="track-title" class="track-title font-display">BEEF WIRE 24/7 LIVE BRIEFING</h1>
       <div id="track-sub" class="track-sub font-mono">TAP PLAY TO ACTIVATE VISUALIZER &amp; AUDIO</div>
     </main>
+
+    <div class="playlist-carousel-wrap" aria-label="Slide left or right to switch tracks">
+      <div id="playlist-carousel" class="playlist-carousel"></div>
+    </div>
 
     <section class="radio-dock" aria-label="Interactive Radio Controls">
       <div class="sc-wave-stage" id="wave-stage" onclick="seekAudio(event)" title="Tap anywhere to seek">
@@ -449,6 +526,22 @@
       document.getElementById("pop-bar").innerHTML = `<span style="color:#f97316;font-weight:800;">${safeU}</span> <span style="color:#9ca3af;">@${c.timeLabel || "0:00"}</span> ${safeT}`;
     };
 
+    function renderPlaylistCards() {
+      const el = document.getElementById("playlist-carousel");
+      if (!el) return;
+      el.innerHTML = PLAYLIST.map((t, i) => `
+        <button type="button" class="playlist-card ${i === trackIdx ? "active" : ""}" onclick="loadTrack(${i}, true)">
+          <img src="/images/beefwire_logo.jpg" alt="${t.title}" />
+          <div class="playlist-card-meta">
+            <div class="playlist-card-tag font-mono">${i === trackIdx ? "● NOW PLAYING" : `TRACK 0${i + 1}`}</div>
+            <div class="playlist-card-title">${t.title}</div>
+          </div>
+        </button>
+      `).join("");
+      const activeCard = el.querySelector(".playlist-card.active");
+      if (activeCard) activeCard.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    }
+
     function loadTrack(idx, autoPlay = false) {
       trackIdx = (idx + PLAYLIST.length) % PLAYLIST.length;
       const t = PLAYLIST[trackIdx];
@@ -457,6 +550,7 @@
       audio.src = t.src;
       buildWave(t.id);
       loadSocial(t.id);
+      renderPlaylistCards();
       if (autoPlay) audio.play().catch(() => {});
     }
 
