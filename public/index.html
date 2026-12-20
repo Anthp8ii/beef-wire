@@ -3897,6 +3897,94 @@
       0% { opacity: 1; transform: translateY(0) scale(0.9); }
       100% { opacity: 0; transform: translateY(-64px) scale(1.35); }
     }
+    /* ==================== THEME SWITCHER: DAYLIGHT EDITORIAL (LIGHT DEFAULT) ==================== */
+    html[data-theme="light"] {
+      --bg: #f1f3f8;
+      --surface: #ffffff;
+      --surface-2: #e9edf5;
+      --border: rgba(15, 23, 42, 0.11);
+      --border-hover: rgba(15, 23, 42, 0.24);
+      --fg: #0f172a;
+      --muted: #475569;
+      --red: #dc2626;
+      --red-dark: #b91c1c;
+      --amber: #d97706;
+      --green: #16a34a;
+    }
+    html[data-theme="light"] body::before {
+      opacity: 0.04;
+      filter: grayscale(70%) brightness(1.3);
+    }
+    html[data-theme="light"] body::after {
+      background: linear-gradient(180deg, rgba(241, 243, 248, 0.72) 0%, rgba(241, 243, 248, 0.9) 55%, rgba(241, 243, 248, 0.98) 100%);
+    }
+    html[data-theme="light"] header {
+      background: rgba(255, 255, 255, 0.92) !important;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.1) !important;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+    html[data-theme="light"] .slim-logo,
+    html[data-theme="light"] .bw-mobile-menu-btn,
+    html[data-theme="light"] .bw-sidebar-nav .nav-tab,
+    html[data-theme="light"] .bw-rail-head,
+    html[data-theme="light"] .bw-rail-wire-title,
+    html[data-theme="light"] .bw-rail-radar-row {
+      color: #0f172a;
+    }
+    html[data-theme="light"] .bw-mobile-menu-btn {
+      background: rgba(15, 23, 42, 0.06);
+      border-color: rgba(15, 23, 42, 0.14);
+    }
+    html[data-theme="light"] .bw-sidebar,
+    html[data-theme="light"] .bw-rail-card,
+    html[data-theme="light"] .card,
+    html[data-theme="light"] .modal-box {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
+      border-color: rgba(15, 23, 42, 0.11) !important;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.07) !important;
+      color: #0f172a;
+    }
+    html[data-theme="light"] .bw-sidebar-nav .nav-tab:hover,
+    html[data-theme="light"] .bw-rail-wire-item,
+    html[data-theme="light"] .bw-rail-radar-row {
+      background: rgba(15, 23, 42, 0.04);
+      border-color: rgba(15, 23, 42, 0.09);
+    }
+    html[data-theme="light"] .bw-sidebar-nav .nav-tab.active {
+      background: linear-gradient(90deg, rgba(220, 38, 38, 0.14) 0%, rgba(220, 38, 38, 0.04) 100%);
+      color: #b91c1c;
+    }
+    html[data-theme="light"] .global-search-input,
+    html[data-theme="light"] input,
+    html[data-theme="light"] select,
+    html[data-theme="light"] textarea {
+      background: #f1f5f9;
+      color: #0f172a;
+      border-color: rgba(15, 23, 42, 0.16);
+    }
+    html[data-theme="light"] .btn:not(.btn-red):not(.btn-primary):not(.btn-light):not(.google-signin-btn) {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: rgba(15, 23, 42, 0.16);
+    }
+    html[data-theme="light"] .bw-rail-radio-btn {
+      background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+      color: #ffffff;
+    }
+    html[data-theme="light"] #bw-right-radio-status {
+      color: #334155 !important;
+    }
+    .bw-theme-toggle-btn {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
   </style>
 </head>
 <body>
@@ -4005,6 +4093,7 @@
         </div>
         <div id="auth-controls" style="display:flex; align-items:center; gap:6px;"></div>
         <div id="fb-login-slot" class="hidden" style="display:none; align-items:center;"></div>
+        <button id="bw-theme-toggle" type="button" onclick="toggleAppTheme()" class="btn font-mono bw-theme-toggle-btn" title="Switch Light / Dark Theme">🌙 Dark</button>
         <button id="header-radio-btn" onclick="openRadioFullscreenApp(true)" class="btn btn-red font-mono slim-btn">
           <svg class="icon-anim" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <rect class="wave-bar" x="3" y="10" width="3.5" height="10" rx="1.5"/>
@@ -12183,6 +12272,22 @@
         window.open(imageUrl, "_blank", "noopener");
       }
     };
+    window.applyAppTheme = function(theme) {
+      const next = theme === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", next);
+      try { localStorage.setItem("bw_theme", next); } catch {}
+      const btn = document.getElementById("bw-theme-toggle");
+      if (btn) btn.textContent = next === "dark" ? "☀️ Light" : "🌙 Dark";
+    };
+    window.toggleAppTheme = function() {
+      const cur = document.documentElement.getAttribute("data-theme") || "light";
+      window.applyAppTheme(cur === "dark" ? "light" : "dark");
+    };
+    (function initAppTheme() {
+      let saved = "light";
+      try { saved = localStorage.getItem("bw_theme") || "light"; } catch {}
+      window.applyAppTheme(saved);
+    })();
   </script>
 </body>
 </html>
