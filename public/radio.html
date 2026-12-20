@@ -3,26 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#08080c" />
-  <title>BEEF WIRE FM — 24/7 Live Visual Hip-Hop Radio App</title>
-  <meta name="description" content="Tune in to 24/7 BEEF WIRE FM — full-screen interactive visual hip-hop radio with live waveform comments, reactions, diss tracks, and breaking newsroom briefings." />
-  <meta property="og:title" content="BEEF WIRE FM — 24/7 Live Visual Hip-Hop Radio" />
-  <meta property="og:description" content="Full-screen interactive hip-hop radio with live visualizers, timed comments, and reactions." />
+  <meta name="theme-color" content="#06060a" />
+  <title>BEEF WIRE FM — 3D Interactive Visual Hip-Hop Radio App</title>
+  <meta name="description" content="Tune in to 24/7 BEEF WIRE FM — 3D full-screen interactive visual hip-hop radio with live stations, swipe-to-play 3D carousel, SoundCloud waveform comments, and reactions." />
+  <meta property="og:title" content="BEEF WIRE FM — 3D Visual Hip-Hop Radio" />
+  <meta property="og:description" content="3D full-screen interactive hip-hop radio with live stations, visualizers, timed comments, and reactions." />
   <meta property="og:image" content="https://beefwire.live/images/beefwire_cover.jpg" />
   <meta property="og:url" content="https://beefwire.live/radio" />
   <link rel="icon" type="image/jpeg" href="/images/beefwire_logo.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script src="https://www.youtube.com/iframe_api" async></script>
   <style>
     :root {
-      --bg: #06060a;
+      --bg: #050509;
       --red: #e50914;
       --amber: #f97316;
       --fg: #ffffff;
       --muted: #9ca3af;
-      --glass: rgba(12, 13, 20, 0.72);
-      --border: rgba(255, 255, 255, 0.12);
+      --glass: rgba(12, 13, 22, 0.74);
+      --border: rgba(255, 255, 255, 0.13);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -37,7 +38,6 @@
     .font-display { font-family: "Anton", sans-serif; letter-spacing: 0.04em; }
     .font-mono { font-family: "JetBrains Mono", monospace; }
 
-    /* Full-Screen Visual FX Canvas */
     #radio-fx-canvas {
       position: fixed;
       inset: 0;
@@ -47,7 +47,6 @@
       display: block;
     }
 
-    /* Full-Screen App Shell */
     .radio-app-shell {
       position: relative;
       z-index: 2;
@@ -56,8 +55,8 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: max(14px, env(safe-area-inset-top)) clamp(14px, 2.5vw, 32px) max(16px, env(safe-area-inset-bottom));
-      background: radial-gradient(circle at 50% 42%, rgba(229, 9, 20, 0.09) 0%, rgba(6, 6, 10, 0.65) 75%);
+      padding: max(12px, env(safe-area-inset-top)) clamp(12px, 2.2vw, 28px) max(14px, env(safe-area-inset-bottom));
+      background: radial-gradient(circle at 50% 42%, rgba(229, 9, 20, 0.08) 0%, rgba(5, 5, 9, 0.62) 78%);
     }
 
     /* Top Bar */
@@ -102,11 +101,11 @@
     .top-controls {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       flex-wrap: wrap;
     }
-    .pill-btn {
-      padding: 8px 13px;
+    .pill-btn, .station-select {
+      padding: 7px 12px;
       border-radius: 999px;
       background: var(--glass);
       border: 1px solid var(--border);
@@ -118,10 +117,12 @@
       text-decoration: none;
       transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
     }
-    .pill-btn:hover { background: rgba(229, 9, 20, 0.25); border-color: rgba(229, 9, 20, 0.6); transform: translateY(-1px); }
-    .pill-btn.active { background: var(--red); border-color: var(--red); }
+    .station-select { max-width: 195px; }
+    .station-select option { background: #0d0e14; color: #fff; }
+    .pill-btn:hover { background: rgba(229, 9, 20, 0.28); border-color: rgba(229, 9, 20, 0.65); transform: translateY(-1px); }
+    .pill-btn.active { background: var(--red); border-color: var(--red); box-shadow: 0 0 18px rgba(229, 9, 20, 0.45); }
 
-    /* Center Stage — Swipe-to-Play Now-Playing Carousel */
+    /* 3D Cover-Flow Center Stage */
     .radio-center {
       flex: 1;
       display: flex;
@@ -130,59 +131,66 @@
       justify-content: center;
       min-height: 0;
       width: 100%;
-      padding: 6px 0;
+      perspective: 1200px;
     }
     .hero-carousel {
       width: 100%;
-      max-width: 960px;
+      max-width: 1040px;
       display: flex;
       align-items: center;
-      gap: 20px;
+      gap: 18px;
       overflow-x: auto;
       scroll-snap-type: x mandatory;
       scroll-behavior: smooth;
       -webkit-overflow-scrolling: touch;
-      padding: 12px calc(50% - 175px);
+      padding: 20px calc(50% - 165px);
       scrollbar-width: none;
+      transform-style: preserve-3d;
     }
     .hero-carousel::-webkit-scrollbar { display: none; }
     .hero-track-card {
-      flex: 0 0 350px;
+      flex: 0 0 330px;
       scroll-snap-align: center;
       scroll-snap-stop: always;
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: 12px;
-      padding: 22px 20px;
+      gap: 11px;
+      padding: 20px 18px;
       border-radius: 26px;
-      background: linear-gradient(165deg, rgba(20, 21, 32, 0.88) 0%, rgba(10, 10, 16, 0.94) 100%);
+      background: linear-gradient(160deg, rgba(24, 26, 40, 0.88) 0%, rgba(10, 10, 16, 0.94) 100%);
       border: 1px solid rgba(255, 255, 255, 0.14);
       backdrop-filter: blur(18px);
-      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65);
-      opacity: 0.48;
-      transform: scale(0.88);
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      opacity: 0.44;
+      transform: perspective(1000px) scale(0.84) translateZ(-70px) rotateY(22deg);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
       cursor: pointer;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+    .hero-track-card.is-right {
+      transform: perspective(1000px) scale(0.84) translateZ(-70px) rotateY(-22deg);
     }
     .hero-track-card.active {
       opacity: 1;
-      transform: scale(1);
-      border-color: rgba(229, 9, 20, 0.78);
-      box-shadow: 0 0 42px rgba(229, 9, 20, 0.35), 0 22px 54px rgba(0, 0, 0, 0.75);
+      transform: perspective(1000px) scale(1.02) translateZ(50px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+      border-color: rgba(229, 9, 20, 0.85);
+      box-shadow: 0 0 48px rgba(229, 9, 20, 0.38), 0 28px 64px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.25);
     }
     .center-emblem-wrap {
       position: relative;
-      width: clamp(118px, 19vw, 168px);
-      height: clamp(118px, 19vw, 168px);
+      width: clamp(114px, 17vw, 160px);
+      height: clamp(114px, 17vw, 160px);
       border-radius: 50%;
       padding: 5px;
-      background: linear-gradient(135deg, rgba(229, 9, 20, 0.9), rgba(249, 115, 22, 0.5));
-      box-shadow: 0 0 38px rgba(229, 9, 20, 0.45);
+      background: linear-gradient(135deg, rgba(229, 9, 20, 0.95), rgba(249, 115, 22, 0.55));
+      box-shadow: 0 0 36px rgba(229, 9, 20, 0.5);
+      transform: translateZ(26px);
     }
-    .hero-track-card.active.playing .center-emblem-wrap { animation: spinSlow 24s linear infinite; }
-    @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .hero-track-card.active.playing .center-emblem-wrap { animation: spinSlow 22s linear infinite; }
+    @keyframes spinSlow { from { transform: translateZ(26px) rotate(0deg); } to { transform: translateZ(26px) rotate(360deg); } }
     .center-emblem-wrap img {
       width: 100%;
       height: 100%;
@@ -192,51 +200,56 @@
       background: #08080c;
     }
     .track-title {
-      font-size: clamp(20px, 2.8vw, 28px);
+      font-size: clamp(18px, 2.5vw, 25px);
       line-height: 1.15;
       color: #fff;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      transform: translateZ(18px);
     }
     .track-sub {
-      font-size: 11px;
+      font-size: 10.5px;
       color: var(--muted);
       letter-spacing: 0.08em;
       text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+      transform: translateZ(12px);
     }
     .swipe-hint {
-      font-size: 10.5px;
-      color: rgba(255, 255, 255, 0.55);
-      letter-spacing: 0.12em;
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.52);
+      letter-spacing: 0.14em;
       text-transform: uppercase;
-      margin-top: 2px;
-    }
-    @media (max-width: 640px) {
-      .hero-carousel { padding: 8px calc(50% - 145px); gap: 14px; }
-      .hero-track-card { flex: 0 0 290px; padding: 18px 16px; }
     }
 
-    /* Bottom Interactive Console */
+    /* Bottom SoundCloud Interactive Dock */
     .radio-dock {
       width: 100%;
       max-width: 880px;
       margin: 0 auto;
-      padding: 14px 16px;
+      padding: 13px 16px;
       border-radius: 22px;
       background: var(--glass);
       border: 1px solid var(--border);
       backdrop-filter: blur(18px);
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
     }
     .sc-wave-stage {
       position: relative;
       width: 100%;
-      height: 54px;
+      height: 50px;
       display: flex;
       align-items: flex-end;
       gap: 2px;
-      padding: 4px 4px 14px;
+      padding: 4px 4px 13px;
       border-radius: 12px;
       background: rgba(255, 255, 255, 0.03);
       cursor: pointer;
@@ -284,33 +297,24 @@
       gap: 10px;
       flex-wrap: wrap;
     }
-    .transport {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .transport { display: flex; align-items: center; gap: 8px; }
     .play-big {
-      width: 46px;
-      height: 46px;
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
       border: none;
       background: linear-gradient(135deg, #e50914, #f97316);
       color: #fff;
-      font-size: 18px;
+      font-size: 17px;
       cursor: pointer;
       box-shadow: 0 0 24px rgba(229, 9, 20, 0.55);
       display: flex;
       align-items: center;
       justify-content: center;
     }
-    .reactions-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
+    .reactions-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .react-pill {
-      padding: 6px 10px;
+      padding: 5px 10px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid var(--border);
@@ -320,15 +324,11 @@
       cursor: pointer;
     }
     .react-pill:hover { background: rgba(229, 9, 20, 0.25); border-color: var(--red); }
-    .comment-form {
-      display: flex;
-      gap: 8px;
-      width: 100%;
-    }
+    .comment-form { display: flex; gap: 8px; width: 100%; }
     .comment-form input {
       flex: 1;
       min-width: 0;
-      padding: 9px 14px;
+      padding: 8px 14px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid var(--border);
@@ -338,10 +338,10 @@
     }
     .comment-form input:focus { border-color: var(--red); }
     .pop-bar {
-      font-size: 11.5px;
+      font-size: 11px;
       color: #e5e7eb;
       text-align: center;
-      min-height: 18px;
+      min-height: 16px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -357,110 +357,53 @@
       0% { opacity: 1; transform: translateY(0) scale(0.9); }
       100% { opacity: 0; transform: translateY(-90px) scale(1.45); }
     }
-    /* Slidable Horizontal Playlist Cards */
-    .playlist-carousel-wrap {
-      width: 100%;
-      max-width: 880px;
-      margin: 0 auto 10px;
-      position: relative;
-    }
-    .playlist-carousel {
-      display: flex;
-      gap: 12px;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      scroll-behavior: smooth;
-      -webkit-overflow-scrolling: touch;
-      padding: 4px 2px 8px;
-      scrollbar-width: none;
-    }
-    .playlist-carousel::-webkit-scrollbar { display: none; }
-    .playlist-card {
-      flex: 0 0 230px;
-      scroll-snap-align: center;
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      padding: 10px 12px;
-      border-radius: 16px;
-      background: rgba(14, 15, 24, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      backdrop-filter: blur(14px);
-      cursor: pointer;
-      text-align: left;
-      color: #fff;
-      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
-    }
-    .playlist-card:hover {
-      transform: translateY(-2px);
-      border-color: rgba(229, 9, 20, 0.55);
-      background: rgba(229, 9, 20, 0.14);
-    }
-    .playlist-card.active {
-      border-color: var(--red);
-      background: linear-gradient(135deg, rgba(229, 9, 20, 0.28) 0%, rgba(16, 17, 26, 0.92) 100%);
-      box-shadow: 0 8px 24px rgba(229, 9, 20, 0.35);
-    }
-    .playlist-card img {
-      width: 44px;
-      height: 44px;
-      border-radius: 10px;
-      object-fit: cover;
-      flex-shrink: 0;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-    }
-    .playlist-card-meta {
-      min-width: 0;
-      flex: 1;
-    }
-    .playlist-card-tag {
-      font-size: 9.5px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      color: #f87171;
-      text-transform: uppercase;
-      margin-bottom: 2px;
-    }
-    .playlist-card-title {
-      font-size: 12px;
-      font-weight: 700;
-      line-height: 1.25;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    /* Hidden YouTube Audio Engine */
+    #yt-audio-host {
+      position: fixed;
+      width: 1px;
+      height: 1px;
+      opacity: 0.001;
+      pointer-events: none;
+      bottom: 0;
+      right: 0;
     }
     @media (max-width: 640px) {
+      .hero-carousel { padding: 10px calc(50% - 140px); gap: 12px; }
+      .hero-track-card { flex: 0 0 280px; padding: 16px 14px; }
       .dock-mid { justify-content: center; }
-      .radio-dock { padding: 12px; border-radius: 18px; }
-      .playlist-card { flex: 0 0 205px; }
+      .radio-dock { padding: 11px; border-radius: 18px; }
     }
   </style>
 </head>
 <body>
   <canvas id="radio-fx-canvas"></canvas>
+  <div id="yt-audio-host"><div id="yt-player"></div></div>
 
   <div class="radio-app-shell">
     <header class="radio-top">
       <a href="/" class="brand-pill">
         <img src="/images/beefwire_logo.jpg" alt="BEEF WIRE" />
         <div>
-          <div class="font-display" style="font-size:18px; line-height:1;">BEEF <span style="color:var(--red);">WIRE</span> FM</div>
+          <div class="font-display" style="font-size:18px; line-height:1;">BEEF <span style="color:var(--red);">WIRE</span> 3D FM</div>
           <div class="font-mono" style="font-size:9.5px; color:var(--muted); display:flex; align-items:center; gap:5px; margin-top:2px;">
-            <span class="live-dot"></span> 24/7 VISUAL RADIO
+            <span class="live-dot"></span> 24/7 LIVE STATIONS
           </div>
         </div>
       </a>
       <div class="top-controls font-mono">
-        <button type="button" class="pill-btn active" data-fx="rings" onclick="setFxMode('rings', this)">⚡ Rings</button>
-        <button type="button" class="pill-btn" data-fx="bars" onclick="setFxMode('bars', this)">🔥 Bars</button>
-        <button type="button" class="pill-btn" data-fx="particles" onclick="setFxMode('particles', this)">🌌 Sparks</button>
-        <a href="/" class="pill-btn">📰 Full News App ↗</a>
+        <select id="station-select" class="station-select font-mono" onchange="switchStation(this.value)" aria-label="Select Radio Station">
+          <option value="main-fm">🔥 BEEF WIRE MAIN FM</option>
+        </select>
+        <button type="button" class="pill-btn active" data-fx="tunnel" onclick="setFxMode('tunnel', this)">⚡ 3D Tunnel</button>
+        <button type="button" class="pill-btn" data-fx="grid" onclick="setFxMode('grid', this)">🔥 3D Grid</button>
+        <button type="button" class="pill-btn" data-fx="warp" onclick="setFxMode('warp', this)">🌌 3D Warp</button>
+        <a href="/" class="pill-btn">📰 News ↗</a>
       </div>
     </header>
 
     <main class="radio-center">
-      <div id="hero-carousel" class="hero-carousel" aria-label="Swipe left or right to switch and play tracks"></div>
-      <div class="swipe-hint font-mono">← SWIPE LEFT OR RIGHT TO PLAY NEXT TRACK →</div>
+      <div id="hero-carousel" class="hero-carousel" aria-label="3D Swipe-to-Play Carousel"></div>
+      <div class="swipe-hint font-mono">← SWIPE 3D CARDS LEFT OR RIGHT TO PLAY NEXT TRACK →</div>
     </main>
 
     <section class="radio-dock" aria-label="Interactive Radio Controls">
@@ -469,7 +412,7 @@
         <div id="wave-markers" class="sc-markers"></div>
       </div>
 
-      <div id="pop-bar" class="pop-bar font-mono">⚡ Tap the waveform to seek or drop a timed comment below</div>
+      <div id="pop-bar" class="pop-bar font-mono">⚡ Synced with live BEEF WIRE FM stations — swipe or tap Play!</div>
 
       <div class="dock-mid">
         <div class="transport">
@@ -498,29 +441,51 @@
   <audio id="radio-audio" crossorigin="anonymous" preload="metadata"></audio>
 
   <script>
-    const PLAYLIST = [
-      { id: "bw-briefing", title: "BEEF WIRE 24/7 LIVE BRIEFING", sub: "DREX & MAYA • NEWSROOM FM", src: "/audio/briefing.mp3" },
-      { id: "bw-drake-glo", title: "WIRE BREAK: DRAKE TO GLORILLA", sub: "BEEF WIRE FM • LIVE ROTATION", src: "/audio/breaks/break_drake_to_glo.mp3" },
-      { id: "bw-future-50", title: "WIRE BREAK: FUTURE TO 50 CENT", sub: "BEEF WIRE FM • LIVE ROTATION", src: "/audio/breaks/break_future_to_50.mp3" },
-      { id: "bw-kendrick-durk", title: "WIRE BREAK: KENDRICK TO LIL DURK", sub: "BEEF WIRE FM • LIVE ROTATION", src: "/audio/breaks/break_kendrick_to_durk.mp3" },
-      { id: "bw-pop-cench", title: "WIRE BREAK: POP SMOKE TO CENTRAL CEE", sub: "BEEF WIRE FM • DRILL DESK", src: "/audio/breaks/break_pop_to_cench.mp3" },
-      { id: "bw-travis-keef", title: "WIRE BREAK: TRAVIS SCOTT TO CHIEF KEEF", sub: "BEEF WIRE FM • LIVE ROTATION", src: "/audio/breaks/break_travis_to_keef.mp3" }
+    const FALLBACK_PLAYLIST = [
+      { id: "bw-briefing", title: "BEEF WIRE 24/7 LIVE BRIEFING", sub: "DREX & MAYA • NEWSROOM FM", src: "/audio/briefing.mp3", artwork: "/images/beefwire_logo.jpg" },
+      { id: "bw-drake-glo", title: "WIRE BREAK: DRAKE TO GLORILLA", sub: "BEEF WIRE FM • LIVE ROTATION", src: "/audio/breaks/break_drake_to_glo.mp3", artwork: "/images/beefwire_logo.jpg" },
+      { id: "bw-future-50", title: "WIRE BREAK: FUTURE TO 50 CENT", sub: "BEEF WIRE FM • LIVE ROTATION", src: "/audio/breaks/break_future_to_50.mp3", artwork: "/images/beefwire_logo.jpg" },
+      { id: "bw-kendrick-durk", title: "WIRE BREAK: KENDRICK TO LIL DURK", sub: "BEEF WIRE FM • LIVE ROTATION", src: "/audio/breaks/break_kendrick_to_durk.mp3", artwork: "/images/beefwire_logo.jpg" }
     ];
 
+    let PLAYLIST = [...FALLBACK_PLAYLIST];
     const audio = document.getElementById("radio-audio");
     const playBtn = document.getElementById("play-btn");
+    let ytPlayer = null;
+    let ytReady = false;
+    let isPlaying = false;
     let trackIdx = 0;
     let isProgrammaticScroll = false;
     let swipeDebounce = null;
-    let fxMode = "rings";
+    let fxMode = "tunnel";
     let social = { likes: 0, reactions: { fire: 0, cap: 0, skull: 0, hundred: 0 }, comments: [] };
     let audioCtx = null, analyser = null, dataArray = null;
+
+    window.onYouTubeIframeAPIReady = function() {
+      ytPlayer = new YT.Player("yt-player", {
+        height: "1", width: "1",
+        playerVars: { autoplay: 0, controls: 0, playsinline: 1 },
+        events: {
+          onReady: () => { ytReady = true; },
+          onStateChange: (e) => {
+            if (e.data === YT.PlayerState.PLAYING) { isPlaying = true; syncPlayUI(); }
+            else if (e.data === YT.PlayerState.PAUSED) { isPlaying = false; syncPlayUI(); }
+            else if (e.data === YT.PlayerState.ENDED) { nextTrack(); }
+          }
+        }
+      });
+    };
 
     function fmtTime(sec) {
       if (!isFinite(sec) || sec < 0) return "0:00";
       const m = Math.floor(sec / 60);
       const s = Math.floor(sec % 60);
       return `${m}:${s < 10 ? "0" : ""}${s}`;
+    }
+
+    function syncPlayUI() {
+      playBtn.textContent = isPlaying ? "⏸" : "▶";
+      updateHeroCardStates();
     }
 
     function buildWave(id) {
@@ -570,35 +535,46 @@
       const el = document.getElementById("hero-carousel");
       if (!el) return;
       el.innerHTML = PLAYLIST.map((t, i) => `
-        <article class="hero-track-card ${i === trackIdx ? "active" : ""}" data-idx="${i}" onclick="onHeroCardClick(${i})">
+        <article class="hero-track-card ${i === trackIdx ? "active" : (i > trackIdx ? "is-right" : "")}" data-idx="${i}" onclick="onHeroCardClick(${i})">
           <div class="font-mono" style="font-size:10px; font-weight:800; letter-spacing:0.12em; color:${i === trackIdx ? "#f87171" : "#9ca3af"};">
-            ${i === trackIdx ? "● NOW PLAYING" : `TRACK 0${i + 1}`}
+            ${i === trackIdx ? "● NOW PLAYING" : `TRACK ${String(i + 1).padStart(2, "0")}`}
           </div>
           <div class="center-emblem-wrap">
-            <img src="/images/beefwire_logo.jpg" alt="${t.title}" />
+            <img src="${t.artwork || "/images/beefwire_logo.jpg"}" alt="${(t.title || "").replace(/"/g, "")}" onerror="this.src='/images/beefwire_logo.jpg'" />
           </div>
-          <h2 class="track-title font-display">${t.title}</h2>
-          <div class="track-sub font-mono">${t.sub}</div>
+          <h2 class="track-title font-display">${(t.title || "BEEF WIRE FM").replace(/</g, "&lt;")}</h2>
+          <div class="track-sub font-mono">${(t.sub || "BEEF WIRE 24/7 FM").replace(/</g, "&lt;")}</div>
         </article>
       `).join("");
 
-      el.addEventListener("scroll", () => {
-        if (isProgrammaticScroll) return;
-        clearTimeout(swipeDebounce);
-        swipeDebounce = setTimeout(() => {
-          const centerX = el.scrollLeft + el.clientWidth / 2;
-          let bestIdx = trackIdx;
-          let bestDist = Infinity;
-          el.querySelectorAll(".hero-track-card").forEach((card, i) => {
-            const cardCenter = card.offsetLeft + card.offsetWidth / 2;
-            const d = Math.abs(cardCenter - centerX);
-            if (d < bestDist) { bestDist = d; bestIdx = i; }
-          });
-          if (bestIdx !== trackIdx) {
-            loadTrack(bestIdx, true, false);
-          }
-        }, 120);
-      }, { passive: true });
+      if (!el._bound) {
+        el._bound = true;
+        el.addEventListener("scroll", () => {
+          if (isProgrammaticScroll) return;
+          clearTimeout(swipeDebounce);
+          swipeDebounce = setTimeout(() => {
+            const centerX = el.scrollLeft + el.clientWidth / 2;
+            let bestIdx = trackIdx;
+            let bestDist = Infinity;
+            el.querySelectorAll(".hero-track-card").forEach((card, i) => {
+              const cardCenter = card.offsetLeft + card.offsetWidth / 2;
+              const d = Math.abs(cardCenter - centerX);
+              if (d < bestDist) { bestDist = d; bestIdx = i; }
+            });
+            if (bestIdx !== trackIdx) loadTrack(bestIdx, true, false);
+          }, 120);
+        }, { passive: true });
+
+        // 3D interactive tilt on pointer move
+        document.addEventListener("pointermove", (ev) => {
+          const active = el.querySelector(".hero-track-card.active");
+          if (!active) return;
+          const rx = ((ev.clientY / window.innerHeight) - 0.5) * -14;
+          const ry = ((ev.clientX / window.innerWidth) - 0.5) * 16;
+          active.style.setProperty("--tilt-x", `${rx.toFixed(1)}deg`);
+          active.style.setProperty("--tilt-y", `${ry.toFixed(1)}deg`);
+        }, { passive: true });
+      }
     }
 
     function updateHeroCardStates() {
@@ -607,10 +583,11 @@
       el.querySelectorAll(".hero-track-card").forEach((card, i) => {
         const isActive = i === trackIdx;
         card.classList.toggle("active", isActive);
-        card.classList.toggle("playing", isActive && !audio.paused);
+        card.classList.toggle("is-right", i > trackIdx);
+        card.classList.toggle("playing", isActive && isPlaying);
         const badge = card.querySelector(".font-mono");
         if (badge) {
-          badge.textContent = isActive ? "● NOW PLAYING" : `TRACK 0${i + 1}`;
+          badge.textContent = isActive ? "● NOW PLAYING" : `TRACK ${String(i + 1).padStart(2, "0")}`;
           badge.style.color = isActive ? "#f87171" : "#9ca3af";
         }
       });
@@ -621,13 +598,21 @@
       else loadTrack(idx, true, true);
     };
 
+    function stopAllPlayback() {
+      try { audio.pause(); } catch {}
+      try { if (ytReady && ytPlayer?.pauseVideo) ytPlayer.pauseVideo(); } catch {}
+      isPlaying = false;
+    }
+
     function loadTrack(idx, autoPlay = false, scrollCarousel = true) {
+      if (!PLAYLIST.length) return;
+      stopAllPlayback();
       trackIdx = (idx + PLAYLIST.length) % PLAYLIST.length;
       const t = PLAYLIST[trackIdx];
-      audio.src = t.src;
       buildWave(t.id);
       loadSocial(t.id);
       updateHeroCardStates();
+
       if (scrollCarousel) {
         const el = document.getElementById("hero-carousel");
         const card = el?.querySelector(`.hero-track-card[data-idx="${trackIdx}"]`);
@@ -637,11 +622,21 @@
           setTimeout(() => { isProgrammaticScroll = false; }, 450);
         }
       }
-      if (autoPlay) {
-        ensureAnalyser();
-        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-        audio.play().catch(() => {});
+
+      if (t.ytId) {
+        if (ytReady && ytPlayer?.loadVideoById) {
+          if (autoPlay) ytPlayer.loadVideoById(t.ytId);
+          else ytPlayer.cueVideoById(t.ytId);
+        }
+      } else if (t.src) {
+        audio.src = t.src;
+        if (autoPlay) {
+          ensureAnalyser();
+          if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+          audio.play().catch(() => {});
+        }
       }
+      syncPlayUI();
     }
 
     function ensureAnalyser() {
@@ -659,19 +654,44 @@
     }
 
     window.togglePlay = function() {
-      ensureAnalyser();
-      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-      if (audio.paused) audio.play().catch(() => {});
-      else audio.pause();
+      const t = PLAYLIST[trackIdx];
+      if (!t) return;
+      if (t.ytId && ytReady && ytPlayer) {
+        if (isPlaying) { ytPlayer.pauseVideo(); isPlaying = false; }
+        else { ytPlayer.loadVideoById ? (ytPlayer.getVideoData?.()?.video_id === t.ytId ? ytPlayer.playVideo() : ytPlayer.loadVideoById(t.ytId)) : ytPlayer.playVideo(); isPlaying = true; }
+        syncPlayUI();
+      } else {
+        ensureAnalyser();
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+        if (audio.paused) audio.play().catch(() => {});
+        else audio.pause();
+      }
     };
-    window.nextTrack = () => loadTrack(trackIdx + 1, true);
-    window.prevTrack = () => loadTrack(trackIdx - 1, true);
+    window.nextTrack = () => loadTrack(trackIdx + 1, true, true);
+    window.prevTrack = () => loadTrack(trackIdx - 1, true, true);
+
+    function getCurrentPlayback() {
+      const t = PLAYLIST[trackIdx];
+      if (t?.ytId && ytReady && ytPlayer?.getCurrentTime) {
+        const cur = ytPlayer.getCurrentTime() || 0;
+        const dur = ytPlayer.getDuration() || 0;
+        return { cur, dur, pct: dur ? (cur / dur) * 100 : 0 };
+      }
+      const cur = audio.currentTime || 0;
+      const dur = audio.duration || 0;
+      return { cur, dur, pct: dur ? (cur / dur) * 100 : 0 };
+    }
+
     window.seekAudio = function(ev) {
-      if (!audio.duration) return;
+      const { dur } = getCurrentPlayback();
+      if (!dur) return;
       const rect = document.getElementById("wave-stage").getBoundingClientRect();
       const pct = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
-      audio.currentTime = pct * audio.duration;
+      const t = PLAYLIST[trackIdx];
+      if (t?.ytId && ytReady && ytPlayer?.seekTo) ytPlayer.seekTo(pct * dur, true);
+      else audio.currentTime = pct * dur;
     };
+
     window.setFxMode = function(mode, btn) {
       fxMode = mode;
       document.querySelectorAll("[data-fx]").forEach(b => b.classList.remove("active"));
@@ -688,6 +708,7 @@
       document.body.appendChild(el);
       setTimeout(() => el.remove(), 1000);
       const t = PLAYLIST[trackIdx];
+      if (!t) return;
       try {
         const res = await fetch(`/api/radio/social/${encodeURIComponent(t.id)}/react`, {
           method: "POST",
@@ -704,15 +725,14 @@
       const input = document.getElementById("comment-input");
       const text = input.value.trim();
       if (!text) return;
-      const pct = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0;
-      const timeLabel = fmtTime(audio.currentTime);
+      const { cur, pct } = getCurrentPlayback();
       const t = PLAYLIST[trackIdx];
       input.value = "";
       try {
         const res = await fetch(`/api/radio/social/${encodeURIComponent(t.id)}/comment`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ user: "Listener", text, pct, timeLabel })
+          body: JSON.stringify({ user: "Listener", text, pct, timeLabel: fmtTime(cur) })
         });
         const d = await res.json();
         if (d.ok) {
@@ -724,88 +744,152 @@
       } catch {}
     };
 
-    audio.addEventListener("play", () => { playBtn.textContent = "⏸"; updateHeroCardStates(); });
-    audio.addEventListener("pause", () => { playBtn.textContent = "▶"; updateHeroCardStates(); });
+    async function loadStationsAndPlaylist(stationId = "main-fm") {
+      try {
+        const stRes = await fetch("/api/radio/stations");
+        if (stRes.ok) {
+          const stData = await stRes.json();
+          const stations = Array.isArray(stData.stations) ? stData.stations : (Array.isArray(stData) ? stData : []);
+          const sel = document.getElementById("station-select");
+          if (sel && stations.length) {
+            sel.innerHTML = stations.map(s => `<option value="${s.id}">${s.name || s.id}</option>`).join("");
+            sel.value = stationId;
+          }
+        }
+      } catch {}
+      await switchStation(stationId, false);
+    }
+
+    window.switchStation = async function(stationId, autoPlay = true) {
+      try {
+        const res = await fetch(`/api/radio/playlist?station=${encodeURIComponent(stationId)}`);
+        if (res.ok) {
+          const data = await res.json();
+          const items = (data.queue || data.items || data.tracks || []).filter(Boolean);
+          const mapped = items.map((it, i) => ({
+            id: it.id || it.ytId || `track-${i}`,
+            title: it.title || it.track || "BEEF WIRE FM Track",
+            sub: it.artist || it.subtitle || data.stationName || "BEEF WIRE 24/7 FM",
+            ytId: it.ytId || it.videoId || "",
+            src: it.audioUrl || it.url || it.src || "",
+            artwork: it.artwork || it.thumbnail || (it.ytId ? `https://i.ytimg.com/vi/${it.ytId}/hqdefault.jpg` : "/images/beefwire_logo.jpg")
+          })).filter(it => it.ytId || it.src);
+          if (mapped.length) PLAYLIST = mapped;
+        }
+      } catch {}
+      trackIdx = 0;
+      buildHeroCarousel();
+      loadTrack(0, autoPlay, true);
+    };
+
+    audio.addEventListener("play", () => { isPlaying = true; syncPlayUI(); });
+    audio.addEventListener("pause", () => { isPlaying = false; syncPlayUI(); });
     audio.addEventListener("ended", () => nextTrack());
-    audio.addEventListener("timeupdate", () => {
-      const pct = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0;
-      document.getElementById("time-readout").textContent = `${fmtTime(audio.currentTime)} / ${fmtTime(audio.duration)}`;
+
+    setInterval(() => {
+      const { cur, dur, pct } = getCurrentPlayback();
+      document.getElementById("time-readout").textContent = `${fmtTime(cur)} / ${fmtTime(dur)}`;
       const bars = document.querySelectorAll("#wave-bars .sc-wave-bar");
       const played = Math.round((pct / 100) * bars.length);
       bars.forEach((b, i) => b.classList.toggle("played", i < played));
       const input = document.getElementById("comment-input");
-      if (document.activeElement !== input) input.placeholder = `Drop a timed comment at ${fmtTime(audio.currentTime)}...`;
+      if (document.activeElement !== input) input.placeholder = `Drop a timed comment at ${fmtTime(cur)}...`;
       document.querySelectorAll("#wave-markers .sc-pin").forEach(pin => {
         const p = parseFloat(pin.dataset.pct || "0");
         if (Math.abs(p - pct) <= 1.8 && pct > 0) showPop(parseInt(pin.dataset.idx, 10));
       });
-    });
+    }, 300);
 
-    // Full-Screen Reactive Canvas Visualizer
+    // ==================== 3D FULL-SCREEN VISUALIZER ENGINE ====================
     const canvas = document.getElementById("radio-fx-canvas");
     const ctx = canvas.getContext("2d");
-    const sparks = Array.from({ length: 70 }, () => ({
-      x: Math.random(), y: Math.random(), vx: (Math.random() - 0.5) * 0.002, vy: -Math.random() * 0.003 - 0.0008, r: Math.random() * 2.5 + 1
+    const stars = Array.from({ length: 120 }, () => ({
+      x: (Math.random() - 0.5) * 2,
+      y: (Math.random() - 0.5) * 2,
+      z: Math.random()
     }));
+    const rings = Array.from({ length: 14 }, (_, i) => ({ z: i / 14 }));
+
     function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
     window.addEventListener("resize", resize);
     resize();
 
     let tick = 0;
-    function drawFx() {
-      requestAnimationFrame(drawFx);
-      tick += 0.02;
-      const W = canvas.width, H = canvas.height, cx = W / 2, cy = H * 0.44;
-      ctx.fillStyle = "rgba(6, 6, 10, 0.22)";
+    function draw3DFx() {
+      requestAnimationFrame(draw3DFx);
+      tick += 0.022;
+      const W = canvas.width, H = canvas.height, cx = W / 2, cy = H * 0.46;
+      ctx.fillStyle = "rgba(5, 5, 9, 0.28)";
       ctx.fillRect(0, 0, W, H);
 
-      let energy = audio.paused ? 0.18 + Math.sin(tick * 2) * 0.06 : 0.45 + Math.sin(tick * 5) * 0.18;
+      let energy = isPlaying ? 0.55 + Math.sin(tick * 6) * 0.22 : 0.18 + Math.sin(tick * 2) * 0.05;
       if (analyser && dataArray && !audio.paused) {
         analyser.getByteFrequencyData(dataArray);
         const avg = dataArray.reduce((a, b) => a + b, 0) / dataArray.length;
-        energy = Math.max(0.2, avg / 180);
+        energy = Math.max(0.22, avg / 160);
       }
 
-      if (fxMode === "rings") {
-        for (let r = 0; r < 5; r++) {
-          const rad = 95 + r * 58 + energy * 90 + Math.sin(tick * 2 + r) * 14;
+      if (fxMode === "tunnel") {
+        // 3D Neon Rings flying toward the camera
+        for (const r of rings) {
+          r.z -= 0.008 + energy * 0.016;
+          if (r.z <= 0.04) r.z = 1;
+          const scale = 1 / r.z;
+          const rad = 52 * scale;
+          const alpha = Math.min(0.8, (1 - r.z) * 0.85);
           ctx.beginPath();
           ctx.arc(cx, cy, rad, 0, Math.PI * 2);
-          ctx.strokeStyle = r % 2 === 0 ? `rgba(229, 9, 20, ${0.38 - r * 0.06})` : `rgba(249, 115, 22, ${0.28 - r * 0.04})`;
-          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = (Math.floor(r.z * 10) % 2 === 0)
+            ? `rgba(229, 9, 20, ${alpha})`
+            : `rgba(249, 115, 22, ${alpha * 0.75})`;
+          ctx.lineWidth = Math.max(1.2, 3.2 * (1 - r.z));
           ctx.stroke();
         }
-      } else if (fxMode === "bars") {
-        const count = 48;
-        const bw = W / count;
-        for (let i = 0; i < count; i++) {
-          const v = (analyser && dataArray && !audio.paused)
-            ? dataArray[i % dataArray.length] / 255
-            : Math.abs(Math.sin(tick * 3 + i * 0.35)) * energy;
-          const bh = Math.max(16, v * H * 0.55);
-          const grad = ctx.createLinearGradient(0, H, 0, H - bh);
-          grad.addColorStop(0, "rgba(229, 9, 20, 0.75)");
-          grad.addColorStop(1, "rgba(249, 115, 22, 0.25)");
-          ctx.fillStyle = grad;
-          ctx.fillRect(i * bw + 2, H - bh, bw - 4, bh);
+      } else if (fxMode === "grid") {
+        // 3D Synthwave Horizon Grid + Rising 3D Pillars
+        const horizon = H * 0.52;
+        ctx.strokeStyle = "rgba(229, 9, 20, 0.28)";
+        ctx.lineWidth = 1.2;
+        for (let i = -10; i <= 10; i++) {
+          ctx.beginPath();
+          ctx.moveTo(cx + i * 30, horizon);
+          ctx.lineTo(cx + i * 190, H);
+          ctx.stroke();
+        }
+        for (let row = 0; row < 10; row++) {
+          const p = ((row / 10) + (tick * 0.18)) % 1;
+          const y = horizon + Math.pow(p, 2.1) * (H - horizon);
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(W, y);
+          ctx.strokeStyle = `rgba(249, 115, 22, ${p * 0.45})`;
+          ctx.stroke();
+        }
+        const cols = 32;
+        const bw = W / cols;
+        for (let i = 0; i < cols; i++) {
+          const v = Math.abs(Math.sin(tick * 3.5 + i * 0.45)) * energy;
+          const bh = Math.max(14, v * H * 0.36);
+          ctx.fillStyle = "rgba(229, 9, 20, 0.48)";
+          ctx.fillRect(i * bw + 3, horizon - bh, bw - 6, bh);
         }
       } else {
-        for (const s of sparks) {
-          s.x += s.vx * (1 + energy * 4);
-          s.y += s.vy * (1 + energy * 5);
-          if (s.y < 0) { s.y = 1; s.x = Math.random(); }
-          if (s.x < 0) s.x = 1;
-          if (s.x > 1) s.x = 0;
+        // 3D Z-Axis Starfield / Ember Warp
+        for (const s of stars) {
+          s.z -= 0.009 + energy * 0.022;
+          if (s.z <= 0.02) { s.z = 1; s.x = (Math.random() - 0.5) * 2; s.y = (Math.random() - 0.5) * 2; }
+          const px = cx + (s.x / s.z) * (W * 0.42);
+          const py = cy + (s.y / s.z) * (H * 0.42);
+          const size = Math.max(1.2, (1 - s.z) * 5.2);
           ctx.beginPath();
-          ctx.arc(s.x * W, s.y * H, s.r * (1 + energy), 0, Math.PI * 2);
-          ctx.fillStyle = Math.random() > 0.3 ? "rgba(229, 9, 20, 0.75)" : "rgba(249, 115, 22, 0.75)";
+          ctx.arc(px, py, size, 0, Math.PI * 2);
+          ctx.fillStyle = s.z < 0.45 ? "rgba(249, 115, 22, 0.85)" : "rgba(229, 9, 20, 0.78)";
           ctx.fill();
         }
       }
     }
-    drawFx();
-    buildHeroCarousel();
-    loadTrack(0, false, false);
+    draw3DFx();
+    loadStationsAndPlaylist("main-fm");
   </script>
 </body>
 </html>
