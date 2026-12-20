@@ -1016,6 +1016,27 @@ const RADIO_MUSIC_ROTATION = [
 
 const RADIO_STATIONS_BUILTIN = [
   {
+    id: "all-cities-fm",
+    name: "ALL CITIES: Hip-Hop, Trap & Drill",
+    icon: "🌎",
+    vibe: "ATL • CHI • NY • LA • UK • DET • MEM • HOU • TOR",
+    builtin: true,
+    tracks: [
+      { ytId: "T6eK-2OQtew", artist: "Kendrick Lamar", title: "Not Like Us", tag: "LA / WEST COAST" },
+      { ytId: "N9bKBAA22Go", artist: "Future & Metro Boomin", title: "Like That", tag: "ATLANTA TRAP" },
+      { ytId: "ZkXG3ZrXlbc", artist: "Drake", title: "Family Matters", tag: "TORONTO" },
+      { ytId: "YWyHZNBz6FE", artist: "Chief Keef", title: "Love Sosa", tag: "CHICAGO DRILL" },
+      { ytId: "oorVWW9ywG0", artist: "Pop Smoke", title: "Dior", tag: "NY DRILL" },
+      { ytId: "_VuJA-VQRcY", artist: "Central Cee", title: "Doja", tag: "UK DRILL" },
+      { ytId: "B9synWjqBn8", artist: "Travis Scott", title: "FE!N", tag: "HOUSTON TRAP" },
+      { ytId: "DmWWqogr_r8", artist: "21 Savage", title: "a lot", tag: "ATLANTA TRAP" },
+      { ytId: "MHryuYVyHaQ", artist: "Lil Baby", title: "Freestyle", tag: "ATLANTA TRAP" },
+      { ytId: "5D3crqpClPY", artist: "50 Cent", title: "Many Men (Wish Death)", tag: "NEW YORK CLASSIC" },
+      { ytId: "Z4N8lzKNfy4", artist: "Lil Durk", title: "All My Life", tag: "CHICAGO" },
+      { ytId: "leJNDpm_G10", artist: "Young Thug", title: "Hot", tag: "ATLANTA TRAP" }
+    ]
+  },
+  {
     id: "main-fm",
     name: "BEEF WIRE Main FM",
     icon: "🔥",
@@ -5123,6 +5144,51 @@ app.post("/api/radio/social/:trackId/comment", (req, res) => {
   if (entry.comments.length > 80) entry.comments.shift();
   writeStore(store);
   res.json({ ok: true, trackId, comment, ...entry });
+});
+
+// ==================== LIVE SYNCED LYRICS API (LRCLIB) ====================
+function parseLrcText(lrc) {
+  if (!lrc) return [];
+  const lines = [];
+  const rx = /\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)/;
+  for (const raw of String(lrc).split("\n")) {
+    const m = raw.match(rx);
+    if (!m) continue;
+    const sec = parseInt(m[1], 10) * 60 + parseFloat(m[2]);
+    const text = (m[3] || "").trim();
+    if (text) lines.push({ time: Math.round(sec * 10) / 10, text });
+  }
+  return lines;
+}
+
+app.get("/api/radio/lyrics", async (req, res) => {
+  try {
+    const artist = String(req.query.artist || "").trim();
+    const title = String(req.query.title || "").trim();
+    const q = `${artist} ${title}`.replace(/\(.*?\)|\[.*?\]|official|video|audio|hd|4k/gi, "").replace(/\s+/g, " ").trim();
+    if (!q) return res.json({ ok: false, synced: false, lines: [] });
+
+    const apiRes = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(q)}`, {
+      headers: { "User-Agent": "BeefWireFM/1.0 (https://beefwire.live)" },
+      signal: AbortSignal.timeout(7000)
+    });
+    if (!apiRes.ok) return res.json({ ok: false, synced: false, lines: [] });
+    const results = await apiRes.json();
+    const best = Array.isArray(results) ? (results.find(r => r.syncedLyrics) || results[0]) : null;
+    if (!best) return res.json({ ok: false, synced: false, lines: [] });
+
+    if (best.syncedLyrics) {
+      const parsed = parseLrcText(best.syncedLyrics);
+      if (parsed.length) return res.json({ ok: true, synced: true, lines: parsed, trackName: best.trackName, artistName: best.artistName });
+    }
+    if (best.plainLyrics) {
+      const plain = String(best.plainLyrics).split("\n").map(t => t.trim()).filter(Boolean).map((text, i) => ({ time: i * 4, text }));
+      return res.json({ ok: true, synced: false, lines: plain, trackName: best.trackName, artistName: best.artistName });
+    }
+    res.json({ ok: false, synced: false, lines: [] });
+  } catch {
+    res.json({ ok: false, synced: false, lines: [] });
+  }
 });
 
 app.get("/api/chat", (req, res) => {

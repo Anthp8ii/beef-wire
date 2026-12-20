@@ -427,6 +427,49 @@
       object-fit: cover;
       flex-shrink: 0;
     }
+    .lyrics-panel {
+      position: fixed;
+      top: 72px;
+      left: clamp(12px, 2.2vw, 28px);
+      width: min(370px, calc(100vw - 24px));
+      max-height: 58vh;
+      z-index: 28;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 16px;
+      border-radius: 22px;
+      background: linear-gradient(165deg, rgba(22, 10, 16, 0.92) 0%, rgba(8, 9, 14, 0.95) 100%);
+      border: 1px solid rgba(229, 9, 20, 0.38);
+      backdrop-filter: blur(22px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.82);
+    }
+    .lyrics-panel.hidden { display: none; }
+    .lyrics-scroll {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      max-height: 44vh;
+      padding: 6px 4px 24px;
+      scrollbar-width: none;
+    }
+    .lyrics-scroll::-webkit-scrollbar { display: none; }
+    .lyric-line {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: rgba(255, 255, 255, 0.36);
+      transform-origin: left center;
+      transition: color 0.22s ease, transform 0.22s ease, text-shadow 0.22s ease;
+      cursor: pointer;
+    }
+    .lyric-line.past { color: rgba(255, 255, 255, 0.55); }
+    .lyric-line.active {
+      color: #ffffff;
+      transform: scale(1.05);
+      text-shadow: 0 0 18px rgba(229, 9, 20, 0.75);
+    }
     .float-emoji {
       position: fixed;
       z-index: 9999;
@@ -477,6 +520,7 @@
         </select>
         <button type="button" id="live-sync-btn" class="pill-btn active" onclick="tuneIntoLiveBroadcast(true)" title="Sync with everyone listening right now">🔴 LIVE SYNC</button>
         <button type="button" class="pill-btn" onclick="toggleTrackDrawer()" title="Quick Search & Select Track">🔍 Tracks</button>
+        <button type="button" id="lyrics-btn" class="pill-btn" onclick="toggleLyricsPanel()" title="Show Live Synced Lyrics">🎤 Lyrics</button>
         <button type="button" class="pill-btn active" data-fx="tunnel" onclick="setFxMode('tunnel', this)">⚡ 3D Tunnel</button>
         <button type="button" class="pill-btn" data-fx="stage" onclick="setFxMode('stage', this)">🎛️ Stage</button>
         <button type="button" class="pill-btn" data-fx="aura" onclick="setFxMode('aura', this)">🌊 Aura</button>
@@ -485,6 +529,16 @@
         <a href="/" class="pill-btn">📰 News ↗</a>
       </div>
     </header>
+
+    <aside id="lyrics-panel" class="lyrics-panel hidden" aria-label="Live Synced Lyrics">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <span class="font-mono" style="font-size:11px; font-weight:800; color:#f97316; letter-spacing:0.1em;">🎤 LIVE SYNCED LYRICS</span>
+        <button type="button" class="pill-btn font-mono" style="padding:4px 8px; font-size:10px;" onclick="toggleLyricsPanel(false)">✕</button>
+      </div>
+      <div id="lyrics-scroll" class="lyrics-scroll">
+        <div class="font-mono" style="font-size:12px; color:#9ca3af;">Loading synced lyrics...</div>
+      </div>
+    </aside>
 
     <aside id="track-drawer" class="track-drawer hidden" aria-label="Quick Search & Track Picker">
       <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
@@ -1025,6 +1079,66 @@
     audio.addEventListener("pause", () => { isPlaying = false; syncPlayUI(); });
     audio.addEventListener("ended", () => nextTrack());
 
+    let currentLyrics = [];
+    let activeLyricIdx = -1;
+
+    window.toggleLyricsPanel = function(forceOpen) {
+      const panel = document.getElementById("lyrics-panel");
+      const btn = document.getElementById("lyrics-btn");
+      if (!panel) return;
+      const open = typeof forceOpen === "boolean" ? forceOpen : panel.classList.contains("hidden");
+      panel.classList.toggle("hidden", !open);
+      if (btn) btn.classList.toggle("active", open);
+      if (open && PLAYLIST[trackIdx]) loadTrackLyrics(PLAYLIST[trackIdx]);
+    };
+
+    async function loadTrackLyrics(t) {
+      const box = document.getElementById("lyrics-scroll");
+      if (!box || !t) return;
+      currentLyrics = [];
+      activeLyricIdx = -1;
+      box.innerHTML = `<div class="font-mono" style="font-size:12px; color:#9ca3af;">🎤 Searching synced lyrics for ${(t.title || "").replace(/</g, "&lt;")}...</div>`;
+      try {
+        const res = await fetch(`/api/radio/lyrics?artist=${encodeURIComponent(t.sub || "")}&title=${encodeURIComponent(t.title || "")}`);
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.lines) && data.lines.length) {
+          currentLyrics = data.lines;
+          box.innerHTML = currentLyrics.map((l, i) =>
+            `<div class="lyric-line" data-lidx="${i}" onclick="seekToLyric(${l.time})">${l.text.replace(/</g, "&lt;")}</div>`
+          ).join("");
+        } else {
+          box.innerHTML = `<div class="font-mono" style="font-size:12px; color:#9ca3af;">🎧 Live broadcast / instrumental — synced lyrics not available for this track yet.</div>`;
+        }
+      } catch {
+        box.innerHTML = `<div class="font-mono" style="font-size:12px; color:#9ca3af;">Lyrics unavailable right now.</div>`;
+      }
+    }
+
+    window.seekToLyric = function(sec) {
+      const t = PLAYLIST[trackIdx];
+      if (t?.ytId && ytReady && ytPlayer?.seekTo) ytPlayer.seekTo(sec, true);
+      else if (audio.duration) audio.currentTime = Math.min(sec, audio.duration);
+    };
+
+    function syncLiveLyrics(curSec) {
+      if (!currentLyrics.length) return;
+      let idx = -1;
+      for (let i = 0; i < currentLyrics.length; i++) {
+        if (curSec >= currentLyrics[i].time) idx = i;
+        else break;
+      }
+      if (idx === activeLyricIdx) return;
+      activeLyricIdx = idx;
+      const box = document.getElementById("lyrics-scroll");
+      if (!box) return;
+      box.querySelectorAll(".lyric-line").forEach((el, i) => {
+        el.classList.toggle("active", i === idx);
+        el.classList.toggle("past", i < idx);
+      });
+      const activeEl = box.querySelector(`.lyric-line[data-lidx="${idx}"]`);
+      if (activeEl) activeEl.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
     setInterval(() => {
       const { cur, dur, pct } = getCurrentPlayback();
       document.getElementById("time-readout").textContent = `${fmtTime(cur)} / ${fmtTime(dur)}`;
@@ -1037,6 +1151,7 @@
         const p = parseFloat(pin.dataset.pct || "0");
         if (Math.abs(p - pct) <= 1.8 && pct > 0) showPop(parseInt(pin.dataset.idx, 10));
       });
+      syncLiveLyrics(cur);
     }, 300);
 
     // ==================== 3D FULL-SCREEN VISUALIZER ENGINE ====================
@@ -1229,7 +1344,7 @@
       }
     }
     draw3DFx();
-    loadStationsAndPlaylist("main-fm");
+    loadStationsAndPlaylist("all-cities-fm");
   </script>
 </body>
 </html>
