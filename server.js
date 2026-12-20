@@ -4870,6 +4870,61 @@ app.post("/api/facebook/post-latest", async (req, res) => {
 });
 
 // ==================== LIVE WIRE CHAT, BRACKET, REQUESTS, RSS, EMBED & ADMIN ====================
+// ==================== SOUNDCLOUD-STYLE RADIO TIMED COMMENTS & REACTIONS ====================
+function getRadioSocialEntry(store, rawTrackId) {
+  const trackId = String(rawTrackId || "default").slice(0, 120);
+  if (!store.radioSocial) store.radioSocial = {};
+  if (!store.radioSocial[trackId]) {
+    store.radioSocial[trackId] = {
+      likes: 0,
+      reactions: { fire: 0, cap: 0, skull: 0, hundred: 0 },
+      comments: []
+    };
+  }
+  return { trackId, entry: store.radioSocial[trackId] };
+}
+
+app.get("/api/radio/social/:trackId", (req, res) => {
+  const store = readStore();
+  const { trackId, entry } = getRadioSocialEntry(store, req.params.trackId);
+  res.json({ ok: true, trackId, ...entry });
+});
+
+app.post("/api/radio/social/:trackId/react", (req, res) => {
+  const store = readStore();
+  const { trackId, entry } = getRadioSocialEntry(store, req.params.trackId);
+  const type = String(req.body?.type || "fire").toLowerCase();
+  if (type === "like") {
+    entry.likes = (entry.likes || 0) + 1;
+  } else if (["fire", "cap", "skull", "hundred"].includes(type)) {
+    entry.reactions[type] = (entry.reactions[type] || 0) + 1;
+  }
+  writeStore(store);
+  res.json({ ok: true, trackId, ...entry });
+});
+
+app.post("/api/radio/social/:trackId/comment", (req, res) => {
+  const store = readStore();
+  const { trackId, entry } = getRadioSocialEntry(store, req.params.trackId);
+  const text = String(req.body?.text || "").trim().slice(0, 180);
+  if (!text) return res.status(400).json({ ok: false, error: "Comment text is required." });
+  const user = String(req.body?.user || "Listener").trim().slice(0, 28) || "Listener";
+  const pct = Math.max(0, Math.min(100, Number(req.body?.pct) || 0));
+  const timeLabel = String(req.body?.timeLabel || "0:00").slice(0, 12);
+  const comment = {
+    id: `rc-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    user,
+    text,
+    pct: Math.round(pct * 10) / 10,
+    timeLabel,
+    createdAt: new Date().toISOString()
+  };
+  entry.comments.push(comment);
+  if (entry.comments.length > 80) entry.comments.shift();
+  writeStore(store);
+  res.json({ ok: true, trackId, comment, ...entry });
+});
+
 app.get("/api/chat", (req, res) => {
   const store = readStore();
   res.json((store.chatMessages || []).slice(0, 50));

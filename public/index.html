@@ -3731,6 +3731,172 @@
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 14px 34px rgba(0, 0, 0, 0.44);
     }
     .radio-yt-add-panel.hidden { display: none !important; }
+    /* ==================== SOUNDCLOUD-STYLE INTERACTIVE RADIO WAVEFORM & MINI-BAR ==================== */
+    .mini-radio-bar {
+      position: fixed;
+      overflow: visible;
+    }
+    .mini-radio-wave-track {
+      position: absolute;
+      top: 0;
+      left: 12px;
+      right: 12px;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 99px;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .mini-radio-wave-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #e50914 0%, #f97316 100%);
+      box-shadow: 0 0 10px rgba(229, 9, 20, 0.8);
+      transition: width 0.25s linear;
+    }
+    @media (max-width: 640px) {
+      .mini-radio-desktop-only {
+        display: none !important;
+      }
+    }
+    .sc-waveform-shell {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+    }
+    .sc-waveform-stage {
+      position: relative;
+      width: 100%;
+      height: 62px;
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      padding: 6px 4px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+    }
+    .sc-wave-bar {
+      flex: 1 1 0;
+      min-width: 2px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.22);
+      transition: background 0.12s ease, transform 0.12s ease;
+    }
+    .sc-wave-bar.played {
+      background: linear-gradient(180deg, #ff3b30 0%, #e50914 60%, #f97316 100%);
+      box-shadow: 0 0 6px rgba(229, 9, 20, 0.35);
+    }
+    .sc-waveform-stage:hover .sc-wave-bar {
+      opacity: 0.92;
+    }
+    .sc-waveform-markers {
+      position: absolute;
+      left: 4px;
+      right: 4px;
+      bottom: 2px;
+      height: 14px;
+      pointer-events: none;
+    }
+    .sc-comment-pin {
+      position: absolute;
+      bottom: 0;
+      transform: translateX(-50%);
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #e50914;
+      border: 1.5px solid #fff;
+      color: #fff;
+      font-size: 8px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: auto;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+      transition: transform 0.15s ease;
+    }
+    .sc-comment-pin:hover,
+    .sc-comment-pin.active {
+      transform: translateX(-50%) scale(1.25);
+      background: #f97316;
+    }
+    .sc-active-comment-pop {
+      min-height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 11.5px;
+      color: #e5e7eb;
+      text-align: center;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .sc-reactions-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .sc-react-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .sc-react-pill:hover {
+      background: rgba(229, 9, 20, 0.22);
+      border-color: rgba(229, 9, 20, 0.55);
+      transform: translateY(-1px);
+    }
+    .sc-react-pill:active { transform: scale(0.94); }
+    .sc-comment-composer {
+      display: flex;
+      gap: 6px;
+      width: 100%;
+    }
+    .sc-comment-composer input {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-size: 12px;
+    }
+    .sc-float-emoji {
+      position: fixed;
+      z-index: 99999;
+      font-size: 22px;
+      pointer-events: none;
+      animation: scFloatUp 0.9s ease-out forwards;
+    }
+    @keyframes scFloatUp {
+      0% { opacity: 1; transform: translateY(0) scale(0.9); }
+      100% { opacity: 0; transform: translateY(-64px) scale(1.35); }
+    }
   </style>
 </head>
 <body>
@@ -4543,8 +4709,11 @@
   </button>
   <div id="bw-sidebar-backdrop" class="bw-sidebar-backdrop" onclick="toggleMobileSidebar(false)" aria-hidden="true"></div>
 
-  <!-- FLOATING MINI RADIO PLAYER (PERSISTENT ACROSS TABS & SCROLL) -->
+  <!-- FLOATING MINI RADIO PLAYER (SOUNDCLOUD-STYLE PERSISTENT BAR) -->
   <div id="mini-radio-bar" class="mini-radio-bar hidden" role="region" aria-label="24/7 Mini Radio Player">
+    <div class="mini-radio-wave-track" aria-hidden="true">
+      <div id="mini-radio-wave-fill" class="mini-radio-wave-fill"></div>
+    </div>
     <div onclick="openRadioFullscreenApp(false)" style="display:flex; align-items:center; gap:10px; min-width:0; flex:1; cursor:pointer;" title="Tap to expand Full-Screen 24/7 Radio App">
       <div id="mini-radio-eq" class="eq-bars playing" aria-hidden="true" style="flex-shrink:0;">
         <span></span><span></span><span></span><span></span>
@@ -4555,10 +4724,11 @@
       </div>
     </div>
     <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
-      <button onclick="prevRadioItem()" class="btn font-mono" style="padding:6px 9px; font-size:11px;" title="Previous Track">⏮</button>
+      <button onclick="prevRadioItem()" class="btn font-mono mini-radio-desktop-only" style="padding:6px 9px; font-size:11px;" title="Previous Track">⏮</button>
       <button id="mini-radio-play" onclick="toggleAudioBriefing()" class="btn btn-red font-mono" style="padding:6px 10px; font-size:11px;">⏸</button>
-      <button onclick="nextRadioItem()" class="btn font-mono" style="padding:6px 9px; font-size:11px;" title="Next Track">⏭</button>
-      <button id="mini-radio-mute" onclick="toggleRadioMute()" class="btn font-mono" style="padding:6px 10px; font-size:11px;" title="Mute">🔊</button>
+      <button onclick="nextRadioItem()" class="btn font-mono mini-radio-desktop-only" style="padding:6px 9px; font-size:11px;" title="Next Track">⏭</button>
+      <button type="button" onclick="sendRadioReaction('fire', event)" class="btn font-mono" style="padding:6px 9px; font-size:11px;" title="Drop Fire Reaction">🔥</button>
+      <button id="mini-radio-mute" onclick="toggleRadioMute()" class="btn font-mono mini-radio-desktop-only" style="padding:6px 10px; font-size:11px;" title="Mute">🔊</button>
       <button type="button" onclick="openRadioFullscreenApp(false)" class="btn btn-primary font-mono" style="padding:6px 10px; font-size:11px;" title="Expand Full-Screen Radio App">⛶</button>
       <button type="button" onclick="stopAndHideMiniRadio()" class="btn font-mono" style="padding:6px 8px; font-size:11px;" title="Stop Radio & Close Mini Player">✕</button>
     </div>
@@ -9786,12 +9956,30 @@
             <p id="radio-fs-subtitle" class="font-mono text-muted" style="font-size:12px; margin-top:5px;">Select a station or region above to tune in live.</p>
           </div>
 
-          <div class="radio-progress-wrap">
-            <span id="radio-fs-cur" class="font-mono text-muted" style="font-size:11px; min-width:36px;">0:00</span>
-            <div class="radio-scrubber" onclick="seekRadioAudio(event)" style="height:8px; cursor:pointer;" title="Seek Track">
-              <div id="radio-fs-fill" class="radio-scrubber-fill"></div>
+          <div class="sc-waveform-shell">
+            <div class="sc-waveform-stage" id="sc-waveform-stage" onclick="seekRadioAudio(event)" title="Tap or click anywhere on the waveform to seek">
+              <div id="sc-waveform-bars" style="display:flex; align-items:flex-end; gap:2px; width:100%; height:100%; pointer-events:none;"></div>
+              <div id="sc-waveform-markers" class="sc-waveform-markers"></div>
+              <div id="radio-fs-fill" class="radio-scrubber-fill" style="display:none;"></div>
             </div>
-            <span id="radio-fs-dur" class="font-mono text-muted" style="font-size:11px; min-width:36px;">0:00</span>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+              <span id="radio-fs-cur" class="font-mono text-muted" style="font-size:11px;">0:00</span>
+              <div id="sc-active-comment-pop" class="sc-active-comment-pop font-mono" style="flex:1;">
+                <span style="color:var(--muted);">⚡ Drop a timed comment on the waveform below</span>
+              </div>
+              <span id="radio-fs-dur" class="font-mono text-muted" style="font-size:11px;">0:00</span>
+            </div>
+            <div class="sc-reactions-bar">
+              <button type="button" class="sc-react-pill font-mono" onclick="sendRadioReaction('like', event)">❤️ <span id="sc-count-like">0</span></button>
+              <button type="button" class="sc-react-pill font-mono" onclick="sendRadioReaction('fire', event)">🔥 <span id="sc-count-fire">0</span></button>
+              <button type="button" class="sc-react-pill font-mono" onclick="sendRadioReaction('hundred', event)">💯 <span id="sc-count-hundred">0</span></button>
+              <button type="button" class="sc-react-pill font-mono" onclick="sendRadioReaction('skull', event)">💀 <span id="sc-count-skull">0</span></button>
+              <button type="button" class="sc-react-pill font-mono" onclick="sendRadioReaction('cap', event)">🧢 <span id="sc-count-cap">0</span></button>
+            </div>
+            <form class="sc-comment-composer" onsubmit="submitRadioTimedComment(event)">
+              <input id="sc-comment-input" type="text" maxlength="180" placeholder="Drop a timed comment at 0:00..." autocomplete="off" />
+              <button type="submit" class="btn btn-red font-mono" style="padding:7px 14px; font-size:11px; border-radius:999px;">Post</button>
+            </form>
           </div>
 
           <div class="radio-fs-transport">
@@ -11794,6 +11982,175 @@
       sidebar.addEventListener("touchend", (e) => {
         if (startX - e.changedTouches[0].clientX > 65) toggleMobileSidebar(false);
       }, { passive: true });
+    })();
+
+    // ==================== SOUNDCLOUD-STYLE RADIO WAVEFORM & SOCIAL ENGINE ====================
+    (function initSoundCloudRadioEngine() {
+      const BAR_COUNT = 64;
+      let currentTrackKey = "";
+      let currentSocial = { likes: 0, reactions: { fire: 0, cap: 0, skull: 0, hundred: 0 }, comments: [] };
+
+      function getActiveTrackKey() {
+        const titleEl = document.getElementById("radio-fs-title") || document.getElementById("mini-radio-title");
+        const raw = (titleEl?.textContent || "beefwire-fm").trim().toLowerCase();
+        return raw.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80) || "beefwire-fm";
+      }
+
+      function buildWaveformBars(trackKey) {
+        const container = document.getElementById("sc-waveform-bars");
+        if (!container) return;
+        let seed = 0;
+        for (let i = 0; i < trackKey.length; i++) seed = (seed * 31 + trackKey.charCodeAt(i)) % 9973;
+        const bars = [];
+        for (let i = 0; i < BAR_COUNT; i++) {
+          const wave = Math.sin((i / BAR_COUNT) * Math.PI * 3.2 + seed) * 0.35 + 0.5;
+          const jitter = ((seed * (i + 7) * 17) % 100) / 100;
+          const h = Math.max(18, Math.min(100, Math.round((wave * 0.65 + jitter * 0.35) * 100)));
+          bars.push(`<span class="sc-wave-bar" style="height:${h}%;"></span>`);
+        }
+        container.innerHTML = bars.join("");
+      }
+
+      function renderSocialUI() {
+        const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = String(val || 0); };
+        setTxt("sc-count-like", currentSocial.likes || 0);
+        setTxt("sc-count-fire", currentSocial.reactions?.fire || 0);
+        setTxt("sc-count-hundred", currentSocial.reactions?.hundred || 0);
+        setTxt("sc-count-skull", currentSocial.reactions?.skull || 0);
+        setTxt("sc-count-cap", currentSocial.reactions?.cap || 0);
+
+        const markersEl = document.getElementById("sc-waveform-markers");
+        if (!markersEl) return;
+        const comments = Array.isArray(currentSocial.comments) ? currentSocial.comments : [];
+        markersEl.innerHTML = comments.slice(-24).map((c, idx) => {
+          const initial = (c.user || "L").charAt(0).toUpperCase().replace(/</g, "");
+          const safeUser = (c.user || "Listener").replace(/</g, "&lt;");
+          const safeText = (c.text || "").replace(/</g, "&lt;");
+          const safeTime = (c.timeLabel || "0:00").replace(/</g, "&lt;");
+          const pct = Math.max(2, Math.min(98, Number(c.pct) || 0));
+          return `<span class="sc-comment-pin" data-idx="${idx}" data-pct="${pct}" style="left:${pct}%;" title="${safeUser} @ ${safeTime}: ${safeText}" onclick="event.stopPropagation(); showRadioCommentPop(${idx});">${initial}</span>`;
+        }).join("");
+      }
+
+      window.showRadioCommentPop = function(idx) {
+        const pop = document.getElementById("sc-active-comment-pop");
+        const comments = Array.isArray(currentSocial.comments) ? currentSocial.comments.slice(-24) : [];
+        const c = comments[idx];
+        if (!pop || !c) return;
+        const safeUser = (c.user || "Listener").replace(/</g, "&lt;");
+        const safeText = (c.text || "").replace(/</g, "&lt;");
+        const safeTime = (c.timeLabel || "0:00").replace(/</g, "&lt;");
+        pop.innerHTML = `<span style="color:#f97316; font-weight:800;">${safeUser}</span> <span style="color:var(--muted);">@${safeTime}</span> <span>${safeText}</span>`;
+      };
+
+      async function loadTrackSocial(trackKey) {
+        try {
+          const res = await fetch(`/api/radio/social/${encodeURIComponent(trackKey)}`);
+          if (!res.ok) return;
+          const data = await res.json();
+          if (data && data.ok) {
+            currentSocial = data;
+            renderSocialUI();
+          }
+        } catch {}
+      }
+
+      function spawnFloatEmoji(emoji, ev) {
+        const el = document.createElement("div");
+        el.className = "sc-float-emoji";
+        el.textContent = emoji;
+        const x = ev?.clientX || window.innerWidth / 2;
+        const y = ev?.clientY || window.innerHeight - 90;
+        el.style.left = `${x - 10}px`;
+        el.style.top = `${y - 16}px`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 920);
+      }
+
+      window.sendRadioReaction = async function(type, ev) {
+        const emojiMap = { like: "❤️", fire: "🔥", hundred: "💯", skull: "💀", cap: "🧢" };
+        spawnFloatEmoji(emojiMap[type] || "🔥", ev);
+        const trackKey = getActiveTrackKey();
+        try {
+          const res = await fetch(`/api/radio/social/${encodeURIComponent(trackKey)}/react`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ type })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.ok) {
+              currentSocial = data;
+              renderSocialUI();
+            }
+          }
+        } catch {}
+      };
+
+      window.submitRadioTimedComment = async function(ev) {
+        ev.preventDefault();
+        const input = document.getElementById("sc-comment-input");
+        const text = (input?.value || "").trim();
+        if (!text) return;
+        const fillEl = document.getElementById("radio-fs-fill");
+        const curEl = document.getElementById("radio-fs-cur");
+        const pct = parseFloat(fillEl?.style?.width || "0") || 0;
+        const timeLabel = (curEl?.textContent || "0:00").trim();
+        const trackKey = getActiveTrackKey();
+        const userName = (typeof currentUser !== "undefined" && currentUser?.name) ? currentUser.name : "Listener";
+        input.value = "";
+        try {
+          const res = await fetch(`/api/radio/social/${encodeURIComponent(trackKey)}/comment`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ user: userName, text, pct, timeLabel })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.ok) {
+              currentSocial = data;
+              renderSocialUI();
+              const list = Array.isArray(currentSocial.comments) ? currentSocial.comments.slice(-24) : [];
+              if (list.length) window.showRadioCommentPop(list.length - 1);
+            }
+          }
+        } catch {}
+      };
+
+      function syncSoundCloudProgress() {
+        const key = getActiveTrackKey();
+        if (key !== currentTrackKey) {
+          currentTrackKey = key;
+          buildWaveformBars(key);
+          loadTrackSocial(key);
+        }
+        const fillEl = document.getElementById("radio-fs-fill");
+        const pct = Math.max(0, Math.min(100, parseFloat(fillEl?.style?.width || "0") || 0));
+        const miniFill = document.getElementById("mini-radio-wave-fill");
+        if (miniFill) miniFill.style.width = `${pct}%`;
+
+        const bars = document.querySelectorAll("#sc-waveform-bars .sc-wave-bar");
+        const playedCount = Math.round((pct / 100) * bars.length);
+        bars.forEach((b, i) => b.classList.toggle("played", i < playedCount));
+
+        const curTime = (document.getElementById("radio-fs-cur")?.textContent || "0:00").trim();
+        const input = document.getElementById("sc-comment-input");
+        if (input && document.activeElement !== input) {
+          input.placeholder = `Drop a timed comment at ${curTime}...`;
+        }
+
+        // Highlight & show timed comment when playback passes near a pin
+        const pins = document.querySelectorAll("#sc-waveform-markers .sc-comment-pin");
+        pins.forEach(pin => {
+          const pinPct = parseFloat(pin.dataset.pct || "0");
+          const isNear = Math.abs(pinPct - pct) <= 2.2 && pct > 0;
+          pin.classList.toggle("active", isNear);
+          if (isNear) window.showRadioCommentPop(parseInt(pin.dataset.idx, 10));
+        });
+      }
+
+      setInterval(syncSoundCloudProgress, 300);
+      setTimeout(syncSoundCloudProgress, 500);
     })();
   </script>
 </body>
