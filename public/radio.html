@@ -376,6 +376,57 @@
       font-weight: 700;
       text-align: center;
     }
+    .track-drawer {
+      position: fixed;
+      top: 72px;
+      right: clamp(12px, 2.2vw, 28px);
+      width: min(360px, calc(100vw - 24px));
+      max-height: 62vh;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px;
+      border-radius: 20px;
+      background: rgba(10, 11, 18, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(22px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+    }
+    .track-drawer.hidden { display: none; }
+    .track-drawer-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+      max-height: 44vh;
+      scrollbar-width: thin;
+    }
+    .track-drawer-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #fff;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .track-drawer-row:hover,
+    .track-drawer-row.active {
+      background: rgba(229, 9, 20, 0.2);
+      border-color: rgba(229, 9, 20, 0.6);
+    }
+    .track-drawer-row img {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
     .float-emoji {
       position: fixed;
       z-index: 9999;
@@ -425,12 +476,25 @@
           <option value="main-fm">🔥 BEEF WIRE MAIN FM</option>
         </select>
         <button type="button" id="live-sync-btn" class="pill-btn active" onclick="tuneIntoLiveBroadcast(true)" title="Sync with everyone listening right now">🔴 LIVE SYNC</button>
+        <button type="button" class="pill-btn" onclick="toggleTrackDrawer()" title="Quick Search & Select Track">🔍 Tracks</button>
         <button type="button" class="pill-btn active" data-fx="tunnel" onclick="setFxMode('tunnel', this)">⚡ 3D Tunnel</button>
         <button type="button" class="pill-btn" data-fx="grid" onclick="setFxMode('grid', this)">🔥 3D Grid</button>
         <button type="button" class="pill-btn" data-fx="warp" onclick="setFxMode('warp', this)">🌌 3D Warp</button>
         <a href="/" class="pill-btn">📰 News ↗</a>
       </div>
     </header>
+
+    <aside id="track-drawer" class="track-drawer hidden" aria-label="Quick Search & Track Picker">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <span class="font-mono" style="font-size:11px; font-weight:800; color:#f87171; letter-spacing:0.1em;">🔍 QUICK TRACK PICKER</span>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="pill-btn active font-mono" style="padding:4px 9px; font-size:10px;" onclick="tuneIntoLiveBroadcast(true); toggleTrackDrawer(false);">🔴 Live Sync</button>
+          <button type="button" class="pill-btn font-mono" style="padding:4px 8px; font-size:10px;" onclick="toggleTrackDrawer(false)">✕</button>
+        </div>
+      </div>
+      <input id="track-search-input" type="search" placeholder="Search song or artist..." oninput="renderTrackDrawer(this.value)" style="width:100%; padding:8px 12px; border-radius:999px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.16); color:#fff; font-size:12px; outline:none;" />
+      <div id="track-drawer-list" class="track-drawer-list"></div>
+    </aside>
 
     <main class="radio-center">
       <div id="hero-carousel" class="hero-carousel" aria-label="3D Swipe-to-Play Carousel"></div>
@@ -751,8 +815,39 @@
         else audio.pause();
       }
     };
-    window.nextTrack = () => loadTrack(trackIdx + 1, true, true);
-    window.prevTrack = () => loadTrack(trackIdx - 1, true, true);
+    window.nextTrack = () => { setLiveSyncBadge(false); loadTrack(trackIdx + 1, true, true); };
+    window.prevTrack = () => { setLiveSyncBadge(false); loadTrack(trackIdx - 1, true, true); };
+
+    window.toggleTrackDrawer = function(forceOpen) {
+      const drawer = document.getElementById("track-drawer");
+      if (!drawer) return;
+      const open = typeof forceOpen === "boolean" ? forceOpen : drawer.classList.contains("hidden");
+      drawer.classList.toggle("hidden", !open);
+      if (open) {
+        renderTrackDrawer(document.getElementById("track-search-input")?.value || "");
+        setTimeout(() => document.getElementById("track-search-input")?.focus(), 50);
+      }
+    };
+
+    window.renderTrackDrawer = function(query = "") {
+      const listEl = document.getElementById("track-drawer-list");
+      if (!listEl) return;
+      const q = String(query || "").trim().toLowerCase();
+      const rows = PLAYLIST
+        .map((t, i) => ({ t, i }))
+        .filter(({ t }) => !q || `${t.title || ""} ${t.sub || ""}`.toLowerCase().includes(q));
+      listEl.innerHTML = rows.length
+        ? rows.map(({ t, i }) => `
+            <button type="button" class="track-drawer-row ${i === trackIdx ? "active" : ""}" onclick="setLiveSyncBadge(false); loadTrack(${i}, true, true); toggleTrackDrawer(false);">
+              <img src="${t.artwork || "/images/beefwire_logo.jpg"}" alt="" onerror="this.src='/images/beefwire_logo.jpg'" />
+              <div style="min-width:0; flex:1;">
+                <div style="font-size:12px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${(t.title || "Track").replace(/</g, "&lt;")}</div>
+                <div class="font-mono" style="font-size:10px; color:#9ca3af; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${(t.sub || "BEEF WIRE FM").replace(/</g, "&lt;")}</div>
+              </div>
+            </button>
+          `).join("")
+        : `<div class="font-mono" style="font-size:11px; color:#9ca3af; padding:10px; text-align:center;">No matching tracks found</div>`;
+    };
 
     function getCurrentPlayback() {
       const t = PLAYLIST[trackIdx];
