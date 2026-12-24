@@ -4237,19 +4237,26 @@ function getLocalScheduleParts(tz = DAILY_POST_TZ) {
     hour12: false
   });
   const parts = Object.fromEntries(fmt.formatToParts(now).map(p => [p.type, p.value]));
+  const year = parseInt(parts.year, 10);
+  const month = parseInt(parts.month, 10);
+  const day = parseInt(parts.day, 10);
+  const daysSinceEpoch = Math.floor(Date.UTC(year, month - 1, day) / 86400000);
   return {
     dateKey: `${parts.year}-${parts.month}-${parts.day}`,
     hour: parseInt(parts.hour, 10),
-    minute: parseInt(parts.minute, 10)
+    minute: parseInt(parts.minute, 10),
+    daysSinceEpoch
   };
 }
 
 // Check once per minute; fire once daily at 7:45 AM (America/New_York by default)
+// - Every day: Facebook Story + Instagram Story
+// - Every 3 days (daysSinceEpoch % 3 === 0): Facebook Feed Post + Instagram Feed Post
 setInterval(async () => {
   const hasFbCreds = Boolean((process.env.FB_PAGE_ID || "").trim() && (process.env.FB_PAGE_ACCESS_TOKEN || "").trim());
   if (!hasFbCreds) return;
 
-  const { dateKey, hour, minute } = getLocalScheduleParts();
+  const { dateKey, hour, minute, daysSinceEpoch } = getLocalScheduleParts();
   if (hour !== DAILY_POST_HOUR || minute !== DAILY_POST_MINUTE) return;
 
   const store = readStore();
@@ -4257,25 +4264,35 @@ setInterval(async () => {
   if (store.dailySchedule.lastRunDate === dateKey) return;
 
   store.dailySchedule.lastRunDate = dateKey;
+  const isThreeDayFeedDrop = (daysSinceEpoch % 3 === 0);
+  if (isThreeDayFeedDrop) store.dailySchedule.lastFeedDate = dateKey;
   writeStore(store);
 
-  // 1. Publish daily branded 9:16 Facebook Story (breaking news first, fallback to top article)
+  // 1. Daily 7:45 AM: Publish branded 9:16 Facebook Story
   publishStoryToFacebook({ force: false }).catch(err => {
     console.error("[Daily 7:45 AM FB Story Error]", err.message);
   });
 
-  // 2. Publish daily 4:5 Instagram Feed post (when IG_AUTO_POST_ENABLED=true)
-  if (process.env.IG_AUTO_POST_ENABLED === "true") {
-    publishPostToInstagram({ force: false }).catch(err => {
-      console.error("[Daily 7:45 AM IG Post Error]", err.message);
+  // 2. Daily 7:45 AM: Publish branded 9:16 Instagram Story (staggered 5s for low RAM)
+  setTimeout(() => {
+    publishStoryToInstagram({ force: false }).catch(err => {
+      console.error("[Daily 7:45 AM IG Story Error]", err.message);
     });
-  }
+  }, 5000);
 
-  // 3. Publish daily Facebook Feed photo post (held unless FB_AUTO_POST_ENABLED=true)
-  if (process.env.FB_AUTO_POST_ENABLED === "true") {
-    publishHeadlineToFacebook({ force: false }).catch(err => {
-      console.error("[Daily 7:45 AM FB Feed Error]", err.message);
-    });
+  // 3. Every 3 Days at 7:45 AM: Publish Facebook Feed Post + Instagram Feed Post (staggered for low RAM)
+  if (isThreeDayFeedDrop) {
+    setTimeout(() => {
+      publishHeadlineToFacebook({ force: false, siteUrl: PUBLIC_SITE_URL }).catch(err => {
+        console.error("[3-Day 7:45 AM FB Feed Error]", err.message);
+      });
+    }, 12000);
+
+    setTimeout(() => {
+      publishPostToInstagram({ force: false }).catch(err => {
+        console.error("[3-Day 7:45 AM IG Feed Error]", err.message);
+      });
+    }, 20000);
   }
 }, 60 * 1000);
 
