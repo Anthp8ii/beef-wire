@@ -3224,6 +3224,25 @@ function buildRelatableFirstComment(story, isBreaking) {
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
+const DEFAULT_FOLLOWUP_COMMENTS = [
+  "Tap beefwire.live/radio for 24/7 Hip-Hop, Trap & Drill FM ⚡🎧",
+  "Track every rap beef timeline & court docket live on beefwire.live 📰🔥",
+  "Drop your take below — full breaking wire & 24/7 FM at beefwire.live ⚡",
+  "Who's taking the W on this one? Vote live on beefwire.live 🥊💯",
+  "Tap into 24/7 Drill, Trap & Classics on beefwire.live/radio 🔊🔥"
+];
+
+function buildFollowUpComment() {
+  try {
+    const store = readStore();
+    const custom = Array.isArray(store.socialComments?.customTemplates) ? store.socialComments.customTemplates.filter(Boolean) : [];
+    const pool = custom.length ? [...custom, ...DEFAULT_FOLLOWUP_COMMENTS] : DEFAULT_FOLLOWUP_COMMENTS;
+    return pool[Math.floor(Math.random() * pool.length)];
+  } catch {
+    return DEFAULT_FOLLOWUP_COMMENTS[0];
+  }
+}
+
 async function postFirstCommentToFacebook(fbPostId, accessToken, message) {
   if (!fbPostId || !accessToken || !message) return null;
   try {
@@ -3235,7 +3254,23 @@ async function postFirstCommentToFacebook(fbPostId, accessToken, message) {
     const json = await res.json();
     if (res.ok && json && json.id) return json.id;
   } catch (err) {
-    console.warn("[FB First Comment Warning]", err.message);
+    console.warn("[FB Comment Warning]", err.message);
+  }
+  return null;
+}
+
+async function postCommentToInstagram(igMediaId, accessToken, message) {
+  if (!igMediaId || !accessToken || !message) return null;
+  try {
+    const res = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(igMediaId)}/comments`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message, access_token: accessToken })
+    });
+    const json = await res.json();
+    if (res.ok && json && json.id) return json.id;
+  } catch (err) {
+    console.warn("[IG Comment Warning]", err.message);
   }
   return null;
 }
@@ -3305,6 +3340,14 @@ async function publishHeadlineToFacebook({ force = false, siteUrl = "" } = {}) {
   const fbPostId = fbResult.post_id || fbResult.id || null;
   const firstCommentText = buildRelatableFirstComment(story, isBreaking);
   const firstCommentId = await postFirstCommentToFacebook(fbPostId, accessToken, firstCommentText);
+
+  // Schedule a delayed 2nd follow-up comment (2–3 min later) for extra engagement & Radio/App CTA
+  if (fbPostId) {
+    const delayMs = 120000 + Math.floor(Math.random() * 60000);
+    setTimeout(() => {
+      postFirstCommentToFacebook(fbPostId, accessToken, buildFollowUpComment()).catch(() => {});
+    }, delayMs);
+  }
 
   store.fbAutoPost.lastPost = {
     storyId: story.id,
@@ -4084,18 +4127,12 @@ async function publishPostToInstagram({ force = false, index = 0 } = {}) {
   const igMediaId = pubJson.id || null;
   let firstCommentId = null;
   if (igMediaId) {
-    try {
-      const commentMsg = buildRelatableFirstComment(story, isBreaking);
-      const cRes = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(igMediaId)}/comments`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: commentMsg, access_token: accessToken })
-      });
-      const cJson = await cRes.json();
-      if (cRes.ok && cJson && cJson.id) firstCommentId = cJson.id;
-    } catch (err) {
-      console.warn("[IG First Comment Warning]", err.message);
-    }
+    const commentMsg = buildRelatableFirstComment(story, isBreaking);
+    firstCommentId = await postCommentToInstagram(igMediaId, accessToken, commentMsg);
+    const delayMs = 120000 + Math.floor(Math.random() * 60000);
+    setTimeout(() => {
+      postCommentToInstagram(igMediaId, accessToken, buildFollowUpComment()).catch(() => {});
+    }, delayMs);
   }
 
   store.igAutoPost.lastPost = {
@@ -4111,6 +4148,62 @@ async function publishPostToInstagram({ force = false, index = 0 } = {}) {
 
   return { ok: true, posted: true, platform: "instagram", ...store.igAutoPost.lastPost };
 }
+
+app.get("/api/social/comments", (req, res) => {
+  const store = readStore();
+  res.json({
+    ok: true,
+    customTemplates: store.socialComments?.customTemplates || [],
+    defaultFollowUps: DEFAULT_FOLLOWUP_COMMENTS
+  });
+});
+
+app.post("/api/social/comments", (req, res) => {
+  const templates = Array.isArray(req.body?.customTemplates)
+    ? req.body.customTemplates.map(s => String(s || "").trim()).filter(Boolean).slice(0, 50)
+    : [];
+  const store = readStore();
+  store.socialComments = { customTemplates: templates, updatedAt: new Date().toISOString() };
+  writeStore(store);
+  res.json({ ok: true, customTemplates: templates });
+});
+
+app.post("/api/social/comment", async (req, res) => {
+  try {
+    const message = String(req.body?.message || "").trim();
+    if (!message) return res.status(400).json({ ok: false, error: "Message is required." });
+    const platform = String(req.body?.platform || "both").toLowerCase();
+    const pageId = (process.env.FB_PAGE_ID || "").trim();
+    const rawToken = (process.env.FB_PAGE_ACCESS_TOKEN || "").trim();
+    if (!pageId || !rawToken) return res.status(400).json({ ok: false, error: "Facebook/Instagram credentials not configured." });
+
+    const accessToken = await resolvePageAccessToken(pageId, rawToken);
+    const store = readStore();
+    const results = {};
+
+    if (platform === "facebook" || platform === "both") {
+      const fbPostId = String(req.body?.fbPostId || store.fbAutoPost?.lastPost?.fbPostId || "").trim();
+      if (fbPostId) {
+        results.facebook = { postId: fbPostId, commentId: await postFirstCommentToFacebook(fbPostId, accessToken, message) };
+      } else {
+        results.facebook = { skipped: true, reason: "No recent Facebook post ID found." };
+      }
+    }
+
+    if (platform === "instagram" || platform === "both") {
+      const igMediaId = String(req.body?.igMediaId || store.igAutoPost?.lastPost?.igMediaId || "").trim();
+      if (igMediaId) {
+        results.instagram = { mediaId: igMediaId, commentId: await postCommentToInstagram(igMediaId, rawToken, message) };
+      } else {
+        results.instagram = { skipped: true, reason: "No recent Instagram post ID found." };
+      }
+    }
+
+    res.json({ ok: true, message, results });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
 
 app.get("/api/instagram/status", async (req, res) => {
   try {
