@@ -5696,6 +5696,136 @@ app.get("/api/social/insights", async (req, res) => {
   }
 });
 
+// ==================== SOCIAL COMMENT MANAGEMENT & POST DELETE ====================
+app.get("/api/social/recent-comments", async (req, res) => {
+  try {
+    const pageId = (process.env.FB_PAGE_ID || "").trim();
+    const rawToken = (process.env.FB_PAGE_ACCESS_TOKEN || "").trim();
+    if (!pageId || !rawToken) return res.status(400).json({ ok: false, error: "Meta credentials not configured." });
+    const accessToken = await resolvePageAccessToken(pageId, rawToken);
+    const out = { ok: true, facebook: [], instagram: [] };
+
+    try {
+      const fbRes = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(pageId)}/posts?fields=id,message,created_time,comments.limit(5){id,message,from,created_time}&limit=5&access_token=${encodeURIComponent(accessToken)}`);
+      const fbJson = await fbRes.json();
+      if (fbRes.ok && Array.isArray(fbJson.data)) out.facebook = fbJson.data;
+    } catch {}
+
+    try {
+      const igInfoRes = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(pageId)}?fields=instagram_business_account{id}&access_token=${encodeURIComponent(accessToken)}`);
+      const igInfo = await igInfoRes.json();
+      const igId = igInfo?.instagram_business_account?.id;
+      if (igId) {
+        const igRes = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(igId)}/media?fields=id,caption,timestamp,comments.limit(5){id,text,username,timestamp}&limit=5&access_token=${encodeURIComponent(rawToken)}`);
+        const igJson = await igRes.json();
+        if (igRes.ok && Array.isArray(igJson.data)) out.instagram = igJson.data;
+      }
+    } catch {}
+
+    res.json(out);
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.post("/api/social/reply-comment", async (req, res) => {
+  try {
+    const platform = String(req.body?.platform || "facebook").toLowerCase();
+    const commentId = String(req.body?.commentId || "").trim();
+    const message = String(req.body?.message || "").trim();
+    if (!commentId || !message) return res.status(400).json({ ok: false, error: "commentId and message are required." });
+
+    const pageId = (process.env.FB_PAGE_ID || "").trim();
+    const rawToken = (process.env.FB_PAGE_ACCESS_TOKEN || "").trim();
+    const accessToken = await resolvePageAccessToken(pageId, rawToken);
+
+    if (platform === "instagram") {
+      const r = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(commentId)}/replies`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message, access_token: rawToken })
+      });
+      const json = await r.json();
+      return res.status(r.ok ? 200 : 400).json({ ok: r.ok, platform: "instagram", result: json });
+    } else {
+      const r = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(commentId)}/comments`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message, access_token: accessToken })
+      });
+      const json = await r.json();
+      return res.status(r.ok ? 200 : 400).json({ ok: r.ok, platform: "facebook", result: json });
+    }
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.delete("/api/social/post", async (req, res) => {
+  try {
+    const postId = String(req.body?.postId || req.query.postId || "").trim();
+    const platform = String(req.body?.platform || req.query.platform || "facebook").toLowerCase();
+    if (!postId) return res.status(400).json({ ok: false, error: "postId is required." });
+
+    const pageId = (process.env.FB_PAGE_ID || "").trim();
+    const rawToken = (process.env.FB_PAGE_ACCESS_TOKEN || "").trim();
+    const token = platform === "instagram" ? rawToken : await resolvePageAccessToken(pageId, rawToken);
+
+    const r = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(postId)}?access_token=${encodeURIComponent(token)}`, {
+      method: "DELETE"
+    });
+    const json = await r.json();
+    res.status(r.ok ? 200 : 400).json({ ok: r.ok, platform, postId, result: json });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+// ==================== META ADS MANAGER SUITE (ads_read & ads_management) ====================
+app.get("/api/ads/summary", async (req, res) => {
+  try {
+    const rawToken = (process.env.FB_PAGE_ACCESS_TOKEN || "").trim();
+    if (!rawToken) return res.status(400).json({ ok: false, error: "Meta token not configured." });
+
+    let adAccountId = (process.env.META_AD_ACCOUNT_ID || "").trim();
+    if (!adAccountId) {
+      const accRes = await fetch(`https://graph.facebook.com/v21.0/me/adaccounts?fields=id,name,account_status,currency&access_token=${encodeURIComponent(rawToken)}`);
+      const accJson = await accRes.json();
+      if (accRes.ok && Array.isArray(accJson.data) && accJson.data[0]?.id) {
+        adAccountId = accJson.data[0].id;
+      } else {
+        return res.json({ ok: false, error: "No Meta Ad Account found or ads_read permission missing.", raw: accJson });
+      }
+    }
+
+    const campRes = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(adAccountId)}/campaigns?fields=id,name,status,objective,daily_budget,insights.date_preset(last_7d){spend,impressions,clicks,cpc,reach}&limit=15&access_token=${encodeURIComponent(rawToken)}`);
+    const campJson = await campRes.json();
+    res.json({ ok: campRes.ok, adAccountId, campaigns: campJson.data || [], error: campJson.error || null });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.post("/api/ads/toggle", async (req, res) => {
+  try {
+    const campaignId = String(req.body?.campaignId || "").trim();
+    const status = String(req.body?.status || "").toUpperCase();
+    if (!campaignId || !["ACTIVE", "PAUSED"].includes(status)) {
+      return res.status(400).json({ ok: false, error: "campaignId and status ('ACTIVE' or 'PAUSED') required." });
+    }
+    const rawToken = (process.env.FB_PAGE_ACCESS_TOKEN || "").trim();
+    const r = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(campaignId)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status, access_token: rawToken })
+    });
+    const json = await r.json();
+    res.status(r.ok ? 200 : 400).json({ ok: r.ok, campaignId, status, result: json });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
 // ==================== RADIO LIVE LISTENER COUNTER & SONG VOTING ====================
 const radioListenersMap = new Map(); // sessionId -> { cat, lastSeen }
 const radioTrackVotes = new Map();   // ytId -> count
