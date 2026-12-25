@@ -5916,6 +5916,116 @@ app.post("/api/facebook/live/end", async (req, res) => {
   }
 });
 
+// ==================== CUSTOM BRANDED POST & STORY PUBLISHER (FB & IG) ====================
+app.post("/api/social/publish-custom", async (req, res) => {
+  try {
+    const pageId = (process.env.FB_PAGE_ID || "").trim();
+    const rawToken = (process.env.FB_PAGE_ACCESS_TOKEN || "").trim();
+    if (!pageId || !rawToken) return res.status(400).json({ ok: false, error: "Meta credentials not configured." });
+    const accessToken = await resolvePageAccessToken(pageId, rawToken);
+
+    const feedImageUrl = String(req.body?.feedImageUrl || "").trim();
+    const storyImageUrl = String(req.body?.storyImageUrl || feedImageUrl).trim();
+    const caption = String(req.body?.caption || "").trim();
+    const firstComment = String(req.body?.firstComment || "").trim();
+    const out = { ok: true, facebookFeed: null, instagramFeed: null, facebookStory: null, instagramStory: null };
+
+    // Resolve IG Business Account ID
+    let igUserId = null;
+    try {
+      const igInfoRes = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(pageId)}?fields=instagram_business_account{id}&access_token=${encodeURIComponent(accessToken)}`);
+      const igInfo = await igInfoRes.json();
+      igUserId = igInfo?.instagram_business_account?.id || null;
+    } catch {}
+
+    // 1. Facebook Feed Photo Post
+    if (feedImageUrl) {
+      const fbRes = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(pageId)}/photos`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: feedImageUrl, caption, published: true, access_token: accessToken })
+      });
+      const fbJson = await fbRes.json();
+      const fbPostId = fbJson.post_id || fbJson.id || null;
+      let fbCommentId = null;
+      if (fbPostId && firstComment) fbCommentId = await postFirstCommentToFacebook(fbPostId, accessToken, firstComment);
+      out.facebookFeed = { ok: fbRes.ok, postId: fbPostId, commentId: fbCommentId, error: fbJson.error || null };
+    }
+
+    // 2. Instagram Feed Photo Post
+    if (feedImageUrl && igUserId) {
+      const cRes = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(igUserId)}/media`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image_url: feedImageUrl, caption, access_token: rawToken })
+      });
+      const cJson = await cRes.json();
+      if (cRes.ok && cJson.id) {
+        await new Promise(r => setTimeout(r, 4000));
+        const pRes = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(igUserId)}/media_publish`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ creation_id: cJson.id, access_token: rawToken })
+        });
+        const pJson = await pRes.json();
+        const igMediaId = pJson.id || null;
+        let igCommentId = null;
+        if (igMediaId && firstComment) igCommentId = await postCommentToInstagram(igMediaId, rawToken, firstComment);
+        out.instagramFeed = { ok: pRes.ok, mediaId: igMediaId, commentId: igCommentId, error: pJson.error || null };
+      } else {
+        out.instagramFeed = { ok: false, error: cJson.error || cJson };
+      }
+    }
+
+    // 3. Facebook Story (2-step unpublished photo -> photo_stories)
+    if (storyImageUrl) {
+      const upRes = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(pageId)}/photos`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: storyImageUrl, published: false, access_token: accessToken })
+      });
+      const upJson = await upRes.json();
+      if (upRes.ok && upJson.id) {
+        const stRes = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(pageId)}/photo_stories`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ photo_id: upJson.id, access_token: accessToken })
+        });
+        const stJson = await stRes.json();
+        out.facebookStory = { ok: stRes.ok, storyId: stJson.post_id || stJson.id || null, error: stJson.error || null };
+      } else {
+        out.facebookStory = { ok: false, error: upJson.error || upJson };
+      }
+    }
+
+    // 4. Instagram Story
+    if (storyImageUrl && igUserId) {
+      const scRes = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(igUserId)}/media`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image_url: storyImageUrl, media_type: "STORIES", access_token: rawToken })
+      });
+      const scJson = await scRes.json();
+      if (scRes.ok && scJson.id) {
+        await new Promise(r => setTimeout(r, 4000));
+        const spRes = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(igUserId)}/media_publish`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ creation_id: scJson.id, access_token: rawToken })
+        });
+        const spJson = await spRes.json();
+        out.instagramStory = { ok: spRes.ok, storyId: spJson.id || null, error: spJson.error || null };
+      } else {
+        out.instagramStory = { ok: false, error: scJson.error || scJson };
+      }
+    }
+
+    res.json(out);
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
 // ==================== LIVE SOCIAL INSIGHTS (FB & IG) ====================
 app.get("/api/social/insights", async (req, res) => {
   try {
