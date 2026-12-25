@@ -6030,6 +6030,86 @@ app.post("/api/social/publish-custom", async (req, res) => {
   }
 });
 
+// ==================== REELS PUBLISHER (INSTAGRAM REELS & FACEBOOK VIDEO) ====================
+app.post("/api/social/publish-reel", async (req, res) => {
+  try {
+    const pageId = (process.env.FB_PAGE_ID || "").trim();
+    const rawToken = (process.env.FB_PAGE_ACCESS_TOKEN || "").trim();
+    if (!pageId || !rawToken) return res.status(400).json({ ok: false, error: "Meta credentials not configured." });
+    const accessToken = await resolvePageAccessToken(pageId, rawToken);
+
+    const videoUrl = String(req.body?.videoUrl || "").trim();
+    const caption = String(req.body?.caption || "").trim();
+    const firstComment = String(req.body?.firstComment || "").trim();
+    if (!videoUrl) return res.status(400).json({ ok: false, error: "videoUrl is required." });
+
+    const out = { ok: true, instagramReel: null, facebookVideo: null };
+
+    // 1. Instagram Reel (media_type=REELS + poll status_code until FINISHED)
+    try {
+      const igInfoRes = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(pageId)}?fields=instagram_business_account{id}&access_token=${encodeURIComponent(accessToken)}`);
+      const igInfo = await igInfoRes.json();
+      const igUserId = igInfo?.instagram_business_account?.id || null;
+      if (igUserId) {
+        const cRes = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(igUserId)}/media`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ media_type: "REELS", video_url: videoUrl, caption, share_to_feed: true, access_token: rawToken })
+        });
+        const cJson = await cRes.json();
+        if (cRes.ok && cJson.id) {
+          let status = "IN_PROGRESS";
+          for (let i = 0; i < 20; i++) {
+            await new Promise(r => setTimeout(r, 3500));
+            const sRes = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(cJson.id)}?fields=status_code&access_token=${encodeURIComponent(rawToken)}`);
+            const sJson = await sRes.json();
+            status = sJson.status_code || "IN_PROGRESS";
+            if (status === "FINISHED" || status === "ERROR") break;
+          }
+          if (status === "FINISHED") {
+            const pRes = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(igUserId)}/media_publish`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ creation_id: cJson.id, access_token: rawToken })
+            });
+            const pJson = await pRes.json();
+            const igMediaId = pJson.id || null;
+            let igCommentId = null;
+            if (igMediaId && firstComment) igCommentId = await postCommentToInstagram(igMediaId, rawToken, firstComment);
+            out.instagramReel = { ok: pRes.ok, mediaId: igMediaId, commentId: igCommentId, error: pJson.error || null };
+          } else {
+            out.instagramReel = { ok: false, error: `IG Reel processing status: ${status}` };
+          }
+        } else {
+          out.instagramReel = { ok: false, error: cJson.error || cJson };
+        }
+      }
+    } catch (e) {
+      out.instagramReel = { ok: false, error: e.message };
+    }
+
+    // 2. Facebook Page Video / Reel
+    try {
+      const fbRes = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(pageId)}/videos`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ file_url: videoUrl, description: caption, access_token: accessToken })
+      });
+      const fbJson = await fbRes.json();
+      const fbVideoId = fbJson.id || null;
+      let fbCommentId = null;
+      if (fbVideoId && firstComment) fbCommentId = await postFirstCommentToFacebook(fbVideoId, accessToken, firstComment);
+      out.facebookVideo = { ok: fbRes.ok, videoId: fbVideoId, commentId: fbCommentId, error: fbJson.error || null };
+    } catch (e) {
+      out.facebookVideo = { ok: false, error: e.message };
+    }
+
+    res.json(out);
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
 // ==================== LIVE SOCIAL INSIGHTS (FB & IG) ====================
 app.get("/api/social/insights", async (req, res) => {
   try {
