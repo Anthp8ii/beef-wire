@@ -7055,6 +7055,10 @@
           if (el) el.classList.add("hidden");
         });
       }
+      const tailoredBar = document.getElementById("bw-tailored-bar");
+      if (tailoredBar) {
+        if (!currentUser) tailoredBar.remove();
+      }
     }
 
     function openAuthModal() {
@@ -11866,6 +11870,10 @@
           quickActions.push(`<button type="button" class="btn font-mono" style="padding:5px 11px; font-size:11px;" onclick="switchTab('livewire')">📰 Live Wire</button>`);
         }
 
+        if (typeof currentUser === "undefined" || !currentUser) {
+          if (bar) bar.remove();
+          return;
+        }
         if (!bar) {
           bar = document.createElement("div");
           bar.id = "bw-tailored-bar";
