@@ -1284,6 +1284,56 @@
       } catch {}
       PLAYLIST = [...ALL_TRACKS];
       renderGenreWall();
+
+      // Live Listener Counter Heartbeat (updates live tuned-in count every 25s)
+      const radioSid = localStorage.getItem("bw_radio_sid") || ("r_" + Math.random().toString(36).slice(2, 10));
+      localStorage.setItem("bw_radio_sid", radioSid);
+      async function pingRadioHeartbeat() {
+        try {
+          const r = await fetch("/api/radio/heartbeat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ sessionId: radioSid, cat: activeCategory || "ALL" })
+          });
+          if (!r.ok) return;
+          const d = await r.json();
+          const liveBtn = document.querySelector(".wall-live-btn");
+          if (liveBtn && d.total) {
+            liveBtn.textContent = `🔴 TUNE INTO 24/7 LIVE STREAM (${d.total} LIVE) →`;
+          }
+        } catch {}
+      }
+      pingRadioHeartbeat();
+      setInterval(pingRadioHeartbeat, 25000);
+
+      // Periodic Breaking News DJ Drop banner inside the player
+      async function checkBreakingDrop() {
+        try {
+          const r = await fetch("/api/feed");
+          if (!r.ok) return;
+          const d = await r.json();
+          const top = (d.items || [])[0];
+          const pop = document.getElementById("sc-avatar-pop");
+          if (top && top.title && pop && !document.getElementById("player-view").classList.contains("hidden")) {
+            pop.innerHTML = `<span class="sc-avatar-badge">🚨</span><span>BREAKING: ${String(top.title).slice(0, 72)}</span>`;
+          }
+        } catch {}
+      }
+      setInterval(checkBreakingDrop, 90000);
+
+      window.voteTrackNext = async function(ytId, btn) {
+        try {
+          const r = await fetch("/api/radio/vote-next", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ytId })
+          });
+          if (r.ok) {
+            const d = await r.json();
+            if (btn) btn.textContent = `🔥 ${d.votes}`;
+          }
+        } catch {}
+      };
     })();
   </script>
 </body>

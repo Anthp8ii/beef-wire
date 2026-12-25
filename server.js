@@ -5583,6 +5583,179 @@ app.get("/admin", (req, res) => {
   `));
 });
 
+// ==================== SUPABASE CLOUD DB SYNC (OPTIONAL PERMANENT STORAGE) ====================
+async function hydrateStoreFromSupabase() {
+  const url = (process.env.SUPABASE_URL || "").trim().replace(/\/+$/, "");
+  const key = (process.env.SUPABASE_SERVICE_KEY || "").trim();
+  if (!url || !key) return;
+  try {
+    const res = await fetch(`${url}/rest/v1/beefwire_kv?id=eq.main_store&select=payload`, {
+      headers: { apikey: key, Authorization: `Bearer ${key}` }
+    });
+    if (!res.ok) return;
+    const rows = await res.json();
+    if (Array.isArray(rows) && rows[0]?.payload) {
+      writeStore(rows[0].payload);
+      console.log("[Supabase] Hydrated main_store from cloud database.");
+    }
+  } catch (err) {
+    console.warn("[Supabase Hydrate Warning]", err.message);
+  }
+}
+
+async function syncStoreToSupabase() {
+  const url = (process.env.SUPABASE_URL || "").trim().replace(/\/+$/, "");
+  const key = (process.env.SUPABASE_SERVICE_KEY || "").trim();
+  if (!url || !key) return;
+  try {
+    const payload = readStore();
+    await fetch(`${url}/rest/v1/beefwire_kv`, {
+      method: "POST",
+      headers: {
+        apikey: key,
+        Authorization: `Bearer ${key}`,
+        "Content-Type": "application/json",
+        Prefer: "resolution=merge-duplicates"
+      },
+      body: JSON.stringify({ id: "main_store", payload, updated_at: new Date().toISOString() })
+    });
+  } catch (err) {
+    console.warn("[Supabase Sync Warning]", err.message);
+  }
+}
+setInterval(syncStoreToSupabase, 5 * 60 * 1000);
+
+// ==================== META COMMENT-TO-DM WEBHOOK (IG & FB) ====================
+app.get("/api/webhooks/meta", (req, res) => {
+  const mode = req.query["hub.mode"];
+  const token = req.query["hub.verify_token"];
+  const challenge = req.query["hub.challenge"];
+  const expected = (process.env.META_WEBHOOK_VERIFY_TOKEN || "beefwire_meta_verify").trim();
+  if (mode === "subscribe" && token === expected) {
+    return res.status(200).send(challenge);
+  }
+  return res.sendStatus(403);
+});
+
+app.post("/api/webhooks/meta", async (req, res) => {
+  res.sendStatus(200); // Acknowledge immediately to Meta
+  try {
+    const pageId = (process.env.FB_PAGE_ID || "").trim();
+    const rawToken = (process.env.FB_PAGE_ACCESS_TOKEN || "").trim();
+    if (!pageId || !rawToken) return;
+    const accessToken = await resolvePageAccessToken(pageId, rawToken);
+    const entries = Array.isArray(req.body?.entry) ? req.body.entry : [];
+    for (const entry of entries) {
+      for (const ch of (entry.changes || [])) {
+        const val = ch.value || {};
+        const text = String(val.text || val.message || "").toUpperCase();
+        const commentId = val.id || val.comment_id;
+        if (!commentId || !/\b(RADIO|WIRE|LINK|FM|MUSIC)\b/.test(text)) continue;
+        const dmMsg = "⚡ Here's your direct link to BEEF WIRE 24/7 Visual Hip-Hop Radio (Drill, Trap, Classics & Live Lyrics): https://beefwire.live/radio — and live Breaking News & Beef Timelines at https://beefwire.live 🔥";
+        await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(pageId)}/messages`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            recipient: { comment_id: commentId },
+            message: { text: dmMsg },
+            access_token: accessToken
+          })
+        }).catch(() => {});
+      }
+    }
+  } catch (err) {
+    console.warn("[Meta Comment-to-DM Error]", err.message);
+  }
+});
+
+// ==================== LIVE SOCIAL INSIGHTS (FB & IG) ====================
+app.get("/api/social/insights", async (req, res) => {
+  try {
+    const pageId = (process.env.FB_PAGE_ID || "").trim();
+    const rawToken = (process.env.FB_PAGE_ACCESS_TOKEN || "").trim();
+    if (!pageId || !rawToken) {
+      return res.json({ ok: false, error: "Meta credentials not configured." });
+    }
+    const accessToken = await resolvePageAccessToken(pageId, rawToken);
+    const out = { ok: true, facebook: null, instagram: null, fetchedAt: new Date().toISOString() };
+
+    try {
+      const fbRes = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(pageId)}?fields=name,followers_count,fan_count,instagram_business_account{id,username,followers_count,media_count}&access_token=${encodeURIComponent(accessToken)}`);
+      const fbJson = await fbRes.json();
+      if (fbRes.ok && !fbJson.error) {
+        out.facebook = { name: fbJson.name, followers: fbJson.followers_count || fbJson.fan_count || 0 };
+        if (fbJson.instagram_business_account) {
+          out.instagram = fbJson.instagram_business_account;
+        }
+      }
+    } catch {}
+
+    res.json(out);
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+// ==================== RADIO LIVE LISTENER COUNTER & SONG VOTING ====================
+const radioListenersMap = new Map(); // sessionId -> { cat, lastSeen }
+const radioTrackVotes = new Map();   // ytId -> count
+
+app.post("/api/radio/heartbeat", (req, res) => {
+  const sid = String(req.body?.sessionId || req.ip || "anon").slice(0, 64);
+  const cat = String(req.body?.cat || "ALL").toUpperCase().slice(0, 20);
+  radioListenersMap.set(sid, { cat, lastSeen: Date.now() });
+  const cutoff = Date.now() - 45000;
+  let total = 0;
+  let inCat = 0;
+  for (const [k, v] of radioListenersMap.entries()) {
+    if (v.lastSeen < cutoff) { radioListenersMap.delete(k); continue; }
+    total++;
+    if (cat === "ALL" || v.cat === cat) inCat++;
+  }
+  res.json({ ok: true, total, inCat });
+});
+
+app.get("/api/radio/listeners", (req, res) => {
+  const cutoff = Date.now() - 45000;
+  const byCat = {};
+  let total = 0;
+  for (const [k, v] of radioListenersMap.entries()) {
+    if (v.lastSeen < cutoff) { radioListenersMap.delete(k); continue; }
+    total++;
+    byCat[v.cat] = (byCat[v.cat] || 0) + 1;
+  }
+  res.json({ ok: true, total, byCat });
+});
+
+app.post("/api/radio/vote-next", (req, res) => {
+  const ytId = String(req.body?.ytId || "").trim();
+  if (!ytId) return res.status(400).json({ ok: false, error: "ytId required" });
+  const count = (radioTrackVotes.get(ytId) || 0) + 1;
+  radioTrackVotes.set(ytId, count);
+  res.json({ ok: true, ytId, votes: count });
+});
+
+app.get("/api/radio/votes", (req, res) => {
+  const votes = Object.fromEntries(radioTrackVotes.entries());
+  res.json({ ok: true, votes });
+});
+
+// ==================== ARTIST HUB AGGREGATOR API ====================
+app.get("/api/artist/:name", async (req, res) => {
+  try {
+    const q = String(req.params.name || "").trim();
+    if (!q) return res.status(400).json({ ok: false, error: "Artist name required" });
+    const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+    if (!feedCache.items.length) await fetchLiveFeeds(false);
+    const news = (feedCache.items || []).filter(it => re.test(`${it.title || ""} ${it.summary || ""}`)).slice(0, 12);
+    const tracks = (RADIO_STATIONS_BUILTIN[0]?.tracks || []).filter(t => re.test(`${t.artist || ""} ${t.title || ""}`));
+    res.json({ ok: true, artist: q, newsCount: news.length, trackCount: tracks.length, news, tracks });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`BEEF WIRE server running on http://localhost:${PORT}`);
+  hydrateStoreFromSupabase();
 });
