@@ -1187,7 +1187,8 @@ const RADIO_STATIONS_BUILTIN = [
       { ytId: "h1JreCVlW1Y", artist: "Kodak Black", title: "These Streets", tag: "STREET // TRAP", origin: "📍 POMPANO BEACH, FL", genre: "STREET // TRAP", cats: ["STREET", "TRAP"] },
       { ytId: "SOJpE1KMUbo", artist: "Dave ft. Tems", title: "Raindance", tag: "UK RAP // MELODIC", origin: "📍 LONDON, UK", genre: "MELODIC // UK RAP", cats: ["MELODIC"] },
       { ytId: "xxFjwI1qYmc", artist: "Belly Gang Kushington ft. 21 Savage", title: "WTF GOIN", tag: "TRAP // STREET", origin: "📍 ATLANTA, GA", genre: "TRAP // STREET", cats: ["TRAP", "STREET"] },
-      { ytId: "GCt1MqHqVaA", artist: "Yungeen Ace", title: "Flow State", tag: "STREET // MELODIC", origin: "📍 JACKSONVILLE, FL", genre: "STREET // MELODIC", cats: ["STREET", "MELODIC"] }
+      { ytId: "GCt1MqHqVaA", artist: "Yungeen Ace", title: "Flow State", tag: "STREET // MELODIC", origin: "📍 JACKSONVILLE, FL", genre: "STREET // MELODIC", cats: ["STREET", "MELODIC"] },
+      { ytId: "tId8l7Ryw3M", artist: "Hustleman Quise", title: "Plug Talk", tag: "TRAP // STREET", origin: "📍 SOUTH // TRAP", genre: "TRAP // STREET", cats: ["TRAP", "STREET"] }
     ]
   }
 ];
