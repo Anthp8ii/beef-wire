@@ -645,8 +645,10 @@
           <div id="sc-meta" class="sc-dark-tag meta font-mono">📍 LIVE WIRE FM • 24/7</div>
         </div>
         <div class="sc-top-right">
-          <a href="/" class="news-back-btn font-mono" style="padding:6px 10px; font-size:10px;" title="Back to BEEF WIRE News App">⚡ News</a>
-          <button type="button" class="sc-circle-btn" onclick="showPlaylistWall()" title="Back to Genre Playlist Wall">⌄</button>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <a href="/" class="news-back-btn font-mono" style="padding:6px 10px; font-size:10px;" title="Back to BEEF WIRE News App">⚡ News</a>
+            <button type="button" class="pill-link font-mono" style="padding:6px 10px; font-size:10px; background:rgba(10,10,16,0.75); border-color:rgba(255,255,255,0.22);" onclick="showPlaylistWall()" title="Back to Genre Playlist Wall">⊞ Genres</button>
+          </div>
           <select id="sc-playlist-select" class="sc-playlist-select font-mono" onchange="openGenrePlaylist(this.value)" aria-label="Switch Genre Playlist">
             <option value="ALL">⚡ 24/7 Live Wire FM</option>
             <option value="DRILL">💣 Drill (UK / NY / CHI / EU)</option>
