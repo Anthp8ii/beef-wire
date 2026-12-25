@@ -3085,6 +3085,21 @@ function normalizeTagList(input) {
     .filter(t => t.length > 1);
 }
 
+function pickRandomItem(arr, avoidVal = null) {
+  if (!Array.isArray(arr) || !arr.length) return "";
+  if (arr.length === 1) return arr[0];
+  const filtered = avoidVal ? arr.filter(x => x !== avoidVal) : arr;
+  const pool = filtered.length ? filtered : arr;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+const ROTATING_DISCOVERY_TAGS = [
+  "#HipHopNews", "#HipHopCulture", "#RapNews", "#RapCulture", "#HipHopDaily",
+  "#HipHopHeadlines", "#UrbanNews", "#StreetNews", "#RapUpdates", "#HipHopCommunity",
+  "#TrapMusic", "#DrillMusic", "#HipHopRadio", "#BeefWireFM", "#LiveWireFM",
+  "#HipHopBlog", "#RapDaily", "#MusicNews", "#HipHopMedia", "#247HipHop"
+];
+
 function buildSmartTags(story, isBreaking, platform = "facebook", customTags = "") {
   const store = readStore();
   const saved = store.socialTags || {};
@@ -3093,12 +3108,10 @@ function buildSmartTags(story, isBreaking, platform = "facebook", customTags = "
 
   const envBase = normalizeTagList(process.env.SOCIAL_DEFAULT_TAGS || "");
   const platformBase = normalizeTagList(saved[platform] || saved.default || "");
-  const baseTags = platformBase.length ? platformBase : (envBase.length ? envBase : ["#BeefWire", "#HipHopNews"]);
-
-  const tags = new Set(baseTags);
+  const tags = new Set(platformBase.length ? platformBase : (envBase.length ? envBase : ["#BeefWire"]));
   const text = `${story?.title || ""} ${story?.snippet || ""} ${story?.category || ""}`.toLowerCase();
 
-  if (isBreaking) tags.add("#BreakingNews");
+  if (isBreaking) tags.add(pickRandomItem(["#BreakingNews", "#BreakingHipHop", "#JustIn"]));
   const topicRules = [
     [/court|indict|trial|judge|prison|arrest|bond|federal|docket|lawsuit|foreclosure/, "#CourtDocket"],
     [/drill|chiraq|uk drill|ny drill/, "#DrillMusic"],
@@ -3110,6 +3123,14 @@ function buildSmartTags(story, isBreaking, platform = "facebook", customTags = "
     [/young thug|ysl/, "#YoungThug"],
     [/50 cent|g-unit/, "#50Cent"],
     [/wack 100/, "#Wack100"],
+    [/cardi b/, "#CardiB"],
+    [/nba youngboy|youngboy/, "#NBAYoungBoy"],
+    [/central cee/, "#CentralCee"],
+    [/playboi carti/, "#PlayboiCarti"],
+    [/travis scott/, "#TravisScott"],
+    [/glorilla/, "#GloRilla"],
+    [/moneybagg/, "#MoneybaggYo"],
+    [/ynw melly|fredo bang/, "#YNWMelly"],
     [/atlanta|georgia/, "#AtlantaHipHop"],
     [/new york|brooklyn|bronx/, "#NYHipHop"],
     [/chicago/, "#ChicagoDrill"],
@@ -3118,19 +3139,58 @@ function buildSmartTags(story, isBreaking, platform = "facebook", customTags = "
   for (const [rx, tag] of topicRules) {
     if (rx.test(text)) tags.add(tag);
   }
-  if (tags.size < 4) tags.add("#HipHopCulture");
-  return Array.from(tags).slice(0, platform === "story" ? 4 : 6);
+
+  // Shuffle rotating discovery tags so every single post gets a fresh hashtag mix
+  const targetCount = platform === "story" ? 4 : 6;
+  const shuffled = [...ROTATING_DISCOVERY_TAGS].sort(() => Math.random() - 0.5);
+  for (const t of shuffled) {
+    if (tags.size >= targetCount) break;
+    tags.add(t);
+  }
+  return Array.from(tags).slice(0, targetCount);
 }
 
+let lastFbHeader = "";
 function buildFacebookCaption(story, isBreaking, customTags = "") {
-  const header = isBreaking
-    ? `🚨🔥 BREAKING NEWS: ${story.title}`
-    : `🎙️🔥 TOP STORY: ${story.title}`;
+  const breakingHeaders = [
+    `🚨 JUST HIT THE WIRE: ${story.title}`,
+    `⚡ BREAKING HIP-HOP: ${story.title}`,
+    `🚨🔥 BREAKING NEWS: ${story.title}`,
+    `📰 DEVELOPING NOW: ${story.title}`,
+    `🚨 ALERT ON THE WIRE: ${story.title}`,
+    `🔥 MAJOR UPDATE: ${story.title}`
+  ];
+  const standardHeaders = [
+    `🎙️ ON THE WIRE: ${story.title}`,
+    `🔥 WORD ON THE STREET: ${story.title}`,
+    `👀 DID YOU SEE THIS? ${story.title}`,
+    `⚡ HIP-HOP WIRE: ${story.title}`,
+    `🎧 TRENDING IN HIP-HOP: ${story.title}`,
+    `📰 TOP STORY: ${story.title}`
+  ];
+  const header = pickRandomItem(isBreaking ? breakingHeaders : standardHeaders, lastFbHeader);
+  lastFbHeader = header;
+
   const cleanSnippet = String(story.snippet || "").replace(/https?:\/\/\S+/gi, "").trim();
-  const briefBody = cleanSnippet ? `\n\n📰 ${cleanSnippet}` : "";
+  const briefBody = cleanSnippet ? `\n\n${cleanSnippet}` : "";
   const sourceLine = story.source ? `\n📌 Source: ${story.source}` : "";
+
+  const ctas = [
+    "🎧 Tap into 24/7 Drill, Trap & Classics on the BEEF WIRE Visual Radio app!",
+    "⚡ Follow every rap beef timeline & court docket live on BEEF WIRE.",
+    "🔥 Full breaking coverage + 24/7 Hip-Hop FM waiting for you on BEEF WIRE.",
+    "📲 Track the full story, Hater Radar & live 24/7 Hip-Hop radio on BEEF WIRE.",
+    "🎙️ Stay locked in with breaking hip-hop news & 24/7 FM radio on BEEF WIRE."
+  ];
+  const prompts = [
+    "💬 Drop your take in the comments 👇",
+    "🗣️ Sound off below — W or L? 👇",
+    "🔥 Real talk, what's your reaction to this? 👇",
+    "👀 Who's right on this one? Let's hear it 👇",
+    "👇 Drop a 🔥 or 💀 in the comments!"
+  ];
   const tagsLine = buildSmartTags(story, isBreaking, "facebook", customTags).join(" ");
-  return `${header}${briefBody}${sourceLine}\n\n📲 Want the full story, live beef timelines, court dockets & 24/7 hip-hop radio? Head over to the BEEF WIRE app now! 🎧🔥\n\n💬 Drop your take in the comments 👇\n\n${tagsLine}`;
+  return `${header}${briefBody}${sourceLine}\n\n${pickRandomItem(ctas)}\n\n${pickRandomItem(prompts)}\n\n${tagsLine}`;
 }
 
 function buildRelatableFirstComment(story, isBreaking) {
@@ -3229,15 +3289,29 @@ const DEFAULT_FOLLOWUP_COMMENTS = [
   "Track every rap beef timeline & court docket live on beefwire.live 📰🔥",
   "Drop your take below — full breaking wire & 24/7 FM at beefwire.live ⚡",
   "Who's taking the W on this one? Vote live on beefwire.live 🥊💯",
-  "Tap into 24/7 Drill, Trap & Classics on beefwire.live/radio 🔊🔥"
+  "Tap into 24/7 Drill, Trap & Classics on beefwire.live/radio 🔊🔥",
+  "Comment RADIO if you want the direct link to our 24/7 Visual Hip-Hop Radio! 🎧⚡",
+  "Live synced lyrics + 24/7 Drill, Trap & 90s Classics streaming right now at beefwire.live/radio 🔥",
+  "We're tracking every update on this story live — check the full timeline at beefwire.live 📲",
+  "Need beats while you scroll? Our 24/7 Visual Radio is live all day at beefwire.live/radio 🎵⚡",
+  "Check the Hater Radar & vote on this story live at beefwire.live 👀🔥",
+  "From UK Drill to Atlanta Trap & 90s Classics — 145+ tracks spinning 24/7 at beefwire.live/radio 💣",
+  "Don't miss the next breaking drop — turn on notifications & tap into beefwire.live 🚨",
+  "Real hip-hop fans are already debating this on beefwire.live — where do you stand? 🗣️👇",
+  "Swipe through 9 Hip-Hop subgenre stations live right now at beefwire.live/radio 🎧🔥",
+  "Full court dockets, beef timelines & breaking wire updated 24/7 at beefwire.live ⚖️📰",
+  "Tag a friend who needs to see this — and tune into 24/7 FM at beefwire.live/radio ⚡"
 ];
 
+let lastFollowUpText = "";
 function buildFollowUpComment() {
   try {
     const store = readStore();
     const custom = Array.isArray(store.socialComments?.customTemplates) ? store.socialComments.customTemplates.filter(Boolean) : [];
     const pool = custom.length ? [...custom, ...DEFAULT_FOLLOWUP_COMMENTS] : DEFAULT_FOLLOWUP_COMMENTS;
-    return pool[Math.floor(Math.random() * pool.length)];
+    const chosen = pickRandomItem(pool, lastFollowUpText);
+    lastFollowUpText = chosen;
+    return chosen;
   } catch {
     return DEFAULT_FOLLOWUP_COMMENTS[0];
   }
@@ -3905,15 +3979,45 @@ app.post("/api/social/tags", (req, res) => {
 });
 
 // ==================== INSTAGRAM 4:5 (1080x1350) BRANDED CARD GENERATOR ====================
+let lastIgHook = "";
 function buildInstagramCaption(story, isBreaking, customTags = "") {
-  const hook = isBreaking
-    ? `🚨 BREAKING: ${story.title}`
-    : `🎙️ ON THE WIRE: ${story.title}`;
+  const breakingHooks = [
+    `🚨 BREAKING: ${story.title}`,
+    `⚡ JUST IN ON THE WIRE: ${story.title}`,
+    `🚨🔥 BREAKING HIP-HOP: ${story.title}`,
+    `📰 DEVELOPING: ${story.title}`,
+    `🔥 MAJOR WIRE ALERT: ${story.title}`
+  ];
+  const standardHooks = [
+    `🎙️ ON THE WIRE: ${story.title}`,
+    `🔥 WORD ON THE STREET: ${story.title}`,
+    `👀 TAP IN: ${story.title}`,
+    `⚡ HIP-HOP DAILY: ${story.title}`,
+    `🎧 TRENDING NOW: ${story.title}`
+  ];
+  const hook = pickRandomItem(isBreaking ? breakingHooks : standardHooks, lastIgHook);
+  lastIgHook = hook;
+
   const cleanSnippet = String(story.snippet || "").replace(/https?:\/\/\S+/gi, "").trim();
   const body = cleanSnippet ? `\n\n${cleanSnippet}` : "";
   const sourceLine = story.source ? `\n📌 Via ${story.source}` : "";
+
+  const ctas = [
+    "📲 Full breakdown, timelines & 24/7 FM radio on beefwire.live — link in bio 🔗",
+    "🎧 Spin 24/7 Drill, Trap & Classics on our Visual Radio — link in bio ⚡",
+    "🔥 Track live beef timelines, court dockets & 24/7 Hip-Hop FM — link in bio 📲",
+    "💬 Comment RADIO to get the 24/7 Visual Radio link — or tap the link in bio 🔗",
+    "⚡ Live Hip-Hop wire + 24/7 FM radio streaming all day — link in bio 🎙️"
+  ];
+  const prompts = [
+    "💬 What's your take? Drop it below 👇",
+    "🗣️ W or L? Sound off in the comments 👇",
+    "🔥 Real talk — who's right here? 👇",
+    "👀 Drop your reaction below 👇",
+    "👇 Rate this 1–10 in the comments!"
+  ];
   const tagsLine = buildSmartTags(story, isBreaking, "instagram", customTags).join(" ");
-  return `${hook}${body}${sourceLine}\n\n📲 Full breakdown, timelines & 24/7 FM radio on beefwire.live — link in bio 🔗\n💬 What's your take? Drop it below 👇\n\n${tagsLine}`;
+  return `${hook}${body}${sourceLine}\n\n${pickRandomItem(ctas)}\n${pickRandomItem(prompts)}\n\n${tagsLine}`;
 }
 
 async function renderInstagramFeedCard(story, isBreaking, style = "auto") {
