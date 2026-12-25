@@ -5741,6 +5741,44 @@ app.get("/api/webhooks/meta", (req, res) => {
   return res.sendStatus(403);
 });
 
+const repliedCommentIds = new Set();
+const repliedMessageIds = new Set();
+
+function buildSmartCommentReply(text = "") {
+  const up = String(text || "").toUpperCase();
+  if (/\b(RADIO|MUSIC|SONG|FM|LISTEN|BEATS|DRILL|TRAP)\b/.test(up)) {
+    return pickRandomItem([
+      "Tap into our 24/7 Visual Hip-Hop Radio at beefwire.live/radio ⚡🎧 (Drill, Trap, 90s Classics & Live Lyrics!)",
+      "24/7 Hip-Hop, Trap & Drill spinning live right now at beefwire.live/radio 🔊🔥",
+      "Lock in with 145+ tracks across 9 Hip-Hop subgenres at beefwire.live/radio 🎧⚡"
+    ]);
+  }
+  if (/\b(LINK|APP|SITE|WHERE|WEBSITE|READ|ARTICLE)\b/.test(up)) {
+    return pickRandomItem([
+      "Full breaking story, Beef Timelines & Court Dockets are live at beefwire.live ⚡📰",
+      "Check the full breakdown + 24/7 FM Radio right at beefwire.live 🔥📲",
+      "Head to beefwire.live for the full wire, Hater Radar & 24/7 Visual Radio ⚡"
+    ]);
+  }
+  return pickRandomItem([
+    "Appreciate you tapping in! ⚡🔥 Full wire & 24/7 FM at beefwire.live",
+    "Facts 💯 Stay locked in with us at beefwire.live & beefwire.live/radio 🎧⚡",
+    "Salute! 🙌 Check out our 24/7 Visual Hip-Hop Radio at beefwire.live/radio 🔥",
+    "Respect for tapping in ⚡ Drop by beefwire.live for live beef timelines & court dockets 📰"
+  ]);
+}
+
+function buildSmartDmReply(text = "") {
+  const up = String(text || "").toUpperCase();
+  if (/\b(RADIO|MUSIC|SONG|FM|LISTEN|DRILL|TRAP)\b/.test(up)) {
+    return "⚡🎧 Tap into BEEF WIRE 24/7 Visual Hip-Hop Radio right here: https://beefwire.live/radio\n\n9 Hip-Hop subgenres (Drill, Trap, Classics, Beef Anthems, Rage & more) + live synced lyrics!";
+  }
+  if (/\b(TIP|SCOOP|SUBMIT|PROMO|MUSIC SUBMISSION|FEATURE|EARN)\b/.test(up)) {
+    return "🚨 Got a verified scoop, court docket, or track to submit? Head to https://beefwire.live and tap 'Earn With Beef Wire' or our submission portal — we review every tip! ⚡";
+  }
+  return "⚡ Welcome to BEEF WIRE!\n\n📰 Breaking News, Beef Timelines & Court Dockets: https://beefwire.live\n🎧 24/7 Visual Hip-Hop Radio (Drill, Trap, Classics & Live Lyrics): https://beefwire.live/radio\n\nReply RADIO anytime for the live stream link!";
+}
+
 app.post("/api/webhooks/meta", async (req, res) => {
   res.sendStatus(200); // Acknowledge immediately to Meta
   try {
@@ -5748,27 +5786,133 @@ app.post("/api/webhooks/meta", async (req, res) => {
     const rawToken = (process.env.FB_PAGE_ACCESS_TOKEN || "").trim();
     if (!pageId || !rawToken) return;
     const accessToken = await resolvePageAccessToken(pageId, rawToken);
+    const objType = String(req.body?.object || "").toLowerCase();
     const entries = Array.isArray(req.body?.entry) ? req.body.entry : [];
+
     for (const entry of entries) {
-      for (const ch of (entry.changes || [])) {
-        const val = ch.value || {};
-        const text = String(val.text || val.message || "").toUpperCase();
-        const commentId = val.id || val.comment_id;
-        if (!commentId || !/\b(RADIO|WIRE|LINK|FM|MUSIC)\b/.test(text)) continue;
-        const dmMsg = "⚡ Here's your direct link to BEEF WIRE 24/7 Visual Hip-Hop Radio (Drill, Trap, Classics & Live Lyrics): https://beefwire.live/radio — and live Breaking News & Beef Timelines at https://beefwire.live 🔥";
+      // 1. Handle Messenger & Instagram DMs (entry.messaging)
+      for (const ev of (entry.messaging || [])) {
+        const senderId = ev.sender?.id;
+        const msgId = ev.message?.mid;
+        const text = ev.message?.text || "";
+        if (!senderId || !text || ev.message?.is_echo || senderId === pageId) continue;
+        if (msgId && repliedMessageIds.has(msgId)) continue;
+        if (msgId) {
+          repliedMessageIds.add(msgId);
+          if (repliedMessageIds.size > 500) repliedMessageIds.clear();
+        }
+        const replyText = buildSmartDmReply(text);
         await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(pageId)}/messages`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            recipient: { comment_id: commentId },
-            message: { text: dmMsg },
+            recipient: { id: senderId },
+            message: { text: replyText },
             access_token: accessToken
           })
         }).catch(() => {});
       }
+
+      // 2. Handle Public Comments (Facebook Page feed & Instagram comments)
+      for (const ch of (entry.changes || [])) {
+        const val = ch.value || {};
+        const fromId = val.from?.id || "";
+        const commentId = val.comment_id || val.id || "";
+        const text = String(val.text || val.message || "").trim();
+        if (!commentId || !text || fromId === pageId) continue;
+        if (ch.field === "feed" && val.item !== "comment") continue;
+        if (val.verb && val.verb !== "add") continue;
+        if (repliedCommentIds.has(commentId)) continue;
+        repliedCommentIds.add(commentId);
+        if (repliedCommentIds.size > 500) repliedCommentIds.clear();
+
+        const replyText = buildSmartCommentReply(text);
+
+        // Public reply under the comment
+        if (objType === "instagram" || ch.field === "comments") {
+          await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(commentId)}/replies`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message: replyText, access_token: rawToken })
+          }).catch(() => {});
+        } else {
+          await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(commentId)}/comments`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message: replyText, access_token: accessToken })
+          }).catch(() => {});
+        }
+
+        // Also send private DM if they asked for RADIO / WIRE / LINK
+        if (/\b(RADIO|WIRE|LINK|FM|MUSIC)\b/i.test(text)) {
+          const dmMsg = buildSmartDmReply("RADIO");
+          await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(pageId)}/messages`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              recipient: { comment_id: commentId },
+              message: { text: dmMsg },
+              access_token: accessToken
+            })
+          }).catch(() => {});
+        }
+      }
     }
   } catch (err) {
-    console.warn("[Meta Comment-to-DM Error]", err.message);
+    console.warn("[Meta Auto-Reply Engine Error]", err.message);
+  }
+});
+
+// ==================== FACEBOOK LIVE VIDEO STREAM SETUP ====================
+app.post("/api/facebook/live/create", async (req, res) => {
+  try {
+    const pageId = (process.env.FB_PAGE_ID || "").trim();
+    const rawToken = (process.env.FB_PAGE_ACCESS_TOKEN || "").trim();
+    if (!pageId || !rawToken) return res.status(400).json({ ok: false, error: "Facebook credentials not configured." });
+    const accessToken = await resolvePageAccessToken(pageId, rawToken);
+
+    const title = String(req.body?.title || "⚡ BEEF WIRE 24/7 LIVE FM — Hip-Hop, Trap & Drill").trim();
+    const description = String(req.body?.description || "Live Hip-Hop Radio, Breaking News & Beef Timelines — tap into https://beefwire.live/radio 🎧🔥").trim();
+    const status = String(req.body?.status || "LIVE_NOW").toUpperCase();
+
+    const r = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(pageId)}/live_videos`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title, description, status, access_token: accessToken })
+    });
+    const json = await r.json();
+    if (!r.ok || json.error) {
+      return res.status(400).json({ ok: false, error: json.error?.message || `HTTP ${r.status}`, raw: json });
+    }
+    res.json({
+      ok: true,
+      liveVideoId: json.id,
+      streamUrl: json.secure_stream_url || json.stream_url || "",
+      permalink: json.permalink_url ? `https://facebook.com${json.permalink_url}` : "",
+      instructions: "Paste streamUrl into OBS Studio (Settings -> Stream -> Custom) or split into Server URL (rtmps://live-api-s.facebook.com:443/rtmp/) + Stream Key (everything after /rtmp/)."
+    });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.post("/api/facebook/live/end", async (req, res) => {
+  try {
+    const liveVideoId = String(req.body?.liveVideoId || "").trim();
+    if (!liveVideoId) return res.status(400).json({ ok: false, error: "liveVideoId is required." });
+    const pageId = (process.env.FB_PAGE_ID || "").trim();
+    const rawToken = (process.env.FB_PAGE_ACCESS_TOKEN || "").trim();
+    const accessToken = await resolvePageAccessToken(pageId, rawToken);
+
+    const r = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(liveVideoId)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ end_live_video: true, access_token: accessToken })
+    });
+    const json = await r.json();
+    res.status(r.ok ? 200 : 400).json({ ok: r.ok, liveVideoId, result: json });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
   }
 });
 
