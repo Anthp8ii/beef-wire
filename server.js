@@ -4107,7 +4107,7 @@ async function renderInstagramFeedCard(story, isBreaking, style = "auto") {
   const composites = [{ input: overlaySvg, top: 0, left: 0 }];
   const logoPath = path.join(__dirname, "public", "images", "beefwire_logo.jpg");
   if (fs.existsSync(logoPath)) {
-    const roundMask = Buffer.from(`<svg width="60" height="60"><rect x="0" y="0" width="60" height="60" rx="12" fill="#fff"/></svg>`);
+    const roundMask = Buffer.from(`<svg width="60" height="60"><rect x="0" y="0" width="60" height="60" rx="30" fill="#fff"/></svg>`);
     const logoBuf = await sharp(logoPath)
       .resize(60, 60, { fit: "cover" })
       .composite([{ input: roundMask, blend: "dest-in" }])
@@ -4213,6 +4213,9 @@ async function publishPostToInstagram({ force = false, index = 0 } = {}) {
   if (!createRes.ok || createJson.error || !createJson.id) {
     throw new Error(createJson.error?.message || `IG media container failed (HTTP ${createRes.status})`);
   }
+
+  // Wait briefly for Meta to fetch and process the rendered card image before publishing
+  await new Promise(r => setTimeout(r, 4500));
 
   // Step 2: Publish Instagram media container
   const pubRes = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(igUserId)}/media_publish`, {
