@@ -183,6 +183,18 @@
       letter-spacing: -0.015em;
     }
     .font-mono { font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: 0.015em; }
+    [data-theme="dark"] body::before {
+      content: "";
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 520px;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(8, 9, 14, 0.72) 0%, rgba(8, 9, 14, 0.88) 65%, var(--bg, #090a0f) 100%),
+        url("/images/atlanta_skyline_bg.jpg") center top / cover no-repeat;
+      opacity: 0.45;
+    }
 
     .container { max-width: 1220px; width: 100%; margin: 0 auto; padding: 0 20px; }
 
