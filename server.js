@@ -4481,19 +4481,13 @@ setInterval(async () => {
     });
   }, 5000);
 
-  // 3. Every 3 Days at 7:45 AM: Publish Facebook Feed Post + Instagram Feed Post (staggered for low RAM)
+  // 3. Every 3 Days at 7:45 AM: Publish Instagram Feed Post only (Facebook stays Stories & Reels only)
   if (isThreeDayFeedDrop) {
-    setTimeout(() => {
-      publishHeadlineToFacebook({ force: false, siteUrl: PUBLIC_SITE_URL }).catch(err => {
-        console.error("[3-Day 7:45 AM FB Feed Error]", err.message);
-      });
-    }, 12000);
-
     setTimeout(() => {
       publishPostToInstagram({ force: false }).catch(err => {
         console.error("[3-Day 7:45 AM IG Feed Error]", err.message);
       });
-    }, 20000);
+    }, 12000);
   }
 }, 60 * 1000);
 
