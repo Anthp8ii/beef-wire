@@ -6321,6 +6321,89 @@ app.get("/api/artist/:name", async (req, res) => {
   }
 });
 
+// ==================== HIP-HOP CREATORS & PODCASTS WIRE + OVERLAP RADAR ====================
+const HIPHOP_CREATOR_CHANNELS = [
+  { id: "trap-lore-ross", name: "Trap Lore Ross", channelId: "UCfHv8HOlha7XMDtQSdOtlUA", role: "Documentary & Street Lore" },
+  { id: "no-jumper", name: "No Jumper (Adam22 / Wack / Flakko)", channelId: "UCNNTZgxNQuBrhbO0VrG8woA", role: "Podcast & Daily Drama" },
+  { id: "vladtv", name: "VladTV (incl. 1090 Jake Interviews)", channelId: "UCg7lal8IC-xPyKfgH4rdUcA", role: "Interviews & Court Breakdowns" },
+  { id: "saycheesetv", name: "SayCheeseTV", channelId: "UCCVt67EPf2uRynytLoWjrMw", role: "Hip-Hop Media & Street News" },
+  { id: "1090-jake", name: "1090 Jake", channelId: "UCq8kMOFwJVlZNgqMMZL-_fg", role: "Paperwork & Prison Politics" }
+];
+
+const CREATOR_TRACKED_ENTITIES = [
+  "Yella Beezy", "NBA YoungBoy", "Youngboy", "50 Cent", "Diddy", "Blueface", "Wack 100",
+  "Boosie", "Meek Mill", "DJ Akademiks", "Young Thug", "Lil Durk", "Kendrick", "Drake",
+  "Future", "YNW Melly", "Fredo Bang", "King Von", "Chief Keef", "Kodak Black", "1090 Jake", "Flakko"
+];
+
+let creatorWireCache = { data: null, expiresAt: 0 };
+
+app.get("/api/creators/wire", async (req, res) => {
+  try {
+    if (creatorWireCache.data && Date.now() < creatorWireCache.expiresAt && req.query.refresh !== "1") {
+      return res.json(creatorWireCache.data);
+    }
+    const allVideos = [];
+    const byCreator = [];
+
+    await Promise.all(HIPHOP_CREATOR_CHANNELS.map(async (ch) => {
+      try {
+        const feed = await parser.parseURL(`https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(ch.channelId)}`);
+        const items = (feed.items || []).slice(0, 6).map(it => {
+          const ytId = (it.id || "").replace("yt:video:", "") || (it.link || "").split("v=")[1]?.split("&")[0] || "";
+          return {
+            creatorId: ch.id,
+            creatorName: ch.name,
+            role: ch.role,
+            ytId,
+            title: decodeHtmlEntities(it.title || ""),
+            link: it.link || (ytId ? `https://www.youtube.com/watch?v=${ytId}` : ""),
+            publishedAt: it.pubDate || it.isoDate || "",
+            thumbnail: ytId ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg` : ""
+          };
+        }).filter(v => v.title);
+        byCreator.push({ ...ch, videos: items });
+        allVideos.push(...items);
+      } catch {
+        byCreator.push({ ...ch, videos: [] });
+      }
+    }));
+
+    // Detect Cross-Creator Trending Overlaps (artists/topics discussed by 2+ creators)
+    const entityMap = new Map();
+    for (const v of allVideos) {
+      const hay = v.title.toLowerCase();
+      for (const ent of CREATOR_TRACKED_ENTITIES) {
+        if (hay.includes(ent.toLowerCase())) {
+          const norm = ent === "Youngboy" ? "NBA YoungBoy" : ent;
+          if (!entityMap.has(norm)) entityMap.set(norm, { entity: norm, creators: new Set(), videos: [] });
+          const rec = entityMap.get(norm);
+          rec.creators.add(v.creatorName);
+          rec.videos.push(v);
+        }
+      }
+    }
+
+    const overlaps = Array.from(entityMap.values())
+      .map(r => ({ entity: r.entity, creatorCount: r.creators.size, creators: Array.from(r.creators), videoCount: r.videos.length, videos: r.videos.slice(0, 6) }))
+      .sort((a, b) => (b.creatorCount - a.creatorCount) || (b.videoCount - a.videoCount));
+
+    allVideos.sort((a, b) => new Date(b.publishedAt || 0) - new Date(a.publishedAt || 0));
+
+    const payload = {
+      ok: true,
+      updatedAt: new Date().toISOString(),
+      creators: byCreator,
+      overlaps,
+      latestVideos: allVideos.slice(0, 20)
+    };
+    creatorWireCache = { data: payload, expiresAt: Date.now() + 10 * 60 * 1000 };
+    res.json(payload);
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`BEEF WIRE server running on http://localhost:${PORT}`);
   hydrateStoreFromSupabase();
