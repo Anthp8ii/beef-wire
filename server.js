@@ -6404,6 +6404,76 @@ app.get("/api/creators/wire", async (req, res) => {
   }
 });
 
+// ==================== BEEF WIRE ORIGINAL BRANDED ARTICLES (FROM CREATOR WIRE) ====================
+function buildBrandedEditorialFromOverlap(overlap) {
+  const entity = overlap.entity || "Hip-Hop Wire";
+  const creatorsList = (overlap.creators || []).join(", ");
+  const titles = (overlap.videos || []).map(v => v.title).filter(Boolean).slice(0, 4);
+  const thumb = (overlap.videos || []).find(v => v.thumbnail)?.thumbnail || "/images/beefwire_cover.jpg";
+  const isCourt = /jail|prison|sentence|guilty|court|murder|doxx|arrest|parole/i.test(titles.join(" "));
+  const category = isCourt ? "COURT DOCKET" : "BEEF WIRE ORIGINAL";
+  const slug = `${entity.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${Date.now().toString(36)}`;
+  const headline = isCourt
+    ? `BEEF WIRE REPORT: ${entity} — Inside The Latest Courtroom & Street Fallout`
+    : `BEEF WIRE EXCLUSIVE: ${entity} Takes Over The Hip-Hop Wire — Full Breakdown`;
+  const bullets = titles.map(t => `• ${t}`).join("\n");
+  const body = `ATLANTA, GA — ${entity} is dominating hip-hop conversation right now, with major commentary converging across ${creatorsList || "the hip-hop media circuit"}.\n\nKey developments driving the wire:\n${bullets}\n\nBEEF WIRE Editorial is tracking every verified filing, timeline update, and reaction as the story develops. Tap into BEEF WIRE 24/7 Visual Radio at beefwire.live/radio while you stay locked in on the full timeline.`;
+
+  return {
+    id: `bw-orig-${slug}`,
+    slug,
+    entity,
+    category,
+    headline,
+    summary: `${entity} is trending across ${overlap.creatorCount || 1} major hip-hop channels (${creatorsList || "Live Wire"}). Full BEEF WIRE breakdown inside.`,
+    body,
+    image: thumb,
+    author: "BEEF WIRE Editorial Desk • Atlanta, GA",
+    createdAt: new Date().toISOString()
+  };
+}
+
+app.get("/api/creators/articles", (req, res) => {
+  const store = readStore();
+  const list = Array.isArray(store.brandedArticles) ? store.brandedArticles : [];
+  res.json({ ok: true, count: list.length, articles: list });
+});
+
+app.post("/api/creators/generate-article", async (req, res) => {
+  try {
+    // Refresh creator wire if needed
+    if (!creatorWireCache.data) {
+      const r = await fetch(`http://127.0.0.1:${PORT}/api/creators/wire`);
+      if (r.ok) await r.json();
+    }
+    const overlaps = creatorWireCache.data?.overlaps || [];
+    const reqEntity = String(req.body?.entity || "").trim().toLowerCase();
+    let chosen = reqEntity
+      ? overlaps.find(o => o.entity.toLowerCase().includes(reqEntity))
+      : overlaps[0];
+    if (!chosen && req.body?.headline) {
+      chosen = {
+        entity: String(req.body.entity || "Hip-Hop Wire"),
+        creatorCount: 1,
+        creators: ["BEEF WIRE Desk"],
+        videos: [{ title: String(req.body.headline), thumbnail: req.body.image || "/images/beefwire_cover.jpg" }]
+      };
+    }
+    if (!chosen) return res.status(404).json({ ok: false, error: "No trending creator overlap available yet." });
+
+    const article = buildBrandedEditorialFromOverlap(chosen);
+    const store = readStore();
+    if (!Array.isArray(store.brandedArticles)) store.brandedArticles = [];
+    store.brandedArticles.unshift(article);
+    if (store.brandedArticles.length > 40) store.brandedArticles.pop();
+    writeStore(store);
+
+    res.json({ ok: true, article });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`BEEF WIRE server running on http://localhost:${PORT}`);
   hydrateStoreFromSupabase();
