@@ -4507,9 +4507,9 @@ app.get("/", async (req, res) => {
     const proto = req.headers["x-forwarded-proto"] || req.protocol || "https";
     const base = `${proto}://${req.get("host")}`;
 
-    let title = "BEEF WIRE — Hip-Hop Beef Timelines, Court Docket & Hater Radar";
-    let description = "Independent hip-hop journalism: live beef timelines, drill scenes, court docket updates, Hater Radar, 24/7 radio, and neural audio briefings.";
-    let image = `${base}/images/beefwire_cover.jpg`;
+    let title = "BEEF WIRE — 24/7 Breaking Hip-Hop News, Beef Timelines & Visual Radio";
+    let description = "24/7 breaking hip-hop news, verified court dockets, interactive rap beef timelines, Hater Radar, and 24/7 Visual Hip-Hop Radio — live from Atlanta.";
+    let image = `${base}/images/beefwire_cover.jpg?v=atl2`;
     let url = `${base}/`;
     let ogType = "website";
 
