@@ -1398,6 +1398,56 @@
           requestAnimationFrame(drawRadioSnow);
         })();
       }
+
+      // Auto-Language Detection + Clean 🌐 Language Switcher for /radio
+      (function initRadioAutoTranslate() {
+        const SUPPORTED = [
+          { code: "en", label: "🌐 EN" },
+          { code: "pt", label: "🇧🇷 PT" },
+          { code: "ja", label: "🇯🇵 JA" },
+          { code: "es", label: "🇪🇸 ES" },
+          { code: "fr", label: "🇫🇷 FR" },
+          { code: "de", label: "🇩🇪 DE" },
+          { code: "it", label: "🇮🇹 IT" },
+          { code: "ko", label: "🇰🇷 KO" }
+        ];
+        const st = document.createElement("style");
+        st.textContent = `.goog-te-banner-frame.skiptranslate, .goog-te-gadget-icon, #goog-gt-tt { display: none !important; } body { top: 0 !important; } #bw-radio-gt { display: none !important; }`;
+        document.head.appendChild(st);
+        const host = document.createElement("div"); host.id = "bw-radio-gt"; document.body.appendChild(host);
+
+        const saved = localStorage.getItem("bw_lang");
+        const browser = (navigator.language || "en").slice(0, 2).toLowerCase();
+        const active = saved || (SUPPORTED.some(l => l.code === browser) ? browser : "en");
+        const setCookie = (lang) => {
+          const val = lang === "en" ? "" : `/en/${lang}`;
+          document.cookie = `googtrans=${val}; path=/`;
+          try { document.cookie = `googtrans=${val}; domain=.${location.hostname.replace(/^www\./, "")}; path=/`; } catch {}
+        };
+        if (active !== "en") setCookie(active);
+
+        const headerActions = document.querySelector(".wall-header > div:last-child");
+        if (headerActions && !document.getElementById("bw-radio-lang")) {
+          const sel = document.createElement("select");
+          sel.id = "bw-radio-lang";
+          sel.setAttribute("aria-label", "Select Language");
+          sel.className = "pill-link";
+          sel.style.cssText = "background:rgba(12,13,20,0.85); color:#fff; border:1px solid rgba(255,255,255,0.2); padding:7px 10px; font-size:11px; font-weight:700; border-radius:999px; cursor:pointer;";
+          sel.innerHTML = SUPPORTED.map(l => `<option value="${l.code}" ${l.code === active ? "selected" : ""}>${l.label}</option>`).join("");
+          sel.onchange = () => { localStorage.setItem("bw_lang", sel.value); setCookie(sel.value); location.reload(); };
+          headerActions.appendChild(sel);
+        }
+
+        window.googleTranslateElementInit = function() {
+          try { new google.translate.TranslateElement({ pageLanguage: "en", includedLanguages: "en,pt,ja,es,fr,de,it,ko", autoDisplay: false }, "bw-radio-gt"); } catch {}
+        };
+        if (active !== "en") {
+          const s = document.createElement("script");
+          s.src = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
+          s.async = true;
+          document.head.appendChild(s);
+        }
+      })();
     })();
   </script>
 </body>

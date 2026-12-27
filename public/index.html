@@ -12504,6 +12504,67 @@
         requestAnimationFrame(drawSnow);
       })();
     })();
+
+    // Auto-Language Detection + Clean 🌐 Language Switcher (works even inside IG/FB in-app browsers)
+    (function initAutoTranslate() {
+      const SUPPORTED = [
+        { code: "en", label: "🌐 EN" },
+        { code: "pt", label: "🇧🇷 PT" },
+        { code: "ja", label: "🇯🇵 JA" },
+        { code: "es", label: "🇪🇸 ES" },
+        { code: "fr", label: "🇫🇷 FR" },
+        { code: "de", label: "🇩🇪 DE" },
+        { code: "it", label: "🇮🇹 IT" },
+        { code: "ko", label: "🇰🇷 KO" }
+      ];
+      const st = document.createElement("style");
+      st.textContent = `.goog-te-banner-frame.skiptranslate, .goog-te-gadget-icon, #goog-gt-tt, .goog-te-balloon-frame { display: none !important; } body { top: 0 !important; } #bw-gt-hidden { display: none !important; }`;
+      document.head.appendChild(st);
+
+      const hiddenHost = document.createElement("div");
+      hiddenHost.id = "bw-gt-hidden";
+      document.body.appendChild(hiddenHost);
+
+      const savedLang = localStorage.getItem("bw_lang");
+      const browserLang = (navigator.language || "en").slice(0, 2).toLowerCase();
+      const activeLang = savedLang || (SUPPORTED.some(l => l.code === browserLang) ? browserLang : "en");
+
+      function setGoogTransCookie(lang) {
+        const val = lang === "en" ? "" : `/en/${lang}`;
+        document.cookie = `googtrans=${val}; path=/`;
+        try { document.cookie = `googtrans=${val}; domain=.${location.hostname.replace(/^www\./, "")}; path=/`; } catch {}
+      }
+
+      if (activeLang !== "en") setGoogTransCookie(activeLang);
+
+      // Inject clean 🌐 Language Switcher next to theme/alerts button
+      const anchor = document.getElementById("bw-alerts-btn") || document.getElementById("bw-theme-toggle");
+      if (anchor && anchor.parentElement && !document.getElementById("bw-lang-select")) {
+        const sel = document.createElement("select");
+        sel.id = "bw-lang-select";
+        sel.setAttribute("aria-label", "Select Language");
+        sel.style.cssText = "margin-left:6px; padding:5px 8px; border-radius:999px; background:var(--surface-elevated, #141620); color:var(--fg, #fff); border:1px solid var(--border, rgba(255,255,255,0.16)); font-size:11px; font-weight:700; cursor:pointer;";
+        sel.innerHTML = SUPPORTED.map(l => `<option value="${l.code}" ${l.code === activeLang ? "selected" : ""}>${l.label}</option>`).join("");
+        sel.onchange = () => {
+          localStorage.setItem("bw_lang", sel.value);
+          setGoogTransCookie(sel.value);
+          location.reload();
+        };
+        anchor.parentElement.insertBefore(sel, anchor.nextSibling);
+      }
+
+      window.googleTranslateElementInit = function() {
+        try {
+          new google.translate.TranslateElement({ pageLanguage: "en", includedLanguages: "en,pt,ja,es,fr,de,it,ko", autoDisplay: false }, "bw-gt-hidden");
+        } catch {}
+      };
+      if (activeLang !== "en") {
+        const s = document.createElement("script");
+        s.src = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
+        s.async = true;
+        document.head.appendChild(s);
+      }
+    })();
   </script>
 </body>
 </html>
