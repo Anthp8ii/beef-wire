@@ -3111,6 +3111,115 @@ function selectTopHeadline(items, now = Date.now()) {
   return { story: pool[slotIndex % pool.length], isBreaking: false };
 }
 
+const BEEF_FEED_RE = /\b(beef|beefs|beefing|feud|feuds|feuding|diss|disses|dissed|dissing|rival|rivals|rivalry|shots fired|fires back|fired back|claps back|clapped back|calls out|called out|responds to|responded to|goes off on|went off on|slams|slammed|drags|dragged|exposes|exposed|versus|vs\.?|sneak diss|subliminal|opps|squashed|squashes|falling out|back and forth|war of words|trade shots|trading shots|throws shade|threw shade|checks|checked)\b/i;
+
+function selectTopBeefStory(items, postedIds = [], now = Date.now()) {
+  if (!items || !items.length) return { story: null, isBreaking: false, isBeef: false };
+  const beefItems = items.filter(item => {
+    if (!item) return false;
+    const cat = String(item.category || "").toLowerCase();
+    const hay = `${item.title || ""} ${item.snippet || ""}`;
+    return /beef|feud|rival/.test(cat) || BEEF_FEED_RE.test(hay);
+  });
+  if (beefItems.length) {
+    const unposted = beefItems.filter(i => i.id && !postedIds.includes(i.id));
+    const pool = unposted.length ? unposted : beefItems;
+    const picked = pool[0];
+    const pubMs = new Date(picked.pubDate).getTime();
+    const ageHours = Number.isFinite(pubMs) ? (now - pubMs) / (1000 * 60 * 60) : 999;
+    const isBreaking = ageHours <= BREAKING_WINDOW_HOURS && ((picked.score || 0) >= 8 || FB_BREAKING_RE.test(`${picked.title || ""} ${picked.snippet || ""}`));
+    return { story: picked, isBreaking, isBeef: true };
+  }
+  const fallback = selectTopHeadline(items, now);
+  return { ...fallback, isBeef: false };
+}
+
+const KNOWN_INLINE_ENTITIES = [
+  "Kendrick Lamar", "50 Cent", "Meek Mill", "NBA YoungBoy", "Lil Durk", "Young Thug",
+  "DJ Akademiks", "Wack 100", "Nicki Minaj", "Cardi B", "Sexyy Red", "Fredo Bang",
+  "Yella Beezy", "Trap Lore Ross", "1090 Jake", "Poetic Flakko", "No Jumper",
+  "Tiffany Henyard", "Chris Brown", "Tory Lanez", "Megan Thee Stallion", "Lil Baby",
+  "Rick Ross", "J. Cole", "Playboi Carti", "Travis Scott", "Kanye West", "A$AP Rocky",
+  "Kodak Black", "Boosie Badazz", "Charleston White", "Soulja Boy", "Blueface",
+  "Chrisean Rock", "Diddy", "Birdman", "Lil Wayne", "Ice Spice", "Latto", "GloRilla",
+  "Drake", "Future", "Metro Boomin", "Gunna", "Quavo", "Offset", "DaBaby", "6ix9ine",
+  "21 Savage", "Gucci Mane", "Jeezy", "Cam'ron", "Jim Jones", "Joe Budden", "VladTV"
+];
+
+const INLINE_SKIP_PROPER = new Set([
+  "the", "this", "that", "after", "before", "during", "while", "when", "where", "what",
+  "breaking", "update", "report", "exclusive", "watch", "listen", "video", "new", "live",
+  "hip", "hop", "rap", "beef", "wire", "monday", "tuesday", "wednesday", "thursday",
+  "friday", "saturday", "sunday", "january", "february", "march", "april", "may", "june",
+  "july", "august", "september", "october", "november", "december", "united", "states",
+  "north", "south", "east", "west", "social", "media", "music", "album", "single", "song"
+]);
+
+function highlightInlineHashtags(text, { maxTags = 4, usedTags = new Set() } = {}) {
+  let out = String(text || "");
+  if (!out) return out;
+
+  const toTag = (phrase) => {
+    const clean = phrase.replace(/[^a-zA-Z0-9\s]/g, "").trim();
+    if (!clean) return "";
+    const camel = clean
+      .split(/\s+/)
+      .map(w => (w.length ? w[0].toUpperCase() + w.slice(1) : ""))
+      .join("");
+    return camel.length >= 2 ? `#${camel}` : "";
+  };
+
+  // 1. Highlight known hip-hop / trending public figures first
+  for (const entity of KNOWN_INLINE_ENTITIES) {
+    if (usedTags.size >= maxTags) break;
+    const tag = toTag(entity);
+    if (!tag || usedTags.has(tag.toLowerCase())) continue;
+    const escaped = entity.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const re = new RegExp(`(?<!#)\\b${escaped}\\b`, "i");
+    if (re.test(out)) {
+      out = out.replace(re, tag);
+      usedTags.add(tag.toLowerCase());
+    }
+  }
+
+  // 2. Auto-detect any other Two-Word Proper Name (e.g., "Tiffany Henyard" -> "#TiffanyHenyard")
+  if (usedTags.size < maxTags) {
+    out = out.replace(/(?<!#)\b([A-Z][a-z]{2,})\s+([A-Z][a-z]{2,})\b/g, (match, w1, w2) => {
+      if (usedTags.size >= maxTags) return match;
+      if (INLINE_SKIP_PROPER.has(w1.toLowerCase()) || INLINE_SKIP_PROPER.has(w2.toLowerCase())) {
+        return match;
+      }
+      const tag = `#${w1}${w2}`;
+      if (usedTags.has(tag.toLowerCase())) return match;
+      usedTags.add(tag.toLowerCase());
+      return tag;
+    });
+  }
+
+  // 3. Highlight at most 1 trending topic word inline if we still have room
+  if (usedTags.size < maxTags) {
+    const topicPairs = [
+      [/\bdiss track\b/i, "#DissTrack"],
+      [/\brap beef\b/i, "#RapBeef"],
+      [/\bfeud\b/i, "#Feud"],
+      [/\bhip[- ]hop\b/i, "#HipHop"],
+      [/\blawsuit\b/i, "#Lawsuit"]
+    ];
+    for (const [re, tag] of topicPairs) {
+      if (usedTags.size >= maxTags) break;
+      if (usedTags.has(tag.toLowerCase())) continue;
+      if (re.test(out)) {
+        out = out.replace(re, tag);
+        usedTags.add(tag.toLowerCase());
+        break;
+      }
+    }
+  }
+
+  return out;
+}
+
+
 function normalizeTagList(input) {
   if (!input) return [];
   const raw = Array.isArray(input) ? input.join(" ") : String(input);
@@ -4011,35 +4120,41 @@ app.post("/api/social/tags", (req, res) => {
 // ==================== INSTAGRAM 4:5 (1080x1350) BRANDED CARD GENERATOR ====================
 let lastIgHook = "";
 function buildInstagramCaption(story, isBreaking, customTags = "") {
+  const rawTitle = String(story.title || "").replace(/^BREAKING:\s*/i, "").trim();
+  const rawSnippet = String(story.snippet || "").replace(/https?:\/\/\S+/gi, "").trim();
+  const usedTags = new Set();
+  const taggedTitle = highlightInlineHashtags(rawTitle, { maxTags: 3, usedTags });
+  const taggedSnippet = highlightInlineHashtags(rawSnippet, { maxTags: 4, usedTags });
+
   const breakingHooks = [
-    `🚨 BREAKING: ${story.title}`,
-    `⚡ JUST IN ON THE WIRE: ${story.title}`,
-    `🚨🔥 BREAKING HIP-HOP: ${story.title}`,
-    `📰 DEVELOPING: ${story.title}`,
-    `🔥 MAJOR WIRE ALERT: ${story.title}`
+    `🚨 #RapBeef Alert • #BeefWire`,
+    `🔥 BREAKING FEUD UPDATE • #BeefWire`,
+    `⚡ JUST HIT THE #BeefWire`
   ];
   const standardHooks = [
-    `🎙️ ON THE WIRE: ${story.title}`,
-    `🔥 WORD ON THE STREET: ${story.title}`,
-    `👀 TAP IN: ${story.title}`,
-    `⚡ HIP-HOP DAILY: ${story.title}`,
-    `🎧 TRENDING NOW: ${story.title}`
+    `🔥 #RapBeef Update • #BeefWire`,
+    `👀 FEUD WATCH • #BeefWire`,
+    `🎙️ ON THE #BeefWire`
   ];
   const hook = pickRandomItem(isBreaking ? breakingHooks : standardHooks, lastIgHook);
   lastIgHook = hook;
 
-  const cleanSnippet = String(story.snippet || "").replace(/https?:\/\/\S+/gi, "").trim();
-  const body = cleanSnippet ? `\n\n${cleanSnippet}` : "";
-  const sourceLine = story.source ? `\n📌 Via ${story.source}` : "";
-
   const ctas = [
-    "📲 Full breakdown, timelines & 24/7 FM radio on beefwire.live — link in bio 🔗",
-    "🎧 Spin 24/7 Drill, Trap & Classics on our Visual Radio — link in bio ⚡",
-    "🔥 Live beef timelines, court dockets & 24/7 Hip-Hop FM — link in bio 📲",
-    "⚡ Live Hip-Hop wire + 24/7 FM radio streaming all day — link in bio 🎙️"
+    "📲 Full timeline & live breakdown in the first comment + link in bio 🔗",
+    "🎧 Full beef timeline & 24/7 Visual Radio on beefwire.live — link in bio ⚡",
+    "🔥 Live beef timelines & 24/7 Hip-Hop FM on beefwire.live — link in bio 📲"
   ];
-  const tagsLine = buildSmartTags(story, isBreaking, "instagram", customTags).join(" ");
-  return `${hook}${body}${sourceLine}\n\n${pickRandomItem(ctas)}\n\n${tagsLine}`;
+  const extraTags = normalizeTagList(customTags).slice(0, 3).join(" ");
+
+  const parts = [
+    hook,
+    taggedTitle,
+    ...(taggedSnippet ? [taggedSnippet] : []),
+    `—`,
+    pickRandomItem(ctas),
+    ...(extraTags ? [extraTags] : [])
+  ];
+  return parts.join("\n\n");
 }
 
 async function renderInstagramFeedCard(story, isBreaking, style = "auto") {
@@ -4212,11 +4327,8 @@ async function publishPostToInstagram({ force = false, index = 0 } = {}) {
   const store = readStore();
   if (!store.igAutoPost) store.igAutoPost = { postedIds: [], lastPost: null };
 
-  const top = selectTopHeadline(items);
+  const top = selectTopBeefStory(items, force ? [] : store.igAutoPost.postedIds);
   let story = index === 0 && top.story ? top.story : (items[index] || items[0]);
-  if (!force && story && store.igAutoPost.postedIds.includes(story.id)) {
-    story = items.find(i => i && i.id && !store.igAutoPost.postedIds.includes(i.id)) || story;
-  }
   if (!story) return { ok: false, skipped: true, reason: "No live stories available yet." };
 
   const base = (process.env.SITE_URL || "https://www.beefwire.live").replace(/\/+$/, "");
@@ -6606,39 +6718,34 @@ app.get("/api/firebase/status", (req, res) => {
 
 // ==================== FACEBOOK TEXT + EMOJI INLINE-TAGGED POSTER (ZERO AI TAG) ====================
 function buildInlineTaggedFacebookTextPost(story, isBreaking) {
-  const title = String(story?.title || "").replace(/^BREAKING:\s*/i, "").trim();
-  const snippet = String(story?.snippet || "").replace(/https?:\/\/\S+/gi, "").trim();
-  const hay = `${title} ${snippet}`.toLowerCase();
-  const topicTag = /court|trial|judge|prison|arrest|bond|lawsuit|guilty|sentence|indict/.test(hay)
-    ? "#CourtDocket"
-    : /beef|feud|diss|rival|shots/.test(hay)
-      ? "#RapBeef"
-      : /drill/.test(hay)
-        ? "#DrillMusic"
-        : "#HipHopNews";
+  const rawTitle = String(story?.title || "").replace(/^BREAKING:\s*/i, "").trim();
+  const rawSnippet = String(story?.snippet || "").replace(/https?:\/\/\S+/gi, "").trim();
+  const usedTags = new Set();
+  const taggedTitle = highlightInlineHashtags(rawTitle, { maxTags: 3, usedTags });
+  const taggedSnippet = highlightInlineHashtags(rawSnippet, { maxTags: 4, usedTags });
 
   const kickers = isBreaking
     ? [
-        `🚨 #BreakingNews • #BeefWire`,
-        `⚡ ${topicTag} Alert • #BeefWire`,
-        `🚨 Just Hit The #BeefWire • #HipHop`
+        `🚨 #RapBeef Alert • #BeefWire`,
+        `🔥 BREAKING FEUD UPDATE • #BeefWire`,
+        `⚡ JUST HIT THE #BeefWire`
       ]
     : [
-        `🎙️ On The #BeefWire • #HipHopCulture`,
-        `🔥 ${topicTag} Update • #BeefWire`,
-        `⚡ #HipHopNews • #BeefWire`
+        `🔥 #RapBeef Update • #BeefWire`,
+        `👀 FEUD WATCH • #BeefWire`,
+        `🎙️ ON THE #BeefWire`
       ];
 
   const closers = [
-    `🎧 24/7 #HipHopRadio & live updates out of #Atlanta`,
-    `⚡ 24/7 #HipHop updates, #RapBeef timelines & #VisualRadio`,
-    `📰 Real #RapNews & live #CourtDocket coverage all day`
+    `🎧 Full beef timeline & 24/7 #HipHopRadio out of #Atlanta`,
+    `⚡ Full feud timeline & 24/7 Visual Radio on beefwire.live`,
+    `📰 Full breakdown & live updates in the first comment 👇`
   ];
 
   const parts = [
     pickRandomItem(kickers),
-    `${title}`,
-    ...(snippet ? [snippet] : []),
+    taggedTitle,
+    ...(taggedSnippet ? [taggedSnippet] : []),
     `—`,
     pickRandomItem(closers)
   ];
@@ -6651,12 +6758,15 @@ async function publishTextToFacebook({ force = false, customMessage = "", custom
   if (!pageId || !rawToken) return { ok: false, skipped: true, error: "Facebook credentials not configured." };
   const accessToken = await resolvePageAccessToken(pageId, rawToken);
 
+  const store = readStore();
+  if (!store.fbAutoPost) store.fbAutoPost = { postedIds: [], lastPost: null };
+
   let message = String(customMessage || "").trim();
   let story = null;
   let isBreaking = false;
   if (!message) {
     const feed = await fetchLiveFeeds(false);
-    const top = selectTopHeadline(feed.items || []);
+    const top = selectTopBeefStory(feed.items || [], force ? [] : (store.fbAutoPost.postedIds || []));
     story = top.story;
     isBreaking = top.isBreaking;
     if (!story) return { ok: false, skipped: true, error: "No live stories available." };
@@ -6670,6 +6780,12 @@ async function publishTextToFacebook({ force = false, customMessage = "", custom
   });
   const json = await r.json();
   if (!r.ok || json.error) return { ok: false, error: json.error?.message || `HTTP ${r.status}` };
+
+  if (story && story.id && !store.fbAutoPost.postedIds.includes(story.id)) {
+    store.fbAutoPost.postedIds.push(story.id);
+    if (store.fbAutoPost.postedIds.length > 100) store.fbAutoPost.postedIds.shift();
+    writeStore(store);
+  }
 
   const fbPostId = json.id || null;
   const articleUrl = story ? `https://beefwire.live/?story=${encodeURIComponent(story.id)}` : "https://beefwire.live";
