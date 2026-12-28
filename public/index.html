@@ -195,6 +195,13 @@
         url("/images/atlanta_skyline_bg.jpg") center top / cover no-repeat;
       opacity: 0.45;
     }
+    @media (max-width: 768px) {
+      .slim-header-inner { flex-wrap: wrap !important; gap: 8px !important; padding-top: 8px !important; padding-bottom: 10px !important; }
+      .slim-actions { flex-wrap: wrap !important; width: 100% !important; gap: 6px !important; justify-content: flex-start !important; }
+      .slim-actions .global-search-wrap { flex: 1 0 100% !important; width: 100% !important; max-width: 100% !important; order: 10 !important; margin: 2px 0 0 0 !important; }
+      .slim-actions .global-search-input { width: 100% !important; min-width: 0 !important; padding: 9px 14px !important; font-size: 13px !important; border-radius: 999px !important; background: rgba(255,255,255,0.08) !important; border: 1px solid rgba(255,255,255,0.22) !important; }
+      #bw-theme-toggle, #bw-alerts-btn, #bw-lang-select, #header-radio-btn { padding: 5px 9px !important; font-size: 10.5px !important; margin-left: 0 !important; }
+    }
 
     .container { max-width: 1220px; width: 100%; margin: 0 auto; padding: 0 20px; }
 
@@ -4122,7 +4129,7 @@
 
       <div class="slim-actions">
         <div class="global-search-wrap">
-          <input id="global-search-input" class="global-search-input" type="search" placeholder="Search beefs, artists..." autocomplete="off" />
+          <input id="global-search-input" class="global-search-input" type="search" placeholder="🔍 Search beefs, artists, news..." autocomplete="off" />
           <div id="global-search-dropdown" class="search-dropdown hidden"></div>
         </div>
         <div id="auth-controls" style="display:flex; align-items:center; gap:6px;"></div>
