@@ -503,14 +503,49 @@
     let currentStation = PRESETS.find(p => p.id === urlParams.get("station"))?.id || "beefwire-fm";
     let ytPlayer = null;
     let ytReady = false;
-    let isTunedIn = false;
+    let isTunedIn = true;
+    let needsUnmuteTap = false;
     let currentSync = null;
-    let syncTimer = null;
     const sessionId = localStorage.getItem("bw_fm_sid") || ("fm_" + Math.random().toString(36).slice(2, 10));
     localStorage.setItem("bw_fm_sid", sessionId);
 
     document.getElementById("chat-handle").value = localStorage.getItem("bw_fm_handle") || "";
     document.getElementById("chat-city").value = localStorage.getItem("bw_fm_city") || "";
+
+    function updateTuneUI() {
+      const btn = document.getElementById("tune-btn");
+      const eq = document.getElementById("eq-bars");
+      const status = document.getElementById("live-status-text");
+      if (!isTunedIn) {
+        btn.textContent = "▶ TUNE IN LIVE";
+        btn.classList.remove("tuned");
+        eq.classList.remove("playing");
+        status.textContent = "Muted • Live Broadcast Continuing";
+      } else if (needsUnmuteTap) {
+        btn.textContent = "🔊 TAP FOR SOUND (LIVE ON AIR)";
+        btn.classList.remove("tuned");
+        eq.classList.add("playing");
+        status.textContent = "Playing Live • Tap anywhere to unmute";
+      } else {
+        btn.textContent = "🔇 MUTE / PAUSE RADIO";
+        btn.classList.add("tuned");
+        eq.classList.add("playing");
+        status.textContent = "Tuned In Live • Synchronized FM";
+      }
+    }
+
+    function unlockAudioOnFirstGesture() {
+      if (!needsUnmuteTap || !ytReady || !ytPlayer) return;
+      needsUnmuteTap = false;
+      try {
+        ytPlayer.unMute();
+        ytPlayer.setVolume(Number(document.getElementById("vol-slider").value || 85));
+        ytPlayer.playVideo();
+      } catch (_) {}
+      updateTuneUI();
+    }
+    document.addEventListener("pointerdown", unlockAudioOnFirstGesture, { passive: true });
+    document.addEventListener("keydown", unlockAudioOnFirstGesture, { passive: true });
 
     function renderPresets() {
       const grid = document.getElementById("preset-grid");
@@ -523,7 +558,10 @@
       grid.querySelectorAll(".preset-btn").forEach(btn => {
         btn.addEventListener("click", () => {
           currentStation = btn.dataset.id;
+          isTunedIn = true;
+          needsUnmuteTap = false;
           renderPresets();
+          updateTuneUI();
           syncStation(true);
           loadChat();
           sendHeartbeat();
@@ -535,14 +573,20 @@
       ytPlayer = new YT.Player("yt-hidden-player", {
         height: "1",
         width: "1",
-        playerVars: { autoplay: 0, controls: 0, playsinline: 1, rel: 0 },
+        playerVars: { autoplay: 1, controls: 0, playsinline: 1, rel: 0 },
         events: {
           onReady: () => {
             ytReady = true;
             ytPlayer.setVolume(Number(document.getElementById("vol-slider").value || 85));
+            syncStation(true);
           },
           onStateChange: (e) => {
-            if (e.data === YT.PlayerState.ENDED && isTunedIn) {
+            if (e.data === YT.PlayerState.PLAYING) {
+              if (!ytPlayer.isMuted()) {
+                needsUnmuteTap = false;
+              }
+              updateTuneUI();
+            } else if (e.data === YT.PlayerState.ENDED && isTunedIn) {
               syncStation(true);
             }
           },
@@ -579,6 +623,19 @@
         if (isTunedIn && ytReady && ytPlayer && (changed || forcePlay)) {
           ytPlayer.loadVideoById({ videoId: data.track.ytId, startSeconds: data.offsetSeconds });
           ytPlayer.playVideo();
+          // If browser blocks unmuted autoplay on direct landing, fall back to muted autoplay + 1-tap unmute
+          setTimeout(() => {
+            if (!isTunedIn || !ytPlayer || typeof ytPlayer.getPlayerState !== "function") return;
+            const st = ytPlayer.getPlayerState();
+            if (st !== YT.PlayerState.PLAYING && st !== YT.PlayerState.BUFFERING) {
+              try {
+                ytPlayer.mute();
+                ytPlayer.playVideo();
+                needsUnmuteTap = true;
+                updateTuneUI();
+              } catch (_) {}
+            }
+          }, 1100);
         }
       } catch (err) {
         console.error("Live sync error:", err);
@@ -586,24 +643,23 @@
     }
 
     document.getElementById("tune-btn").addEventListener("click", () => {
-      const btn = document.getElementById("tune-btn");
-      const eq = document.getElementById("eq-bars");
+      if (needsUnmuteTap) {
+        unlockAudioOnFirstGesture();
+        return;
+      }
       if (!isTunedIn) {
         isTunedIn = true;
-        btn.textContent = "🔇 MUTE / PAUSE RADIO";
-        btn.classList.add("tuned");
-        eq.classList.add("playing");
-        document.getElementById("live-status-text").textContent = "Tuned In Live • Synchronized FM";
+        if (ytReady && ytPlayer && ytPlayer.unMute) ytPlayer.unMute();
+        updateTuneUI();
         syncStation(true);
       } else {
         isTunedIn = false;
-        btn.textContent = "▶ TUNE IN LIVE";
-        btn.classList.remove("tuned");
-        eq.classList.remove("playing");
-        document.getElementById("live-status-text").textContent = "Muted • Live Broadcast Continuing";
+        updateTuneUI();
         if (ytReady && ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo();
       }
     });
+
+    updateTuneUI();
 
     document.getElementById("vol-slider").addEventListener("input", (e) => {
       if (ytReady && ytPlayer && ytPlayer.setVolume) ytPlayer.setVolume(Number(e.target.value));
