@@ -6606,10 +6606,10 @@ app.get("/api/firebase/status", (req, res) => {
 
 // ==================== FACEBOOK TEXT + EMOJI INLINE-TAGGED POSTER (ZERO AI TAG) ====================
 function buildInlineTaggedFacebookTextPost(story, isBreaking) {
-  const title = String(story?.title || "").trim();
+  const title = String(story?.title || "").replace(/^BREAKING:\s*/i, "").trim();
   const snippet = String(story?.snippet || "").replace(/https?:\/\/\S+/gi, "").trim();
   const hay = `${title} ${snippet}`.toLowerCase();
-  const topicTag = /court|trial|judge|prison|arrest|bond|lawsuit|guilty|sentence/.test(hay)
+  const topicTag = /court|trial|judge|prison|arrest|bond|lawsuit|guilty|sentence|indict/.test(hay)
     ? "#CourtDocket"
     : /beef|feud|diss|rival|shots/.test(hay)
       ? "#RapBeef"
@@ -6617,24 +6617,32 @@ function buildInlineTaggedFacebookTextPost(story, isBreaking) {
         ? "#DrillMusic"
         : "#HipHopNews";
 
-  const openers = isBreaking
+  const kickers = isBreaking
     ? [
-        `🚨 Just hit the #BeefWire: ${title}`,
-        `⚡ #BreakingNews in #HipHop — ${title}`,
-        `🚨 Major ${topicTag} update on the #BeefWire: ${title}`
+        `🚨 #BreakingNews • #BeefWire`,
+        `⚡ ${topicTag} Alert • #BeefWire`,
+        `🚨 Just Hit The #BeefWire • #HipHop`
       ]
     : [
-        `🎙️ Word on the #BeefWire: ${title}`,
-        `🔥 Trending in #HipHopCulture — ${title}`,
-        `⚡ Latest ${topicTag} update on #BeefWire: ${title}`
+        `🎙️ On The #BeefWire • #HipHopCulture`,
+        `🔥 ${topicTag} Update • #BeefWire`,
+        `⚡ #HipHopNews • #BeefWire`
       ];
+
   const closers = [
-    `Full #HipHopNews coverage & live #HipHopRadio spinning 24/7 out of #Atlanta ⚡🎧`,
-    `24/7 #HipHop updates, #RapBeef timelines & #VisualRadio streaming live 🔥`,
-    `Real #RapNews & live #CourtDocket updates all day on #BeefWire 📰⚡`
+    `🎧 24/7 #HipHopRadio & live updates out of #Atlanta`,
+    `⚡ 24/7 #HipHop updates, #RapBeef timelines & #VisualRadio`,
+    `📰 Real #RapNews & live #CourtDocket coverage all day`
   ];
-  const body = snippet ? `\n\n${snippet}` : "";
-  return `${pickRandomItem(openers)}${body}\n\n${pickRandomItem(closers)}`;
+
+  const parts = [
+    pickRandomItem(kickers),
+    `${title}`,
+    ...(snippet ? [snippet] : []),
+    `—`,
+    pickRandomItem(closers)
+  ];
+  return parts.join("\n\n");
 }
 
 async function publishTextToFacebook({ force = false, customMessage = "", customComment = "" } = {}) {
