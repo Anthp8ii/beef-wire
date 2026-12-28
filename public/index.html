@@ -12573,5 +12573,385 @@
       }
     })();
   </script>
+
+  <!-- ==================== BEEF WIRE ON-DEMAND MUSIC HUB (SOUNDCLOUD / SPOTIFY / AUDIOMACK) ==================== -->
+  <style>
+    #bw-music-hub-modal {
+      position: fixed; inset: 0; z-index: 9999; display: none;
+      background: rgba(6, 7, 11, 0.88); backdrop-filter: blur(14px);
+      align-items: center; justify-content: center; padding: 16px;
+    }
+    #bw-music-hub-modal.open { display: flex; }
+    .bw-mh-shell {
+      width: 100%; max-width: 1080px; height: 88vh; max-height: 820px;
+      background: #0d0e15; border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 20px; display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.65); color: #f8fafc;
+      font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+    }
+    .bw-mh-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 14px 18px; border-bottom: 1px solid rgba(255,255,255,0.08);
+      background: linear-gradient(90deg, rgba(225,29,72,0.16), rgba(245,158,11,0.08));
+      flex-wrap: wrap;
+    }
+    .bw-mh-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .bw-mh-tab {
+      padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.05); color: #cbd5e1; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .bw-mh-tab.active { background: #e11d48; color: #fff; border-color: #e11d48; }
+    .bw-mh-body { flex: 1; overflow-y: auto; padding: 16px 18px; }
+    .bw-mh-search-row { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .bw-mh-search-row input, .bw-mh-search-row select {
+      padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.06); color: #fff; font-size: 13px; outline: none;
+    }
+    .bw-mh-search-row input { flex: 1; min-width: 180px; }
+    .bw-mh-list { display: flex; flex-direction: column; gap: 8px; }
+    .bw-mh-row {
+      display: flex; align-items: center; gap: 12px; padding: 10px 12px;
+      border-radius: 12px; background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.06); transition: 0.15s;
+    }
+    .bw-mh-row:hover { border-color: rgba(225,29,72,0.45); background: rgba(225,29,72,0.08); }
+    .bw-mh-row img { width: 46px; height: 46px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
+    .bw-mh-info { flex: 1; min-width: 0; }
+    .bw-mh-title { font-weight: 700; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bw-mh-artist { font-size: 12px; color: #94a3b8; }
+    .bw-mh-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .bw-mh-btn {
+      padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.06); color: #fff; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .bw-mh-btn.play { background: #e11d48; border-color: #e11d48; }
+    .bw-mh-btn.liked { background: rgba(225,29,72,0.22); border-color: #e11d48; color: #fda4af; }
+    .bw-mh-player {
+      padding: 12px 18px; border-top: 1px solid rgba(255,255,255,0.1);
+      background: #090a10; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    }
+    .bw-mh-embed { width: 140px; height: 78px; border-radius: 10px; overflow: hidden; background: #000; flex-shrink: 0; }
+    .bw-mh-form { display: grid; gap: 10px; max-width: 520px; }
+    .bw-mh-form input, .bw-mh-form select {
+      padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.06); color: #fff; font-size: 13px;
+    }
+  </style>
+
+  <div id="bw-music-hub-modal" role="dialog" aria-modal="true" aria-label="BEEF WIRE Music Hub">
+    <div class="bw-mh-shell">
+      <div class="bw-mh-top">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <img src="/images/beefwire_logo.jpg?v=atl2" alt="" style="width:32px;height:32px;border-radius:50%;border:2px solid #e11d48;" />
+          <div>
+            <div style="font-weight:800;font-size:15px;">🎵 BEEF WIRE MUSIC HUB</div>
+            <div style="font-size:11px;color:#f59e0b;font-weight:700;">ON-DEMAND STREAMING • CHARTS • PLAYLISTS</div>
+          </div>
+        </div>
+        <div class="bw-mh-tabs" id="bw-mh-tabs">
+          <button class="bw-mh-tab active" data-tab="browse">🎧 Browse</button>
+          <button class="bw-mh-tab" data-tab="charts">🔥 Top Charts</button>
+          <button class="bw-mh-tab" data-tab="playlists">📂 Playlists</button>
+          <button class="bw-mh-tab" data-tab="submit">🎤 Submit Track</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <a href="/radio" class="bw-mh-btn" style="text-decoration:none;background:rgba(245,158,11,0.15);border-color:rgba(245,158,11,0.4);color:#fbbf24;">📻 24/7 Live FM</a>
+          <button class="bw-mh-btn" id="bw-mh-close">✕</button>
+        </div>
+      </div>
+
+      <div class="bw-mh-body" id="bw-mh-body">Loading catalog...</div>
+
+      <div class="bw-mh-player">
+        <div class="bw-mh-embed" id="bw-mh-embed">
+          <div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:11px;color:#64748b;">Select a track</div>
+        </div>
+        <div style="flex:1;min-width:160px;">
+          <div id="bw-mh-now-title" style="font-weight:800;font-size:14px;">On-Demand Player Ready</div>
+          <div id="bw-mh-now-artist" style="font-size:12px;color:#94a3b8;">Click any track to play immediately</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="bw-mh-btn" id="bw-mh-prev">⏮ Prev</button>
+          <button class="bw-mh-btn play" id="bw-mh-next">Next ⏭</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function initMusicHub() {
+      const modal = document.getElementById("bw-music-hub-modal");
+      const bodyEl = document.getElementById("bw-mh-body");
+      let activeTab = "browse";
+      let catalog = [];
+      let stats = {};
+      let playlists = [];
+      let currentIdx = -1;
+      let currentList = [];
+      const likedSet = new Set(JSON.parse(localStorage.getItem("bw_mh_likes") || "[]"));
+
+      // Inject 🎵 Music Hub button next to header Radio button
+      const radioBtn = document.getElementById("header-radio-btn");
+      if (radioBtn && radioBtn.parentElement && !document.getElementById("header-music-hub-btn")) {
+        const btn = document.createElement("button");
+        btn.id = "header-music-hub-btn";
+        btn.className = "btn font-mono slim-btn";
+        btn.style.cssText = "background:linear-gradient(135deg,#e11d48,#f59e0b);color:#fff;border:none;font-weight:800;";
+        btn.textContent = "🎵 Music Hub";
+        btn.onclick = () => window.openMusicHub();
+        radioBtn.parentElement.insertBefore(btn, radioBtn.nextSibling);
+      }
+
+      const esc = (s) => String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+
+      async function loadData() {
+        try {
+          const [tRes, cRes, pRes] = await Promise.all([
+            fetch("/api/radio/stations").then(r => r.json()),
+            fetch("/api/music/charts").then(r => r.json()),
+            fetch("/api/music/playlists").then(r => r.json())
+          ]);
+          catalog = (tRes.stations && tRes.stations[0] && tRes.stations[0].tracks) || [];
+          stats = cRes.stats || {};
+          playlists = pRes.playlists || [];
+          renderTab();
+        } catch (err) {
+          bodyEl.innerHTML = `<div style="color:#fda4af;">Failed to load Music Hub catalog.</div>`;
+        }
+      }
+
+      window.openMusicHub = function(tab = "browse") {
+        activeTab = tab;
+        modal.classList.add("open");
+        document.querySelectorAll(".bw-mh-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === activeTab));
+        if (!catalog.length) loadData();
+        else renderTab();
+      };
+
+      document.getElementById("bw-mh-close").onclick = () => modal.classList.remove("open");
+      modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
+
+      document.querySelectorAll(".bw-mh-tab").forEach(btn => {
+        btn.onclick = () => {
+          activeTab = btn.dataset.tab;
+          document.querySelectorAll(".bw-mh-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === activeTab));
+          renderTab();
+        };
+      });
+
+      function playTrack(list, idx) {
+        currentList = list;
+        currentIdx = idx;
+        const t = list[idx];
+        if (!t || !t.ytId) return;
+        document.getElementById("bw-mh-now-title").textContent = t.title || "Track";
+        document.getElementById("bw-mh-now-artist").textContent = `${t.artist || "Artist"} • ${t.genre || "Hip-Hop"}`;
+        document.getElementById("bw-mh-embed").innerHTML = `<iframe width="140" height="78" src="https://www.youtube.com/embed/${encodeURIComponent(t.ytId)}?autoplay=1&rel=0" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+        fetch("/api/music/play", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ytId: t.ytId })
+        }).then(r => r.json()).then(d => { if (d.ok) stats[t.ytId] = d.stats; }).catch(() => {});
+      }
+
+      document.getElementById("bw-mh-prev").onclick = () => {
+        if (!currentList.length) return;
+        playTrack(currentList, (currentIdx - 1 + currentList.length) % currentList.length);
+      };
+      document.getElementById("bw-mh-next").onclick = () => {
+        if (!currentList.length) return;
+        playTrack(currentList, (currentIdx + 1) % currentList.length);
+      };
+
+      function toggleLike(ytId, btnEl) {
+        const unlike = likedSet.has(ytId);
+        if (unlike) likedSet.delete(ytId);
+        else likedSet.add(ytId);
+        localStorage.setItem("bw_mh_likes", JSON.stringify([...likedSet]));
+        fetch("/api/music/like", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ytId, unlike })
+        }).then(r => r.json()).then(d => {
+          if (d.ok) {
+            stats[ytId] = d.stats;
+            if (btnEl) {
+              btnEl.classList.toggle("liked", !unlike);
+              btnEl.textContent = `❤️ ${d.stats.likes || 0}`;
+            }
+          }
+        }).catch(() => {});
+      }
+
+      function renderTrackRows(list) {
+        if (!list.length) return `<div style="color:#94a3b8;padding:20px 0;">No tracks match your filter.</div>`;
+        return `<div class="bw-mh-list">${list.map((t, idx) => {
+          const st = stats[t.ytId] || { plays: 0, likes: 0 };
+          const isLiked = likedSet.has(t.ytId);
+          return `
+            <div class="bw-mh-row">
+              <img src="https://i.ytimg.com/vi/${encodeURIComponent(t.ytId)}/mqdefault.jpg" alt="" />
+              <div class="bw-mh-info">
+                <div class="bw-mh-title">${esc(t.title)}</div>
+                <div class="bw-mh-artist">${esc(t.artist)} • ${esc(t.genre || "Hip-Hop")} • ▶ ${st.plays || 0}</div>
+              </div>
+              <div class="bw-mh-actions">
+                <button class="bw-mh-btn play" data-play="${idx}">▶ Play</button>
+                <button class="bw-mh-btn ${isLiked ? "liked" : ""}" data-like="${esc(t.ytId)}">❤️ ${st.likes || 0}</button>
+                ${playlists.length ? `<button class="bw-mh-btn" data-addpl="${esc(t.ytId)}">+ Playlist</button>` : ""}
+              </div>
+            </div>
+          `;
+        }).join("")}</div>`;
+      }
+
+      function bindTrackEvents(list) {
+        bodyEl.querySelectorAll("[data-play]").forEach(b => {
+          b.onclick = () => playTrack(list, Number(b.dataset.play));
+        });
+        bodyEl.querySelectorAll("[data-like]").forEach(b => {
+          b.onclick = () => toggleLike(b.dataset.like, b);
+        });
+        bodyEl.querySelectorAll("[data-addpl]").forEach(b => {
+          b.onclick = async () => {
+            const pl = playlists[0];
+            if (!pl) return;
+            await fetch(`/api/music/playlists/${encodeURIComponent(pl.id)}/add`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ ytId: b.dataset.addpl })
+            });
+            b.textContent = "✓ Added";
+          };
+        });
+      }
+
+      function renderTab() {
+        if (activeTab === "browse") {
+          bodyEl.innerHTML = `
+            <div class="bw-mh-search-row">
+              <input id="bw-mh-q" type="text" placeholder="Search artist, track, or subgenre..." />
+              <select id="bw-mh-genre">
+                <option value="">All Subgenres</option>
+                <option value="TRAP">Trap</option>
+                <option value="DRILL">Drill</option>
+                <option value="BEEF">Beef Classics</option>
+                <option value="CLASSICS">Classics</option>
+                <option value="STREET">Street</option>
+                <option value="MELODIC">Melodic</option>
+                <option value="CLUB">Club</option>
+                <option value="RAGE">Rage</option>
+              </select>
+            </div>
+            <div id="bw-mh-results"></div>
+          `;
+          const apply = () => {
+            const q = (document.getElementById("bw-mh-q").value || "").toLowerCase().trim();
+            const g = (document.getElementById("bw-mh-genre").value || "").toUpperCase();
+            const filtered = catalog.filter(t => {
+              const matchQ = !q || `${t.artist} ${t.title} ${t.genre}`.toLowerCase().includes(q);
+              const matchG = !g || (Array.isArray(t.cats) && t.cats.includes(g)) || String(t.genre || "").toUpperCase().includes(g);
+              return matchQ && matchG;
+            }).slice(0, 60);
+            document.getElementById("bw-mh-results").innerHTML = renderTrackRows(filtered);
+            bindTrackEvents(filtered);
+          };
+          document.getElementById("bw-mh-q").oninput = apply;
+          document.getElementById("bw-mh-genre").onchange = apply;
+          apply();
+        } else if (activeTab === "charts") {
+          const ranked = [...catalog].sort((a, b) => {
+            const sa = stats[a.ytId] || { plays: 0, likes: 0 };
+            const sb = stats[b.ytId] || { plays: 0, likes: 0 };
+            return ((sb.plays || 0) + (sb.likes || 0) * 3) - ((sa.plays || 0) + (sa.likes || 0) * 3);
+          }).slice(0, 25);
+          bodyEl.innerHTML = `<div style="font-size:13px;color:#f59e0b;font-weight:700;margin-bottom:10px;">🔥 Top 25 Most Played & Liked on BEEF WIRE</div>` + renderTrackRows(ranked);
+          bindTrackEvents(ranked);
+        } else if (activeTab === "playlists") {
+          bodyEl.innerHTML = `
+            <form id="bw-mh-new-pl" style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
+              <input id="bw-mh-pl-name" type="text" placeholder="New playlist name (e.g. ATL Late Night)..." required style="flex:1;min-width:180px;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.06);color:#fff;" />
+              <button class="bw-mh-btn play" type="submit">+ Create Playlist</button>
+            </form>
+            <div class="bw-mh-list">
+              ${playlists.length ? playlists.map(pl => `
+                <div class="bw-mh-row">
+                  <div class="bw-mh-info">
+                    <div class="bw-mh-title">📂 ${esc(pl.name)}</div>
+                    <div class="bw-mh-artist">By ${esc(pl.creator)} • ${(pl.tracks || []).length} tracks</div>
+                  </div>
+                  <button class="bw-mh-btn play" data-play-pl="${esc(pl.id)}">▶ Play</button>
+                </div>
+              `).join("") : `<div style="color:#94a3b8;">No playlists yet — create the first one above!</div>`}
+            </div>
+          `;
+          document.getElementById("bw-mh-new-pl").onsubmit = async (e) => {
+            e.preventDefault();
+            const name = document.getElementById("bw-mh-pl-name").value.trim();
+            if (!name) return;
+            const res = await fetch("/api/music/playlists", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ name, creator: "Listener", tracks: [] })
+            }).then(r => r.json());
+            if (res.ok && res.playlist) {
+              playlists.unshift(res.playlist);
+              renderTab();
+            }
+          };
+          bodyEl.querySelectorAll("[data-play-pl]").forEach(b => {
+            b.onclick = () => {
+              const pl = playlists.find(p => p.id === b.dataset.playPl);
+              const tracks = (pl?.tracks || []).map(id => catalog.find(t => t.ytId === id)).filter(Boolean);
+              if (tracks.length) playTrack(tracks, 0);
+            };
+          });
+        } else if (activeTab === "submit") {
+          bodyEl.innerHTML = `
+            <div style="font-size:14px;font-weight:800;margin-bottom:6px;">🎤 Submit Your Track to BEEF WIRE</div>
+            <div style="font-size:12px;color:#94a3b8;margin-bottom:14px;">Independent artists can submit YouTube links for rotation on both the Music Hub & 24/7 Live FM.</div>
+            <form class="bw-mh-form" id="bw-mh-sub-form">
+              <input id="sub-artist" placeholder="Artist Name *" required />
+              <input id="sub-title" placeholder="Track Title *" required />
+              <input id="sub-url" placeholder="YouTube URL *" required />
+              <select id="sub-genre">
+                <option value="TRAP">Trap</option>
+                <option value="DRILL">Drill</option>
+                <option value="STREET">Street</option>
+                <option value="MELODIC">Melodic</option>
+                <option value="CLUB">Club</option>
+                <option value="RAGE">Rage</option>
+              </select>
+              <input id="sub-city" placeholder="City (e.g. Atlanta, GA)" />
+              <button class="bw-mh-btn play" type="submit" style="padding:12px;">🚀 Submit Track</button>
+              <div id="sub-status" style="font-size:12px;color:#4ade80;"></div>
+            </form>
+          `;
+          document.getElementById("bw-mh-sub-form").onsubmit = async (e) => {
+            e.preventDefault();
+            const res = await fetch("/api/music/submit", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                artist: document.getElementById("sub-artist").value,
+                title: document.getElementById("sub-title").value,
+                youtubeUrl: document.getElementById("sub-url").value,
+                genre: document.getElementById("sub-genre").value,
+                city: document.getElementById("sub-city").value
+              })
+            }).then(r => r.json());
+            document.getElementById("sub-status").textContent = res.ok
+              ? "✅ Submitted! Your track is in the BEEF WIRE review queue."
+              : ("⚠️ " + (res.error || "Submission failed"));
+            if (res.ok) e.target.reset();
+          };
+        }
+      }
+
+      if (new URLSearchParams(location.search).get("open") === "music") {
+        setTimeout(() => window.openMusicHub("browse"), 400);
+      }
+    })();
+  </script>
 </body>
 </html>

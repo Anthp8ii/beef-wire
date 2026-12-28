@@ -6437,6 +6437,175 @@ app.get("/api/radio/votes", (req, res) => {
   res.json({ ok: true, votes });
 });
 
+// ==================== 24/7 LIVE FM SYNC BROADCAST & STATION CHAT ====================
+const LIVE_FM_TRACK_DURATION_SEC = 210; // 3:30 deterministic broadcast slot per track
+
+app.get("/api/radio/live-sync", (req, res) => {
+  const stationId = String(req.query.station || "beefwire-fm").trim().toLowerCase();
+  const station = RADIO_STATIONS_BUILTIN.find(s => s.id === stationId) || RADIO_STATIONS_BUILTIN[0];
+  const tracks = Array.isArray(station?.tracks) && station.tracks.length ? station.tracks : (RADIO_STATIONS_BUILTIN[0]?.tracks || []);
+  if (!tracks.length) return res.status(404).json({ ok: false, error: "No tracks available" });
+
+  const nowSec = Math.floor(Date.now() / 1000);
+  const totalCycleSec = tracks.length * LIVE_FM_TRACK_DURATION_SEC;
+  const cyclePos = nowSec % totalCycleSec;
+  const trackIndex = Math.floor(cyclePos / LIVE_FM_TRACK_DURATION_SEC);
+  const offsetSeconds = cyclePos % LIVE_FM_TRACK_DURATION_SEC;
+  const nextIndex = (trackIndex + 1) % tracks.length;
+
+  res.json({
+    ok: true,
+    stationId: station.id,
+    stationName: station.name,
+    stationTagline: station.tagline || "",
+    totalTracks: tracks.length,
+    trackIndex,
+    offsetSeconds,
+    slotDuration: LIVE_FM_TRACK_DURATION_SEC,
+    track: tracks[trackIndex],
+    nextTrack: tracks[nextIndex],
+    serverTime: Date.now()
+  });
+});
+
+app.get("/api/radio/live-chat", (req, res) => {
+  const stationId = String(req.query.station || "beefwire-fm").trim().toLowerCase().slice(0, 40);
+  const store = readStore();
+  const list = (store.radioLiveChat && store.radioLiveChat[stationId]) || [];
+  res.json({ ok: true, stationId, messages: list.slice(-60) });
+});
+
+app.post("/api/radio/live-chat", (req, res) => {
+  const stationId = String(req.body?.station || "beefwire-fm").trim().toLowerCase().slice(0, 40);
+  const handle = String(req.body?.handle || "Listener").trim().slice(0, 28) || "Listener";
+  const city = String(req.body?.city || "").trim().slice(0, 24);
+  const text = String(req.body?.text || "").trim().slice(0, 280);
+  if (!text) return res.status(400).json({ ok: false, error: "Message text is required" });
+
+  const store = readStore();
+  if (!store.radioLiveChat) store.radioLiveChat = {};
+  if (!Array.isArray(store.radioLiveChat[stationId])) store.radioLiveChat[stationId] = [];
+  const msg = {
+    id: `chat_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+    handle,
+    city,
+    text,
+    ts: Date.now()
+  };
+  store.radioLiveChat[stationId].push(msg);
+  if (store.radioLiveChat[stationId].length > 80) {
+    store.radioLiveChat[stationId] = store.radioLiveChat[stationId].slice(-80);
+  }
+  writeStore(store);
+  res.json({ ok: true, message: msg, messages: store.radioLiveChat[stationId].slice(-60) });
+});
+
+// ==================== MUSIC HUB (SOUNDCLOUD / SPOTIFY / AUDIOMACK) APIs ====================
+app.post("/api/music/play", (req, res) => {
+  const ytId = String(req.body?.ytId || "").trim().slice(0, 32);
+  if (!ytId) return res.status(400).json({ ok: false, error: "ytId required" });
+  const store = readStore();
+  if (!store.musicStats) store.musicStats = {};
+  if (!store.musicStats[ytId]) store.musicStats[ytId] = { plays: 0, likes: 0 };
+  store.musicStats[ytId].plays += 1;
+  writeStore(store);
+  res.json({ ok: true, ytId, stats: store.musicStats[ytId] });
+});
+
+app.post("/api/music/like", (req, res) => {
+  const ytId = String(req.body?.ytId || "").trim().slice(0, 32);
+  const delta = req.body?.unlike ? -1 : 1;
+  if (!ytId) return res.status(400).json({ ok: false, error: "ytId required" });
+  const store = readStore();
+  if (!store.musicStats) store.musicStats = {};
+  if (!store.musicStats[ytId]) store.musicStats[ytId] = { plays: 0, likes: 0 };
+  store.musicStats[ytId].likes = Math.max(0, (store.musicStats[ytId].likes || 0) + delta);
+  writeStore(store);
+  res.json({ ok: true, ytId, stats: store.musicStats[ytId] });
+});
+
+app.get("/api/music/charts", (req, res) => {
+  const store = readStore();
+  const stats = store.musicStats || {};
+  const catalog = RADIO_STATIONS_BUILTIN[0]?.tracks || [];
+  const ranked = catalog.map((t, idx) => {
+    const st = stats[t.ytId] || { plays: 0, likes: 0 };
+    const score = (st.plays || 0) + (st.likes || 0) * 3;
+    return { ...t, plays: st.plays || 0, likes: st.likes || 0, score, _idx: idx };
+  }).sort((a, b) => (b.score - a.score) || (a._idx - b._idx)).slice(0, 25);
+  res.json({ ok: true, charts: ranked, stats });
+});
+
+app.get("/api/music/playlists", (req, res) => {
+  const store = readStore();
+  res.json({ ok: true, playlists: store.musicPlaylists || [] });
+});
+
+app.post("/api/music/playlists", (req, res) => {
+  const name = String(req.body?.name || "").trim().slice(0, 48);
+  const creator = String(req.body?.creator || "Listener").trim().slice(0, 28);
+  const tracks = Array.isArray(req.body?.tracks) ? req.body.tracks.slice(0, 100) : [];
+  if (!name) return res.status(400).json({ ok: false, error: "Playlist name required" });
+  const store = readStore();
+  if (!Array.isArray(store.musicPlaylists)) store.musicPlaylists = [];
+  const pl = {
+    id: `pl_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    name,
+    creator,
+    tracks,
+    createdAt: Date.now()
+  };
+  store.musicPlaylists.unshift(pl);
+  if (store.musicPlaylists.length > 50) store.musicPlaylists = store.musicPlaylists.slice(0, 50);
+  writeStore(store);
+  res.json({ ok: true, playlist: pl });
+});
+
+app.post("/api/music/playlists/:id/add", (req, res) => {
+  const id = String(req.params.id || "").trim();
+  const ytId = String(req.body?.ytId || "").trim();
+  if (!ytId) return res.status(400).json({ ok: false, error: "ytId required" });
+  const store = readStore();
+  const pl = (store.musicPlaylists || []).find(p => p.id === id);
+  if (!pl) return res.status(404).json({ ok: false, error: "Playlist not found" });
+  if (!pl.tracks.includes(ytId)) pl.tracks.push(ytId);
+  writeStore(store);
+  res.json({ ok: true, playlist: pl });
+});
+
+app.get("/api/music/submissions", (req, res) => {
+  const store = readStore();
+  res.json({ ok: true, submissions: store.musicSubmissions || [] });
+});
+
+app.post("/api/music/submit", (req, res) => {
+  const artist = String(req.body?.artist || "").trim().slice(0, 60);
+  const title = String(req.body?.title || "").trim().slice(0, 80);
+  const youtubeUrl = String(req.body?.youtubeUrl || "").trim().slice(0, 200);
+  const genre = String(req.body?.genre || "TRAP").trim().slice(0, 24);
+  const city = String(req.body?.city || "").trim().slice(0, 40);
+  if (!artist || !title || !youtubeUrl) {
+    return res.status(400).json({ ok: false, error: "Artist, title, and YouTube URL are required" });
+  }
+  const store = readStore();
+  if (!Array.isArray(store.musicSubmissions)) store.musicSubmissions = [];
+  const sub = {
+    id: `sub_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    artist,
+    title,
+    youtubeUrl,
+    genre,
+    city,
+    status: "pending",
+    submittedAt: Date.now()
+  };
+  store.musicSubmissions.unshift(sub);
+  if (store.musicSubmissions.length > 100) store.musicSubmissions = store.musicSubmissions.slice(0, 100);
+  writeStore(store);
+  res.json({ ok: true, submission: sub });
+});
+
+
 // ==================== ARTIST HUB AGGREGATOR API ====================
 app.get("/api/artist/:name", async (req, res) => {
   try {
