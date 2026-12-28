@@ -3213,21 +3213,14 @@ function buildFacebookCaption(story, isBreaking, customTags = "") {
   const sourceLine = story.source ? `\n📌 Source: ${story.source}` : "";
 
   const ctas = [
-    "🎧 Tap into 24/7 Drill, Trap & Classics on the BEEF WIRE Visual Radio app!",
-    "⚡ Follow every rap beef timeline & court docket live on BEEF WIRE.",
-    "🔥 Full breaking coverage + 24/7 Hip-Hop FM waiting for you on BEEF WIRE.",
-    "📲 Track the full story, Hater Radar & live 24/7 Hip-Hop radio on BEEF WIRE.",
-    "🎙️ Stay locked in with breaking hip-hop news & 24/7 FM radio on BEEF WIRE."
-  ];
-  const prompts = [
-    "💬 Drop your take in the comments 👇",
-    "🗣️ Sound off below — W or L? 👇",
-    "🔥 Real talk, what's your reaction to this? 👇",
-    "👀 Who's right on this one? Let's hear it 👇",
-    "👇 Drop a 🔥 or 💀 in the comments!"
+    "🎧 24/7 Drill, Trap & Classics streaming live on BEEF WIRE Visual Radio.",
+    "⚡ Live rap beef timelines & court dockets updated 24/7 on BEEF WIRE.",
+    "🔥 Full breaking hip-hop coverage & 24/7 FM on BEEF WIRE.",
+    "📲 Real-time hip-hop wire, Hater Radar & 24/7 radio on BEEF WIRE.",
+    "🎙️ Breaking hip-hop news & 24/7 FM radio out of Atlanta on BEEF WIRE."
   ];
   const tagsLine = buildSmartTags(story, isBreaking, "facebook", customTags).join(" ");
-  return `${header}${briefBody}${sourceLine}\n\n${pickRandomItem(ctas)}\n\n${pickRandomItem(prompts)}\n\n${tagsLine}`;
+  return `${header}${briefBody}${sourceLine}\n\n${pickRandomItem(ctas)}\n\n${tagsLine}`;
 }
 
 function buildRelatableFirstComment(story, isBreaking) {
@@ -4042,19 +4035,11 @@ function buildInstagramCaption(story, isBreaking, customTags = "") {
   const ctas = [
     "📲 Full breakdown, timelines & 24/7 FM radio on beefwire.live — link in bio 🔗",
     "🎧 Spin 24/7 Drill, Trap & Classics on our Visual Radio — link in bio ⚡",
-    "🔥 Track live beef timelines, court dockets & 24/7 Hip-Hop FM — link in bio 📲",
-    "💬 Comment RADIO to get the 24/7 Visual Radio link — or tap the link in bio 🔗",
+    "🔥 Live beef timelines, court dockets & 24/7 Hip-Hop FM — link in bio 📲",
     "⚡ Live Hip-Hop wire + 24/7 FM radio streaming all day — link in bio 🎙️"
   ];
-  const prompts = [
-    "💬 What's your take? Drop it below 👇",
-    "🗣️ W or L? Sound off in the comments 👇",
-    "🔥 Real talk — who's right here? 👇",
-    "👀 Drop your reaction below 👇",
-    "👇 Rate this 1–10 in the comments!"
-  ];
   const tagsLine = buildSmartTags(story, isBreaking, "instagram", customTags).join(" ");
-  return `${hook}${body}${sourceLine}\n\n${pickRandomItem(ctas)}\n${pickRandomItem(prompts)}\n\n${tagsLine}`;
+  return `${hook}${body}${sourceLine}\n\n${pickRandomItem(ctas)}\n\n${tagsLine}`;
 }
 
 async function renderInstagramFeedCard(story, isBreaking, style = "auto") {
@@ -4271,12 +4256,9 @@ async function publishPostToInstagram({ force = false, index = 0 } = {}) {
   const igMediaId = pubJson.id || null;
   let firstCommentId = null;
   if (igMediaId) {
-    const commentMsg = buildRelatableFirstComment(story, isBreaking);
+    const articleUrl = `https://beefwire.live/?story=${encodeURIComponent(story.id)}`;
+    const commentMsg = `📰 Full story & live updates on BEEF WIRE: ${articleUrl}`;
     firstCommentId = await postCommentToInstagram(igMediaId, accessToken, commentMsg);
-    const delayMs = 120000 + Math.floor(Math.random() * 60000);
-    setTimeout(() => {
-      postCommentToInstagram(igMediaId, accessToken, buildFollowUpComment()).catch(() => {});
-    }, delayMs);
   }
 
   store.igAutoPost.lastPost = {
@@ -4486,44 +4468,45 @@ function getLocalScheduleParts(tz = DAILY_POST_TZ) {
   };
 }
 
-// Check once per minute; fire once daily at 7:45 AM (America/New_York by default)
-// - Every day: Facebook Story + Instagram Story
-// - Every 3 days (daysSinceEpoch % 3 === 0): Facebook Feed Post + Instagram Feed Post
+// Check once per minute:
+// - Every day at 7:45 AM ET: Facebook Story + Instagram Story (unchanged)
+// - Every day at 8:45 AM ET: Facebook Text Feed Post (zero AI tag) + Instagram 4:5 Feed Post
 setInterval(async () => {
   const hasFbCreds = Boolean((process.env.FB_PAGE_ID || "").trim() && (process.env.FB_PAGE_ACCESS_TOKEN || "").trim());
   if (!hasFbCreds) return;
 
-  const { dateKey, hour, minute, daysSinceEpoch } = getLocalScheduleParts();
-  if (hour !== DAILY_POST_HOUR || minute !== DAILY_POST_MINUTE) return;
-
+  const { dateKey, hour, minute } = getLocalScheduleParts();
   const store = readStore();
   if (!store.dailySchedule) store.dailySchedule = {};
-  if (store.dailySchedule.lastRunDate === dateKey) return;
 
-  store.dailySchedule.lastRunDate = dateKey;
-  const isThreeDayFeedDrop = (daysSinceEpoch % 3 === 0);
-  if (isThreeDayFeedDrop) store.dailySchedule.lastFeedDate = dateKey;
-  writeStore(store);
+  // 7:45 AM ET — Daily Stories (Facebook + Instagram, unchanged)
+  if (hour === DAILY_POST_HOUR && minute === DAILY_POST_MINUTE && store.dailySchedule.lastRunDate !== dateKey) {
+    store.dailySchedule.lastRunDate = dateKey;
+    writeStore(store);
 
-  // 1. Daily 7:45 AM: Publish branded 9:16 Facebook Story
-  publishStoryToFacebook({ force: false }).catch(err => {
-    console.error("[Daily 7:45 AM FB Story Error]", err.message);
-  });
-
-  // 2. Daily 7:45 AM: Publish branded 9:16 Instagram Story (staggered 5s for low RAM)
-  setTimeout(() => {
-    publishStoryToInstagram({ force: false }).catch(err => {
-      console.error("[Daily 7:45 AM IG Story Error]", err.message);
+    publishStoryToFacebook({ force: false }).catch(err => {
+      console.error("[Daily 7:45 AM FB Story Error]", err.message);
     });
-  }, 5000);
+    setTimeout(() => {
+      publishStoryToInstagram({ force: false }).catch(err => {
+        console.error("[Daily 7:45 AM IG Story Error]", err.message);
+      });
+    }, 5000);
+  }
 
-  // 3. Every 3 Days at 7:45 AM: Publish Instagram Feed Post only (Facebook stays Stories & Reels only)
-  if (isThreeDayFeedDrop) {
+  // 8:45 AM ET — Daily Feed Posts (Facebook text+inline tags + Instagram 4:5 card)
+  if (hour === 8 && minute === 45 && store.dailySchedule.lastFeedRunDate !== dateKey) {
+    store.dailySchedule.lastFeedRunDate = dateKey;
+    writeStore(store);
+
+    publishTextToFacebook({ force: false }).catch(err => {
+      console.error("[Daily 8:45 AM FB Text Feed Error]", err.message);
+    });
     setTimeout(() => {
       publishPostToInstagram({ force: false }).catch(err => {
-        console.error("[3-Day 7:45 AM IG Feed Error]", err.message);
+        console.error("[Daily 8:45 AM IG Feed Error]", err.message);
       });
-    }, 12000);
+    }, 8000);
   }
 }, 60 * 1000);
 
@@ -6636,56 +6619,66 @@ function buildInlineTaggedFacebookTextPost(story, isBreaking) {
 
   const openers = isBreaking
     ? [
-        `🚨 Just hit the #BeefWire: ${title} 👀`,
-        `⚡ #BreakingNews in #HipHop — ${title} 🔥`,
+        `🚨 Just hit the #BeefWire: ${title}`,
+        `⚡ #BreakingNews in #HipHop — ${title}`,
         `🚨 Major ${topicTag} update on the #BeefWire: ${title}`
       ]
     : [
-        `🎙️ Word on the #BeefWire: ${title} 👀`,
-        `🔥 Trending in #HipHopCulture right now — ${title}`,
-        `⚡ Latest ${topicTag} buzz on #BeefWire: ${title}`
+        `🎙️ Word on the #BeefWire: ${title}`,
+        `🔥 Trending in #HipHopCulture — ${title}`,
+        `⚡ Latest ${topicTag} update on #BeefWire: ${title}`
       ];
   const closers = [
-    `Full breakdown & live #HipHopRadio spinning 24/7 out of #Atlanta — what's your take? Drop a 🔥 or 💀 below 👇`,
-    `W or L on this one? Sound off in the comments while our 24/7 #HipHop #VisualRadio stays live 👇🎧`,
-    `Real #RapNews with zero fluff — let's hear your reaction below 👇🗣️`
+    `Full #HipHopNews coverage & live #HipHopRadio spinning 24/7 out of #Atlanta ⚡🎧`,
+    `24/7 #HipHop updates, #RapBeef timelines & #VisualRadio streaming live 🔥`,
+    `Real #RapNews & live #CourtDocket updates all day on #BeefWire 📰⚡`
   ];
   const body = snippet ? `\n\n${snippet}` : "";
   return `${pickRandomItem(openers)}${body}\n\n${pickRandomItem(closers)}`;
 }
 
+async function publishTextToFacebook({ force = false, customMessage = "", customComment = "" } = {}) {
+  const pageId = (process.env.FB_PAGE_ID || "").trim();
+  const rawToken = (process.env.FB_PAGE_ACCESS_TOKEN || "").trim();
+  if (!pageId || !rawToken) return { ok: false, skipped: true, error: "Facebook credentials not configured." };
+  const accessToken = await resolvePageAccessToken(pageId, rawToken);
+
+  let message = String(customMessage || "").trim();
+  let story = null;
+  let isBreaking = false;
+  if (!message) {
+    const feed = await fetchLiveFeeds(false);
+    const top = selectTopHeadline(feed.items || []);
+    story = top.story;
+    isBreaking = top.isBreaking;
+    if (!story) return { ok: false, skipped: true, error: "No live stories available." };
+    message = buildInlineTaggedFacebookTextPost(story, isBreaking);
+  }
+
+  const r = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(pageId)}/feed`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message, access_token: accessToken })
+  });
+  const json = await r.json();
+  if (!r.ok || json.error) return { ok: false, error: json.error?.message || `HTTP ${r.status}` };
+
+  const fbPostId = json.id || null;
+  const articleUrl = story ? `https://beefwire.live/?story=${encodeURIComponent(story.id)}` : "https://beefwire.live";
+  const firstComment = String(customComment || "").trim() || `📰 Read the full story on BEEF WIRE: ${articleUrl}`;
+  const commentId = fbPostId ? await postFirstCommentToFacebook(fbPostId, accessToken, firstComment) : null;
+
+  return { ok: true, posted: true, postType: "text", fbPostId, commentId, articleUrl, message };
+}
+
 app.post("/api/facebook/publish-text", async (req, res) => {
   try {
-    const pageId = (process.env.FB_PAGE_ID || "").trim();
-    const rawToken = (process.env.FB_PAGE_ACCESS_TOKEN || "").trim();
-    if (!pageId || !rawToken) return res.status(400).json({ ok: false, error: "Facebook credentials not configured." });
-    const accessToken = await resolvePageAccessToken(pageId, rawToken);
-
-    let message = String(req.body?.message || "").trim();
-    let story = null;
-    let isBreaking = false;
-    if (!message) {
-      const feed = await fetchLiveFeeds(false);
-      const top = selectTopHeadline(feed.items || []);
-      story = top.story;
-      isBreaking = top.isBreaking;
-      if (!story) return res.status(404).json({ ok: false, error: "No live stories available." });
-      message = buildInlineTaggedFacebookTextPost(story, isBreaking);
-    }
-
-    const r = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(pageId)}/feed`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message, access_token: accessToken })
+    const result = await publishTextToFacebook({
+      force: Boolean(req.body?.force),
+      customMessage: req.body?.message || "",
+      customComment: req.body?.firstComment || ""
     });
-    const json = await r.json();
-    if (!r.ok || json.error) return res.status(400).json({ ok: false, error: json.error?.message || `HTTP ${r.status}` });
-
-    const fbPostId = json.id || null;
-    const firstComment = String(req.body?.firstComment || "").trim() || (story ? buildRelatableFirstComment(story, isBreaking) : buildFollowUpComment());
-    const commentId = fbPostId ? await postFirstCommentToFacebook(fbPostId, accessToken, firstComment) : null;
-
-    res.json({ ok: true, posted: true, postType: "text", fbPostId, commentId, message });
+    res.status(result.ok ? 200 : 400).json(result);
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
   }
