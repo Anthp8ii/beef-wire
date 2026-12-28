@@ -6621,6 +6621,76 @@ app.get("/api/firebase/status", (req, res) => {
   });
 });
 
+// ==================== FACEBOOK TEXT + EMOJI INLINE-TAGGED POSTER (ZERO AI TAG) ====================
+function buildInlineTaggedFacebookTextPost(story, isBreaking) {
+  const title = String(story?.title || "").trim();
+  const snippet = String(story?.snippet || "").replace(/https?:\/\/\S+/gi, "").trim();
+  const hay = `${title} ${snippet}`.toLowerCase();
+  const topicTag = /court|trial|judge|prison|arrest|bond|lawsuit|guilty|sentence/.test(hay)
+    ? "#CourtDocket"
+    : /beef|feud|diss|rival|shots/.test(hay)
+      ? "#RapBeef"
+      : /drill/.test(hay)
+        ? "#DrillMusic"
+        : "#HipHopNews";
+
+  const openers = isBreaking
+    ? [
+        `🚨 Just hit the #BeefWire: ${title} 👀`,
+        `⚡ #BreakingNews in #HipHop — ${title} 🔥`,
+        `🚨 Major ${topicTag} update on the #BeefWire: ${title}`
+      ]
+    : [
+        `🎙️ Word on the #BeefWire: ${title} 👀`,
+        `🔥 Trending in #HipHopCulture right now — ${title}`,
+        `⚡ Latest ${topicTag} buzz on #BeefWire: ${title}`
+      ];
+  const closers = [
+    `Full breakdown & live #HipHopRadio spinning 24/7 out of #Atlanta — what's your take? Drop a 🔥 or 💀 below 👇`,
+    `W or L on this one? Sound off in the comments while our 24/7 #HipHop #VisualRadio stays live 👇🎧`,
+    `Real #RapNews with zero fluff — let's hear your reaction below 👇🗣️`
+  ];
+  const body = snippet ? `\n\n${snippet}` : "";
+  return `${pickRandomItem(openers)}${body}\n\n${pickRandomItem(closers)}`;
+}
+
+app.post("/api/facebook/publish-text", async (req, res) => {
+  try {
+    const pageId = (process.env.FB_PAGE_ID || "").trim();
+    const rawToken = (process.env.FB_PAGE_ACCESS_TOKEN || "").trim();
+    if (!pageId || !rawToken) return res.status(400).json({ ok: false, error: "Facebook credentials not configured." });
+    const accessToken = await resolvePageAccessToken(pageId, rawToken);
+
+    let message = String(req.body?.message || "").trim();
+    let story = null;
+    let isBreaking = false;
+    if (!message) {
+      const feed = await fetchLiveFeeds(false);
+      const top = selectTopHeadline(feed.items || []);
+      story = top.story;
+      isBreaking = top.isBreaking;
+      if (!story) return res.status(404).json({ ok: false, error: "No live stories available." });
+      message = buildInlineTaggedFacebookTextPost(story, isBreaking);
+    }
+
+    const r = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(pageId)}/feed`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message, access_token: accessToken })
+    });
+    const json = await r.json();
+    if (!r.ok || json.error) return res.status(400).json({ ok: false, error: json.error?.message || `HTTP ${r.status}` });
+
+    const fbPostId = json.id || null;
+    const firstComment = String(req.body?.firstComment || "").trim() || (story ? buildRelatableFirstComment(story, isBreaking) : buildFollowUpComment());
+    const commentId = fbPostId ? await postFirstCommentToFacebook(fbPostId, accessToken, firstComment) : null;
+
+    res.json({ ok: true, posted: true, postType: "text", fbPostId, commentId, message });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`BEEF WIRE server running on http://localhost:${PORT}`);
   hydrateStoreFromSupabase();
