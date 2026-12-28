@@ -6439,9 +6439,31 @@ app.get("/api/creators/articles", (req, res) => {
   res.json({ ok: true, count: list.length, articles: list });
 });
 
+// ==================== GOOGLE GEMINI API — AUTOMATED NEWSROOM ====================
+async function callGeminiText(prompt) {
+  const apiKey = (process.env.GEMINI_API_KEY || "").trim();
+  if (!apiKey) return null;
+  try {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const r = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.75, maxOutputTokens: 900 }
+      })
+    });
+    const json = await r.json();
+    const text = json?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    return text.trim() || null;
+  } catch (err) {
+    console.warn("[Gemini API Warning]", err.message);
+    return null;
+  }
+}
+
 app.post("/api/creators/generate-article", async (req, res) => {
   try {
-    // Refresh creator wire if needed
     if (!creatorWireCache.data) {
       const r = await fetch(`http://127.0.0.1:${PORT}/api/creators/wire`);
       if (r.ok) await r.json();
@@ -6462,11 +6484,23 @@ app.post("/api/creators/generate-article", async (req, res) => {
     if (!chosen) return res.status(404).json({ ok: false, error: "No trending creator overlap available yet." });
 
     const article = buildBrandedEditorialFromOverlap(chosen);
+
+    // If GEMINI_API_KEY is configured, upgrade into a full-length original BEEF WIRE article + 30s YouTube Shorts script
+    const titles = (chosen.videos || []).map(v => v.title).filter(Boolean).slice(0, 4).join(" | ");
+    const aiBody = await callGeminiText(
+      `You are the senior hip-hop editor for BEEF WIRE Radio & Media in Atlanta, GA. Write a punchy, original 3-paragraph breaking hip-hop news article about "${chosen.entity}" based on these trending topics: ${titles}. Start with "ATLANTA, GA — ". Keep it factual, sharp, engaging, and end with a 1-sentence mention of BEEF WIRE 24/7 Visual Radio (beefwire.live/radio). Do not use markdown headers.`
+    );
+    if (aiBody) {
+      article.body = aiBody;
+      article.aiPowered = true;
+    }
+
     const store = readStore();
     if (!Array.isArray(store.brandedArticles)) store.brandedArticles = [];
     store.brandedArticles.unshift(article);
     if (store.brandedArticles.length > 40) store.brandedArticles.pop();
     writeStore(store);
+    syncStoreToFirestore().catch(() => {});
 
     res.json({ ok: true, article });
   } catch (err) {
@@ -6474,7 +6508,84 @@ app.post("/api/creators/generate-article", async (req, res) => {
   }
 });
 
+app.post("/api/ai/short-script", async (req, res) => {
+  try {
+    const topic = String(req.body?.topic || "").trim();
+    if (!topic) return res.status(400).json({ ok: false, error: "topic is required." });
+    const aiScript = await callGeminiText(
+      `Write a 30-second viral YouTube Shorts / Instagram Reels voiceover script for BEEF WIRE Radio & Media about: "${topic}". Format with: HOOK (0-3s), BODY (4-24s), OUTRO CTA (25-30s mentioning beefwire.live and beefwire.live/radio), plus a punchy YouTube Shorts TITLE and 6 hashtags.`
+    );
+    if (!aiScript) {
+      return res.json({
+        ok: true,
+        aiPowered: false,
+        script: `HOOK: Breaking hip-hop news just hit the wire about ${topic}!\nBODY: Everyone from Atlanta to New York is talking about this right now — full breakdown and receipts are live on BEEF WIRE.\nOUTRO: W or L? Drop your take below and tap into 24/7 Visual Hip-Hop Radio at beefwire.live/radio!`,
+        note: "Set GEMINI_API_KEY in Render to unlock full AI-written scripts."
+      });
+    }
+    res.json({ ok: true, aiPowered: true, topic, script: aiScript });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+// ==================== FIREBASE FIRESTORE PERMANENT CLOUD DB SYNC ====================
+async function hydrateStoreFromFirestore() {
+  const projectId = (process.env.FIREBASE_PROJECT_ID || "").trim();
+  const apiKey = (process.env.FIREBASE_API_KEY || "").trim();
+  if (!projectId) return;
+  try {
+    const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/databases/(default)/documents/beefwire_store/main${apiKey ? `?key=${encodeURIComponent(apiKey)}` : ""}`;
+    const r = await fetch(url);
+    if (!r.ok) return;
+    const doc = await r.json();
+    const raw = doc?.fields?.payload?.stringValue;
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") {
+        writeStore(parsed);
+        console.log("[Firebase Firestore] Hydrated main store from cloud database.");
+      }
+    }
+  } catch (err) {
+    console.warn("[Firestore Hydrate Warning]", err.message);
+  }
+}
+
+async function syncStoreToFirestore() {
+  const projectId = (process.env.FIREBASE_PROJECT_ID || "").trim();
+  const apiKey = (process.env.FIREBASE_API_KEY || "").trim();
+  if (!projectId) return;
+  try {
+    const payload = JSON.stringify(readStore());
+    const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/databases/(default)/documents/beefwire_store/main${apiKey ? `?key=${encodeURIComponent(apiKey)}` : ""}`;
+    await fetch(url, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        fields: {
+          payload: { stringValue: payload },
+          updatedAt: { stringValue: new Date().toISOString() }
+        }
+      })
+    });
+  } catch (err) {
+    console.warn("[Firestore Sync Warning]", err.message);
+  }
+}
+setInterval(syncStoreToFirestore, 3 * 60 * 1000);
+
+app.get("/api/firebase/status", (req, res) => {
+  res.json({
+    ok: true,
+    geminiConfigured: Boolean((process.env.GEMINI_API_KEY || "").trim()),
+    firestoreConfigured: Boolean((process.env.FIREBASE_PROJECT_ID || "").trim()),
+    firebaseProjectId: (process.env.FIREBASE_PROJECT_ID || "").trim() || null
+  });
+});
+
 app.listen(PORT, () => {
   console.log(`BEEF WIRE server running on http://localhost:${PORT}`);
   hydrateStoreFromSupabase();
+  hydrateStoreFromFirestore();
 });
