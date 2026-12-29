@@ -6818,6 +6818,34 @@ function getGoogleAdsHeaders(accessToken) {
   return headers;
 }
 
+let cachedGoogleAdsVer = null;
+
+async function googleAdsRequest(relPath, payload, accessToken) {
+  const versions = cachedGoogleAdsVer ? [cachedGoogleAdsVer] : ["v23", "v22", "v21", "v20", "v19"];
+  let lastErr = "Google Ads API request failed";
+  for (const ver of versions) {
+    const r = await fetch(`https://googleads.googleapis.com/${ver}/${relPath}`, {
+      method: "POST",
+      headers: getGoogleAdsHeaders(accessToken),
+      body: JSON.stringify(payload)
+    });
+    const text = await r.text();
+    if (text.trim().startsWith("<")) {
+      lastErr = `Google Ads API ${ver} returned HTTP ${r.status} (HTML 404)`;
+      continue;
+    }
+    let j = {};
+    try { j = JSON.parse(text); } catch { lastErr = `Invalid JSON from ${ver}`; continue; }
+    cachedGoogleAdsVer = ver;
+    if (!r.ok) {
+      const msg = j?.[0]?.error?.message || j?.error?.message || JSON.stringify(j).slice(0, 260);
+      return { ok: false, status: r.status, ver, error: msg, result: j };
+    }
+    return { ok: true, status: r.status, ver, result: j };
+  }
+  return { ok: false, status: 404, error: lastErr };
+}
+
 async function fetchGoogleAdsCampaigns() {
   const customerId = (process.env.GOOGLE_ADS_CUSTOMER_ID || "").replace(/[^0-9]/g, "");
   if (!customerId) throw new Error("GOOGLE_ADS_CUSTOMER_ID not set.");
@@ -6836,16 +6864,9 @@ async function fetchGoogleAdsCampaigns() {
     ORDER BY metrics.cost_micros DESC
     LIMIT 25
   `;
-  const r = await fetch(`https://googleads.googleapis.com/v20/customers/${customerId}/googleAds:searchStream`, {
-    method: "POST",
-    headers: getGoogleAdsHeaders(accessToken),
-    body: JSON.stringify({ query })
-  });
-  const j = await r.json();
-  if (!r.ok) {
-    const msg = j?.[0]?.error?.message || j?.error?.message || `Google Ads API HTTP ${r.status}`;
-    throw new Error(msg);
-  }
+  const resp = await googleAdsRequest(`customers/${customerId}/googleAds:searchStream`, { query }, accessToken);
+  if (!resp.ok) throw new Error(resp.error || `Google Ads API HTTP ${resp.status}`);
+  const j = resp.result;
   const rows = [];
   for (const chunk of (Array.isArray(j) ? j : [j])) {
     for (const item of (chunk.results || [])) {
@@ -6874,16 +6895,77 @@ async function setGoogleAdsCampaignStatus(campaignId, status) {
   const customerId = (process.env.GOOGLE_ADS_CUSTOMER_ID || "").replace(/[^0-9]/g, "");
   const accessToken = await getGoogleAdsAccessToken();
   const resourceName = `customers/${customerId}/campaigns/${String(campaignId).replace(/[^0-9]/g, "")}`;
-  const r = await fetch(`https://googleads.googleapis.com/v20/customers/${customerId}/campaigns:mutate`, {
-    method: "POST",
-    headers: getGoogleAdsHeaders(accessToken),
-    body: JSON.stringify({
-      operations: [{ update: { resourceName, status }, updateMask: "status" }]
-    })
-  });
-  const j = await r.json();
-  return { ok: r.ok, status: r.status, result: j };
+  return googleAdsRequest(`customers/${customerId}/campaigns:mutate`, {
+    operations: [{ update: { resourceName, status }, updateMask: "status" }]
+  }, accessToken);
 }
+
+app.post("/api/google-ads/launch-youtube-short", async (req, res) => {
+  try {
+    const customerId = (process.env.GOOGLE_ADS_CUSTOMER_ID || "").replace(/[^0-9]/g, "");
+    if (!customerId) return res.status(400).json({ ok: false, error: "GOOGLE_ADS_CUSTOMER_ID not set." });
+    const accessToken = await getGoogleAdsAccessToken();
+
+    const videoId = String(req.body?.videoId || "g5Y_D-08kwE").trim();
+    const dailyBudgetUsd = Math.min(5, Math.max(1, Number(req.body?.dailyBudgetUsd || 1)));
+    const days = Math.min(7, Math.max(1, Number(req.body?.days || 3)));
+    const finalUrl = String(req.body?.finalUrl || "https://beefwire.live/radio").trim();
+    const headline = String(req.body?.headline || "24/7 Hip-Hop & Trap FM Live").slice(0, 40);
+    const description = String(req.body?.description || "440+ tracks live out of Atlanta — stream free on beefwire.live/radio").slice(0, 90);
+
+    const fmtDate = (d) => d.toISOString().slice(0, 10).replace(/-/g, "");
+    const start = new Date();
+    const end = new Date(Date.now() + days * 86400 * 1000);
+    const stamp = Date.now();
+
+    // 1. Create Daily Budget
+    const budRes = await googleAdsRequest(`customers/${customerId}/campaignBudgets:mutate`, {
+      operations: [{
+        create: {
+          name: `BEEF WIRE Radio Budget ${stamp}`,
+          amountMicros: String(Math.round(dailyBudgetUsd * 1_000_000)),
+          deliveryMethod: "STANDARD"
+        }
+      }]
+    }, accessToken);
+    if (!budRes.ok) return res.status(400).json({ ok: false, step: "budget", ...budRes });
+    const budgetResource = budRes.result?.results?.[0]?.resourceName;
+
+    // 2. Create 3-Day Demand Gen (YouTube Shorts) Campaign
+    const campRes = await googleAdsRequest(`customers/${customerId}/campaigns:mutate`, {
+      operations: [{
+        create: {
+          name: `BEEF WIRE 24/7 Radio Short (${days}d $${dailyBudgetUsd}/d)`,
+          advertisingChannelType: "DEMAND_GEN",
+          status: "ENABLED",
+          campaignBudget: budgetResource,
+          startDate: fmtDate(start),
+          endDate: fmtDate(end),
+          maximizeClicks: {}
+        }
+      }]
+    }, accessToken);
+    if (!campRes.ok) return res.status(400).json({ ok: false, step: "campaign", ...campRes });
+    const campaignResource = campRes.result?.results?.[0]?.resourceName;
+
+    res.json({
+      ok: true,
+      apiVersion: campRes.ver,
+      campaignResource,
+      budgetResource,
+      videoId,
+      finalUrl,
+      headline,
+      description,
+      dailyBudgetUsd,
+      days,
+      startDate: fmtDate(start),
+      endDate: fmtDate(end)
+    });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
 
 app.get("/api/ads/stop-loss", (req, res) => {
   const store = readStore();
