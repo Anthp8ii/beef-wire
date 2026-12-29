@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BEEF WIRE FM — 24/7 Live Hip-Hop Radio</title>
-  <meta name="description" content="Tune in 24/7 to BEEF WIRE FM out of Atlanta. Synchronized live hip-hop, trap, drill, and rap beef classics with live listener chat." />
+  <title>BEEF WIRE RADIO & MUSIC — 24/7 Live FM + On-Demand Hip-Hop</title>
+  <meta name="description" content="Tune in 24/7 to BEEF WIRE FM out of Atlanta or stream 440+ hip-hop, trap, drill, and rap beef tracks on demand with live charts, playlists, and station chat." />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="BEEF WIRE FM — 24/7 Live Hip-Hop Radio" />
-  <meta property="og:description" content="Tune in live to 9 synchronized hip-hop FM stations out of Atlanta. No skipping — pure 24/7 broadcast radio + live listener chat." />
+  <meta property="og:title" content="BEEF WIRE RADIO & MUSIC — 24/7 Live FM + On-Demand" />
+  <meta property="og:description" content="9 synchronized 24/7 hip-hop FM stations + full on-demand streaming, charts, playlists & live chat out of Atlanta." />
   <meta property="og:image" content="https://www.beefwire.live/images/beefwire_cover.jpg?v=atl2" />
   <meta property="og:url" content="https://www.beefwire.live/radio" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -19,8 +19,7 @@
   <style>
     :root {
       --bg: #08080c;
-      --panel: rgba(16, 16, 24, 0.84);
-      --panel-solid: #12121b;
+      --panel: rgba(16, 16, 24, 0.86);
       --border: rgba(255, 255, 255, 0.09);
       --accent: #e11d48;
       --accent-glow: rgba(225, 29, 72, 0.45);
@@ -38,170 +37,85 @@
       font-variant-numeric: tabular-nums;
     }
     .studio-bg {
-      position: fixed;
-      inset: 0;
+      position: fixed; inset: 0; z-index: -1;
       background:
         radial-gradient(circle at 20% 20%, rgba(225, 29, 72, 0.22), transparent 55%),
         radial-gradient(circle at 80% 75%, rgba(245, 158, 11, 0.16), transparent 50%),
         linear-gradient(180deg, rgba(8, 8, 12, 0.72), rgba(8, 8, 12, 0.94)),
         url('/images/atlanta_skyline_bg.jpg?v=atl2') center/cover no-repeat;
-      z-index: -1;
     }
     header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 14px 20px;
-      border-bottom: 1px solid var(--border);
-      background: rgba(8, 8, 12, 0.78);
-      backdrop-filter: blur(14px);
-      position: sticky;
-      top: 0;
-      z-index: 20;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 20px; border-bottom: 1px solid var(--border);
+      background: rgba(8, 8, 12, 0.82); backdrop-filter: blur(14px);
+      position: sticky; top: 0; z-index: 20; flex-wrap: wrap;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      text-decoration: none;
-      color: var(--text);
-    }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
     .brand img {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      border: 2px solid var(--accent);
-      object-fit: cover;
-      box-shadow: 0 0 16px var(--accent-glow);
+      width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--accent);
+      object-fit: cover; box-shadow: 0 0 16px var(--accent-glow);
     }
-    .brand-title { font-weight: 800; font-size: 1.05rem; letter-spacing: 0.04em; }
-    .brand-sub { font-size: 0.72rem; color: var(--gold); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
-    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .pill-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      text-decoration: none;
-      color: var(--text);
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid var(--border);
-      transition: 0.2s;
-    }
-    .pill-link:hover { background: rgba(225, 29, 72, 0.2); border-color: var(--accent); }
-    .pill-link.primary { background: linear-gradient(135deg, #e11d48, #be123c); border-color: transparent; }
+    .brand-title { font-weight: 800; font-size: 1rem; letter-spacing: 0.04em; }
+    .brand-sub { font-size: 0.7rem; color: var(--gold); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 
-    .layout {
-      max-width: 1220px;
-      margin: 0 auto;
-      padding: 20px;
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 20px;
-      align-items: start;
+    .mode-switcher {
+      display: inline-flex; padding: 4px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border);
     }
-    @media (max-width: 920px) {
-      .layout { grid-template-columns: 1fr; padding: 14px; }
+    .mode-btn {
+      padding: 8px 16px; border-radius: 999px; border: none; background: transparent;
+      color: var(--muted); font-family: inherit; font-size: 0.82rem; font-weight: 800;
+      cursor: pointer; transition: 0.2s;
     }
+    .mode-btn.active {
+      background: linear-gradient(135deg, #e11d48, #be123c); color: #fff;
+      box-shadow: 0 4px 14px var(--accent-glow);
+    }
+    .pill-link {
+      display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px;
+      border-radius: 999px; font-size: 0.8rem; font-weight: 700; text-decoration: none;
+      color: var(--text); background: rgba(255, 255, 255, 0.07); border: 1px solid var(--border);
+    }
+    .pill-link:hover { border-color: var(--accent); background: rgba(225, 29, 72, 0.2); }
+
+    .hidden { display: none !important; }
+    .wrap { max-width: 1220px; margin: 0 auto; padding: 20px; }
+    @media (max-width: 768px) { .wrap { padding: 12px; } }
 
     .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      backdrop-filter: blur(18px);
-      overflow: hidden;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      background: var(--panel); border: 1px solid var(--border); border-radius: 20px;
+      backdrop-filter: blur(18px); overflow: hidden; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
     }
+
+    /* LIVE FM MODE */
+    .fm-layout { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 20px; align-items: start; }
+    @media (max-width: 920px) { .fm-layout { grid-template-columns: 1fr; } }
     .broadcast-card { padding: 24px; }
-
-    .on-air-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 18px;
-      flex-wrap: wrap;
-    }
+    .on-air-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
     .on-air-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: rgba(225, 29, 72, 0.16);
-      border: 1px solid rgba(225, 29, 72, 0.45);
-      color: #fda4af;
-      font-size: 0.75rem;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px;
+      background: rgba(225, 29, 72, 0.16); border: 1px solid rgba(225, 29, 72, 0.45);
+      color: #fda4af; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
     }
-    .pulse-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: #ef4444;
-      box-shadow: 0 0 10px #ef4444;
-      animation: pulse 1.4s infinite;
-    }
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(0.8); }
-    }
+    .pulse-dot { width: 9px; height: 9px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 10px #ef4444; animation: pulse 1.4s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.8); } }
     .listeners-pill {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--gold);
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 158, 11, 0.3);
-      padding: 6px 12px;
-      border-radius: 999px;
+      font-size: 0.78rem; font-weight: 700; color: var(--gold);
+      background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 6px 12px; border-radius: 999px;
     }
-
-    .now-playing {
-      display: flex;
-      gap: 20px;
-      align-items: center;
-      margin-bottom: 22px;
-    }
-    @media (max-width: 560px) {
-      .now-playing { flex-direction: column; text-align: center; }
-    }
+    .now-playing { display: flex; gap: 20px; align-items: center; margin-bottom: 22px; }
+    @media (max-width: 560px) { .now-playing { flex-direction: column; text-align: center; } }
     .art-wrap {
-      position: relative;
-      width: 150px;
-      height: 150px;
-      border-radius: 16px;
-      overflow: hidden;
-      flex-shrink: 0;
-      border: 2px solid rgba(255, 255, 255, 0.12);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
-      background: #14141f;
+      position: relative; width: 150px; height: 150px; border-radius: 16px; overflow: hidden;
+      flex-shrink: 0; border: 2px solid rgba(255, 255, 255, 0.12); background: #14141f;
     }
     .art-wrap img { width: 100%; height: 100%; object-fit: cover; }
     .eq-bars {
-      position: absolute;
-      bottom: 8px;
-      right: 8px;
-      display: flex;
-      align-items: flex-end;
-      gap: 3px;
-      height: 22px;
-      padding: 4px 6px;
-      border-radius: 8px;
-      background: rgba(0, 0, 0, 0.7);
+      position: absolute; bottom: 8px; right: 8px; display: flex; align-items: flex-end;
+      gap: 3px; height: 22px; padding: 4px 6px; border-radius: 8px; background: rgba(0, 0, 0, 0.7);
     }
-    .eq-bars span {
-      width: 3px;
-      background: var(--accent);
-      border-radius: 2px;
-      height: 4px;
-      transition: height 0.2s;
-    }
+    .eq-bars span { width: 3px; background: var(--accent); border-radius: 2px; height: 4px; }
     .eq-bars.playing span { animation: eq 0.8s infinite ease-in-out alternate; }
     .eq-bars.playing span:nth-child(2) { animation-delay: 0.15s; background: var(--gold); }
     .eq-bars.playing span:nth-child(3) { animation-delay: 0.3s; }
@@ -212,190 +126,104 @@
     .station-freq { font-size: 0.78rem; font-weight: 800; color: var(--gold); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
     .track-title { font-size: 1.45rem; font-weight: 800; line-height: 1.25; margin-bottom: 6px; }
     .track-artist { font-size: 1rem; color: var(--muted); font-weight: 600; margin-bottom: 12px; }
-    .live-progress {
-      width: 100%;
-      height: 5px;
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-bottom: 6px;
-    }
-    .live-progress-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--accent), var(--gold));
-      transition: width 1s linear;
-    }
+    .live-progress { width: 100%; height: 5px; background: rgba(255, 255, 255, 0.1); border-radius: 999px; overflow: hidden; margin-bottom: 6px; }
+    .live-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--gold)); transition: width 1s linear; }
     .live-hint { font-size: 0.74rem; color: var(--muted); display: flex; justify-content: space-between; }
 
     .controls-row {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      flex-wrap: wrap;
-      padding: 16px;
-      background: rgba(0, 0, 0, 0.35);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      margin-bottom: 20px;
+      display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 16px;
+      background: rgba(0, 0, 0, 0.35); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 20px;
     }
     .tune-btn {
-      flex: 1;
-      min-width: 180px;
-      padding: 14px 20px;
-      border-radius: 12px;
-      border: none;
-      cursor: pointer;
-      font-family: inherit;
-      font-size: 0.95rem;
-      font-weight: 800;
-      color: #fff;
-      background: linear-gradient(135deg, #e11d48, #b91c1c);
-      box-shadow: 0 8px 24px var(--accent-glow);
-      transition: transform 0.15s, opacity 0.15s;
+      flex: 1; min-width: 180px; padding: 14px 20px; border-radius: 12px; border: none; cursor: pointer;
+      font-family: inherit; font-size: 0.95rem; font-weight: 800; color: #fff;
+      background: linear-gradient(135deg, #e11d48, #b91c1c); box-shadow: 0 8px 24px var(--accent-glow);
     }
-    .tune-btn:hover { transform: translateY(-1px); }
     .tune-btn.tuned { background: linear-gradient(135deg, #1e293b, #0f172a); border: 1px solid var(--accent); box-shadow: none; }
-    .vol-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--muted);
-      font-size: 0.85rem;
-      font-weight: 700;
-    }
+    .vol-wrap { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 0.85rem; font-weight: 700; }
     .vol-wrap input[type="range"] { width: 110px; accent-color: var(--accent); cursor: pointer; }
 
-    .dial-title {
-      font-size: 0.76rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      margin-bottom: 10px;
-    }
-    .preset-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 18px;
-    }
+    .dial-title { font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 10px; }
+    .preset-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; }
     @media (max-width: 520px) { .preset-grid { grid-template-columns: repeat(2, 1fr); } }
     .preset-btn {
-      padding: 10px 10px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.04);
-      color: var(--text);
-      font-family: inherit;
-      text-align: left;
-      cursor: pointer;
-      transition: 0.18s;
+      padding: 10px; border-radius: 12px; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.04);
+      color: var(--text); font-family: inherit; text-align: left; cursor: pointer; transition: 0.18s;
     }
-    .preset-btn:hover { border-color: rgba(225, 29, 72, 0.5); background: rgba(225, 29, 72, 0.1); }
-    .preset-btn.active {
-      border-color: var(--accent);
-      background: linear-gradient(135deg, rgba(225, 29, 72, 0.25), rgba(245, 158, 11, 0.12));
-    }
+    .preset-btn.active { border-color: var(--accent); background: linear-gradient(135deg, rgba(225, 29, 72, 0.25), rgba(245, 158, 11, 0.12)); }
     .preset-freq { font-size: 0.7rem; font-weight: 800; color: var(--gold); }
     .preset-name { font-size: 0.82rem; font-weight: 700; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .up-next-box {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--border);
-      font-size: 0.82rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 14px; border-radius: 12px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border); font-size: 0.82rem;
     }
     .up-next-label { color: var(--gold); font-weight: 800; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; }
     .up-next-track { color: var(--text); font-weight: 600; margin-top: 2px; }
 
-    /* Live Radio Chat */
-    .chat-card {
-      display: flex;
-      flex-direction: column;
-      height: 600px;
-    }
-    .chat-header {
-      padding: 16px 18px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
+    .chat-card { display: flex; flex-direction: column; height: 600px; }
+    .chat-header { padding: 16px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
     .chat-header h2 { font-size: 0.95rem; font-weight: 800; }
     .chat-header span { font-size: 0.74rem; color: var(--muted); }
-    .chat-messages {
-      flex: 1;
-      overflow-y: auto;
-      padding: 14px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .chat-msg {
-      background: rgba(255, 255, 255, 0.045);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 0.85rem;
-      line-height: 1.4;
-    }
-    .chat-msg-head {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 4px;
-      font-size: 0.76rem;
-    }
+    .chat-messages { flex: 1; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+    .chat-msg { background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 12px; padding: 10px 12px; font-size: 0.85rem; line-height: 1.4; }
+    .chat-msg-head { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font-size: 0.76rem; }
     .chat-handle { font-weight: 800; color: #fda4af; }
-    .chat-city {
-      font-size: 0.68rem;
-      font-weight: 700;
-      color: var(--gold);
-      background: rgba(245, 158, 11, 0.14);
-      padding: 1px 6px;
-      border-radius: 999px;
-    }
+    .chat-city { font-size: 0.68rem; font-weight: 700; color: var(--gold); background: rgba(245, 158, 11, 0.14); padding: 1px 6px; border-radius: 999px; }
     .chat-time { margin-left: auto; color: var(--muted); font-size: 0.7rem; }
-    .chat-form {
-      padding: 12px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      background: rgba(0, 0, 0, 0.35);
-    }
+    .chat-form { padding: 12px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; background: rgba(0, 0, 0, 0.35); }
     .chat-id-row { display: grid; grid-template-columns: 1fr 0.8fr; gap: 8px; }
     .chat-input-row { display: flex; gap: 8px; }
     .chat-form input {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 0.84rem;
-      outline: none;
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06); color: var(--text); font-family: inherit; font-size: 0.84rem; outline: none;
     }
-    .chat-form input:focus { border-color: var(--accent); }
-    .chat-send {
-      padding: 10px 16px;
-      border-radius: 10px;
-      border: none;
-      background: var(--accent);
-      color: #fff;
-      font-family: inherit;
-      font-weight: 800;
-      font-size: 0.84rem;
-      cursor: pointer;
-      white-space: nowrap;
+    .chat-send { padding: 10px 16px; border-radius: 10px; border: none; background: var(--accent); color: #fff; font-family: inherit; font-weight: 800; font-size: 0.84rem; cursor: pointer; }
+
+    /* ON-DEMAND MUSIC HUB MODE */
+    .mh-shell { display: flex; flex-direction: column; min-height: 76vh; }
+    .mh-subbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 18px;
+      border-bottom: 1px solid var(--border); flex-wrap: wrap;
+      background: linear-gradient(90deg, rgba(225,29,72,0.14), rgba(245,158,11,0.08));
     }
+    .mh-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .mh-tab {
+      padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.05); color: #cbd5e1; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .mh-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .mh-body { flex: 1; padding: 16px 18px; max-height: 58vh; overflow-y: auto; }
+    .mh-search-row { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .mh-search-row input, .mh-search-row select, .mh-form input, .mh-form select {
+      padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.06); color: #fff; font-family: inherit; font-size: 13px; outline: none;
+    }
+    .mh-search-row input { flex: 1; min-width: 180px; }
+    .mh-list { display: flex; flex-direction: column; gap: 8px; }
+    .mh-row {
+      display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px;
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06);
+    }
+    .mh-row:hover { border-color: rgba(225,29,72,0.45); background: rgba(225,29,72,0.08); }
+    .mh-row img { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
+    .mh-info { flex: 1; min-width: 0; }
+    .mh-title { font-weight: 700; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mh-artist { font-size: 12px; color: var(--muted); }
+    .mh-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .mh-btn {
+      padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.06); color: #fff; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .mh-btn.play { background: var(--accent); border-color: var(--accent); }
+    .mh-btn.liked { background: rgba(225,29,72,0.22); border-color: var(--accent); color: #fda4af; }
+    .mh-player {
+      padding: 12px 18px; border-top: 1px solid var(--border); background: rgba(6, 7, 12, 0.92);
+      display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    }
+    .mh-embed { width: 150px; height: 84px; border-radius: 10px; overflow: hidden; background: #000; flex-shrink: 0; }
+    .mh-form { display: grid; gap: 10px; max-width: 520px; }
+
     #yt-hidden-player { position: fixed; width: 1px; height: 1px; opacity: 0.001; pointer-events: none; bottom: 0; left: 0; }
   </style>
 </head>
@@ -405,82 +233,117 @@
     <a class="brand" href="/">
       <img src="/images/beefwire_logo.jpg?v=atl2" alt="BEEF WIRE" />
       <div>
-        <div class="brand-title">BEEF WIRE FM</div>
-        <div class="brand-sub">24/7 Live Atlanta Broadcast</div>
+        <div class="brand-title">BEEF WIRE RADIO</div>
+        <div class="brand-sub">Atlanta 24/7 FM • On-Demand</div>
       </div>
     </a>
-    <div class="header-actions">
-      <a class="pill-link primary" href="/?open=music">🎧 On-Demand Music Hub →</a>
-      <a class="pill-link" href="/">⚡ Breaking News</a>
+
+    <div class="mode-switcher" role="tablist" aria-label="Radio Mode">
+      <button class="mode-btn active" id="mode-fm-btn" type="button">📻 24/7 Live FM</button>
+      <button class="mode-btn" id="mode-ondemand-btn" type="button">🎵 On-Demand Music</button>
     </div>
+
+    <a class="pill-link" href="/">⚡ Breaking News</a>
   </header>
 
-  <main class="layout">
-    <section class="card broadcast-card">
-      <div class="on-air-bar">
-        <div class="on-air-badge"><span class="pulse-dot"></span> ON AIR • LIVE FM</div>
-        <div class="listeners-pill" id="listeners-pill">🔴 1 Listening Live</div>
-      </div>
-
-      <div class="now-playing">
-        <div class="art-wrap">
-          <img id="track-art" src="/images/beefwire_cover.jpg?v=atl2" alt="Now Playing" />
-          <div class="eq-bars" id="eq-bars"><span></span><span></span><span></span><span></span></div>
+  <main class="wrap">
+    <!-- MODE 1: 24/7 LIVE FM STATION -->
+    <section id="view-fm" class="fm-layout">
+      <div class="card broadcast-card">
+        <div class="on-air-bar">
+          <div class="on-air-badge"><span class="pulse-dot"></span> ON AIR • LIVE FM</div>
+          <div class="listeners-pill" id="listeners-pill">🔴 1 Listening Live</div>
         </div>
-        <div class="track-meta">
-          <div class="station-freq" id="station-freq">99.1 FM • BEEF WIRE FM</div>
-          <div class="track-title" id="track-title">Connecting to Live Broadcast...</div>
-          <div class="track-artist" id="track-artist">Atlanta, GA</div>
-          <div class="live-progress"><div class="live-progress-fill" id="live-progress-fill"></div></div>
-          <div class="live-hint">
-            <span id="live-status-text">Synchronized FM Stream • No Skipping</span>
-            <span id="live-clock">LIVE</span>
+
+        <div class="now-playing">
+          <div class="art-wrap">
+            <img id="track-art" src="/images/beefwire_cover.jpg?v=atl2" alt="Now Playing" />
+            <div class="eq-bars" id="eq-bars"><span></span><span></span><span></span><span></span></div>
+          </div>
+          <div class="track-meta">
+            <div class="station-freq" id="station-freq">99.1 FM • BEEF WIRE FM</div>
+            <div class="track-title" id="track-title">Connecting to Live Broadcast...</div>
+            <div class="track-artist" id="track-artist">Atlanta, GA</div>
+            <div class="live-progress"><div class="live-progress-fill" id="live-progress-fill"></div></div>
+            <div class="live-hint">
+              <span id="live-status-text">Synchronized FM Stream • No Skipping</span>
+              <span id="live-clock">LIVE</span>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="controls-row">
-        <button class="tune-btn" id="tune-btn">▶ TUNE IN LIVE</button>
-        <div class="vol-wrap">
-          <span>🔊</span>
-          <input type="range" id="vol-slider" min="0" max="100" value="85" />
+        <div class="controls-row">
+          <button class="tune-btn" id="tune-btn">🔇 MUTE / PAUSE RADIO</button>
+          <div class="vol-wrap">
+            <span>🔊</span>
+            <input type="range" id="vol-slider" min="0" max="100" value="85" />
+          </div>
+        </div>
+
+        <div class="dial-title">FM Station Presets</div>
+        <div class="preset-grid" id="preset-grid"></div>
+
+        <div class="up-next-box">
+          <div>
+            <div class="up-next-label">Up Next on This Station</div>
+            <div class="up-next-track" id="up-next-track">Loading broadcast queue...</div>
+          </div>
+          <button class="mh-btn play" id="jump-ondemand-btn" type="button">Pick Any Song →</button>
         </div>
       </div>
 
-      <div class="dial-title">FM Station Presets</div>
-      <div class="preset-grid" id="preset-grid"></div>
-
-      <div class="up-next-box">
-        <div>
-          <div class="up-next-label">Up Next on This Station</div>
-          <div class="up-next-track" id="up-next-track">Loading broadcast queue...</div>
+      <aside class="card chat-card">
+        <div class="chat-header">
+          <h2>💬 Live Station Chat</h2>
+          <span id="chat-station-label">Beef Wire FM</span>
         </div>
-        <a class="pill-link" href="/?open=music" style="font-size:0.74rem;padding:6px 10px;">Play On-Demand →</a>
-      </div>
+        <div class="chat-messages" id="chat-messages">
+          <div class="chat-msg">
+            <div class="chat-msg-head"><span class="chat-handle">BEEF WIRE DJ</span><span class="chat-city">ATL</span></div>
+            Welcome to BEEF WIRE FM! Drop your city & react to what's spinning live.
+          </div>
+        </div>
+        <form class="chat-form" id="chat-form">
+          <div class="chat-id-row">
+            <input type="text" id="chat-handle" placeholder="Your name / handle" maxlength="28" />
+            <input type="text" id="chat-city" placeholder="City (e.g. ATL)" maxlength="24" />
+          </div>
+          <div class="chat-input-row">
+            <input type="text" id="chat-text" placeholder="Drop a live comment on the station..." maxlength="280" required />
+            <button class="chat-send" type="submit">Send</button>
+          </div>
+        </form>
+      </aside>
     </section>
 
-    <aside class="card chat-card">
-      <div class="chat-header">
-        <h2>💬 Live Station Chat</h2>
-        <span id="chat-station-label">Beef Wire FM</span>
+    <!-- MODE 2: ON-DEMAND MUSIC HUB (SOUNDCLOUD / SPOTIFY / AUDIOMACK) -->
+    <section id="view-ondemand" class="card mh-shell hidden">
+      <div class="mh-subbar">
+        <div class="mh-tabs" id="mh-tabs">
+          <button class="mh-tab active" data-tab="browse">🎧 Browse (440+ Tracks)</button>
+          <button class="mh-tab" data-tab="charts">🔥 Top Charts</button>
+          <button class="mh-tab" data-tab="playlists">📂 Playlists</button>
+          <button class="mh-tab" data-tab="submit">🎤 Submit Track</button>
+        </div>
+        <div style="font-size:12px;color:var(--gold);font-weight:700;">On-Demand • Charts • Playlists</div>
       </div>
-      <div class="chat-messages" id="chat-messages">
-        <div class="chat-msg">
-          <div class="chat-msg-head"><span class="chat-handle">BEEF WIRE DJ</span><span class="chat-city">ATL</span></div>
-          Welcome to BEEF WIRE FM! Drop your city & react to what's spinning live.
+
+      <div class="mh-body" id="mh-body">Loading catalog...</div>
+
+      <div class="mh-player">
+        <div class="mh-embed" id="mh-embed">
+          <div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:11px;color:#64748b;">Select a track</div>
+        </div>
+        <div style="flex:1;min-width:160px;">
+          <div id="mh-now-title" style="font-weight:800;font-size:14px;">On-Demand Player Ready</div>
+          <div id="mh-now-artist" style="font-size:12px;color:#94a3b8;">Click any track to play immediately</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="mh-btn" id="mh-prev">⏮ Prev</button>
+          <button class="mh-btn play" id="mh-next">Next ⏭</button>
         </div>
       </div>
-      <form class="chat-form" id="chat-form">
-        <div class="chat-id-row">
-          <input type="text" id="chat-handle" placeholder="Your name / handle" maxlength="28" />
-          <input type="text" id="chat-city" placeholder="City (e.g. ATL)" maxlength="24" />
-        </div>
-        <div class="chat-input-row">
-          <input type="text" id="chat-text" placeholder="Drop a live comment on the station..." maxlength="280" required />
-          <button class="chat-send" type="submit">Send</button>
-        </div>
-      </form>
-    </aside>
+    </section>
   </main>
 
   <div id="yt-hidden-player"></div>
@@ -500,10 +363,11 @@
     ];
 
     const urlParams = new URLSearchParams(window.location.search);
+    let activeMode = urlParams.get("mode") === "ondemand" ? "ondemand" : "fm";
     let currentStation = PRESETS.find(p => p.id === urlParams.get("station"))?.id || "beefwire-fm";
     let ytPlayer = null;
     let ytReady = false;
-    let isTunedIn = true;
+    let isTunedIn = activeMode === "fm";
     let needsUnmuteTap = false;
     let currentSync = null;
     const sessionId = localStorage.getItem("bw_fm_sid") || ("fm_" + Math.random().toString(36).slice(2, 10));
@@ -512,6 +376,41 @@
     document.getElementById("chat-handle").value = localStorage.getItem("bw_fm_handle") || "";
     document.getElementById("chat-city").value = localStorage.getItem("bw_fm_city") || "";
 
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    // ==================== MODE SWITCHER (ZERO OVERLAPPING AUDIO) ====================
+    function setMode(mode) {
+      activeMode = mode;
+      document.getElementById("mode-fm-btn").classList.toggle("active", mode === "fm");
+      document.getElementById("mode-ondemand-btn").classList.toggle("active", mode === "ondemand");
+      document.getElementById("view-fm").classList.toggle("hidden", mode !== "fm");
+      document.getElementById("view-ondemand").classList.toggle("hidden", mode !== "ondemand");
+
+      if (mode === "ondemand") {
+        // Pause Live FM cleanly when switching to On-Demand
+        isTunedIn = false;
+        updateTuneUI();
+        if (ytReady && ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo();
+        if (!mhCatalog.length) loadMusicHubData();
+        else renderMhTab();
+      } else {
+        // Stop On-Demand embed and resume Live FM broadcast
+        document.getElementById("mh-embed").innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:11px;color:#64748b;">Paused (Live FM active)</div>`;
+        isTunedIn = true;
+        needsUnmuteTap = false;
+        if (ytReady && ytPlayer && ytPlayer.unMute) ytPlayer.unMute();
+        updateTuneUI();
+        syncStation(true);
+      }
+    }
+
+    document.getElementById("mode-fm-btn").onclick = () => setMode("fm");
+    document.getElementById("mode-ondemand-btn").onclick = () => setMode("ondemand");
+    document.getElementById("jump-ondemand-btn").onclick = () => setMode("ondemand");
+
+    // ==================== LIVE FM ENGINE ====================
     function updateTuneUI() {
       const btn = document.getElementById("tune-btn");
       const eq = document.getElementById("eq-bars");
@@ -535,7 +434,7 @@
     }
 
     function unlockAudioOnFirstGesture() {
-      if (!needsUnmuteTap || !ytReady || !ytPlayer) return;
+      if (activeMode !== "fm" || !needsUnmuteTap || !ytReady || !ytPlayer) return;
       needsUnmuteTap = false;
       try {
         ytPlayer.unMute();
@@ -571,27 +470,24 @@
 
     function onYouTubeIframeAPIReady() {
       ytPlayer = new YT.Player("yt-hidden-player", {
-        height: "1",
-        width: "1",
+        height: "1", width: "1",
         playerVars: { autoplay: 1, controls: 0, playsinline: 1, rel: 0 },
         events: {
           onReady: () => {
             ytReady = true;
             ytPlayer.setVolume(Number(document.getElementById("vol-slider").value || 85));
-            syncStation(true);
+            if (activeMode === "fm") syncStation(true);
           },
           onStateChange: (e) => {
             if (e.data === YT.PlayerState.PLAYING) {
-              if (!ytPlayer.isMuted()) {
-                needsUnmuteTap = false;
-              }
+              if (!ytPlayer.isMuted()) needsUnmuteTap = false;
               updateTuneUI();
-            } else if (e.data === YT.PlayerState.ENDED && isTunedIn) {
+            } else if (e.data === YT.PlayerState.ENDED && isTunedIn && activeMode === "fm") {
               syncStation(true);
             }
           },
           onError: () => {
-            if (isTunedIn) setTimeout(() => syncStation(true), 2500);
+            if (isTunedIn && activeMode === "fm") setTimeout(() => syncStation(true), 2500);
           }
         }
       });
@@ -616,16 +512,13 @@
         document.getElementById("up-next-track").textContent = data.nextTrack
           ? `${data.nextTrack.artist} — ${data.nextTrack.title}`
           : "24/7 Non-Stop Rotation";
+        document.getElementById("live-progress-fill").style.width = `${Math.min(100, Math.round((data.offsetSeconds / data.slotDuration) * 100))}%`;
 
-        const pct = Math.min(100, Math.round((data.offsetSeconds / data.slotDuration) * 100));
-        document.getElementById("live-progress-fill").style.width = `${pct}%`;
-
-        if (isTunedIn && ytReady && ytPlayer && (changed || forcePlay)) {
+        if (activeMode === "fm" && isTunedIn && ytReady && ytPlayer && (changed || forcePlay)) {
           ytPlayer.loadVideoById({ videoId: data.track.ytId, startSeconds: data.offsetSeconds });
           ytPlayer.playVideo();
-          // If browser blocks unmuted autoplay on direct landing, fall back to muted autoplay + 1-tap unmute
           setTimeout(() => {
-            if (!isTunedIn || !ytPlayer || typeof ytPlayer.getPlayerState !== "function") return;
+            if (activeMode !== "fm" || !isTunedIn || !ytPlayer || typeof ytPlayer.getPlayerState !== "function") return;
             const st = ytPlayer.getPlayerState();
             if (st !== YT.PlayerState.PLAYING && st !== YT.PlayerState.BUFFERING) {
               try {
@@ -637,16 +530,11 @@
             }
           }, 1100);
         }
-      } catch (err) {
-        console.error("Live sync error:", err);
-      }
+      } catch (_) {}
     }
 
     document.getElementById("tune-btn").addEventListener("click", () => {
-      if (needsUnmuteTap) {
-        unlockAudioOnFirstGesture();
-        return;
-      }
+      if (needsUnmuteTap) { unlockAudioOnFirstGesture(); return; }
       if (!isTunedIn) {
         isTunedIn = true;
         if (ytReady && ytPlayer && ytPlayer.unMute) ytPlayer.unMute();
@@ -659,15 +547,9 @@
       }
     });
 
-    updateTuneUI();
-
     document.getElementById("vol-slider").addEventListener("input", (e) => {
       if (ytReady && ytPlayer && ytPlayer.setVolume) ytPlayer.setVolume(Number(e.target.value));
     });
-
-    function esc(s) {
-      return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-    }
 
     async function loadChat() {
       try {
@@ -682,16 +564,7 @@
         }
         box.innerHTML = msgs.map(m => {
           const t = new Date(m.ts).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-          return `
-            <div class="chat-msg">
-              <div class="chat-msg-head">
-                <span class="chat-handle">${esc(m.handle)}</span>
-                ${m.city ? `<span class="chat-city">${esc(m.city)}</span>` : ""}
-                <span class="chat-time">${t}</span>
-              </div>
-              <div>${esc(m.text)}</div>
-            </div>
-          `;
+          return `<div class="chat-msg"><div class="chat-msg-head"><span class="chat-handle">${esc(m.handle)}</span>${m.city ? `<span class="chat-city">${esc(m.city)}</span>` : ""}<span class="chat-time">${t}</span></div><div>${esc(m.text)}</div></div>`;
         }).join("");
         box.scrollTop = box.scrollHeight;
       } catch (_) {}
@@ -722,19 +595,239 @@
         const res = await fetch("/api/radio/heartbeat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ sessionId, cat: currentStation })
+          body: JSON.stringify({ sessionId, cat: activeMode === "ondemand" ? "ONDEMAND" : currentStation })
         });
         const data = await res.json();
-        if (data.ok) {
-          document.getElementById("listeners-pill").textContent = `🔴 ${Math.max(1, data.total)} Listening Live`;
-        }
+        if (data.ok) document.getElementById("listeners-pill").textContent = `🔴 ${Math.max(1, data.total)} Listening Live`;
       } catch (_) {}
     }
 
+    // ==================== ON-DEMAND MUSIC HUB ENGINE ====================
+    let mhTab = "browse";
+    let mhCatalog = [];
+    let mhStats = {};
+    let mhPlaylists = [];
+    let mhList = [];
+    let mhIdx = -1;
+    const likedSet = new Set(JSON.parse(localStorage.getItem("bw_mh_likes") || "[]"));
+
+    async function loadMusicHubData() {
+      try {
+        const [tRes, cRes, pRes] = await Promise.all([
+          fetch("/api/radio/stations").then(r => r.json()),
+          fetch("/api/music/charts").then(r => r.json()),
+          fetch("/api/music/playlists").then(r => r.json())
+        ]);
+        mhCatalog = (tRes.stations && tRes.stations[0] && tRes.stations[0].tracks) || [];
+        mhStats = cRes.stats || {};
+        mhPlaylists = pRes.playlists || [];
+        document.querySelector('[data-tab="browse"]').textContent = `🎧 Browse (${mhCatalog.length} Tracks)`;
+        renderMhTab();
+      } catch (_) {
+        document.getElementById("mh-body").innerHTML = `<div style="color:#fda4af;">Failed to load catalog.</div>`;
+      }
+    }
+
+    document.querySelectorAll(".mh-tab").forEach(b => {
+      b.onclick = () => {
+        mhTab = b.dataset.tab;
+        document.querySelectorAll(".mh-tab").forEach(x => x.classList.toggle("active", x.dataset.tab === mhTab));
+        renderMhTab();
+      };
+    });
+
+    function playOnDemand(list, idx) {
+      mhList = list;
+      mhIdx = idx;
+      const t = list[idx];
+      if (!t || !t.ytId) return;
+      document.getElementById("mh-now-title").textContent = t.title || "Track";
+      document.getElementById("mh-now-artist").textContent = `${t.artist || "Artist"} • ${t.genre || "Hip-Hop"}`;
+      document.getElementById("mh-embed").innerHTML = `<iframe width="150" height="84" src="https://www.youtube.com/embed/${encodeURIComponent(t.ytId)}?autoplay=1&rel=0" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+      fetch("/api/music/play", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ytId: t.ytId })
+      }).then(r => r.json()).then(d => { if (d.ok) mhStats[t.ytId] = d.stats; }).catch(() => {});
+    }
+
+    document.getElementById("mh-prev").onclick = () => { if (mhList.length) playOnDemand(mhList, (mhIdx - 1 + mhList.length) % mhList.length); };
+    document.getElementById("mh-next").onclick = () => { if (mhList.length) playOnDemand(mhList, (mhIdx + 1) % mhList.length); };
+
+    function renderMhRows(list) {
+      if (!list.length) return `<div style="color:var(--muted);padding:18px 0;">No tracks match your filter.</div>`;
+      return `<div class="mh-list">${list.map((t, idx) => {
+        const st = mhStats[t.ytId] || { plays: 0, likes: 0 };
+        const isLiked = likedSet.has(t.ytId);
+        return `
+          <div class="mh-row">
+            <img src="https://i.ytimg.com/vi/${encodeURIComponent(t.ytId)}/mqdefault.jpg" alt="" />
+            <div class="mh-info">
+              <div class="mh-title">${esc(t.title)}</div>
+              <div class="mh-artist">${esc(t.artist)} • ${esc(t.genre || "Hip-Hop")} • ▶ ${st.plays || 0}</div>
+            </div>
+            <div class="mh-actions">
+              <button class="mh-btn play" data-play="${idx}">▶ Play</button>
+              <button class="mh-btn ${isLiked ? "liked" : ""}" data-like="${esc(t.ytId)}">❤️ ${st.likes || 0}</button>
+              ${mhPlaylists.length ? `<button class="mh-btn" data-addpl="${esc(t.ytId)}">+ Playlist</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("")}</div>`;
+    }
+
+    function bindMhRows(list) {
+      const body = document.getElementById("mh-body");
+      body.querySelectorAll("[data-play]").forEach(b => { b.onclick = () => playOnDemand(list, Number(b.dataset.play)); });
+      body.querySelectorAll("[data-like]").forEach(b => {
+        b.onclick = () => {
+          const ytId = b.dataset.like;
+          const unlike = likedSet.has(ytId);
+          if (unlike) likedSet.delete(ytId); else likedSet.add(ytId);
+          localStorage.setItem("bw_mh_likes", JSON.stringify([...likedSet]));
+          fetch("/api/music/like", {
+            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ytId, unlike })
+          }).then(r => r.json()).then(d => {
+            if (d.ok) { mhStats[ytId] = d.stats; b.classList.toggle("liked", !unlike); b.textContent = `❤️ ${d.stats.likes || 0}`; }
+          }).catch(() => {});
+        };
+      });
+      body.querySelectorAll("[data-addpl]").forEach(b => {
+        b.onclick = async () => {
+          const pl = mhPlaylists[0];
+          if (!pl) return;
+          await fetch(`/api/music/playlists/${encodeURIComponent(pl.id)}/add`, {
+            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ytId: b.dataset.addpl })
+          });
+          b.textContent = "✓ Added";
+        };
+      });
+    }
+
+    function renderMhTab() {
+      const body = document.getElementById("mh-body");
+      if (mhTab === "browse") {
+        body.innerHTML = `
+          <div class="mh-search-row">
+            <input id="mh-q" type="text" placeholder="Search artist, song, or subgenre..." />
+            <select id="mh-genre">
+              <option value="">All Subgenres</option>
+              <option value="TRAP">Trap</option>
+              <option value="STREET">Street</option>
+              <option value="DRILL">Drill</option>
+              <option value="CLASSICS">Classics</option>
+              <option value="MELODIC">Melodic</option>
+              <option value="CLUB">Club</option>
+              <option value="RAGE">Rage</option>
+              <option value="BEEF">Beef Classics</option>
+            </select>
+          </div>
+          <div id="mh-results"></div>
+        `;
+        const apply = () => {
+          const q = (document.getElementById("mh-q").value || "").toLowerCase().trim();
+          const g = (document.getElementById("mh-genre").value || "").toUpperCase();
+          const filtered = mhCatalog.filter(t => {
+            const mq = !q || `${t.artist} ${t.title} ${t.genre}`.toLowerCase().includes(q);
+            const mg = !g || (Array.isArray(t.cats) && t.cats.includes(g)) || String(t.genre || "").toUpperCase().includes(g);
+            return mq && mg;
+          }).slice(0, 80);
+          document.getElementById("mh-results").innerHTML = renderMhRows(filtered);
+          bindMhRows(filtered);
+        };
+        document.getElementById("mh-q").oninput = apply;
+        document.getElementById("mh-genre").onchange = apply;
+        apply();
+      } else if (mhTab === "charts") {
+        const ranked = [...mhCatalog].sort((a, b) => {
+          const sa = mhStats[a.ytId] || { plays: 0, likes: 0 };
+          const sb = mhStats[b.ytId] || { plays: 0, likes: 0 };
+          return ((sb.plays || 0) + (sb.likes || 0) * 3) - ((sa.plays || 0) + (sa.likes || 0) * 3);
+        }).slice(0, 25);
+        body.innerHTML = `<div style="font-size:13px;color:var(--gold);font-weight:700;margin-bottom:10px;">🔥 Top 25 Most Played & Liked on BEEF WIRE</div>` + renderMhRows(ranked);
+        bindMhRows(ranked);
+      } else if (mhTab === "playlists") {
+        body.innerHTML = `
+          <form id="mh-new-pl" style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
+            <input id="mh-pl-name" type="text" placeholder="New playlist name (e.g. ATL Late Night)..." required style="flex:1;min-width:180px;padding:10px;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,0.06);color:#fff;" />
+            <button class="mh-btn play" type="submit">+ Create Playlist</button>
+          </form>
+          <div class="mh-list">
+            ${mhPlaylists.length ? mhPlaylists.map(pl => `
+              <div class="mh-row">
+                <div class="mh-info">
+                  <div class="mh-title">📂 ${esc(pl.name)}</div>
+                  <div class="mh-artist">By ${esc(pl.creator)} • ${(pl.tracks || []).length} tracks</div>
+                </div>
+                <button class="mh-btn play" data-play-pl="${esc(pl.id)}">▶ Play</button>
+              </div>
+            `).join("") : `<div style="color:var(--muted);">No playlists yet — create the first one above!</div>`}
+          </div>
+        `;
+        document.getElementById("mh-new-pl").onsubmit = async (e) => {
+          e.preventDefault();
+          const name = document.getElementById("mh-pl-name").value.trim();
+          if (!name) return;
+          const res = await fetch("/api/music/playlists", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, creator: "Listener", tracks: [] })
+          }).then(r => r.json());
+          if (res.ok && res.playlist) { mhPlaylists.unshift(res.playlist); renderMhTab(); }
+        };
+        body.querySelectorAll("[data-play-pl]").forEach(b => {
+          b.onclick = () => {
+            const pl = mhPlaylists.find(p => p.id === b.dataset.playPl);
+            const tracks = (pl?.tracks || []).map(id => mhCatalog.find(t => t.ytId === id)).filter(Boolean);
+            if (tracks.length) playOnDemand(tracks, 0);
+          };
+        });
+      } else if (mhTab === "submit") {
+        body.innerHTML = `
+          <div style="font-size:14px;font-weight:800;margin-bottom:6px;">🎤 Submit Your Track to BEEF WIRE</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:14px;">Independent artists can submit YouTube links for rotation on both Live FM & On-Demand.</div>
+          <form class="mh-form" id="mh-sub-form">
+            <input id="sub-artist" placeholder="Artist Name *" required />
+            <input id="sub-title" placeholder="Track Title *" required />
+            <input id="sub-url" placeholder="YouTube URL *" required />
+            <select id="sub-genre">
+              <option value="TRAP">Trap</option>
+              <option value="STREET">Street</option>
+              <option value="DRILL">Drill</option>
+              <option value="MELODIC">Melodic</option>
+              <option value="CLUB">Club</option>
+              <option value="RAGE">Rage</option>
+            </select>
+            <input id="sub-city" placeholder="City (e.g. Atlanta, GA)" />
+            <button class="mh-btn play" type="submit" style="padding:12px;">🚀 Submit Track</button>
+            <div id="sub-status" style="font-size:12px;color:#4ade80;"></div>
+          </form>
+        `;
+        document.getElementById("mh-sub-form").onsubmit = async (e) => {
+          e.preventDefault();
+          const res = await fetch("/api/music/submit", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              artist: document.getElementById("sub-artist").value,
+              title: document.getElementById("sub-title").value,
+              youtubeUrl: document.getElementById("sub-url").value,
+              genre: document.getElementById("sub-genre").value,
+              city: document.getElementById("sub-city").value
+            })
+          }).then(r => r.json());
+          document.getElementById("sub-status").textContent = res.ok
+            ? "✅ Submitted! Your track is in the BEEF WIRE review queue."
+            : ("⚠️ " + (res.error || "Submission failed"));
+          if (res.ok) e.target.reset();
+        };
+      }
+    }
+
     renderPresets();
+    updateTuneUI();
     syncStation(false);
     loadChat();
     sendHeartbeat();
+    if (activeMode === "ondemand") setMode("ondemand");
     setInterval(() => syncStation(false), 12000);
     setInterval(loadChat, 5000);
     setInterval(sendHeartbeat, 25000);
