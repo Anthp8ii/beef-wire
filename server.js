@@ -6913,7 +6913,7 @@ app.post("/api/google-ads/launch-youtube-short", async (req, res) => {
     const headline = String(req.body?.headline || "24/7 Hip-Hop & Trap FM Live").slice(0, 40);
     const description = String(req.body?.description || "440+ tracks live out of Atlanta — stream free on beefwire.live/radio").slice(0, 90);
 
-    const fmtDate = (d) => d.toISOString().slice(0, 10).replace(/-/g, "");
+    const fmtDate = (d) => d.toISOString().slice(0, 10);
     const start = new Date();
     const end = new Date(Date.now() + days * 86400 * 1000);
     const stamp = Date.now();
@@ -6931,7 +6931,7 @@ app.post("/api/google-ads/launch-youtube-short", async (req, res) => {
     if (!budRes.ok) return res.status(400).json({ ok: false, step: "budget", ...budRes });
     const budgetResource = budRes.result?.results?.[0]?.resourceName;
 
-    // 2. Create 3-Day Demand Gen (YouTube Shorts) Campaign
+    // 2. Create 3-Day Demand Gen (YouTube Shorts) Campaign (v23 schema)
     const campRes = await googleAdsRequest(`customers/${customerId}/campaigns:mutate`, {
       operations: [{
         create: {
@@ -6939,20 +6939,73 @@ app.post("/api/google-ads/launch-youtube-short", async (req, res) => {
           advertisingChannelType: "DEMAND_GEN",
           status: "ENABLED",
           campaignBudget: budgetResource,
-          startDate: fmtDate(start),
-          endDate: fmtDate(end),
-          maximizeClicks: {}
+          startDateTime: `${fmtDate(start)} 00:00:00`,
+          endDateTime: `${fmtDate(end)} 23:59:59`,
+          targetSpend: {},
+          containsEuPoliticalAdvertising: "DOES_NOT_CONTAIN_EU_POLITICAL_ADVERTISING"
         }
       }]
     }, accessToken);
     if (!campRes.ok) return res.status(400).json({ ok: false, step: "campaign", ...campRes });
     const campaignResource = campRes.result?.results?.[0]?.resourceName;
 
+    // 3. Create AdGroup for YouTube Shorts
+    const agRes = await googleAdsRequest(`customers/${customerId}/adGroups:mutate`, {
+      operations: [{
+        create: {
+          name: `BEEF WIRE Shorts Group ${stamp}`,
+          campaign: campaignResource,
+          status: "ENABLED"
+        }
+      }]
+    }, accessToken);
+    const adGroupResource = agRes.ok ? agRes.result?.results?.[0]?.resourceName : null;
+
+    // 4. Register YouTube Video Asset
+    let videoAssetResource = null;
+    let adResource = null;
+    if (adGroupResource) {
+      const assetRes = await googleAdsRequest(`customers/${customerId}/assets:mutate`, {
+        operations: [{
+          create: {
+            name: `BEEF WIRE Short ${videoId}`,
+            youtubeVideoAsset: { youtubeVideoId: videoId }
+          }
+        }]
+      }, accessToken);
+      videoAssetResource = assetRes.ok ? assetRes.result?.results?.[0]?.resourceName : null;
+
+      if (videoAssetResource) {
+        const adRes = await googleAdsRequest(`customers/${customerId}/adGroupAds:mutate`, {
+          operations: [{
+            create: {
+              adGroup: adGroupResource,
+              status: "ENABLED",
+              ad: {
+                finalUrls: [finalUrl],
+                demandGenVideoResponsiveAd: {
+                  businessName: { text: "BEEF WIRE FM" },
+                  headlines: [{ text: headline }],
+                  longHeadlines: [{ text: `${headline} — Atlanta 24/7 Hip-Hop` }],
+                  descriptions: [{ text: description }],
+                  videos: [{ asset: videoAssetResource }]
+                }
+              }
+            }
+          }]
+        }, accessToken);
+        adResource = adRes.ok ? adRes.result?.results?.[0]?.resourceName : { error: adRes.error };
+      }
+    }
+
     res.json({
       ok: true,
       apiVersion: campRes.ver,
       campaignResource,
       budgetResource,
+      adGroupResource,
+      videoAssetResource,
+      adResource,
       videoId,
       finalUrl,
       headline,
