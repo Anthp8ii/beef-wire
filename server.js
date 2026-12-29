@@ -6945,7 +6945,7 @@ app.post("/api/google-ads/launch-youtube-short", async (req, res) => {
           campaignBudget: budgetResource,
           startDateTime: `${fmtDate(start)} 00:00:00`,
           endDateTime: `${fmtDate(end)} 23:59:59`,
-          targetSpend: {},
+          maximizeConversions: {},
           containsEuPoliticalAdvertising: "DOES_NOT_CONTAIN_EU_POLITICAL_ADVERTISING"
         }
       }]
