@@ -7521,10 +7521,33 @@ app.post("/api/promo/order", (req, res) => {
 
 // ==================== BEEF WIRE EMAIL ALERT & DAILY DIGEST ENGINE ====================
 async function sendBeefWireEmail(subject, html, text = "") {
+  const resendKey = (process.env.RESEND_API_KEY || "").trim();
   const user = (process.env.ALERT_EMAIL_USER || "").trim();
   const pass = (process.env.ALERT_EMAIL_PASS || "").trim();
   const to = (process.env.ALERT_EMAIL_TO || user || "anthonypatejr@gmail.com").trim();
-  if (!user || !pass) return { ok: false, skipped: true, reason: "Set ALERT_EMAIL_USER and ALERT_EMAIL_PASS in Render." };
+
+  // Preferred on Render Free Tier (HTTPS port 443 — never blocked like SMTP ports 465/587)
+  if (resendKey) {
+    const r = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${resendKey}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        from: (process.env.RESEND_FROM || "BEEF WIRE HQ <onboarding@resend.dev>").trim(),
+        to: [to],
+        subject,
+        html,
+        text: text || subject
+      })
+    });
+    const j = await r.json();
+    if (!r.ok) return { ok: false, error: j.message || `Resend HTTP ${r.status}` };
+    return { ok: true, provider: "resend", messageId: j.id, to };
+  }
+
+  if (!user || !pass) return { ok: false, skipped: true, reason: "Set RESEND_API_KEY (recommended on Render) in Environment Variables." };
   const nodemailer = require("nodemailer");
   const transporter = nodemailer.createTransport({
     service: "gmail",
@@ -7537,7 +7560,7 @@ async function sendBeefWireEmail(subject, html, text = "") {
     text: text || subject,
     html
   });
-  return { ok: true, messageId: info.messageId, to };
+  return { ok: true, provider: "smtp", messageId: info.messageId, to };
 }
 
 async function sendStopLossAlertEmail(pausedActions) {
