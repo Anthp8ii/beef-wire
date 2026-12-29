@@ -1190,6 +1190,23 @@ const RADIO_STATIONS_BUILTIN = [
       { ytId: "GCt1MqHqVaA", artist: "Yungeen Ace", title: "Flow State", tag: "STREET // MELODIC", origin: "📍 JACKSONVILLE, FL", genre: "STREET // MELODIC", cats: ["STREET", "MELODIC"] },
       { ytId: "tId8l7Ryw3M", artist: "Hustleman Quise", title: "Plug Talk", tag: "TRAP // STREET", origin: "📍 SOUTH // TRAP", genre: "TRAP // STREET", cats: ["TRAP", "STREET"] },
 
+      // --- REDLIST RAP US 2027 PLAYLIST (15 NEW TRACKS) ---
+      { ytId: "p8i5SiUrpjg", artist: "Quando Rondo", title: "HEAD GONE", tag: "STREET // MELODIC", origin: "📍 SAVANNAH, GA", genre: "STREET // MELODIC", cats: ["STREET", "MELODIC"] },
+      { ytId: "zT104EktdOc", artist: "IDK & Eminem", title: "WELCOME (Prod. By J Dilla)", tag: "LYRICAL // CLASSICS", origin: "📍 DETROIT / DMV", genre: "CLASSICS // LYRICAL", cats: ["CLASSICS"] },
+      { ytId: "3EeJub4m1-E", artist: "Lil Baby", title: "Mr. Do Something", tag: "TRAP // ATL", origin: "📍 ATLANTA, GA", genre: "TRAP // STREET", cats: ["TRAP", "STREET"] },
+      { ytId: "9ofUM-_3uQ4", artist: "Megan Thee Stallion", title: "Thin Ice (Tina Tuesday Freestyle)", tag: "CLUB // FREESTYLE", origin: "📍 HOUSTON, TX", genre: "CLUB // STREET", cats: ["CLUB", "STREET"] },
+      { ytId: "g9Yo1sLnbjo", artist: "Rod Wave", title: "Dope Girl", tag: "MELODIC // PAIN", origin: "📍 ST. PETERSBURG, FL", genre: "MELODIC // STREET", cats: ["MELODIC"] },
+      { ytId: "Otsixg2WpHo", artist: "Ice Spice & Lil Yachty", title: "Out My Face", tag: "DRILL // CLUB", origin: "📍 BRONX / ATLANTA", genre: "DRILL // CLUB", cats: ["DRILL", "CLUB"] },
+      { ytId: "I-5e_J3LWS8", artist: "Cardi B", title: "AH HA", tag: "CLUB // ANTHEM", origin: "📍 BRONX, NY", genre: "CLUB // TRAP", cats: ["CLUB", "TRAP"] },
+      { ytId: "KCQ5Vcp4uKo", artist: "Don Toliver ft. Rema", title: "Secondhand", tag: "MELODIC // RAGE", origin: "📍 HOUSTON, TX", genre: "MELODIC // RAGE", cats: ["MELODIC", "RAGE"] },
+      { ytId: "PXxbEfhtDiM", artist: "Lil Baby", title: "Dead Fresh", tag: "TRAP // ATL", origin: "📍 ATLANTA, GA", genre: "TRAP // STREET", cats: ["TRAP", "STREET"] },
+      { ytId: "7GwLnsVUwHY", artist: "Don Toliver", title: "E85", tag: "RAGE // MELODIC", origin: "📍 HOUSTON, TX", genre: "RAGE // MELODIC", cats: ["RAGE", "MELODIC"] },
+      { ytId: "mcg4z1gGbEw", artist: "T.I.", title: "LET 'EM KNOW", tag: "ATL TRAP // CLASSICS", origin: "📍 ATLANTA, GA", genre: "TRAP // CLASSICS", cats: ["TRAP", "CLASSICS"] },
+      { ytId: "NSZ26l3DIKE", artist: "Yung Miami", title: "Spend Dat", tag: "CLUB // ANTHEM", origin: "📍 MIAMI, FL", genre: "CLUB", cats: ["CLUB"] },
+      { ytId: "9d6cbYircbQ", artist: "Rod Wave", title: "Hustle", tag: "MELODIC // STREET", origin: "📍 ST. PETERSBURG, FL", genre: "MELODIC // STREET", cats: ["MELODIC", "STREET"] },
+      { ytId: "MtBO1eYN_JM", artist: "1504 Mutebaby", title: "Granny Spot", tag: "TRAP // STREET", origin: "📍 ATLANTA, GA", genre: "TRAP // STREET", cats: ["TRAP", "STREET"] },
+      { ytId: "pPy4qcgjdmY", artist: "Rylo Rodriguez", title: "Bruddas", tag: "MELODIC // TRAP", origin: "📍 MOBILE, AL", genre: "MELODIC // TRAP", cats: ["MELODIC", "TRAP"] },
+
       // --- PLAYLISTS 3-6: BATON ROUGE, MEMPHIS, ATLANTA, TEXAS & FLORIDA CLASSICS/STREET/TRAP ---
       { ytId: "cBmcE9mK-1E", artist: "Fredo Bang", title: "Outta There", tag: "STREET // TRAP", origin: "📍 BATON ROUGE, LA", genre: "STREET // TRAP", cats: ["STREET", "TRAP"] },
       { ytId: "R9qSCKHEHj4", artist: "Fredo Bang x TEC", title: "Soulja", tag: "STREET // TRAP", origin: "📍 BATON ROUGE, LA", genre: "STREET // TRAP", cats: ["STREET", "TRAP"] },
