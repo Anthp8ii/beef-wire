@@ -6734,12 +6734,42 @@ async function runAdStopLossCheck({ dryRun = false } = {}) {
     }
   }
 
-  // 2. Google Ads status (automatically activates once GOOGLE_ADS_* env vars are set in Render)
+  // 2. Check active Google Ads campaigns (if configured)
   const googleConfigured = Boolean(
-    (process.env.GOOGLE_ADS_DEVELOPER_TOKEN || "").trim() &&
     (process.env.GOOGLE_ADS_CUSTOMER_ID || "").trim() &&
+    (process.env.GOOGLE_ADS_CLIENT_ID || "").trim() &&
+    (process.env.GOOGLE_ADS_CLIENT_SECRET || "").trim() &&
     (process.env.GOOGLE_ADS_REFRESH_TOKEN || "").trim()
   );
+  if (googleConfigured) {
+    try {
+      const gCampaigns = await fetchGoogleAdsCampaigns();
+      for (const c of gCampaigns) {
+        if (c.status !== "ENABLED") continue;
+        checked.push({ platform: "google", id: c.id, name: c.name, spend: c.spend, clicks: c.clicks, cpc: c.cpc });
+
+        let reason = "";
+        if (c.spend >= cfg.maxCampaignSpend) {
+          reason = `Max spend limit hit ($${c.spend.toFixed(2)} >= $${cfg.maxCampaignSpend.toFixed(2)})`;
+        } else if (c.spend >= cfg.zeroClickMaxSpend && c.clicks === 0) {
+          reason = `Zero-click kill switch ($${c.spend.toFixed(2)} spent with 0 clicks)`;
+        } else if (c.spend >= cfg.minSpendForCpc && c.clicks > 0 && c.cpc > cfg.maxCpc) {
+          reason = `High CPC stop-loss ($${c.cpc.toFixed(3)}/click > $${cfg.maxCpc.toFixed(2)})`;
+        }
+
+        if (reason) {
+          let paused = false;
+          if (!dryRun) {
+            const pr = await setGoogleAdsCampaignStatus(c.id, "PAUSED");
+            paused = Boolean(pr.ok);
+          }
+          actions.push({ platform: "google", id: c.id, name: c.name, spend: c.spend, clicks: c.clicks, cpc: c.cpc, reason, paused, dryRun, ts: Date.now() });
+        }
+      }
+    } catch (err) {
+      actions.push({ platform: "google", error: err.message, ts: Date.now() });
+    }
+  }
 
   if (!dryRun && actions.length) {
     if (!Array.isArray(store.adStopLossLog)) store.adStopLossLog = [];
@@ -6749,6 +6779,110 @@ async function runAdStopLossCheck({ dryRun = false } = {}) {
   }
 
   return { ok: true, dryRun, cfg, googleConfigured, checkedCount: checked.length, checked, triggered: actions };
+}
+
+// ==================== GOOGLE ADS API HELPERS & ENDPOINTS (APPROVAL-FIRST) ====================
+async function getGoogleAdsAccessToken() {
+  const clientId = (process.env.GOOGLE_ADS_CLIENT_ID || "").trim();
+  const clientSecret = (process.env.GOOGLE_ADS_CLIENT_SECRET || "").trim();
+  const refreshToken = (process.env.GOOGLE_ADS_REFRESH_TOKEN || "").trim();
+  if (!clientId || !clientSecret || !refreshToken) {
+    throw new Error("Google Ads OAuth env vars not configured.");
+  }
+  const r = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      client_id: clientId,
+      client_secret: clientSecret,
+      refresh_token: refreshToken,
+      grant_type: "refresh_token"
+    })
+  });
+  const j = await r.json();
+  if (!r.ok || !j.access_token) {
+    throw new Error(j.error_description || j.error || `OAuth token exchange failed (HTTP ${r.status})`);
+  }
+  return j.access_token;
+}
+
+function getGoogleAdsHeaders(accessToken) {
+  const headers = {
+    "Authorization": `Bearer ${accessToken}`,
+    "Content-Type": "application/json"
+  };
+  const devToken = (process.env.GOOGLE_ADS_DEVELOPER_TOKEN || "").trim();
+  if (devToken) headers["developer-token"] = devToken;
+  const loginCid = (process.env.GOOGLE_ADS_LOGIN_CUSTOMER_ID || "").replace(/[^0-9]/g, "");
+  if (loginCid) headers["login-customer-id"] = loginCid;
+  return headers;
+}
+
+async function fetchGoogleAdsCampaigns() {
+  const customerId = (process.env.GOOGLE_ADS_CUSTOMER_ID || "").replace(/[^0-9]/g, "");
+  if (!customerId) throw new Error("GOOGLE_ADS_CUSTOMER_ID not set.");
+  const accessToken = await getGoogleAdsAccessToken();
+  const query = `
+    SELECT
+      campaign.id,
+      campaign.name,
+      campaign.status,
+      campaign.advertising_channel_type,
+      metrics.impressions,
+      metrics.clicks,
+      metrics.cost_micros
+    FROM campaign
+    WHERE campaign.status != 'REMOVED'
+    ORDER BY metrics.cost_micros DESC
+    LIMIT 25
+  `;
+  const r = await fetch(`https://googleads.googleapis.com/v18/customers/${customerId}/googleAds:searchStream`, {
+    method: "POST",
+    headers: getGoogleAdsHeaders(accessToken),
+    body: JSON.stringify({ query })
+  });
+  const j = await r.json();
+  if (!r.ok) {
+    const msg = j?.[0]?.error?.message || j?.error?.message || `Google Ads API HTTP ${r.status}`;
+    throw new Error(msg);
+  }
+  const rows = [];
+  for (const chunk of (Array.isArray(j) ? j : [j])) {
+    for (const item of (chunk.results || [])) {
+      const c = item.campaign || {};
+      const m = item.metrics || {};
+      const spend = Number(((Number(m.costMicros || 0)) / 1_000_000).toFixed(2));
+      const clicks = Number(m.clicks || 0);
+      const impressions = Number(m.impressions || 0);
+      const cpc = clicks > 0 ? Number((spend / clicks).toFixed(4)) : 0;
+      rows.push({
+        id: String(c.id || ""),
+        name: c.name || "Untitled Campaign",
+        status: c.status || "UNKNOWN",
+        channel: c.advertisingChannelType || "",
+        impressions,
+        clicks,
+        spend,
+        cpc
+      });
+    }
+  }
+  return rows;
+}
+
+async function setGoogleAdsCampaignStatus(campaignId, status) {
+  const customerId = (process.env.GOOGLE_ADS_CUSTOMER_ID || "").replace(/[^0-9]/g, "");
+  const accessToken = await getGoogleAdsAccessToken();
+  const resourceName = `customers/${customerId}/campaigns/${String(campaignId).replace(/[^0-9]/g, "")}`;
+  const r = await fetch(`https://googleads.googleapis.com/v18/customers/${customerId}/campaigns:mutate`, {
+    method: "POST",
+    headers: getGoogleAdsHeaders(accessToken),
+    body: JSON.stringify({
+      operations: [{ update: { resourceName, status }, updateMask: "status" }]
+    })
+  });
+  const j = await r.json();
+  return { ok: r.ok, status: r.status, result: j };
 }
 
 app.get("/api/ads/stop-loss", (req, res) => {
@@ -6793,6 +6927,61 @@ app.get("/api/google-ads/status", (req, res) => {
     clientSecretSet: Boolean((process.env.GOOGLE_ADS_CLIENT_SECRET || "").trim()),
     refreshTokenSet: Boolean((process.env.GOOGLE_ADS_REFRESH_TOKEN || "").trim())
   });
+});
+
+app.get("/api/google-ads/summary", async (req, res) => {
+  try {
+    const campaigns = await fetchGoogleAdsCampaigns();
+    res.json({ ok: true, customerId: (process.env.GOOGLE_ADS_CUSTOMER_ID || "").replace(/[^0-9]/g, ""), count: campaigns.length, campaigns });
+  } catch (err) {
+    res.status(400).json({ ok: false, error: err.message });
+  }
+});
+
+app.post("/api/google-ads/toggle", async (req, res) => {
+  try {
+    const campaignId = String(req.body?.campaignId || "").trim();
+    const status = String(req.body?.status || "").toUpperCase();
+    if (!campaignId || !["ENABLED", "PAUSED"].includes(status)) {
+      return res.status(400).json({ ok: false, error: "campaignId and status ('ENABLED' or 'PAUSED') required." });
+    }
+    const result = await setGoogleAdsCampaignStatus(campaignId, status);
+    res.status(result.ok ? 200 : 400).json(result);
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+// Read-only draft generator from a hot BEEF WIRE article (NEVER spends money until explicitly approved)
+app.post("/api/google-ads/draft-from-article", async (req, res) => {
+  try {
+    const feed = await fetchLiveFeeds(false);
+    const items = feed.items || [];
+    const reqId = String(req.body?.storyId || "").trim();
+    const story = reqId ? items.find(i => i.id === reqId) : selectTopBeefStory(items).story;
+    if (!story) return res.status(404).json({ ok: false, error: "No matching article found." });
+
+    const cleanTitle = String(story.title || "").replace(/^BREAKING:\s*/i, "").trim();
+    const h1 = cleanTitle.slice(0, 30);
+    const h2 = "BEEF WIRE — Breaking Hip-Hop";
+    const h3 = "Read Full Beef Timeline Live";
+    const d1 = String(story.snippet || cleanTitle).slice(0, 90);
+    const d2 = "24/7 Hip-Hop FM Radio, live rap beef timelines & court dockets on beefwire.live.";
+    const landingUrl = `https://beefwire.live/?story=${encodeURIComponent(story.id)}`;
+    const dailyBudget = Number(req.body?.dailyBudget || 2);
+
+    res.json({
+      ok: true,
+      mode: "DRAFT_ONLY_NO_SPEND",
+      approvalRequired: true,
+      storyId: story.id,
+      landingUrl,
+      suggestedDailyBudgetUsd: dailyBudget,
+      adCopy: { headlines: [h1, h2, h3], descriptions: [d1, d2] }
+    });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
 });
 
 // Auto-run Stop-Loss Guard every 30 minutes while server is active
