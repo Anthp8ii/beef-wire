@@ -6776,6 +6776,10 @@ async function runAdStopLossCheck({ dryRun = false } = {}) {
     store.adStopLossLog.unshift(...actions);
     if (store.adStopLossLog.length > 50) store.adStopLossLog = store.adStopLossLog.slice(0, 50);
     writeStore(store);
+    const pausedActions = actions.filter(a => a.paused);
+    if (pausedActions.length) {
+      sendStopLossAlertEmail(pausedActions).catch(() => {});
+    }
   }
 
   return { ok: true, dryRun, cfg, googleConfigured, checkedCount: checked.length, checked, triggered: actions };
@@ -7510,9 +7514,177 @@ app.post("/api/promo/order", (req, res) => {
   }
 
   writeStore(store);
+  sendPromoOrderAlertEmail(order).catch(() => {});
   const checkoutUrl = (process.env[product.envKey] || "").trim() || null;
   res.json({ ok: true, order, checkoutUrl });
 });
+
+// ==================== BEEF WIRE EMAIL ALERT & DAILY DIGEST ENGINE ====================
+async function sendBeefWireEmail(subject, html, text = "") {
+  const user = (process.env.ALERT_EMAIL_USER || "").trim();
+  const pass = (process.env.ALERT_EMAIL_PASS || "").trim();
+  const to = (process.env.ALERT_EMAIL_TO || user || "anthonypatejr@gmail.com").trim();
+  if (!user || !pass) return { ok: false, skipped: true, reason: "Set ALERT_EMAIL_USER and ALERT_EMAIL_PASS in Render." };
+  const nodemailer = require("nodemailer");
+  const transporter = nodemailer.createTransport({
+    service: "gmail",
+    auth: { user, pass }
+  });
+  const info = await transporter.sendMail({
+    from: `"🔥 BEEF WIRE HQ" <${user}>`,
+    to,
+    subject,
+    text: text || subject,
+    html
+  });
+  return { ok: true, messageId: info.messageId, to };
+}
+
+async function sendStopLossAlertEmail(pausedActions) {
+  const rows = pausedActions.map(a =>
+    `<li style="margin-bottom:8px;"><strong>[${String(a.platform || "").toUpperCase()}] ${a.name}</strong><br/>💸 Spent: <strong>$${Number(a.spend || 0).toFixed(2)}</strong> • 👆 Clicks: <strong>${a.clicks || 0}</strong> • CPC: <strong>$${Number(a.cpc || 0).toFixed(3)}</strong><br/>🛑 Reason: <span style="color:#fda4af;">${a.reason}</span></li>`
+  ).join("");
+  const html = `
+    <div style="background:#0a0b12;color:#f8fafc;padding:22px;border-radius:14px;font-family:Arial,sans-serif;max-width:620px;">
+      <h2 style="color:#e11d48;margin:0 0 10px;">🛑 BEEF WIRE STOP-LOSS ALERT!</h2>
+      <p style="color:#cbd5e1;">Your Universal Stop-Loss Guard just <strong>auto-paused</strong> the following ad(s) to protect your budget:</p>
+      <ul style="padding-left:18px;line-height:1.5;">${rows}</ul>
+      <div style="background:#141624;padding:12px 14px;border-radius:10px;border-left:4px solid #f59e0b;margin-top:14px;">
+        <strong>🎯 What To Do Next:</strong><br/>
+        • Swap the hook/video before resuming, OR reallocate that $1–$2/day to a winning Beef Story ad with CPC &lt; $0.05!<br/>
+        • Check your rules anytime: <a href="https://www.beefwire.live/api/ads/stop-loss" style="color:#fbbf24;">Stop-Loss Dashboard</a>
+      </div>
+    </div>
+  `;
+  return sendBeefWireEmail("🛑 BEEF WIRE Stop-Loss Auto-Paused an Ad!", html);
+}
+
+async function sendPromoOrderAlertEmail(order) {
+  const html = `
+    <div style="background:#0a0b12;color:#f8fafc;padding:22px;border-radius:14px;font-family:Arial,sans-serif;max-width:620px;">
+      <h2 style="color:#f59e0b;margin:0 0 10px;">💰 NEW BEEF WIRE ORDER ($${order.priceUsd})!</h2>
+      <p><strong>Item:</strong> ${order.itemName} ($${order.priceUsd})</p>
+      <p><strong>From:</strong> ${order.handle} ${order.email ? `(${order.email})` : ""}</p>
+      <p><strong>Details:</strong> ${order.details || "N/A"}</p>
+      <div style="background:#141624;padding:12px 14px;border-radius:10px;border-left:4px solid #4ade80;margin-top:14px;">
+        <strong>🎯 What To Do Next:</strong><br/>
+        • Confirm payment, spin their track / shoutout, and set aside 10–20% for this week's Global Listener Give-Back!
+      </div>
+    </div>
+  `;
+  return sendBeefWireEmail(`💰 New $${order.priceUsd} BEEF WIRE Order from ${order.handle}!`, html);
+}
+
+async function buildAndSendDailyDigest() {
+  const store = readStore();
+  const todayKey = getRadioEtDateKey();
+  const radioToday = (store.radioDailyStats && store.radioDailyStats[todayKey]) || { uniqueListeners: 0, peakConcurrent: 0, listeningMinutes: 0, byStation: {} };
+  const stopCfg = getStopLossConfig(store);
+
+  let metaActive = [], metaPaused = [];
+  const rawToken = (process.env.FB_PAGE_ACCESS_TOKEN || "").trim();
+  const adAccountId = (process.env.META_AD_ACCOUNT_ID || "act_804869557457141").trim();
+  if (rawToken && adAccountId) {
+    try {
+      const r = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(adAccountId)}/campaigns?fields=id,name,status,insights.date_preset(last_7d){spend,clicks,cpc,impressions}&limit=20&access_token=${encodeURIComponent(rawToken)}`);
+      const j = await r.json();
+      for (const c of (j.data || [])) {
+        const ins = c.insights?.data?.[0] || {};
+        const item = { name: c.name, status: c.status, spend: Number(ins.spend || 0).toFixed(2), clicks: Number(ins.clicks || 0), cpc: Number(ins.cpc || 0).toFixed(3) };
+        if (c.status === "ACTIVE") metaActive.push(item);
+        else metaPaused.push(item);
+      }
+    } catch (_) {}
+  }
+
+  let googleActive = [], googlePaused = [], googleNote = "";
+  try {
+    const gc = await fetchGoogleAdsCampaigns();
+    googleActive = gc.filter(c => c.status === "ENABLED");
+    googlePaused = gc.filter(c => c.status !== "ENABLED");
+  } catch (e) {
+    googleNote = e.message;
+  }
+
+  const tips = [];
+  if (radioToday.uniqueListeners > 0) {
+    tips.push(`📻 <strong>${radioToday.uniqueListeners} listeners</strong> tuned into /radio today (${radioToday.listeningMinutes} total mins) — drop a quick DJ shoutout in Live Chat!`);
+  } else {
+    tips.push(`📻 Radio was quiet today — boost a hot 8:45 AM Beef Story for $1–$2 to drive fresh listeners!`);
+  }
+  const cheapMeta = metaActive.find(c => c.clicks > 20 && Number(c.cpc) > 0 && Number(c.cpc) <= 0.03);
+  if (cheapMeta) {
+    tips.push(`🔥 Meta campaign <strong>"${cheapMeta.name}"</strong> is crushing it at <strong>$${cheapMeta.cpc}/click</strong> — great candidate to bump +$1/day!`);
+  }
+  if (googleNote) {
+    tips.push(`🔎 Google Ads note: ${googleNote} (set your Client Ad Account ID in Render to launch YouTube Shorts ads!).`);
+  }
+  tips.push(`🎁 Global Give-Back Pool has <strong>${(store.giveawayEntries || []).length} entrants</strong> & <strong>${(store.promoOrders || []).length} total promo orders</strong>.`);
+
+  const fmtList = (arr, empty) => arr.length
+    ? arr.map(c => `<li><strong>${c.name}</strong> — 💸 $${c.spend} • 👆 ${c.clicks} clicks • CPC $${c.cpc}</li>`).join("")
+    : `<li style="color:#94a3b8;">${empty}</li>`;
+
+  const html = `
+    <div style="background:#0a0b12;color:#f8fafc;padding:24px;border-radius:16px;font-family:Arial,sans-serif;max-width:660px;line-height:1.5;">
+      <h1 style="color:#e11d48;margin:0 0 4px;font-size:22px;">🔥 BEEF WIRE DAILY PULSE</h1>
+      <div style="color:#f59e0b;font-weight:bold;font-size:13px;margin-bottom:18px;">Atlanta HQ Report • ${todayKey} • All Platforms</div>
+
+      <h3 style="color:#60a5fa;margin:14px 0 6px;">📘 Meta Ads (Facebook & Instagram)</h3>
+      <div style="font-size:12px;color:#4ade80;font-weight:bold;">🟢 ACTIVE (${metaActive.length})</div>
+      <ul style="margin:4px 0 10px;padding-left:18px;font-size:13px;">${fmtList(metaActive, "No active Meta campaigns")}</ul>
+      <div style="font-size:12px;color:#94a3b8;font-weight:bold;">⏸️ PAUSED / INACTIVE (${metaPaused.length})</div>
+      <ul style="margin:4px 0 12px;padding-left:18px;font-size:12px;color:#94a3b8;">${fmtList(metaPaused.slice(0, 5), "None")}</ul>
+
+      <h3 style="color:#fbbf24;margin:14px 0 6px;">🔎 Google Ads (YouTube Shorts & Search)</h3>
+      <div style="font-size:12px;color:#4ade80;font-weight:bold;">🟢 ACTIVE (${googleActive.length})</div>
+      <ul style="margin:4px 0 8px;padding-left:18px;font-size:13px;">${fmtList(googleActive, googleNote ? "Awaiting Client Ad Account ID" : "No active Google campaigns")}</ul>
+      <div style="font-size:12px;color:#94a3b8;font-weight:bold;">⏸️ PAUSED / INACTIVE (${googlePaused.length})</div>
+
+      <h3 style="color:#f472b6;margin:16px 0 6px;">📻 24/7 Live FM & Music Hub (444 Tracks)</h3>
+      <p style="margin:4px 0;font-size:13px;">👥 Unique Listeners Today: <strong>${radioToday.uniqueListeners || 0}</strong> • 🔥 Peak Live: <strong>${radioToday.peakConcurrent || 0}</strong> • ⏱️ Total Minutes: <strong>${radioToday.listeningMinutes || 0} min</strong></p>
+
+      <h3 style="color:#4ade80;margin:16px 0 6px;">🛡️ Universal Stop-Loss Guard</h3>
+      <p style="margin:4px 0;font-size:13px;">Status: <strong>${stopCfg.enabled ? "🟢 ARMED" : "🔴 OFF"}</strong> • Max Spend: <strong>$${stopCfg.maxCampaignSpend}</strong> • Zero-Click Kill: <strong>$${stopCfg.zeroClickMaxSpend}</strong> • Max CPC: <strong>$${stopCfg.maxCpc}</strong></p>
+
+      <div style="background:#141624;padding:14px 16px;border-radius:12px;border-left:4px solid #f59e0b;margin-top:16px;">
+        <div style="font-weight:bold;color:#fbbf24;margin-bottom:6px;">🎯 WHAT TO POTENTIALLY DO NEXT:</div>
+        <ul style="margin:0;padding-left:18px;font-size:13px;">${tips.map(t => `<li style="margin-bottom:6px;">${t}</li>`).join("")}</ul>
+      </div>
+    </div>
+  `;
+  return sendBeefWireEmail(`🔥 BEEF WIRE Daily Pulse (${todayKey}) — Ads, Radio & Next Moves`, html);
+}
+
+app.get("/api/alerts/status", (req, res) => {
+  res.json({
+    ok: true,
+    configured: Boolean((process.env.ALERT_EMAIL_USER || "").trim() && (process.env.ALERT_EMAIL_PASS || "").trim()),
+    recipient: (process.env.ALERT_EMAIL_TO || process.env.ALERT_EMAIL_USER || "anthonypatejr@gmail.com").trim()
+  });
+});
+
+app.post("/api/alerts/send-digest", async (req, res) => {
+  try {
+    const result = await buildAndSendDailyDigest();
+    res.status(result.ok ? 200 : 400).json(result);
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+// Auto-send Daily Pulse Email at 7:00 PM ET
+let lastDigestDateKey = "";
+setInterval(() => {
+  try {
+    const nowEt = new Date(new Date().toLocaleString("en-US", { timeZone: "America/New_York" }));
+    const key = getRadioEtDateKey();
+    if (nowEt.getHours() === 19 && nowEt.getMinutes() <= 10 && lastDigestDateKey !== key) {
+      lastDigestDateKey = key;
+      buildAndSendDailyDigest().catch(() => {});
+    }
+  } catch (_) {}
+}, 5 * 60 * 1000);
 
 app.get("/api/promo/orders", (req, res) => {
   const store = readStore();
