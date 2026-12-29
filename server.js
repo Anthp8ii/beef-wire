@@ -6836,7 +6836,7 @@ async function fetchGoogleAdsCampaigns() {
     ORDER BY metrics.cost_micros DESC
     LIMIT 25
   `;
-  const r = await fetch(`https://googleads.googleapis.com/v18/customers/${customerId}/googleAds:searchStream`, {
+  const r = await fetch(`https://googleads.googleapis.com/v20/customers/${customerId}/googleAds:searchStream`, {
     method: "POST",
     headers: getGoogleAdsHeaders(accessToken),
     body: JSON.stringify({ query })
@@ -6874,7 +6874,7 @@ async function setGoogleAdsCampaignStatus(campaignId, status) {
   const customerId = (process.env.GOOGLE_ADS_CUSTOMER_ID || "").replace(/[^0-9]/g, "");
   const accessToken = await getGoogleAdsAccessToken();
   const resourceName = `customers/${customerId}/campaigns/${String(campaignId).replace(/[^0-9]/g, "")}`;
-  const r = await fetch(`https://googleads.googleapis.com/v18/customers/${customerId}/campaigns:mutate`, {
+  const r = await fetch(`https://googleads.googleapis.com/v20/customers/${customerId}/campaigns:mutate`, {
     method: "POST",
     headers: getGoogleAdsHeaders(accessToken),
     body: JSON.stringify({
