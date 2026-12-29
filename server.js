@@ -7288,6 +7288,156 @@ app.post("/api/music/submit", (req, res) => {
   res.json({ ok: true, submission: sub });
 });
 
+// ==================== MONETIZATION, VIP, GIVEAWAYS & GLOBAL PAYOUTS ====================
+const PROMO_CATALOG = {
+  spin_5: {
+    id: "spin_5",
+    name: "Fast-Track Indie Spin",
+    priceUsd: 5,
+    description: "Guaranteed rotation on BEEF WIRE FM + On-Demand Music Hub + custom Now Spinning share graphic.",
+    envKey: "STRIPE_LINK_SPIN_5"
+  },
+  spotlight_15: {
+    id: "spotlight_15",
+    name: "7-Day Featured Spotlight",
+    priceUsd: 15,
+    description: "Pinned top of Music Hub for 7 days + IG & FB Story shoutout.",
+    envKey: "STRIPE_LINK_SPOTLIGHT_15"
+  },
+  shoutout_2: {
+    id: "shoutout_2",
+    name: "Gold Live Radio Shoutout",
+    priceUsd: 2,
+    description: "Highlighted Gold Shoutout pinned in BEEF WIRE Live FM Chat + song request bump.",
+    envKey: "STRIPE_LINK_SHOUTOUT_2"
+  },
+  vip_5: {
+    id: "vip_5",
+    name: "VIP Wire Insider Pass",
+    priceUsd: 5,
+    description: "Gold Crown badge in chat & comments, 2x Wire Cred XP, and priority giveaway entry.",
+    envKey: "STRIPE_LINK_VIP_5"
+  }
+};
+
+app.get("/api/promo/catalog", (req, res) => {
+  const items = Object.values(PROMO_CATALOG).map(p => ({
+    id: p.id,
+    name: p.name,
+    priceUsd: p.priceUsd,
+    description: p.description,
+    checkoutUrl: (process.env[p.envKey] || "").trim() || null
+  }));
+  res.json({ ok: true, items, merchUrl: (process.env.MERCH_STORE_URL || "").trim() || null });
+});
+
+app.post("/api/promo/order", (req, res) => {
+  const b = req.body || {};
+  const itemId = String(b.itemId || "").trim();
+  const product = PROMO_CATALOG[itemId];
+  if (!product) return res.status(400).json({ ok: false, error: "Invalid promo item." });
+
+  const handle = String(b.handle || "").trim().slice(0, 40);
+  const email = String(b.email || "").trim().slice(0, 80);
+  const details = String(b.details || "").trim().slice(0, 300);
+  const station = String(b.station || "beefwire-fm").trim().toLowerCase().slice(0, 40);
+  if (!handle) return res.status(400).json({ ok: false, error: "Name / handle is required." });
+
+  const store = readStore();
+  if (!Array.isArray(store.promoOrders)) store.promoOrders = [];
+  const order = {
+    id: `ord_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    itemId: product.id,
+    itemName: product.name,
+    priceUsd: product.priceUsd,
+    handle,
+    email,
+    details,
+    station,
+    status: "pending_payment",
+    createdAt: Date.now()
+  };
+  store.promoOrders.unshift(order);
+  if (store.promoOrders.length > 200) store.promoOrders = store.promoOrders.slice(0, 200);
+
+  // If it's a Gold Radio Shoutout, also post a highlighted Gold Shoutout preview/entry into Live Chat
+  if (product.id === "shoutout_2" && details) {
+    if (!store.radioLiveChat) store.radioLiveChat = {};
+    if (!Array.isArray(store.radioLiveChat[station])) store.radioLiveChat[station] = [];
+    store.radioLiveChat[station].push({
+      id: `gold_${Date.now()}`,
+      handle: `👑 ${handle}`,
+      city: "GOLD SHOUTOUT",
+      text: `✨ ${details}`,
+      isGold: true,
+      ts: Date.now()
+    });
+  }
+
+  writeStore(store);
+  const checkoutUrl = (process.env[product.envKey] || "").trim() || null;
+  res.json({ ok: true, order, checkoutUrl });
+});
+
+app.get("/api/promo/orders", (req, res) => {
+  const store = readStore();
+  res.json({ ok: true, count: (store.promoOrders || []).length, orders: (store.promoOrders || []).slice(0, 50) });
+});
+
+// Global Payout Profiles (Supports US + International: PayPal, Wise, Pix, CashApp, PayPay, Crypto)
+app.post("/api/rewards/payout-profile", (req, res) => {
+  const b = req.body || {};
+  const handle = String(b.handle || "").trim().slice(0, 40);
+  const country = String(b.country || "US").trim().slice(0, 40);
+  const currency = String(b.currency || "USD").trim().toUpperCase().slice(0, 8);
+  const method = String(b.method || "paypal").trim().toLowerCase().slice(0, 24);
+  const payoutHandle = String(b.payoutHandle || "").trim().slice(0, 120);
+  const email = String(b.email || "").trim().slice(0, 80);
+
+  if (!handle || !payoutHandle) {
+    return res.status(400).json({ ok: false, error: "Handle and payout destination (e.g. PayPal email, Pix key, Wise tag, CashApp) are required." });
+  }
+  const store = readStore();
+  if (!store.payoutProfiles) store.payoutProfiles = {};
+  const key = handle.toLowerCase();
+  store.payoutProfiles[key] = {
+    handle,
+    country,
+    currency,
+    method,
+    payoutHandle,
+    email,
+    updatedAt: Date.now()
+  };
+
+  // Automatically enter them in the current Weekly Listener Giveaway pool
+  if (!Array.isArray(store.giveawayEntries)) store.giveawayEntries = [];
+  if (!store.giveawayEntries.some(e => e.handle.toLowerCase() === key)) {
+    store.giveawayEntries.unshift({
+      handle,
+      country,
+      currency,
+      method,
+      enteredAt: Date.now()
+    });
+    if (store.giveawayEntries.length > 500) store.giveawayEntries = store.giveawayEntries.slice(0, 500);
+  }
+
+  writeStore(store);
+  res.json({ ok: true, profile: store.payoutProfiles[key], totalGiveawayEntrants: store.giveawayEntries.length });
+});
+
+app.get("/api/rewards/giveaway", (req, res) => {
+  const store = readStore();
+  const entries = store.giveawayEntries || [];
+  res.json({
+    ok: true,
+    poolTitle: "BEEF WIRE Weekly Listener & Unsigned Friday Give-Back",
+    prizeNote: "10–20% of weekly promo sales paid globally via PayPal, Wise, Pix (Brazil), PayPay (Japan), CashApp (US), or USDC!",
+    totalEntrants: entries.length,
+    recentEntrants: entries.slice(0, 15).map(e => ({ handle: e.handle, country: e.country, method: e.method }))
+  });
+});
 
 // ==================== ARTIST HUB AGGREGATOR API ====================
 app.get("/api/artist/:name", async (req, res) => {
