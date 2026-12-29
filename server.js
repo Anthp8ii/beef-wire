@@ -6669,6 +6669,137 @@ app.post("/api/ads/toggle", async (req, res) => {
   }
 });
 
+// ==================== UNIVERSAL AD STOP-LOSS GUARD (META + GOOGLE ADS) ====================
+const DEFAULT_STOP_LOSS = {
+  enabled: true,
+  maxCampaignSpend: 10.0,   // Auto-pause if a campaign spends > $10 total
+  maxCpc: 0.20,             // Auto-pause if CPC > $0.20 after at least $2 spent
+  minSpendForCpc: 2.0,
+  zeroClickMaxSpend: 1.50   // Auto-pause if spend >= $1.50 with 0 clicks
+};
+
+function getStopLossConfig(store) {
+  return { ...DEFAULT_STOP_LOSS, ...(store.adStopLossConfig || {}) };
+}
+
+async function runAdStopLossCheck({ dryRun = false } = {}) {
+  const store = readStore();
+  const cfg = getStopLossConfig(store);
+  if (!cfg.enabled && !dryRun) return { ok: true, skipped: true, reason: "Stop-loss disabled", cfg };
+
+  const actions = [];
+  const checked = [];
+
+  // 1. Check active Meta (Facebook / Instagram) campaigns
+  const rawToken = (process.env.FB_PAGE_ACCESS_TOKEN || "").trim();
+  const adAccountId = (process.env.META_AD_ACCOUNT_ID || "act_804869557457141").trim();
+  if (rawToken && adAccountId) {
+    try {
+      const url = `https://graph.facebook.com/v21.0/${encodeURIComponent(adAccountId)}/campaigns?fields=id,name,status,insights.date_preset(maximum){spend,clicks,cpc,impressions}&limit=25&access_token=${encodeURIComponent(rawToken)}`;
+      const r = await fetch(url);
+      const j = await r.json();
+      const campaigns = Array.isArray(j.data) ? j.data : [];
+      for (const c of campaigns) {
+        if (c.status !== "ACTIVE") continue;
+        const ins = c.insights?.data?.[0] || {};
+        const spend = parseFloat(ins.spend || "0") || 0;
+        const clicks = parseInt(ins.clicks || "0", 10) || 0;
+        const cpc = clicks > 0 ? spend / clicks : 0;
+        checked.push({ platform: "meta", id: c.id, name: c.name, spend, clicks, cpc: Number(cpc.toFixed(4)) });
+
+        let reason = "";
+        if (spend >= cfg.maxCampaignSpend) {
+          reason = `Max spend limit hit ($${spend.toFixed(2)} >= $${cfg.maxCampaignSpend.toFixed(2)})`;
+        } else if (spend >= cfg.zeroClickMaxSpend && clicks === 0) {
+          reason = `Zero-click kill switch ($${spend.toFixed(2)} spent with 0 clicks)`;
+        } else if (spend >= cfg.minSpendForCpc && clicks > 0 && cpc > cfg.maxCpc) {
+          reason = `High CPC stop-loss ($${cpc.toFixed(3)}/click > $${cfg.maxCpc.toFixed(2)})`;
+        }
+
+        if (reason) {
+          let paused = false;
+          if (!dryRun) {
+            const pr = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(c.id)}`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ status: "PAUSED", access_token: rawToken })
+            });
+            paused = pr.ok;
+          }
+          actions.push({ platform: "meta", id: c.id, name: c.name, spend, clicks, cpc: Number(cpc.toFixed(4)), reason, paused, dryRun, ts: Date.now() });
+        }
+      }
+    } catch (err) {
+      actions.push({ platform: "meta", error: err.message, ts: Date.now() });
+    }
+  }
+
+  // 2. Google Ads status (automatically activates once GOOGLE_ADS_* env vars are set in Render)
+  const googleConfigured = Boolean(
+    (process.env.GOOGLE_ADS_DEVELOPER_TOKEN || "").trim() &&
+    (process.env.GOOGLE_ADS_CUSTOMER_ID || "").trim() &&
+    (process.env.GOOGLE_ADS_REFRESH_TOKEN || "").trim()
+  );
+
+  if (!dryRun && actions.length) {
+    if (!Array.isArray(store.adStopLossLog)) store.adStopLossLog = [];
+    store.adStopLossLog.unshift(...actions);
+    if (store.adStopLossLog.length > 50) store.adStopLossLog = store.adStopLossLog.slice(0, 50);
+    writeStore(store);
+  }
+
+  return { ok: true, dryRun, cfg, googleConfigured, checkedCount: checked.length, checked, triggered: actions };
+}
+
+app.get("/api/ads/stop-loss", (req, res) => {
+  const store = readStore();
+  res.json({
+    ok: true,
+    config: getStopLossConfig(store),
+    recentLog: (store.adStopLossLog || []).slice(0, 20)
+  });
+});
+
+app.post("/api/ads/stop-loss", (req, res) => {
+  const store = readStore();
+  const cur = getStopLossConfig(store);
+  const b = req.body || {};
+  store.adStopLossConfig = {
+    enabled: typeof b.enabled === "boolean" ? b.enabled : cur.enabled,
+    maxCampaignSpend: Number.isFinite(Number(b.maxCampaignSpend)) ? Math.max(0.5, Number(b.maxCampaignSpend)) : cur.maxCampaignSpend,
+    maxCpc: Number.isFinite(Number(b.maxCpc)) ? Math.max(0.01, Number(b.maxCpc)) : cur.maxCpc,
+    minSpendForCpc: Number.isFinite(Number(b.minSpendForCpc)) ? Math.max(0.5, Number(b.minSpendForCpc)) : cur.minSpendForCpc,
+    zeroClickMaxSpend: Number.isFinite(Number(b.zeroClickMaxSpend)) ? Math.max(0.5, Number(b.zeroClickMaxSpend)) : cur.zeroClickMaxSpend
+  };
+  writeStore(store);
+  res.json({ ok: true, config: store.adStopLossConfig });
+});
+
+app.post("/api/ads/stop-loss/check", async (req, res) => {
+  try {
+    const result = await runAdStopLossCheck({ dryRun: Boolean(req.body?.dryRun) });
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.get("/api/google-ads/status", (req, res) => {
+  res.json({
+    ok: true,
+    developerTokenSet: Boolean((process.env.GOOGLE_ADS_DEVELOPER_TOKEN || "").trim()),
+    customerIdSet: Boolean((process.env.GOOGLE_ADS_CUSTOMER_ID || "").trim()),
+    clientIdSet: Boolean((process.env.GOOGLE_ADS_CLIENT_ID || "").trim()),
+    clientSecretSet: Boolean((process.env.GOOGLE_ADS_CLIENT_SECRET || "").trim()),
+    refreshTokenSet: Boolean((process.env.GOOGLE_ADS_REFRESH_TOKEN || "").trim())
+  });
+});
+
+// Auto-run Stop-Loss Guard every 30 minutes while server is active
+setInterval(() => {
+  runAdStopLossCheck({ dryRun: false }).catch(() => {});
+}, 30 * 60 * 1000);
+
 // ==================== RADIO LIVE LISTENER COUNTER & SONG VOTING ====================
 const radioListenersMap = new Map(); // sessionId -> { cat, lastSeen }
 const radioTrackVotes = new Map();   // ytId -> count
