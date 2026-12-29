@@ -7994,6 +7994,101 @@ app.post("/api/ai/short-script", async (req, res) => {
   }
 });
 
+// ==================== FREE GEMINI HUMAN-VOICE RADIO SHOW AUDIO GENERATOR ====================
+function pcmToWavBuffer(pcmBuf, sampleRate = 24000, channels = 1, bitDepth = 16) {
+  const byteRate = sampleRate * channels * (bitDepth / 8);
+  const blockAlign = channels * (bitDepth / 8);
+  const header = Buffer.alloc(44);
+  header.write("RIFF", 0);
+  header.writeUInt32LE(36 + pcmBuf.length, 4);
+  header.write("WAVE", 8);
+  header.write("fmt ", 12);
+  header.writeUInt32LE(16, 16);
+  header.writeUInt16LE(1, 20); // PCM
+  header.writeUInt16LE(channels, 22);
+  header.writeUInt32LE(sampleRate, 24);
+  header.writeUInt32LE(byteRate, 28);
+  header.writeUInt16LE(blockAlign, 32);
+  header.writeUInt16LE(bitDepth, 34);
+  header.write("data", 36);
+  header.writeUInt32LE(pcmBuf.length, 40);
+  return Buffer.concat([header, pcmBuf]);
+}
+
+app.post("/api/ai/radio-show-audio", async (req, res) => {
+  try {
+    const apiKey = (process.env.GEMINI_API_KEY || "").trim();
+    if (!apiKey) return res.status(400).json({ ok: false, error: "GEMINI_API_KEY not configured in Render." });
+
+    const voice = String(req.body?.voice || "Charon").trim(); // Charon, Fenrir, Kore, Puck, Aoede
+    const customScript = String(req.body?.script || "").trim();
+    let story = null;
+    let script = customScript;
+
+    if (!script) {
+      const feed = await fetchLiveFeeds(false);
+      const items = feed.items || [];
+      const reqId = String(req.body?.storyId || "").trim();
+      story = reqId ? items.find(i => i.id === reqId) : (selectTopBeefStory(items).story || items[0]);
+      if (!story) return res.status(404).json({ ok: false, error: "No live article found." });
+
+      const cleanTitle = String(story.title || "").replace(/^BREAKING:\s*/i, "").trim();
+      const snippet = String(story.snippet || "").trim();
+      const aiWritten = await callGeminiText(
+        `Write a natural, charismatic 45-second Atlanta hip-hop radio host spoken segment (plain spoken words ONLY, no stage directions, no brackets, no emojis, no markdown) for BEEF WIRE Live FM about this breaking story:\nTitle: ${cleanTitle}\nDetails: ${snippet}\nEnd naturally by telling listeners to check the full breakdown at beefwire dot live and stay locked into 24/7 radio at beefwire dot live slash radio.`
+      );
+      script = (aiWritten || `Yo, welcome back to BEEF WIRE Live out of Atlanta! Big news just hit the wire: ${cleanTitle}. ${snippet} Head over to beefwire dot live for the full breakdown, and stay locked into 24/7 hip-hop radio at beefwire dot live slash radio.`)
+        .replace(/[*_`#\[\]\(\)]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    const ttsUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const ttsRes = await fetch(ttsUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: `Speak in a warm, natural, energetic Atlanta hip-hop radio host voice: ${script}` }] }],
+        generationConfig: {
+          responseModalities: ["AUDIO"],
+          speechConfig: {
+            voiceConfig: {
+              prebuiltVoiceConfig: { voiceName: voice }
+            }
+          }
+        }
+      })
+    });
+    const ttsJson = await ttsRes.json();
+    const inlineAudio = ttsJson?.candidates?.[0]?.content?.parts?.find(p => p.inlineData?.data)?.inlineData;
+    if (!ttsRes.ok || !inlineAudio?.data) {
+      return res.status(400).json({ ok: false, error: ttsJson?.error?.message || "Gemini TTS did not return audio.", script });
+    }
+
+    const pcmBuf = Buffer.from(inlineAudio.data, "base64");
+    const wavBuf = pcmToWavBuffer(pcmBuf, 24000, 1, 16);
+    const audioDir = path.join(__dirname, "public", "audio");
+    if (!fs.existsSync(audioDir)) fs.mkdirSync(audioDir, { recursive: true });
+    const filename = `radio_show_${Date.now()}.wav`;
+    fs.writeFileSync(path.join(audioDir, filename), wavBuf);
+    fs.writeFileSync(path.join(audioDir, "radio_show_latest.wav"), wavBuf);
+
+    const base = (process.env.SITE_URL || "https://www.beefwire.live").replace(/\/+$/, "");
+    res.json({
+      ok: true,
+      voice,
+      storyId: story?.id || null,
+      storyTitle: story?.title || "Custom Script",
+      script,
+      audioUrl: `${base}/audio/${filename}`,
+      latestUrl: `${base}/audio/radio_show_latest.wav`,
+      bytes: wavBuf.length
+    });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
 // ==================== FIREBASE FIRESTORE PERMANENT CLOUD DB SYNC ====================
 async function hydrateStoreFromFirestore() {
   const projectId = (process.env.FIREBASE_PROJECT_ID || "").trim();
