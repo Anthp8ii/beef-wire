@@ -6922,13 +6922,14 @@ app.post("/api/google-ads/launch-youtube-short", async (req, res) => {
     const end = new Date(Date.now() + days * 86400 * 1000);
     const stamp = Date.now();
 
-    // 1. Create Daily Budget
+    // 1. Create Dedicated (Non-Shared) Daily Budget
     const budRes = await googleAdsRequest(`customers/${customerId}/campaignBudgets:mutate`, {
       operations: [{
         create: {
           name: `BEEF WIRE Radio Budget ${stamp}`,
           amountMicros: String(Math.round(dailyBudgetUsd * 1_000_000)),
-          deliveryMethod: "STANDARD"
+          deliveryMethod: "STANDARD",
+          explicitlyShared: false
         }
       }]
     }, accessToken);
