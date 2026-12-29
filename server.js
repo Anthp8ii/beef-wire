@@ -6397,10 +6397,18 @@ app.post("/api/ads/toggle", async (req, res) => {
 const radioListenersMap = new Map(); // sessionId -> { cat, lastSeen }
 const radioTrackVotes = new Map();   // ytId -> count
 
+const radioDailySeenSids = new Map(); // dateKey -> Set<sid>
+
+function getRadioEtDateKey() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date());
+}
+
 app.post("/api/radio/heartbeat", (req, res) => {
   const sid = String(req.body?.sessionId || req.ip || "anon").slice(0, 64);
   const cat = String(req.body?.cat || "ALL").toUpperCase().slice(0, 20);
+  const prev = radioListenersMap.get(sid);
   radioListenersMap.set(sid, { cat, lastSeen: Date.now() });
+
   const cutoff = Date.now() - 45000;
   let total = 0;
   let inCat = 0;
@@ -6409,6 +6417,54 @@ app.post("/api/radio/heartbeat", (req, res) => {
     total++;
     if (cat === "ALL" || v.cat === cat) inCat++;
   }
+
+  // Record persistent daily radio stats (synced to Firebase Firestore)
+  try {
+    const dayKey = getRadioEtDateKey();
+    if (!radioDailySeenSids.has(dayKey)) radioDailySeenSids.set(dayKey, new Set());
+    const seen = radioDailySeenSids.get(dayKey);
+    const isNewListener = !seen.has(sid);
+    if (isNewListener) seen.add(sid);
+
+    const store = readStore();
+    if (!store.radioDailyStats) store.radioDailyStats = {};
+    if (!store.radioDailyStats[dayKey]) {
+      store.radioDailyStats[dayKey] = {
+        date: dayKey,
+        uniqueListeners: 0,
+        peakConcurrent: 0,
+        listeningMinutes: 0,
+        heartbeats: 0,
+        byStation: {}
+      };
+    }
+    const day = store.radioDailyStats[dayKey];
+    let dirty = false;
+    if (isNewListener) {
+      day.uniqueListeners = (day.uniqueListeners || 0) + 1;
+      dirty = true;
+    }
+    if (total > (day.peakConcurrent || 0)) {
+      day.peakConcurrent = total;
+      dirty = true;
+    }
+    day.heartbeats = (day.heartbeats || 0) + 1;
+    // Each heartbeat is ~25s (~0.42 min)
+    day.listeningMinutes = Number(((day.heartbeats * 25) / 60).toFixed(1));
+    if (!day.byStation) day.byStation = {};
+    day.byStation[cat] = (day.byStation[cat] || 0) + 1;
+
+    // Persist on new listener, new peak, or every 3rd heartbeat (~75s) to keep Firestore writes light
+    if (dirty || !prev || day.heartbeats % 3 === 0) {
+      // Keep last 30 days only
+      const keys = Object.keys(store.radioDailyStats).sort();
+      if (keys.length > 30) {
+        for (const oldKey of keys.slice(0, keys.length - 30)) delete store.radioDailyStats[oldKey];
+      }
+      writeStore(store);
+    }
+  } catch (_) {}
+
   res.json({ ok: true, total, inCat });
 });
 
@@ -6422,6 +6478,37 @@ app.get("/api/radio/listeners", (req, res) => {
     byCat[v.cat] = (byCat[v.cat] || 0) + 1;
   }
   res.json({ ok: true, total, byCat });
+});
+
+app.get("/api/radio/stats", (req, res) => {
+  const cutoff = Date.now() - 45000;
+  let liveNow = 0;
+  for (const [k, v] of radioListenersMap.entries()) {
+    if (v.lastSeen < cutoff) { radioListenersMap.delete(k); continue; }
+    liveNow++;
+  }
+  const store = readStore();
+  const all = store.radioDailyStats || {};
+  const todayKey = getRadioEtDateKey();
+  const today = all[todayKey] || {
+    date: todayKey,
+    uniqueListeners: 0,
+    peakConcurrent: 0,
+    listeningMinutes: 0,
+    byStation: {}
+  };
+  const history = Object.keys(all)
+    .sort()
+    .reverse()
+    .slice(0, 14)
+    .map(k => ({
+      date: all[k].date,
+      uniqueListeners: all[k].uniqueListeners || 0,
+      peakConcurrent: all[k].peakConcurrent || 0,
+      listeningMinutes: all[k].listeningMinutes || 0,
+      byStation: all[k].byStation || {}
+    }));
+  res.json({ ok: true, liveNow, today, history });
 });
 
 app.post("/api/radio/vote-next", (req, res) => {
