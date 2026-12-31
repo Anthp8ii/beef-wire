@@ -4882,13 +4882,16 @@ setInterval(async () => {
     }, 5000);
   }
 
-  // 8:30 AM ET — Daily Public YouTube Short (Gemini Voiceover) + Reused Voiced FB Reel
-  if (hour === 8 && minute === 30 && store.dailySchedule.lastShortRunDate !== dateKey) {
+  // 9:00 AM, 1:00 PM, 5:00 PM, 9:00 PM ET — 4x Daily Public YouTube Shorts (with Voiceover) + Reused Voiced FB Reel
+  const YOUTUBE_SHORT_HOURS = [9, 13, 17, 21];
+  const shortSlotKey = `${dateKey}@${hour}:00`;
+  if (YOUTUBE_SHORT_HOURS.includes(hour) && minute === 0 && store.dailySchedule.lastShortSlot !== shortSlotKey) {
+    store.dailySchedule.lastShortSlot = shortSlotKey;
     store.dailySchedule.lastShortRunDate = dateKey;
     writeStore(store);
 
     publishDailyVoicedShort().catch(err => {
-      console.error("[Daily 8:30 AM YouTube Short Error]", err.message);
+      console.error(`[Scheduled ${hour}:00 YouTube Short Error]`, err.message);
     });
   }
 
