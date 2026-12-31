@@ -8225,7 +8225,11 @@ async function publishDailyVoicedShort() {
   if (!apiKey || !(process.env.YOUTUBE_REFRESH_TOKEN || "").trim()) return { ok: false, skipped: true };
 
   const feed = await fetchLiveFeeds(false);
-  const { story } = selectTopHeadline(feed.items || []);
+  const items = feed.items || [];
+  const { story: photoStory } = selectTopHeadline(items);
+  // Pick a DIFFERENT story from the 7:45 AM photo Story so YouTube Shorts & FB Reel never duplicate the static Story
+  const remaining = photoStory ? items.filter(i => i && i.id !== photoStory.id) : items;
+  const story = selectTopBeefStory(remaining).story || remaining[0] || photoStory;
   if (!story) return { ok: false, skipped: true, reason: "No live story" };
 
   const base = (process.env.SITE_URL || "https://www.beefwire.live").replace(/\/+$/, "");
