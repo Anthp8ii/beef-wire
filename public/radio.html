@@ -692,34 +692,32 @@
         </div>
       </div>
 
-      <!-- Center Swipeable Single Card + Tap Prev/Next Buttons -->
+      <!-- Center Single Live Card (Tune In Live / Pause Only — No Skipping) -->
       <div id="sc-swipe-stage" class="sc-swipe-stage">
         <div class="sc-stage-row">
-          <button type="button" class="sc-skip-btn" onclick="prevTrack()" title="Previous Track (←)" aria-label="Previous Track">⏮</button>
           <div id="sc-hero-card" class="sc-hero-art-card paused" onclick="togglePlay()">
             <img id="sc-hero-img" src="/images/beefwire_logo.jpg" alt="Now Playing" />
             <div id="sc-play-overlay" class="sc-play-overlay">▶</div>
           </div>
-          <button type="button" class="sc-skip-btn" onclick="nextTrack()" title="Next Track (→)" aria-label="Next Track">⏭</button>
         </div>
-        <div class="sc-swipe-tip font-mono">← SWIPE OR TAP ARROWS TO SKIP • TAP ART TO PLAY/PAUSE →</div>
+        <div class="sc-swipe-tip font-mono" id="bw-live-status-tip">🔴 LIVE 24/7 RADIO • TAP ART TO TUNE IN LIVE OR PAUSE</div>
       </div>
 
-      <!-- Bottom SoundCloud Waveform + Comment Pill + Action Bar -->
+      <!-- Bottom Live Progress + Comment Pill + Clean Action Bar -->
       <div class="sc-bottom-block">
         <div id="sc-avatar-pop" class="sc-avatar-pop font-mono">
-          <span class="sc-avatar-badge">⚡</span>
-          <span>Tap the waveform to seek or drop a timed comment</span>
+          <span class="sc-avatar-badge">🔴</span>
+          <span>Live broadcast synced globally — drop a comment or reaction below</span>
         </div>
 
-        <div id="sc-wave-wrap" class="sc-wave-wrap" onclick="seekAudio(event)">
+        <div id="sc-wave-wrap" class="sc-wave-wrap" style="cursor:default;" title="Live broadcast progress">
           <div id="sc-wave-top" class="sc-wave-top"></div>
           <div id="sc-wave-mirror" class="sc-wave-mirror"></div>
-          <div id="sc-time-pill" class="sc-time-pill font-mono">0:00 | 0:00</div>
+          <div id="sc-time-pill" class="sc-time-pill font-mono">LIVE</div>
         </div>
 
         <form class="sc-comment-pill" onsubmit="submitComment(event)">
-          <input id="comment-input" type="text" maxlength="160" placeholder="Comment..." autocomplete="off" />
+          <input id="comment-input" type="text" maxlength="160" placeholder="Leave a live comment..." autocomplete="off" />
           <button type="button" class="sc-inline-emoji" onclick="sendReaction('fire', event)" title="Fire">🔥</button>
           <button type="button" class="sc-inline-emoji" onclick="sendReaction('hundred', event)" title="100">💯</button>
           <button type="button" class="sc-inline-emoji" onclick="sendReaction('skull', event)" title="Dead">💀</button>
@@ -728,10 +726,8 @@
         <div class="sc-footer-bar font-mono">
           <button type="button" id="foot-like-btn" class="sc-foot-btn liked" onclick="sendReaction('like', event)">❤️ <span id="cnt-like">0</span></button>
           <button type="button" class="sc-foot-btn" onclick="document.getElementById('comment-input').focus()">💬 <span id="cnt-comments">0</span></button>
-          <button type="button" class="sc-foot-btn" onclick="toggleLyricsPanel()" title="Live Synced Lyrics">🎤</button>
-          <button type="button" class="sc-foot-btn" onclick="toggleTrackDrawer()" title="Search & Queue">☰</button>
-          <button type="button" class="sc-foot-btn" onclick="cycleFxMode()" title="Switch 3D Visual FX">✨</button>
-          <button type="button" id="live-sync-btn" class="sc-foot-btn" style="color:#f87171;" onclick="tuneIntoLiveBroadcast(true)" title="Rejoin 24/7 Live Sync">🔴</button>
+          <button type="button" id="live-sync-btn" class="sc-foot-btn" style="color:#f87171;" onclick="tuneIntoLiveBroadcast(true)" title="Tune In Live">🔴 LIVE</button>
+          <a href="/music.html" class="sc-foot-btn" style="text-decoration:none;color:#93c5fd;" title="Pick individual songs in the Music App">🎵 Music</a>
         </div>
       </div>
     </div>
@@ -1795,10 +1791,22 @@
       }
     })();
 
-    // ==================== GOOGLE CLOUD LIVE RADIO SSE & FLOATING REACTIONS ====================
+    // ==================== GOOGLE CLOUD LIVE RADIO SSE & CLEAN MOBILE MODE ====================
     (function initBeefWireLiveStream() {
+      // Lock manual skipping & seeking on Live Radio (auto-advance on track end still works)
+      window.prevTrack = function() {};
+      window.seekAudio = function() {};
+
       const style = document.createElement("style");
       style.textContent = `
+        @media (max-width: 768px) {
+          canvas, .bg-fx-canvas, #fx-canvas, #sc-avatar-pop, .sc-wave-mirror { display: none !important; }
+          .sc-hero-art-card { width: 210px !important; height: 210px !important; }
+          .sc-bottom-block { gap: 10px !important; padding-bottom: 12px !important; }
+          .sc-footer-bar { gap: 6px !important; justify-content: space-around !important; }
+          .sc-foot-btn { padding: 8px 12px !important; font-size: 12px !important; }
+          #bw-live-bar { display: none !important; }
+        }
         #bw-live-bar {
           position: fixed; right: 16px; bottom: 86px; z-index: 9990;
           display: flex; align-items: center; gap: 8px;
@@ -1812,12 +1820,6 @@
           box-shadow: 0 0 8px #ef4444; animation: bwPulse 1.6s infinite;
         }
         @keyframes bwPulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.85); } }
-        .bw-rx-btn {
-          background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12);
-          border-radius: 999px; padding: 3px 7px; cursor: pointer; font-size: 13px;
-          transition: transform 0.12s ease, background 0.12s ease;
-        }
-        .bw-rx-btn:hover { transform: scale(1.18); background: rgba(239,68,68,0.28); }
         .bw-float-rx {
           position: fixed; right: 32px; bottom: 128px; z-index: 9995;
           font-size: 24px; pointer-events: none;
@@ -1832,18 +1834,18 @@
 
       const bar = document.createElement("div");
       bar.id = "bw-live-bar";
-      bar.innerHTML = `
-        <span id="bw-live-dot"></span>
-        <span id="bw-live-count">LIVE • 1 tuned in</span>
-        <button type="button" class="bw-rx-btn" data-emoji="🔥" title="Fire">🔥</button>
-        <button type="button" class="bw-rx-btn" data-emoji="💯" title="100">💯</button>
-        <button type="button" class="bw-rx-btn" data-emoji="🚨" title="Alert">🚨</button>
-        <button type="button" class="bw-rx-btn" data-emoji="🎤" title="Bars">🎤</button>
-      `;
+      bar.innerHTML = `<span id="bw-live-dot"></span><span id="bw-live-count">LIVE • 1 tuned in</span>`;
       document.body.appendChild(bar);
 
       const countEl = document.getElementById("bw-live-count");
+      const tipEl = document.getElementById("bw-live-status-tip");
       const stationId = "beefwire-fm";
+
+      function updateListenerCount(n) {
+        const count = Math.max(1, Number(n || 1));
+        if (countEl) countEl.textContent = `LIVE • ${count} tuned in`;
+        if (tipEl) tipEl.textContent = `🔴 LIVE • ${count} TUNED IN • TAP ART TO PLAY OR PAUSE`;
+      }
 
       function spawnFloatingEmoji(emoji) {
         const el = document.createElement("div");
@@ -1854,33 +1856,18 @@
         setTimeout(() => el.remove(), 1900);
       }
 
-      bar.querySelectorAll(".bw-rx-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const emoji = btn.getAttribute("data-emoji") || "🔥";
-          fetch("/api/radio/react", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ station: stationId, emoji })
-          }).catch(() => {});
-        });
-      });
-
       function connectStream() {
         const es = new EventSource(`/api/radio/stream?station=${encodeURIComponent(stationId)}`);
         es.addEventListener("sync", (e) => {
           try {
             const d = JSON.parse(e.data);
-            if (typeof d.liveListeners === "number") {
-              const n = Math.max(1, d.liveListeners);
-              countEl.textContent = `LIVE • ${n} tuned in`;
-            }
+            if (typeof d.liveListeners === "number") updateListenerCount(d.liveListeners);
           } catch (_) {}
         });
         es.addEventListener("listeners", (e) => {
           try {
             const d = JSON.parse(e.data);
-            const n = Math.max(1, Number(d.liveListeners || 1));
-            countEl.textContent = `LIVE • ${n} tuned in`;
+            updateListenerCount(d.liveListeners);
           } catch (_) {}
         });
         es.addEventListener("reaction", (e) => {
@@ -1896,6 +1883,11 @@
       }
 
       connectStream();
+      setTimeout(() => {
+        if (typeof window.tuneIntoLiveBroadcast === "function") {
+          try { window.tuneIntoLiveBroadcast(true); } catch (_) {}
+        }
+      }, 900);
     })();
   </script>
 </body>
