@@ -1716,6 +1716,10 @@
       let nextFullAt = randInt(8, 11);   // Random full Court Docket & Hip-Hop Rundown every 8-11 songs
       let djPlaying = false;
       let lastTitle = "";
+      let lastTrackChangedAt = 0;
+      let lastDjBreakAt = 0;
+      const MIN_LISTEN_MS = 15 * 1000;        // Ignore rapid skips (<15s)
+      const MIN_DJ_COOLDOWN_MS = 3 * 60 * 1000; // Never trigger DJ breaks less than 3 mins apart
 
       const banner = document.createElement("div");
       banner.id = "bw-dj-onair-banner";
@@ -1759,15 +1763,26 @@
 
       function onTrackChanged(newTitle) {
         if (!newTitle || newTitle === lastTitle || /loading|connecting/i.test(newTitle)) return;
+        const now = Date.now();
+        const elapsed = lastTrackChangedAt ? (now - lastTrackChangedAt) : MIN_LISTEN_MS;
         lastTitle = newTitle;
+        lastTrackChangedAt = now;
+
+        // Ignore rapid skips (<15s) so skipping tracks never spams the DJ
+        if (elapsed < MIN_LISTEN_MS) return;
         songsPlayed += 1;
+
+        // Enforce at least 3 minutes between DJ breaks
+        if (lastDjBreakAt && (now - lastDjBreakAt) < MIN_DJ_COOLDOWN_MS) return;
 
         if (songsPlayed >= nextFullAt) {
           nextFullAt = songsPlayed + randInt(8, 11);
           nextShortAt = songsPlayed + randInt(3, 5);
+          lastDjBreakAt = now;
           playDjBreak("news");
         } else if (songsPlayed >= nextShortAt) {
           nextShortAt = songsPlayed + randInt(3, 5);
+          lastDjBreakAt = now;
           const pick = Math.random() < 0.65 ? "beef" : "quick";
           playDjBreak(pick);
         }
