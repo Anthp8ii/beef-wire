@@ -8094,6 +8094,82 @@ app.post("/api/ai/radio-show-audio", async (req, res) => {
   }
 });
 
+// ==================== LIVE AI RADIO DJ BREAKS (CACHED 25 MIN — 100% FREE TIER) ====================
+const djBreakCache = new Map(); // type -> { audioUrl, label, script, voice, expiresAt }
+
+app.get("/api/radio/dj-break", async (req, res) => {
+  try {
+    const apiKey = (process.env.GEMINI_API_KEY || "").trim();
+    if (!apiKey) return res.json({ ok: false, skipped: true, reason: "GEMINI_API_KEY not set" });
+
+    const reqType = String(req.query.type || "beef").toLowerCase();
+    const type = ["quick", "beef", "news"].includes(reqType) ? reqType : "beef";
+    const cached = djBreakCache.get(type);
+    if (cached && cached.expiresAt > Date.now()) {
+      return res.json({ ok: true, cached: true, ...cached });
+    }
+
+    const feed = await fetchLiveFeeds(false);
+    const items = feed.items || [];
+    const beefStory = selectTopBeefStory(items).story || items[0];
+    const topTwo = items.slice(0, 2);
+    const voice = type === "news" ? "Fenrir" : "Charon";
+    let label = "🎙️ LIVE DJ BREAK • BEEF WIRE ATLANTA";
+    let script = "";
+
+    if (type === "quick") {
+      label = "🎙️ STATION ID • BEEF WIRE FM ATLANTA";
+      script = "You are locked into BEEF WIRE FM live out of Atlanta! Over four hundred forty trap, drill, street, and rap beef classics spinning twenty-four seven. Tap On-Demand anytime to build your playlist or drop your city in the live chat — let's keep the heat rolling!";
+    } else if (type === "beef" && beefStory) {
+      label = "🎙️ LIVE BEEF UPDATE • BEEF WIRE FM";
+      const t = String(beefStory.title || "").replace(/^BREAKING:\s*/i, "").trim();
+      const s = String(beefStory.snippet || "").replace(/https?:\/\/\S+/gi, "").trim().slice(0, 180);
+      script = `Yo, quick rap beef update on BEEF WIRE FM! ${t}. ${s} Check the full timeline on beefwire dot live, now let's get right back to the music!`;
+    } else {
+      label = "🎙️ COURT DOCKET & HIP-HOP RUNDOWN • ATLANTA";
+      const lines = topTwo.map(it => String(it.title || "").replace(/^BREAKING:\s*/i, "").trim()).join(". Also hitting the wire: ");
+      script = `Welcome back to BEEF WIRE FM out of Atlanta, here's your hip-hop, drill, and court docket rundown! ${lines || "Big moves happening across Atlanta trap and hip-hop today"}. Hit beefwire dot live for every receipt and court filing — back to non-stop music right now!`;
+    }
+
+    const ttsRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: `Speak in a natural, energetic Atlanta hip-hop FM radio DJ voice: ${script}` }] }],
+        generationConfig: {
+          responseModalities: ["AUDIO"],
+          speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } }
+        }
+      })
+    });
+    const ttsJson = await ttsRes.json();
+    const inlineAudio = ttsJson?.candidates?.[0]?.content?.parts?.find(p => p.inlineData?.data)?.inlineData;
+    if (!ttsRes.ok || !inlineAudio?.data) {
+      return res.status(400).json({ ok: false, error: ttsJson?.error?.message || "DJ TTS failed" });
+    }
+
+    const wavBuf = pcmToWavBuffer(Buffer.from(inlineAudio.data, "base64"), 24000, 1, 16);
+    const audioDir = path.join(__dirname, "public", "audio");
+    if (!fs.existsSync(audioDir)) fs.mkdirSync(audioDir, { recursive: true });
+    const filename = `dj_break_${type}.wav`;
+    fs.writeFileSync(path.join(audioDir, filename), wavBuf);
+
+    const base = (process.env.SITE_URL || "https://www.beefwire.live").replace(/\/+$/, "");
+    const payload = {
+      type,
+      voice,
+      label,
+      script,
+      audioUrl: `${base}/audio/${filename}?v=${Date.now()}`,
+      expiresAt: Date.now() + 25 * 60 * 1000
+    };
+    djBreakCache.set(type, payload);
+    res.json({ ok: true, cached: false, ...payload });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
 // ==================== AUTO YOUTUBE SHORTS PUBLISHER (YOUTUBE DATA API v3) ====================
 async function getYouTubeAccessToken() {
   const clientId = (process.env.YOUTUBE_CLIENT_ID || process.env.GOOGLE_ADS_CLIENT_ID || "").trim();

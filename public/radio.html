@@ -1706,5 +1706,79 @@
     })();
   </script>
   <script src="/js/promo-rewards.js" defer></script>
+
+  <!-- ==================== RANDOMIZED LIVE AI RADIO DJ BREAKS ==================== -->
+  <script>
+    (function initRandomizedRadioDj() {
+      const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+      let songsPlayed = 0;
+      let nextShortAt = randInt(3, 5);   // Random quick Station ID or Beef Update every 3-5 songs
+      let nextFullAt = randInt(8, 11);   // Random full Court Docket & Hip-Hop Rundown every 8-11 songs
+      let djPlaying = false;
+      let lastTitle = "";
+
+      const banner = document.createElement("div");
+      banner.id = "bw-dj-onair-banner";
+      banner.style.cssText = "position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:9990;display:none;padding:10px 18px;border-radius:999px;background:linear-gradient(135deg,rgba(229,9,20,0.95),rgba(245,158,11,0.95));color:#fff;font-weight:800;font-size:12.5px;letter-spacing:0.04em;box-shadow:0 10px 30px rgba(229,9,20,0.45);align-items:center;gap:8px;";
+      document.body.appendChild(banner);
+
+      const djAudio = new Audio();
+      djAudio.preload = "auto";
+
+      async function playDjBreak(type) {
+        if (djPlaying) return;
+        djPlaying = true;
+        try {
+          const res = await fetch(`/api/radio/dj-break?type=${encodeURIComponent(type)}`).then(r => r.json());
+          if (!res.ok || !res.audioUrl) { djPlaying = false; return; }
+
+          const playBtn = document.getElementById("btn-play");
+          const wasPlaying = Boolean(playBtn && playBtn.textContent.includes("⏸"));
+          if (wasPlaying) playBtn.click(); // Pause music while DJ speaks
+
+          banner.textContent = res.label || "🎙️ LIVE DJ ON AIR • BEEF WIRE ATLANTA";
+          banner.style.display = "inline-flex";
+
+          djAudio.src = res.audioUrl;
+          djAudio.onended = () => {
+            banner.style.display = "none";
+            djPlaying = false;
+            if (wasPlaying && playBtn && !playBtn.textContent.includes("⏸")) playBtn.click();
+          };
+          djAudio.onerror = () => {
+            banner.style.display = "none";
+            djPlaying = false;
+            if (wasPlaying && playBtn && !playBtn.textContent.includes("⏸")) playBtn.click();
+          };
+          await djAudio.play();
+        } catch (_) {
+          banner.style.display = "none";
+          djPlaying = false;
+        }
+      }
+
+      function onTrackChanged(newTitle) {
+        if (!newTitle || newTitle === lastTitle || /loading|connecting/i.test(newTitle)) return;
+        lastTitle = newTitle;
+        songsPlayed += 1;
+
+        if (songsPlayed >= nextFullAt) {
+          nextFullAt = songsPlayed + randInt(8, 11);
+          nextShortAt = songsPlayed + randInt(3, 5);
+          playDjBreak("news");
+        } else if (songsPlayed >= nextShortAt) {
+          nextShortAt = songsPlayed + randInt(3, 5);
+          const pick = Math.random() < 0.65 ? "beef" : "quick";
+          playDjBreak(pick);
+        }
+      }
+
+      const titleEl = document.getElementById("track-title") || document.getElementById("np-title");
+      if (titleEl) {
+        const obs = new MutationObserver(() => onTrackChanged(titleEl.textContent.trim()));
+        obs.observe(titleEl, { childList: true, subtree: true, characterData: true });
+      }
+    })();
+  </script>
 </body>
 </html>
