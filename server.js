@@ -8347,8 +8347,17 @@ async function publishDailyVoicedShort() {
     } catch (_) {}
   }
 
-  return { ok: true, youtubeVideoId: ytId, shortsUrl: ytId ? `https://youtube.com/shorts/${ytId}` : null, igStoryId };
+  return { ok: true, storyTitle: story.title, youtubeVideoId: ytId, shortsUrl: ytId ? `https://youtube.com/shorts/${ytId}` : null, igStoryId, reelUrl };
 }
+
+app.post("/api/youtube/publish-daily-short", async (req, res) => {
+  try {
+    const result = await publishDailyVoicedShort();
+    res.status(result.ok ? 200 : 400).json(result);
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
 
 // ==================== FIREBASE FIRESTORE PERMANENT CLOUD DB SYNC ====================
 async function hydrateStoreFromFirestore() {
