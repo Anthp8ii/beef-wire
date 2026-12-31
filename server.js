@@ -4867,7 +4867,7 @@ setInterval(async () => {
   const store = readStore();
   if (!store.dailySchedule) store.dailySchedule = {};
 
-  // 7:45 AM ET — Daily Stories (Facebook + Instagram, unchanged)
+  // 7:45 AM ET — Daily Stories (Facebook + Instagram) + Public YouTube Short (with Gemini Voiceover)
   if (hour === DAILY_POST_HOUR && minute === DAILY_POST_MINUTE && store.dailySchedule.lastRunDate !== dateKey) {
     store.dailySchedule.lastRunDate = dateKey;
     writeStore(store);
@@ -4880,6 +4880,11 @@ setInterval(async () => {
         console.error("[Daily 7:45 AM IG Story Error]", err.message);
       });
     }, 5000);
+    setTimeout(() => {
+      publishDailyVoicedShort().catch(err => {
+        console.error("[Daily 7:45 AM YouTube Short Error]", err.message);
+      });
+    }, 12000);
   }
 
   // 8:45 AM ET — Daily Feed Posts (Facebook text+inline tags + Instagram 4:5 card)
@@ -8214,6 +8219,109 @@ app.post("/api/youtube/publish-short", async (req, res) => {
     res.status(500).json({ ok: false, error: err.message });
   }
 });
+
+async function publishDailyVoicedShort() {
+  const apiKey = (process.env.GEMINI_API_KEY || "").trim();
+  if (!apiKey || !(process.env.YOUTUBE_REFRESH_TOKEN || "").trim()) return { ok: false, skipped: true };
+
+  const feed = await fetchLiveFeeds(false);
+  const { story } = selectTopHeadline(feed.items || []);
+  if (!story) return { ok: false, skipped: true, reason: "No live story" };
+
+  const base = (process.env.SITE_URL || "https://www.beefwire.live").replace(/\/+$/, "");
+  const cleanTitle = String(story.title || "").replace(/^BREAKING:\s*/i, "").trim();
+  const snippet = String(story.snippet || "").replace(/https?:\/\/\S+/gi, "").trim();
+  const articleUrl = `https://beefwire.live/?story=${encodeURIComponent(story.id)}`;
+
+  // 1. Generate natural Gemini voiceover script + WAV audio
+  const script = `Yo, breaking news on BEEF WIRE Live out of Atlanta! ${cleanTitle}. ${snippet.slice(0, 220)} Check the full breakdown at beefwire dot live and lock into 24/7 radio at beefwire dot live slash radio!`;
+  const ttsRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: `Speak in a warm, natural, energetic Atlanta hip-hop radio host voice: ${script}` }] }],
+      generationConfig: {
+        responseModalities: ["AUDIO"],
+        speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Charon" } } }
+      }
+    })
+  });
+  const ttsJson = await ttsRes.json();
+  const inlineAudio = ttsJson?.candidates?.[0]?.content?.parts?.find(p => p.inlineData?.data)?.inlineData;
+  if (!ttsRes.ok || !inlineAudio?.data) return { ok: false, error: "Gemini TTS failed" };
+
+  const wavBuf = pcmToWavBuffer(Buffer.from(inlineAudio.data, "base64"), 24000, 1, 16);
+  const tmpAud = path.join("/tmp", `daily_short_${Date.now()}.wav`);
+  const tmpImg = path.join("/tmp", `daily_short_${Date.now()}.jpg`);
+  const vidDir = path.join(__dirname, "public", "videos");
+  if (!fs.existsSync(vidDir)) fs.mkdirSync(vidDir, { recursive: true });
+  const mp4Path = path.join(vidDir, "daily_short_latest.mp4");
+  fs.writeFileSync(tmpAud, wavBuf);
+
+  const imgRes = await fetch(`${base}/api/facebook/story-image?storyId=${encodeURIComponent(story.id)}`);
+  fs.writeFileSync(tmpImg, Buffer.from(await imgRes.arrayBuffer()));
+
+  const { execFileSync } = require("child_process");
+  execFileSync("ffmpeg", [
+    "-y", "-loop", "1", "-framerate", "2", "-i", tmpImg, "-i", tmpAud,
+    "-c:v", "libx264", "-preset", "ultrafast", "-tune", "stillimage", "-r", "2",
+    "-c:a", "aac", "-b:a", "128k",
+    "-pix_fmt", "yuv420p", "-vf", "scale=720:1280:force_original_aspect_ratio=decrease,pad=720:1280:(ow-iw)/2:(oh-ih)/2",
+    "-shortest", "-movflags", "+faststart", mp4Path
+  ], { timeout: 45000 });
+
+  // 2. Upload PUBLIC to YouTube Shorts (@beefwirelive)
+  const accessToken = await getYouTubeAccessToken();
+  const videoBuf = fs.readFileSync(mp4Path);
+  const ytTitle = `${cleanTitle.slice(0, 88)} #Shorts`;
+  const ytDesc = `${cleanTitle}\n\n📰 Full story: ${articleUrl}\n🎧 24/7 Atlanta Hip-Hop FM: https://beefwire.live/radio\n\n#HipHopNews #RapBeef #BeefWire #AtlantaHipHop #Shorts`;
+
+  const initRes = await fetch("https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status", {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${accessToken}`,
+      "Content-Type": "application/json; charset=UTF-8",
+      "X-Upload-Content-Length": String(videoBuf.length),
+      "X-Upload-Content-Type": "video/mp4"
+    },
+    body: JSON.stringify({
+      snippet: { title: ytTitle, description: ytDesc, tags: ["hip hop news", "rap beef", "beef wire", "atlanta hip hop", "shorts"], categoryId: "10" },
+      status: { privacyStatus: "public", selfDeclaredMadeForKids: false }
+    })
+  });
+  const uploadUrl = initRes.headers.get("location");
+  let ytId = null;
+  if (initRes.ok && uploadUrl) {
+    const upRes = await fetch(uploadUrl, {
+      method: "PUT",
+      headers: { "Content-Type": "video/mp4", "Content-Length": String(videoBuf.length) },
+      body: videoBuf
+    });
+    const upJson = await upRes.json();
+    ytId = upJson?.id || null;
+  }
+
+  // 3. Also reuse that exact voiced MP4 as a Facebook Reel (if FB credentials set)
+  const pageId = (process.env.FB_PAGE_ID || "").trim();
+  const rawToken = (process.env.FB_PAGE_ACCESS_TOKEN || "").trim();
+  if (pageId && rawToken) {
+    try {
+      const pageToken = await resolvePageAccessToken(pageId, rawToken);
+      const reelUrl = `${base}/videos/daily_short_latest.mp4?v=${Date.now()}`;
+      await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(pageId)}/videos`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          file_url: reelUrl,
+          description: `${highlightInlineHashtags(cleanTitle, { maxTags: 3 })}\n\n📰 Full breakdown: ${articleUrl}\n🎧 24/7 Radio: https://beefwire.live/radio`,
+          access_token: pageToken
+        })
+      });
+    } catch (_) {}
+  }
+
+  return { ok: true, youtubeVideoId: ytId, shortsUrl: ytId ? `https://youtube.com/shorts/${ytId}` : null };
+}
 
 // ==================== FIREBASE FIRESTORE PERMANENT CLOUD DB SYNC ====================
 async function hydrateStoreFromFirestore() {
