@@ -7353,8 +7353,8 @@ function getRadioSyncPayload(stationId) {
     track: tracks[trackIndex] || null,
     nextTrack: tracks[nextIndex] || null,
     liveListeners,
-    cloudProject: process.env.FIREBASE_PROJECT_ID || "articulate-pride-t3zd3",
-    cloudDatabase: process.env.FIREBASE_DATABASE_ID || "beefwire-radio-db",
+    cloudProject: process.env.FIREBASE_PROJECT_ID || "beef-wire",
+    cloudDatabase: process.env.FIREBASE_DATABASE_ID || "(default)",
     serverTime: Date.now()
   };
 }
