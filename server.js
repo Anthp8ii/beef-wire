@@ -8122,6 +8122,8 @@ app.get("/api/youtube/status", (req, res) => {
   });
 });
 
+app.use("/audio", express.static(path.join(__dirname, "public", "audio")));
+
 app.post("/api/youtube/publish-short", async (req, res) => {
   try {
     const accessToken = await getYouTubeAccessToken();
@@ -8138,15 +8140,24 @@ app.post("/api/youtube/publish-short", async (req, res) => {
     if (mp4Path && !path.isAbsolute(mp4Path)) mp4Path = path.join(__dirname, mp4Path);
 
     // Optional: stitch 9:16 image + .wav audio into a vertical 1080x1920 .mp4 Short via ffmpeg
-    if ((!mp4Path || !fs.existsSync(mp4Path)) && b.imageUrl && b.audioUrl) {
+    if ((!mp4Path || !fs.existsSync(mp4Path)) && b.imageUrl && (b.audioUrl || b.audioPath)) {
       const { execFileSync } = require("child_process");
       const tmpImg = path.join("/tmp", `yt_short_${Date.now()}.jpg`);
-      const tmpAud = path.join("/tmp", `yt_short_${Date.now()}.wav`);
+      let tmpAud = path.join("/tmp", `yt_short_${Date.now()}.wav`);
       mp4Path = path.join("/tmp", `yt_short_${Date.now()}.mp4`);
       const imgRes = await fetch(b.imageUrl);
       fs.writeFileSync(tmpImg, Buffer.from(await imgRes.arrayBuffer()));
-      const audRes = await fetch(b.audioUrl);
-      fs.writeFileSync(tmpAud, Buffer.from(await audRes.arrayBuffer()));
+
+      const localAudMatch = String(b.audioUrl || "").match(/\/audio\/([^/?#]+\.wav)$/i);
+      const localAudCandidate = b.audioPath
+        ? (path.isAbsolute(b.audioPath) ? b.audioPath : path.join(__dirname, b.audioPath))
+        : (localAudMatch ? path.join(__dirname, "public", "audio", localAudMatch[1]) : "");
+      if (localAudCandidate && fs.existsSync(localAudCandidate)) {
+        tmpAud = localAudCandidate;
+      } else {
+        const audRes = await fetch(b.audioUrl);
+        fs.writeFileSync(tmpAud, Buffer.from(await audRes.arrayBuffer()));
+      }
       execFileSync("ffmpeg", [
         "-y", "-loop", "1", "-i", tmpImg, "-i", tmpAud,
         "-c:v", "libx264", "-tune", "stillimage", "-c:a", "aac", "-b:a", "192k",
