@@ -1794,6 +1794,109 @@
         obs.observe(titleEl, { childList: true, subtree: true, characterData: true });
       }
     })();
+
+    // ==================== GOOGLE CLOUD LIVE RADIO SSE & FLOATING REACTIONS ====================
+    (function initBeefWireLiveStream() {
+      const style = document.createElement("style");
+      style.textContent = `
+        #bw-live-bar {
+          position: fixed; right: 16px; bottom: 86px; z-index: 9990;
+          display: flex; align-items: center; gap: 8px;
+          background: rgba(12, 12, 18, 0.9); border: 1px solid rgba(239, 68, 68, 0.45);
+          backdrop-filter: blur(12px); border-radius: 999px; padding: 6px 12px;
+          color: #f3f4f6; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+          font-size: 11px; box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+        }
+        #bw-live-dot {
+          width: 8px; height: 8px; border-radius: 50%; background: #ef4444;
+          box-shadow: 0 0 8px #ef4444; animation: bwPulse 1.6s infinite;
+        }
+        @keyframes bwPulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.85); } }
+        .bw-rx-btn {
+          background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12);
+          border-radius: 999px; padding: 3px 7px; cursor: pointer; font-size: 13px;
+          transition: transform 0.12s ease, background 0.12s ease;
+        }
+        .bw-rx-btn:hover { transform: scale(1.18); background: rgba(239,68,68,0.28); }
+        .bw-float-rx {
+          position: fixed; right: 32px; bottom: 128px; z-index: 9995;
+          font-size: 24px; pointer-events: none;
+          animation: bwFloatUp 1.8s ease-out forwards;
+        }
+        @keyframes bwFloatUp {
+          0% { opacity: 1; transform: translateY(0) scale(0.9); }
+          100% { opacity: 0; transform: translateY(-130px) scale(1.35); }
+        }
+      `;
+      document.head.appendChild(style);
+
+      const bar = document.createElement("div");
+      bar.id = "bw-live-bar";
+      bar.innerHTML = `
+        <span id="bw-live-dot"></span>
+        <span id="bw-live-count">LIVE • 1 tuned in</span>
+        <button type="button" class="bw-rx-btn" data-emoji="🔥" title="Fire">🔥</button>
+        <button type="button" class="bw-rx-btn" data-emoji="💯" title="100">💯</button>
+        <button type="button" class="bw-rx-btn" data-emoji="🚨" title="Alert">🚨</button>
+        <button type="button" class="bw-rx-btn" data-emoji="🎤" title="Bars">🎤</button>
+      `;
+      document.body.appendChild(bar);
+
+      const countEl = document.getElementById("bw-live-count");
+      const stationId = "beefwire-fm";
+
+      function spawnFloatingEmoji(emoji) {
+        const el = document.createElement("div");
+        el.className = "bw-float-rx";
+        el.textContent = emoji || "🔥";
+        el.style.right = `${22 + Math.floor(Math.random() * 70)}px`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1900);
+      }
+
+      bar.querySelectorAll(".bw-rx-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const emoji = btn.getAttribute("data-emoji") || "🔥";
+          fetch("/api/radio/react", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ station: stationId, emoji })
+          }).catch(() => {});
+        });
+      });
+
+      function connectStream() {
+        const es = new EventSource(`/api/radio/stream?station=${encodeURIComponent(stationId)}`);
+        es.addEventListener("sync", (e) => {
+          try {
+            const d = JSON.parse(e.data);
+            if (typeof d.liveListeners === "number") {
+              const n = Math.max(1, d.liveListeners);
+              countEl.textContent = `LIVE • ${n} tuned in`;
+            }
+          } catch (_) {}
+        });
+        es.addEventListener("listeners", (e) => {
+          try {
+            const d = JSON.parse(e.data);
+            const n = Math.max(1, Number(d.liveListeners || 1));
+            countEl.textContent = `LIVE • ${n} tuned in`;
+          } catch (_) {}
+        });
+        es.addEventListener("reaction", (e) => {
+          try {
+            const d = JSON.parse(e.data);
+            spawnFloatingEmoji(d.emoji);
+          } catch (_) {}
+        });
+        es.onerror = () => {
+          es.close();
+          setTimeout(connectStream, 4000);
+        };
+      }
+
+      connectStream();
+    })();
   </script>
 </body>
 </html>
