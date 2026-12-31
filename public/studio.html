@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BEEF WIRE // Engagement Studio & Winner Radar</title>
+  <style>
+    :root {
+      --bg: #0b0b0e;
+      --panel: #14141a;
+      --panel-2: #1b1b24;
+      --border: #2a2a36;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #ef4444;
+      --accent-2: #f97316;
+      --green: #22c55e;
+      --yellow: #eab308;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      background: #0f0f14;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    header h1 span { color: var(--accent); }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      margin-left: 16px;
+      font-size: 13px;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 24px 60px;
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .kpi-label {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .kpi-val {
+      font-size: 28px;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+    .recs {
+      background: linear-gradient(90deg, rgba(239,68,68,0.12), rgba(249,115,22,0.08));
+      border: 1px solid rgba(239,68,68,0.35);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+    }
+    .recs h2 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #fca5a5;
+    }
+    .recs ul { margin: 0; padding-left: 18px; font-size: 14px; }
+    .recs li { margin-bottom: 4px; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+    h2.section-title {
+      margin: 0 0 12px;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #e5e7eb;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .form-grid .full { grid-column: 1 / -1; }
+    label {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    input, select, textarea {
+      width: 100%;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { opacity: 0.92; }
+    button.secondary {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    button.small { padding: 5px 9px; font-size: 12px; }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .pill.winner { background: rgba(34,197,94,0.18); color: #86efac; }
+    .pill.promising { background: rgba(234,179,8,0.18); color: #fde047; }
+    .pill.baseline { background: rgba(156,163,175,0.18); color: #d1d5db; }
+    .pill.explore { background: rgba(59,130,246,0.18); color: #93c5fd; }
+    .rank-list {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .rank-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--panel-2);
+      padding: 9px 12px;
+      border-radius: 7px;
+      font-size: 13px;
+    }
+    .radar-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .radar-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .radar-title { font-weight: 600; font-size: 14px; }
+    .radar-meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .radar-hook {
+      margin-top: 8px;
+      font-size: 12px;
+      background: rgba(255,255,255,0.03);
+      border-left: 3px solid var(--accent);
+      padding: 6px 10px;
+      color: #e5e7eb;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .script-box {
+      margin-top: 10px;
+      white-space: pre-wrap;
+      background: #0d0d12;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      font-size: 12px;
+      color: #d1d5db;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>BEEF <span>WIRE</span> // Engagement Studio</h1>
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/radio.html">Radio</a>
+      <a href="/studio.html" style="color:#fff;font-weight:600;">Engagement Studio</a>
+    </div>
+  </header>
+
+  <div id="authGate" class="container" style="display:none;max-width:520px;margin-top:60px;">
+    <div class="card" style="text-align:center;padding:28px;">
+      <h2 style="margin:0 0 8px;font-size:18px;">Owner Admin Access Required</h2>
+      <p id="authGateMsg" style="color:var(--muted);font-size:14px;margin:0 0 18px;">
+        Sign in with your BEEF WIRE site owner account on the main site to access Engagement Studio.
+      </p>
+      <a href="/" style="display:inline-block;background:var(--accent);color:#fff;text-decoration:none;padding:10px 18px;border-radius:6px;font-weight:600;font-size:13px;">Go to Sign In</a>
+    </div>
+  </div>
+
+  <div class="container" id="studioMain" style="display:none;">
+    <div class="kpis">
+      <div class="card">
+        <div class="kpi-label">Tracked Shorts &amp; Posts</div>
+        <div class="kpi-val" id="kpiTotal">—</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Avg Engagement Rate</div>
+        <div class="kpi-val" id="kpiEr">—</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Avg Stayed to Watch</div>
+        <div class="kpi-val" id="kpiStayed">—</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Production Split</div>
+        <div class="kpi-val" style="font-size:22px;">70% Winners / 30% Explore</div>
+      </div>
+    </div>
+
+    <div class="recs" id="recsBox" style="display:none;">
+      <h2>System Recommendations</h2>
+      <ul id="recsList"></ul>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2 class="section-title">Quick-Log Short or Post</h2>
+        <form id="logForm" class="form-grid">
+          <div class="full">
+            <label>Title</label>
+            <input name="title" required placeholder="e.g., Aja Monet Calls Out 50 Cent & DJ..." />
+          </div>
+          <div class="full">
+            <label>URL (optional)</label>
+            <input name="url" placeholder="https://youtube.com/shorts/..." />
+          </div>
+          <div>
+            <label>Platform</label>
+            <select name="platform">
+              <option>YouTube Shorts</option>
+              <option>Instagram Reels</option>
+              <option>Facebook Post</option>
+              <option>TikTok</option>
+              <option>X Post</option>
+            </select>
+          </div>
+          <div>
+            <label>Format</label>
+            <select name="format">
+              <option>Call-Out</option>
+              <option>Breaking Beef</option>
+              <option>Feud Dossier</option>
+              <option>Reaction</option>
+              <option>Radio Clip</option>
+            </select>
+          </div>
+          <div>
+            <label>Anchor Artists (comma-separated)</label>
+            <input name="artists" placeholder="50 Cent, Aja Monet" />
+          </div>
+          <div>
+            <label>Hook Style</label>
+            <select name="hookStyle">
+              <option>Direct Call-Out</option>
+              <option>Direct Quote</option>
+              <option>Breaking Alert</option>
+              <option>Question</option>
+              <option>Storytime</option>
+            </select>
+          </div>
+          <div>
+            <label>Views</label>
+            <input type="number" name="views" value="0" min="0" />
+          </div>
+          <div>
+            <label>1-Hr Early Velocity (Views)</label>
+            <input type="number" name="earlyVelocity1h" value="0" min="0" />
+          </div>
+          <div>
+            <label>Likes</label>
+            <input type="number" name="likes" value="0" min="0" />
+          </div>
+          <div>
+            <label>Comments</label>
+            <input type="number" name="comments" value="0" min="0" />
+          </div>
+          <div>
+            <label>Shares</label>
+            <input type="number" name="shares" value="0" min="0" />
+          </div>
+          <div>
+            <label>Stayed to Watch % (Shorts)</label>
+            <input type="number" step="0.1" name="stayedToWatchPct" value="0" min="0" max="100" />
+          </div>
+          <div>
+            <label>Avg View Duration (sec)</label>
+            <input type="number" name="avgViewDurationSec" value="0" min="0" />
+          </div>
+          <div>
+            <label>Shorts Feed %</label>
+            <input type="number" step="0.1" name="shortsFeedPct" value="0" min="0" max="100" />
+          </div>
+          <div class="full">
+            <label>Notes</label>
+            <input name="notes" placeholder="Hook notes, posting time, thumbnail observation..." />
+          </div>
+          <div class="full">
+            <button type="submit">Save &amp; Update Winner Weights</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">What's Working (Ranked by Score &amp; ER)</h2>
+        <div class="kpi-label" style="margin-bottom:6px;">Top Formats</div>
+        <div class="rank-list" id="topFormats"></div>
+        <div class="kpi-label" style="margin-bottom:6px;">Top Anchor Artists</div>
+        <div class="rank-list" id="topArtists"></div>
+        <div class="kpi-label" style="margin-bottom:6px;">Top Hook Styles</div>
+        <div class="rank-list" id="topHooks"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:20px;">
+      <h2 class="section-title">
+        <span>Winner-Weighted Story Radar (Live Feeds)</span>
+        <button class="secondary small" id="refreshRadarBtn">Refresh Radar</button>
+      </h2>
+      <div class="grid-2" style="margin-bottom:0;">
+        <div>
+          <div class="kpi-label" style="margin-bottom:8px;color:#86efac;">70% Proven Winner Matches</div>
+          <div id="radarWinners">Loading radar...</div>
+        </div>
+        <div>
+          <div class="kpi-label" style="margin-bottom:8px;color:#93c5fd;">30% Explore / Regular Mix</div>
+          <div id="radarExplore">Loading radar...</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">Tracked Shorts &amp; Posts</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Platform / Format</th>
+              <th>Views (1h Vel)</th>
+              <th>ER %</th>
+              <th>Stayed %</th>
+              <th>Score</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="entriesBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const authToken = localStorage.getItem("beefwire_token") || "";
+
+    function authHeaders(extra = {}) {
+      return authToken
+        ? { ...extra, "Authorization": `Bearer ${authToken}` }
+        : { ...extra };
+    }
+
+    function showAuthGate(message) {
+      document.getElementById("studioMain").style.display = "none";
+      const gate = document.getElementById("authGate");
+      if (message) document.getElementById("authGateMsg").textContent = message;
+      gate.style.display = "block";
+    }
+
+    async function loadEngagement() {
+      if (!authToken) {
+        showAuthGate("Please sign in with your BEEF WIRE site owner account on the main site first.");
+        return false;
+      }
+      const res = await fetch("/api/engagement", { headers: authHeaders() });
+      if (res.status === 401 || res.status === 403) {
+        showAuthGate("This page is restricted to the BEEF WIRE site owner. Sign in with the owner account on the main site.");
+        return false;
+      }
+      const data = await res.json();
+      if (!data.ok) return false;
+      document.getElementById("authGate").style.display = "none";
+      document.getElementById("studioMain").style.display = "block";
+      const ins = data.insights || {};
+      document.getElementById("kpiTotal").textContent = ins.totalTracked ?? 0;
+      document.getElementById("kpiEr").textContent = `${ins.avgEngagementRate ?? 0}%`;
+      document.getElementById("kpiStayed").textContent = ins.avgStayedToWatchPct ? `${ins.avgStayedToWatchPct}%` : "—";
+
+      const recs = ins.recommendations || [];
+      const recsBox = document.getElementById("recsBox");
+      if (recs.length) {
+        recsBox.style.display = "block";
+        document.getElementById("recsList").innerHTML = recs.map(r => `<li>${escapeHtml(r)}</li>`).join("");
+      } else {
+        recsBox.style.display = "none";
+      }
+
+      renderRankList("topFormats", ins.topFormats || []);
+      renderRankList("topArtists", ins.topArtists || []);
+      renderRankList("topHooks", ins.topHooks || []);
+
+      const tbody = document.getElementById("entriesBody");
+      tbody.innerHTML = (data.entries || []).map(e => {
+        const tierClass = (e.computed?.tier || "BASELINE").toLowerCase();
+        return `
+          <tr>
+            <td>
+              <div style="font-weight:600;">${e.url ? `<a href="${escapeHtml(e.url)}" target="_blank" style="color:#fff;">${escapeHtml(e.title)}</a>` : escapeHtml(e.title)}</div>
+              <div style="font-size:11px;color:#9ca3af;">${(e.artists || []).join(", ")}${e.notes ? " • " + escapeHtml(e.notes) : ""}</div>
+            </td>
+            <td>${escapeHtml(e.platform)}<br><span style="font-size:11px;color:#9ca3af;">${escapeHtml(e.format)} • ${escapeHtml(e.hookStyle)}</span></td>
+            <td>${e.metrics.views.toLocaleString()}<br><span style="font-size:11px;color:#9ca3af;">1h: ${e.metrics.earlyVelocity1h}</span></td>
+            <td>${e.computed.engagementRate}%</td>
+            <td>${e.metrics.stayedToWatchPct ? e.metrics.stayedToWatchPct + "%" : "—"}</td>
+            <td><span class="pill ${tierClass}">${e.computed.compositeScore} ${e.computed.tier}</span></td>
+            <td><button class="secondary small" onclick="deleteEntry('${escapeHtml(e.id)}')">Delete</button></td>
+          </tr>
+        `;
+      }).join("");
+      return true;
+    }
+
+    function renderRankList(elId, items) {
+      const el = document.getElementById(elId);
+      if (!items.length) {
+        el.innerHTML = `<div style="font-size:12px;color:#9ca3af;">Log content to see rankings.</div>`;
+        return;
+      }
+      el.innerHTML = items.slice(0, 5).map(i => `
+        <div class="rank-row">
+          <div><strong>${escapeHtml(i.name)}</strong> <span style="color:#9ca3af;font-size:11px;">(${i.count})</span></div>
+          <div>${i.avgEngagementRate}% ER • <strong>${i.avgCompositeScore}</strong></div>
+        </div>
+      `).join("");
+    }
+
+    async function loadRadar() {
+      const res = await fetch("/api/engagement/radar", { headers: authHeaders() });
+      if (res.status === 401 || res.status === 403) return;
+      const data = await res.json();
+      if (!data.ok) return;
+      renderRadarList("radarWinners", data.provenWinners || [], "winner");
+      renderRadarList("radarExplore", data.exploreMix || [], "explore");
+    }
+
+    function renderRadarList(elId, items, pillClass) {
+      const el = document.getElementById(elId);
+      if (!items.length) {
+        el.innerHTML = `<div style="font-size:12px;color:#9ca3af;">No matching stories in current feed.</div>`;
+        return;
+      }
+      el.innerHTML = items.map((s) => `
+        <div class="radar-item">
+          <div class="radar-head">
+            <div class="radar-title">${s.link ? `<a href="${escapeHtml(s.link)}" target="_blank" style="color:#fff;text-decoration:none;">${escapeHtml(s.title)}</a>` : escapeHtml(s.title)}</div>
+            <span class="pill ${pillClass}">Score ${s.radarScore}</span>
+          </div>
+          <div class="radar-meta">
+            ${escapeHtml(s.source)} • Format: ${escapeHtml(s.suggestedFormat)}
+            ${s.matchedArtists?.length ? ` • Artists: ${escapeHtml(s.matchedArtists.join(", "))}` : ""}
+            ${s.matchedTriggers?.length ? ` • Triggers: ${escapeHtml(s.matchedTriggers.join(", "))}` : ""}
+          </div>
+          <div class="radar-hook"><strong>Hook:</strong> ${escapeHtml(s.suggestedHook)}</div>
+          <div style="margin-top:8px;">
+            <button class="secondary small" onclick="copyText(${JSON.stringify(s.suggestedHook)})">Copy Hook</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function copyText(text) {
+      navigator.clipboard?.writeText(text);
+    }
+
+    async function deleteEntry(id) {
+      await fetch(`/api/engagement/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+        headers: authHeaders()
+      });
+      await loadEngagement();
+      await loadRadar();
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    document.getElementById("logForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const payload = Object.fromEntries(fd.entries());
+      const res = await fetch("/api/engagement", {
+        method: "POST",
+        headers: authHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) {
+        e.target.reset();
+        await loadEngagement();
+        await loadRadar();
+      }
+    });
+
+    document.getElementById("refreshRadarBtn").addEventListener("click", loadRadar);
+
+    loadEngagement().then((ok) => { if (ok) loadRadar(); });
+  </script>
+</body>
+</html>

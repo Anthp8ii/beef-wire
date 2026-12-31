@@ -1,0 +1,35 @@
+{
+  "entries": [
+    {
+      "id": "yt-5QkrnE0_TPI",
+      "title": "Aja Monet Calls Out 50 Cent & DJ...",
+      "url": "https://youtube.com/shorts/5QkrnE0_TPI",
+      "platform": "YouTube Shorts",
+      "contentType": "Short",
+      "format": "Call-Out",
+      "artists": [
+        "50 Cent",
+        "Aja Monet"
+      ],
+      "hookStyle": "Direct Call-Out",
+      "publishedAt": "2026-12-31T14:40:00Z",
+      "metrics": {
+        "views": 279,
+        "likes": 3,
+        "comments": 0,
+        "shares": 0,
+        "earlyVelocity1h": 200,
+        "stayedToWatchPct": 54.9,
+        "avgViewDurationSec": 13,
+        "shortsFeedPct": 95.7
+      },
+      "notes": "Instant 200+ views in minutes; 279 views at ~2h, 95.7% Shorts feed, 54.9% stayed to watch, 0:13 AVD."
+    }
+  ],
+  "config": {
+    "winnerMixPct": 70,
+    "exploreMixPct": 30,
+    "targetStayedToWatchPct": 65,
+    "updatedAt": "2026-12-31T14:52:00Z"
+  }
+}

@@ -8582,6 +8582,289 @@ app.post("/api/facebook/publish-text", async (req, res) => {
   }
 });
 
+// ==================== ENGAGEMENT-RATE CONTENT SYSTEM & WINNER RADAR ====================
+const ENGAGEMENT_FILE = path.join(__dirname, "data", "engagement.json");
+
+function readEngagementData() {
+  try {
+    if (fs.existsSync(ENGAGEMENT_FILE)) {
+      const parsed = JSON.parse(fs.readFileSync(ENGAGEMENT_FILE, "utf8"));
+      if (parsed && Array.isArray(parsed.entries)) return parsed;
+    }
+  } catch (err) {
+    console.warn("Failed to read engagement.json:", err.message);
+  }
+  return {
+    entries: [],
+    config: { winnerMixPct: 70, exploreMixPct: 30, targetStayedToWatchPct: 65, updatedAt: new Date().toISOString() }
+  };
+}
+
+function writeEngagementData(data) {
+  fs.mkdirSync(path.dirname(ENGAGEMENT_FILE), { recursive: true });
+  fs.writeFileSync(ENGAGEMENT_FILE, JSON.stringify(data, null, 2), "utf8");
+}
+
+function enrichEngagementEntry(entry) {
+  const m = entry.metrics || {};
+  const views = Math.max(0, Number(m.views || 0));
+  const likes = Math.max(0, Number(m.likes || 0));
+  const comments = Math.max(0, Number(m.comments || 0));
+  const shares = Math.max(0, Number(m.shares || 0));
+  const earlyVelocity1h = Math.max(0, Number(m.earlyVelocity1h || 0));
+  const stayedToWatchPct = Number(m.stayedToWatchPct || 0);
+  const avgViewDurationSec = Number(m.avgViewDurationSec || 0);
+  const shortsFeedPct = Number(m.shortsFeedPct || 0);
+
+  const interactions = likes + comments + shares;
+  const engagementRate = views > 0 ? Number(((interactions / views) * 100).toFixed(2)) : 0;
+
+  // Composite score (0-100): blends engagement rate, early velocity, and Shorts retention
+  const erScore = Math.min(40, engagementRate * 8);
+  const velocityScore = Math.min(30, (earlyVelocity1h / 250) * 30);
+  const retentionScore = stayedToWatchPct > 0 ? Math.min(30, (stayedToWatchPct / 70) * 30) : Math.min(20, (views / 500) * 20);
+  const compositeScore = Number(Math.min(100, erScore + velocityScore + retentionScore).toFixed(1));
+
+  return {
+    ...entry,
+    metrics: {
+      views,
+      likes,
+      comments,
+      shares,
+      earlyVelocity1h,
+      stayedToWatchPct,
+      avgViewDurationSec,
+      shortsFeedPct
+    },
+    computed: {
+      interactions,
+      engagementRate,
+      compositeScore,
+      tier: compositeScore >= 65 ? "WINNER" : compositeScore >= 40 ? "PROMISING" : "BASELINE"
+    }
+  };
+}
+
+function aggregateByKey(enrichedEntries, extractor) {
+  const map = new Map();
+  for (const item of enrichedEntries) {
+    const keys = extractor(item).filter(Boolean);
+    for (const rawKey of keys) {
+      const key = String(rawKey).trim();
+      if (!key) continue;
+      if (!map.has(key)) {
+        map.set(key, { name: key, count: 0, totalViews: 0, totalEr: 0, totalScore: 0, totalStayed: 0, stayedCount: 0 });
+      }
+      const bucket = map.get(key);
+      bucket.count += 1;
+      bucket.totalViews += item.metrics.views;
+      bucket.totalEr += item.computed.engagementRate;
+      bucket.totalScore += item.computed.compositeScore;
+      if (item.metrics.stayedToWatchPct > 0) {
+        bucket.totalStayed += item.metrics.stayedToWatchPct;
+        bucket.stayedCount += 1;
+      }
+    }
+  }
+  return Array.from(map.values())
+    .map((b) => ({
+      name: b.name,
+      count: b.count,
+      totalViews: b.totalViews,
+      avgViews: Math.round(b.totalViews / b.count),
+      avgEngagementRate: Number((b.totalEr / b.count).toFixed(2)),
+      avgCompositeScore: Number((b.totalScore / b.count).toFixed(1)),
+      avgStayedToWatchPct: b.stayedCount > 0 ? Number((b.totalStayed / b.stayedCount).toFixed(1)) : null
+    }))
+    .sort((a, b) => b.avgCompositeScore - a.avgCompositeScore || b.avgEngagementRate - a.avgEngagementRate);
+}
+
+function buildEngagementInsights(entries) {
+  const enriched = entries.map(enrichEngagementEntry);
+  const topFormats = aggregateByKey(enriched, (e) => [e.format || "General"]);
+  const topArtists = aggregateByKey(enriched, (e) => Array.isArray(e.artists) ? e.artists : []);
+  const topHooks = aggregateByKey(enriched, (e) => [e.hookStyle || "Standard"]);
+  const topPlatforms = aggregateByKey(enriched, (e) => [e.platform || "YouTube Shorts"]);
+
+  const avgEngagementRate = enriched.length
+    ? Number((enriched.reduce((s, e) => s + e.computed.engagementRate, 0) / enriched.length).toFixed(2))
+    : 0;
+  const stayedItems = enriched.filter((e) => e.metrics.stayedToWatchPct > 0);
+  const avgStayedToWatchPct = stayedItems.length
+    ? Number((stayedItems.reduce((s, e) => s + e.metrics.stayedToWatchPct, 0) / stayedItems.length).toFixed(1))
+    : 0;
+
+  const recommendations = [];
+  if (topFormats[0]) {
+    recommendations.push(`Replicate "${topFormats[0].name}" format (avg score ${topFormats[0].avgCompositeScore}, ${topFormats[0].avgEngagementRate}% ER) for ~70% of Shorts/Posts.`);
+  }
+  if (topArtists[0]) {
+    recommendations.push(`Anchor artist "${topArtists[0].name}" is driving strong early traction—prioritize breaking call-outs & reactions involving them.`);
+  }
+  if (avgStayedToWatchPct > 0 && avgStayedToWatchPct < 65) {
+    recommendations.push(`Average Stayed-to-Watch is ${avgStayedToWatchPct}%. Tighten the first 1.5 seconds (bolder headline text + immediate quote/conflict) to push toward 65%+ for larger Shorts feed waves.`);
+  }
+
+  return {
+    totalTracked: enriched.length,
+    avgEngagementRate,
+    avgStayedToWatchPct,
+    topFormats,
+    topArtists,
+    topHooks,
+    topPlatforms,
+    recommendations
+  };
+}
+
+app.get("/api/engagement", requireOwnerAdmin, (req, res) => {
+  const data = readEngagementData();
+  const enriched = data.entries.map(enrichEngagementEntry).sort((a, b) => new Date(b.publishedAt || 0) - new Date(a.publishedAt || 0));
+  res.json({
+    ok: true,
+    entries: enriched,
+    insights: buildEngagementInsights(data.entries),
+    config: data.config
+  });
+});
+
+app.post("/api/engagement", requireOwnerAdmin, (req, res) => {
+  try {
+    const body = req.body || {};
+    const title = String(body.title || "").trim();
+    if (!title) return res.status(400).json({ ok: false, error: "Title is required." });
+
+    const data = readEngagementData();
+    const id = String(body.id || "").trim() || `eng-${Date.now()}`;
+    const artists = Array.isArray(body.artists)
+      ? body.artists.map((a) => String(a).trim()).filter(Boolean)
+      : String(body.artists || "").split(",").map((a) => a.trim()).filter(Boolean);
+
+    const entry = {
+      id,
+      title,
+      url: String(body.url || "").trim(),
+      platform: String(body.platform || "YouTube Shorts").trim(),
+      contentType: String(body.contentType || "Short").trim(),
+      format: String(body.format || "Call-Out").trim(),
+      artists,
+      hookStyle: String(body.hookStyle || "Direct Call-Out").trim(),
+      publishedAt: body.publishedAt || new Date().toISOString(),
+      metrics: {
+        views: Number(body.views ?? body.metrics?.views ?? 0) || 0,
+        likes: Number(body.likes ?? body.metrics?.likes ?? 0) || 0,
+        comments: Number(body.comments ?? body.metrics?.comments ?? 0) || 0,
+        shares: Number(body.shares ?? body.metrics?.shares ?? 0) || 0,
+        earlyVelocity1h: Number(body.earlyVelocity1h ?? body.metrics?.earlyVelocity1h ?? 0) || 0,
+        stayedToWatchPct: Number(body.stayedToWatchPct ?? body.metrics?.stayedToWatchPct ?? 0) || 0,
+        avgViewDurationSec: Number(body.avgViewDurationSec ?? body.metrics?.avgViewDurationSec ?? 0) || 0,
+        shortsFeedPct: Number(body.shortsFeedPct ?? body.metrics?.shortsFeedPct ?? 0) || 0
+      },
+      notes: String(body.notes || "").trim()
+    };
+
+    const existingIdx = data.entries.findIndex((e) => e.id === id);
+    if (existingIdx >= 0) data.entries[existingIdx] = entry;
+    else data.entries.unshift(entry);
+
+    data.config = { ...(data.config || {}), updatedAt: new Date().toISOString() };
+    writeEngagementData(data);
+
+    res.json({
+      ok: true,
+      entry: enrichEngagementEntry(entry),
+      insights: buildEngagementInsights(data.entries)
+    });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.delete("/api/engagement/:id", requireOwnerAdmin, (req, res) => {
+  const id = String(req.params.id || "").trim();
+  const data = readEngagementData();
+  const before = data.entries.length;
+  data.entries = data.entries.filter((e) => e.id !== id);
+  if (data.entries.length === before) return res.status(404).json({ ok: false, error: "Entry not found." });
+  writeEngagementData(data);
+  res.json({ ok: true, deletedId: id, insights: buildEngagementInsights(data.entries) });
+});
+
+app.get("/api/engagement/radar", requireOwnerAdmin, async (req, res) => {
+  try {
+    const data = readEngagementData();
+    const insights = buildEngagementInsights(data.entries);
+    const winnerArtists = insights.topArtists.slice(0, 10).map((a) => a.name.toLowerCase());
+    const calloutTriggers = [
+      "calls out", "call out", "fires back", "claps back", "responds", "diss",
+      "exposes", "slams", "rips", "blasts", "beef", "feud", "warns", "goes off"
+    ];
+
+    let stories = [];
+    try {
+      const feed = await fetchLiveFeeds(false);
+      stories = Array.isArray(feed?.items) ? feed.items : [];
+    } catch (_) {
+      stories = [];
+    }
+
+    if (stories.length === 0) {
+      try {
+        const localArticlesPath = path.join(__dirname, "data", "articles.json");
+        if (fs.existsSync(localArticlesPath)) {
+          const parsed = JSON.parse(fs.readFileSync(localArticlesPath, "utf8"));
+          stories = Array.isArray(parsed) ? parsed : (parsed.articles || []);
+        }
+      } catch (_) {}
+    }
+
+    const scored = stories.slice(0, 60).map((story) => {
+      const title = String(story.title || "").trim();
+      const summary = String(story.summary || story.dek || "").trim();
+      const haystack = `${title} ${summary} ${story.tag || ""}`.toLowerCase();
+
+      const matchedArtists = winnerArtists.filter((a) => a.length >= 3 && haystack.includes(a));
+      const matchedTriggers = calloutTriggers.filter((t) => haystack.includes(t));
+
+      let radarScore = 25;
+      radarScore += matchedArtists.length * 30;
+      radarScore += matchedTriggers.length * 18;
+      if (story.isBreaking || /breaking/i.test(title)) radarScore += 12;
+
+      const bucket = radarScore >= 55 ? "PROVEN_WINNER_70" : "EXPLORE_MIX_30";
+      const suggestedFormat = matchedTriggers.length > 0 ? "Call-Out" : (story.category || "Breaking Beef");
+      const suggestedHook = matchedTriggers.length > 0
+        ? `Did you hear what just happened? ${title}`
+        : `Breaking on Beef Wire: ${title}`;
+
+      return {
+        id: story.id || title.slice(0, 32),
+        title,
+        source: story.source || "BEEF WIRE",
+        link: story.link || "",
+        publishedAt: story.publishedAt || story.isoDate || "",
+        radarScore: Math.min(100, radarScore),
+        bucket,
+        matchedArtists,
+        matchedTriggers,
+        suggestedFormat,
+        suggestedHook
+      };
+    }).sort((a, b) => b.radarScore - a.radarScore);
+
+    res.json({
+      ok: true,
+      totalScanned: scored.length,
+      provenWinners: scored.filter((s) => s.bucket === "PROVEN_WINNER_70").slice(0, 12),
+      exploreMix: scored.filter((s) => s.bucket === "EXPLORE_MIX_30").slice(0, 8),
+      insights
+    });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`BEEF WIRE server running on http://localhost:${PORT}`);
   hydrateStoreFromSupabase();
