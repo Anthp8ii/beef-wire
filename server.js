@@ -8305,13 +8305,14 @@ async function publishDailyVoicedShort() {
     ytId = upJson?.id || null;
   }
 
-  // 3. Also reuse that exact voiced MP4 as a Facebook Reel (if FB credentials set)
+  // 3. Also reuse that exact voiced MP4 on Facebook Video/Reel + Instagram Story (if Meta credentials set)
   const pageId = (process.env.FB_PAGE_ID || "").trim();
   const rawToken = (process.env.FB_PAGE_ACCESS_TOKEN || "").trim();
+  const reelUrl = `${base}/videos/daily_short_latest.mp4?v=${Date.now()}`;
+  let igStoryId = null;
   if (pageId && rawToken) {
     try {
       const pageToken = await resolvePageAccessToken(pageId, rawToken);
-      const reelUrl = `${base}/videos/daily_short_latest.mp4?v=${Date.now()}`;
       await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(pageId)}/videos`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -8322,9 +8323,31 @@ async function publishDailyVoicedShort() {
         })
       });
     } catch (_) {}
+
+    try {
+      const igUserId = await getLinkedInstagramUserId(pageId, rawToken);
+      if (igUserId) {
+        const cr = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(igUserId)}/media`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ media_type: "STORIES", video_url: reelUrl, access_token: rawToken })
+        });
+        const cj = await cr.json();
+        if (cr.ok && cj.id) {
+          await new Promise(r => setTimeout(r, 12000));
+          const pr = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(igUserId)}/media_publish`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ creation_id: cj.id, access_token: rawToken })
+          });
+          const pj = await pr.json();
+          igStoryId = pj?.id || null;
+        }
+      }
+    } catch (_) {}
   }
 
-  return { ok: true, youtubeVideoId: ytId, shortsUrl: ytId ? `https://youtube.com/shorts/${ytId}` : null };
+  return { ok: true, youtubeVideoId: ytId, shortsUrl: ytId ? `https://youtube.com/shorts/${ytId}` : null, igStoryId };
 }
 
 // ==================== FIREBASE FIRESTORE PERMANENT CLOUD DB SYNC ====================
