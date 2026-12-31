@@ -8159,11 +8159,12 @@ app.post("/api/youtube/publish-short", async (req, res) => {
         fs.writeFileSync(tmpAud, Buffer.from(await audRes.arrayBuffer()));
       }
       execFileSync("ffmpeg", [
-        "-y", "-loop", "1", "-i", tmpImg, "-i", tmpAud,
-        "-c:v", "libx264", "-tune", "stillimage", "-c:a", "aac", "-b:a", "192k",
-        "-pix_fmt", "yuv420p", "-vf", "scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2",
+        "-y", "-loop", "1", "-framerate", "2", "-i", tmpImg, "-i", tmpAud,
+        "-c:v", "libx264", "-preset", "ultrafast", "-tune", "stillimage", "-r", "2",
+        "-c:a", "aac", "-b:a", "128k",
+        "-pix_fmt", "yuv420p", "-vf", "scale=720:1280:force_original_aspect_ratio=decrease,pad=720:1280:(ow-iw)/2:(oh-ih)/2",
         "-shortest", "-movflags", "+faststart", mp4Path
-      ], { timeout: 60000 });
+      ], { timeout: 45000 });
     }
 
     if (!mp4Path || !fs.existsSync(mp4Path)) {
