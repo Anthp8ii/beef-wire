@@ -4890,7 +4890,7 @@ setInterval(async () => {
     store.dailySchedule.lastShortRunDate = dateKey;
     writeStore(store);
 
-    publishDailyVoicedShort().catch(err => {
+    publishDailyVoicedShort(hour).catch(err => {
       console.error(`[Scheduled ${hour}:00 YouTube Short Error]`, err.message);
     });
   }
@@ -8376,17 +8376,46 @@ app.post("/api/youtube/publish-short", async (req, res) => {
   }
 });
 
-async function publishDailyVoicedShort() {
+async function publishDailyVoicedShort(slotHour = null) {
   const apiKey = (process.env.GEMINI_API_KEY || "").trim();
   if (!apiKey || !(process.env.YOUTUBE_REFRESH_TOKEN || "").trim()) return { ok: false, skipped: true };
+
+  const store = readStore();
+  if (!store.dailySchedule) store.dailySchedule = {};
+  const postedIds = Array.isArray(store.dailySchedule.postedShortIds) ? store.dailySchedule.postedShortIds : [];
 
   const feed = await fetchLiveFeeds(false);
   const items = feed.items || [];
   const { story: photoStory } = selectTopHeadline(items);
-  // Pick a DIFFERENT story from the 7:45 AM photo Story so YouTube Shorts & FB Reel never duplicate the static Story
-  const remaining = photoStory ? items.filter(i => i && i.id !== photoStory.id) : items;
-  const story = selectTopBeefStory(remaining).story || remaining[0] || photoStory;
+
+  // Exclude 7:45 AM photo Story AND any story already posted as a Short
+  const unposted = items.filter(i => i && i.id && (!photoStory || i.id !== photoStory.id) && !postedIds.includes(i.id));
+  const pool = unposted.length ? unposted : items.filter(i => i && i.id && (!photoStory || i.id !== photoStory.id));
+
+  const pickByRegex = (list, re) => list.find(i => re.test(`${i.title || ""} ${i.snippet || ""} ${i.category || ""} ${i.tag || ""}`));
+  let story = null;
+  if (slotHour === 13) {
+    // 1 PM ET — Court Docs / Legal / Arrests
+    story = pickByRegex(pool, /\b(court|arrest|indict|trial|sentenc|lawsuit|feds|rico|jail|prison|judge|charge|legal|plea|verdict)\b/i);
+  } else if (slotHour === 17) {
+    // 5 PM ET — Breaking News
+    story = selectTopHeadline(pool).story || pickByRegex(pool, /\b(breaking|just in|exclusive|responds|fires back|calls out)\b/i);
+  } else if (slotHour === 21) {
+    // 9 PM ET — Trending / Articles / Mix (prefer non-duplicate general/trending story)
+    story = pool.find(i => !/\b(beef|feud|diss)\b/i.test(i.title || "")) || pool[0];
+  } else {
+    // 9 AM ET (or manual trigger) — Top Beef / Call-Out
+    story = selectTopBeefStory(pool).story || pool[0];
+  }
+  story = story || selectTopBeefStory(pool).story || pool[0] || photoStory;
   if (!story) return { ok: false, skipped: true, reason: "No live story" };
+
+  if (story.id && !postedIds.includes(story.id)) {
+    postedIds.push(story.id);
+    if (postedIds.length > 100) postedIds.shift();
+    store.dailySchedule.postedShortIds = postedIds;
+    writeStore(store);
+  }
 
   const base = (process.env.SITE_URL || "https://www.beefwire.live").replace(/\/+$/, "");
   const cleanTitle = String(story.title || "").replace(/^BREAKING:\s*/i, "").trim();
