@@ -8089,6 +8089,120 @@ app.post("/api/ai/radio-show-audio", async (req, res) => {
   }
 });
 
+// ==================== AUTO YOUTUBE SHORTS PUBLISHER (YOUTUBE DATA API v3) ====================
+async function getYouTubeAccessToken() {
+  const clientId = (process.env.YOUTUBE_CLIENT_ID || process.env.GOOGLE_ADS_CLIENT_ID || "").trim();
+  const clientSecret = (process.env.YOUTUBE_CLIENT_SECRET || process.env.GOOGLE_ADS_CLIENT_SECRET || "").trim();
+  const refreshToken = (process.env.YOUTUBE_REFRESH_TOKEN || "").trim();
+  if (!clientId || !clientSecret || !refreshToken) {
+    throw new Error("Set YOUTUBE_REFRESH_TOKEN in Render (reuses your existing Google Cloud OAuth Client ID & Secret).");
+  }
+  const r = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      client_id: clientId,
+      client_secret: clientSecret,
+      refresh_token: refreshToken,
+      grant_type: "refresh_token"
+    })
+  });
+  const j = await r.json();
+  if (!r.ok || !j.access_token) {
+    throw new Error(j.error_description || j.error || `YouTube OAuth failed (HTTP ${r.status})`);
+  }
+  return j.access_token;
+}
+
+app.get("/api/youtube/status", (req, res) => {
+  res.json({
+    ok: true,
+    clientConfigured: Boolean((process.env.YOUTUBE_CLIENT_ID || process.env.GOOGLE_ADS_CLIENT_ID || "").trim()),
+    refreshTokenSet: Boolean((process.env.YOUTUBE_REFRESH_TOKEN || "").trim())
+  });
+});
+
+app.post("/api/youtube/publish-short", async (req, res) => {
+  try {
+    const accessToken = await getYouTubeAccessToken();
+    const b = req.body || {};
+    let title = String(b.title || "BREAKING Hip-Hop News — BEEF WIRE FM").trim();
+    if (!/#shorts/i.test(title)) title = `${title.slice(0, 91)} #Shorts`;
+    const description = String(b.description || "Full breaking hip-hop breakdown at https://beefwire.live\n24/7 Atlanta Hip-Hop FM Radio: https://beefwire.live/radio\n\n#HipHopNews #RapBeef #BeefWire #Shorts").trim();
+    const tags = Array.isArray(b.tags) ? b.tags : ["hip hop news", "rap beef", "beef wire", "atlanta hip hop", "shorts"];
+    const privacyStatus = ["public", "unlisted", "private"].includes(String(b.privacyStatus || "").toLowerCase())
+      ? String(b.privacyStatus).toLowerCase()
+      : "public";
+
+    let mp4Path = String(b.videoPath || "").trim();
+    if (mp4Path && !path.isAbsolute(mp4Path)) mp4Path = path.join(__dirname, mp4Path);
+
+    // Optional: stitch 9:16 image + .wav audio into a vertical 1080x1920 .mp4 Short via ffmpeg
+    if ((!mp4Path || !fs.existsSync(mp4Path)) && b.imageUrl && b.audioUrl) {
+      const { execFileSync } = require("child_process");
+      const tmpImg = path.join("/tmp", `yt_short_${Date.now()}.jpg`);
+      const tmpAud = path.join("/tmp", `yt_short_${Date.now()}.wav`);
+      mp4Path = path.join("/tmp", `yt_short_${Date.now()}.mp4`);
+      const imgRes = await fetch(b.imageUrl);
+      fs.writeFileSync(tmpImg, Buffer.from(await imgRes.arrayBuffer()));
+      const audRes = await fetch(b.audioUrl);
+      fs.writeFileSync(tmpAud, Buffer.from(await audRes.arrayBuffer()));
+      execFileSync("ffmpeg", [
+        "-y", "-loop", "1", "-i", tmpImg, "-i", tmpAud,
+        "-c:v", "libx264", "-tune", "stillimage", "-c:a", "aac", "-b:a", "192k",
+        "-pix_fmt", "yuv420p", "-vf", "scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2",
+        "-shortest", "-movflags", "+faststart", mp4Path
+      ], { timeout: 60000 });
+    }
+
+    if (!mp4Path || !fs.existsSync(mp4Path)) {
+      return res.status(400).json({ ok: false, error: "Provide a valid videoPath or imageUrl + audioUrl." });
+    }
+
+    const videoBuf = fs.readFileSync(mp4Path);
+    // Step 1: Initiate YouTube resumable upload
+    const initRes = await fetch("https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${accessToken}`,
+        "Content-Type": "application/json; charset=UTF-8",
+        "X-Upload-Content-Length": String(videoBuf.length),
+        "X-Upload-Content-Type": "video/mp4"
+      },
+      body: JSON.stringify({
+        snippet: { title, description, tags, categoryId: "10" }, // 10 = Music
+        status: { privacyStatus, selfDeclaredMadeForKids: false }
+      })
+    });
+    const uploadUrl = initRes.headers.get("location");
+    if (!initRes.ok || !uploadUrl) {
+      const errText = await initRes.text();
+      return res.status(400).json({ ok: false, error: `YouTube init failed (HTTP ${initRes.status}): ${errText.slice(0, 260)}` });
+    }
+
+    // Step 2: Upload MP4 bytes
+    const upRes = await fetch(uploadUrl, {
+      method: "PUT",
+      headers: { "Content-Type": "video/mp4", "Content-Length": String(videoBuf.length) },
+      body: videoBuf
+    });
+    const upJson = await upRes.json();
+    if (!upRes.ok || !upJson.id) {
+      return res.status(400).json({ ok: false, error: upJson?.error?.message || `YouTube upload failed (HTTP ${upRes.status})` });
+    }
+
+    res.json({
+      ok: true,
+      videoId: upJson.id,
+      shortsUrl: `https://youtube.com/shorts/${upJson.id}`,
+      title,
+      privacyStatus
+    });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
 // ==================== FIREBASE FIRESTORE PERMANENT CLOUD DB SYNC ====================
 async function hydrateStoreFromFirestore() {
   const projectId = (process.env.FIREBASE_PROJECT_ID || "").trim();
