@@ -4892,19 +4892,14 @@ setInterval(async () => {
     });
   }
 
-  // 8:45 AM ET — Daily Feed Posts (Facebook text+inline tags + Instagram 4:5 card)
+  // 8:45 AM ET — Daily Instagram 4:5 Beef Feed Post (FB Feed handled manually by owner)
   if (hour === 8 && minute === 45 && store.dailySchedule.lastFeedRunDate !== dateKey) {
     store.dailySchedule.lastFeedRunDate = dateKey;
     writeStore(store);
 
-    publishTextToFacebook({ force: false }).catch(err => {
-      console.error("[Daily 8:45 AM FB Text Feed Error]", err.message);
+    publishPostToInstagram({ force: false }).catch(err => {
+      console.error("[Daily 8:45 AM IG Feed Error]", err.message);
     });
-    setTimeout(() => {
-      publishPostToInstagram({ force: false }).catch(err => {
-        console.error("[Daily 8:45 AM IG Feed Error]", err.message);
-      });
-    }, 8000);
   }
 }, 60 * 1000);
 
