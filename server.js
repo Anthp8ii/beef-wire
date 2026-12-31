@@ -4867,7 +4867,7 @@ setInterval(async () => {
   const store = readStore();
   if (!store.dailySchedule) store.dailySchedule = {};
 
-  // 7:45 AM ET — Daily Stories (Facebook + Instagram) + Public YouTube Short (with Gemini Voiceover)
+  // 7:45 AM ET — Daily Stories (Facebook + Instagram)
   if (hour === DAILY_POST_HOUR && minute === DAILY_POST_MINUTE && store.dailySchedule.lastRunDate !== dateKey) {
     store.dailySchedule.lastRunDate = dateKey;
     writeStore(store);
@@ -4880,11 +4880,16 @@ setInterval(async () => {
         console.error("[Daily 7:45 AM IG Story Error]", err.message);
       });
     }, 5000);
-    setTimeout(() => {
-      publishDailyVoicedShort().catch(err => {
-        console.error("[Daily 7:45 AM YouTube Short Error]", err.message);
-      });
-    }, 12000);
+  }
+
+  // 8:30 AM ET — Daily Public YouTube Short (Gemini Voiceover) + Reused Voiced FB Reel
+  if (hour === 8 && minute === 30 && store.dailySchedule.lastShortRunDate !== dateKey) {
+    store.dailySchedule.lastShortRunDate = dateKey;
+    writeStore(store);
+
+    publishDailyVoicedShort().catch(err => {
+      console.error("[Daily 8:30 AM YouTube Short Error]", err.message);
+    });
   }
 
   // 8:45 AM ET — Daily Feed Posts (Facebook text+inline tags + Instagram 4:5 card)
