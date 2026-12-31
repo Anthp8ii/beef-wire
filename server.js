@@ -7325,7 +7325,84 @@ app.post("/api/radio/live-chat", (req, res) => {
     store.radioLiveChat[stationId] = store.radioLiveChat[stationId].slice(-80);
   }
   writeStore(store);
+  broadcastRadioEvent(stationId, "chat", msg);
   res.json({ ok: true, message: msg, messages: store.radioLiveChat[stationId].slice(-60) });
+});
+
+// ==================== REAL-TIME LIVE RADIO STREAM (SSE + CLOUD SYNC) ====================
+const radioSseClients = new Map();
+
+function getRadioSyncPayload(stationId) {
+  const station = RADIO_STATIONS_BUILTIN.find(s => s.id === stationId) || RADIO_STATIONS_BUILTIN[0];
+  const tracks = Array.isArray(station?.tracks) && station.tracks.length ? station.tracks : (RADIO_STATIONS_BUILTIN[0]?.tracks || []);
+  const nowSec = Math.floor(Date.now() / 1000);
+  const totalCycleSec = Math.max(1, tracks.length * LIVE_FM_TRACK_DURATION_SEC);
+  const cyclePos = nowSec % totalCycleSec;
+  const trackIndex = tracks.length ? Math.floor(cyclePos / LIVE_FM_TRACK_DURATION_SEC) : 0;
+  const offsetSeconds = cyclePos % LIVE_FM_TRACK_DURATION_SEC;
+  const nextIndex = tracks.length ? (trackIndex + 1) % tracks.length : 0;
+  const liveListeners = radioSseClients.get(station?.id || stationId)?.size || 0;
+
+  return {
+    stationId: station?.id || stationId,
+    stationName: station?.name || "BEEF WIRE FM",
+    stationTagline: station?.tagline || "",
+    trackIndex,
+    offsetSeconds,
+    slotDuration: LIVE_FM_TRACK_DURATION_SEC,
+    track: tracks[trackIndex] || null,
+    nextTrack: tracks[nextIndex] || null,
+    liveListeners,
+    cloudProject: process.env.FIREBASE_PROJECT_ID || "articulate-pride-t3zd3",
+    cloudDatabase: process.env.FIREBASE_DATABASE_ID || "beefwire-radio-db",
+    serverTime: Date.now()
+  };
+}
+
+function broadcastRadioEvent(stationId, eventName, payload) {
+  const clients = radioSseClients.get(stationId);
+  if (!clients || !clients.size) return;
+  const frame = `event: ${eventName}\ndata: ${JSON.stringify(payload)}\n\n`;
+  for (const res of clients) {
+    try { res.write(frame); } catch (_) {}
+  }
+}
+
+app.get("/api/radio/stream", (req, res) => {
+  const stationId = String(req.query.station || "beefwire-fm").trim().toLowerCase().slice(0, 40);
+  res.setHeader("Content-Type", "text/event-stream");
+  res.setHeader("Cache-Control", "no-cache, no-transform");
+  res.setHeader("Connection", "keep-alive");
+  res.flushHeaders?.();
+
+  if (!radioSseClients.has(stationId)) radioSseClients.set(stationId, new Set());
+  const clients = radioSseClients.get(stationId);
+  clients.add(res);
+
+  const sync = getRadioSyncPayload(stationId);
+  res.write(`event: sync\ndata: ${JSON.stringify(sync)}\n\n`);
+  broadcastRadioEvent(stationId, "listeners", { stationId, liveListeners: clients.size, serverTime: Date.now() });
+
+  const heartbeat = setInterval(() => {
+    try {
+      res.write(`event: sync\ndata: ${JSON.stringify(getRadioSyncPayload(stationId))}\n\n`);
+    } catch (_) {}
+  }, 15000);
+
+  req.on("close", () => {
+    clearInterval(heartbeat);
+    clients.delete(res);
+    broadcastRadioEvent(stationId, "listeners", { stationId, liveListeners: clients.size, serverTime: Date.now() });
+  });
+});
+
+app.post("/api/radio/react", (req, res) => {
+  const stationId = String(req.body?.station || "beefwire-fm").trim().toLowerCase().slice(0, 40);
+  const emoji = String(req.body?.emoji || "🔥").trim().slice(0, 8);
+  const handle = String(req.body?.handle || "Listener").trim().slice(0, 28) || "Listener";
+  const evt = { id: `rx_${Date.now()}`, stationId, emoji, handle, ts: Date.now() };
+  broadcastRadioEvent(stationId, "reaction", evt);
+  res.json({ ok: true, reaction: evt });
 });
 
 // ==================== MUSIC HUB (SOUNDCLOUD / SPOTIFY / AUDIOMACK) APIs ====================
