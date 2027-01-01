@@ -8321,11 +8321,11 @@ app.post("/api/youtube/publish-short", async (req, res) => {
       }
       execFileSync("ffmpeg", [
         "-y", "-loop", "1", "-framerate", "2", "-i", tmpImg, "-i", tmpAud,
-        "-c:v", "libx264", "-preset", "ultrafast", "-tune", "stillimage", "-r", "24",
+        "-c:v", "libx264", "-preset", "ultrafast", "-tune", "stillimage", "-r", "2",
         "-c:a", "aac", "-ac", "2", "-ar", "44100", "-b:a", "128k",
         "-pix_fmt", "yuv420p", "-vf", "scale=720:1280:force_original_aspect_ratio=decrease,pad=720:1280:(ow-iw)/2:(oh-ih)/2",
         "-shortest", "-movflags", "+faststart", mp4Path
-      ], { timeout: 45000 });
+      ], { timeout: 120000 });
     }
 
     if (!mp4Path || !fs.existsSync(mp4Path)) {
