@@ -4882,7 +4882,7 @@ setInterval(async () => {
     }, 5000);
   }
 
-  // 9:00 AM, 1:00 PM, 5:00 PM, 9:00 PM ET — 4x Daily Public YouTube Shorts (with Voiceover) + Reused Voiced FB Reel
+  // 9:00 AM, 1:00 PM, 5:00 PM, 9:00 PM ET — 4x Daily Public YouTube Shorts (9:00 AM ET is YouTube-ONLY; FB & IG excluded at 9 AM)
   const YOUTUBE_SHORT_HOURS = [9, 13, 17, 21];
   const shortSlotKey = `${dateKey}@${hour}:00`;
   if (YOUTUBE_SHORT_HOURS.includes(hour) && minute === 0 && store.dailySchedule.lastShortSlot !== shortSlotKey) {
@@ -4890,7 +4890,7 @@ setInterval(async () => {
     store.dailySchedule.lastShortRunDate = dateKey;
     writeStore(store);
 
-    publishDailyVoicedShort(hour).catch(err => {
+    publishDailyVoicedShort({ slotHour: hour, youtubeOnly: hour === 9 }).catch(err => {
       console.error(`[Scheduled ${hour}:00 YouTube Short Error]`, err.message);
     });
   }
@@ -8376,7 +8376,9 @@ app.post("/api/youtube/publish-short", async (req, res) => {
   }
 });
 
-async function publishDailyVoicedShort(slotHour = null) {
+async function publishDailyVoicedShort(opts = {}) {
+  const slotHour = typeof opts === "number" ? opts : (opts?.slotHour ?? null);
+  const youtubeOnly = typeof opts === "object" && opts !== null ? Boolean(opts.youtubeOnly) : false;
   const apiKey = (process.env.GEMINI_API_KEY || "").trim();
   if (!apiKey || !(process.env.YOUTUBE_REFRESH_TOKEN || "").trim()) return { ok: false, skipped: true };
 
@@ -8495,7 +8497,7 @@ async function publishDailyVoicedShort(slotHour = null) {
   const rawToken = (process.env.FB_PAGE_ACCESS_TOKEN || "").trim();
   const reelUrl = `${base}/videos/daily_short_latest.mp4?v=${Date.now()}`;
   let igStoryId = null;
-  if (pageId && rawToken) {
+  if (!youtubeOnly && pageId && rawToken) {
     try {
       const pageToken = await resolvePageAccessToken(pageId, rawToken);
       await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(pageId)}/videos`, {
