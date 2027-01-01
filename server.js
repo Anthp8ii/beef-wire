@@ -4856,9 +4856,9 @@ function getLocalScheduleParts(tz = DAILY_POST_TZ) {
   };
 }
 
-// Check once per minute:
-// - Every day at 7:45 AM ET: Facebook Story + Instagram Story (unchanged)
-// - Every day at 8:45 AM ET: Facebook Text Feed Post (zero AI tag) + Instagram 4:5 Feed Post
+// Check once per minute (America/New_York):
+// - 7:45 AM, 11:45 AM, 3:45 PM, 7:45 PM ET: Mixed Rotation (YouTube Short + FB Story + IG Story; alternating vocal/non-vocal & themes)
+// - 8:45 AM ET: Instagram 4:5 Beef-Only Feed Post (FB Feed stays 100% manual)
 setInterval(async () => {
   const hasFbCreds = Boolean((process.env.FB_PAGE_ID || "").trim() && (process.env.FB_PAGE_ACCESS_TOKEN || "").trim());
   if (!hasFbCreds) return;
@@ -4867,31 +4867,39 @@ setInterval(async () => {
   const store = readStore();
   if (!store.dailySchedule) store.dailySchedule = {};
 
-  // 7:45 AM ET — Daily Stories (Facebook + Instagram)
-  if (hour === DAILY_POST_HOUR && minute === DAILY_POST_MINUTE && store.dailySchedule.lastRunDate !== dateKey) {
+  // 4x Daily Mixed Rotation at :45 past the hour — 7:45 AM, 11:45 AM, 3:45 PM, 7:45 PM ET
+  const ROTATION_SLOTS = {
+    7:  { theme: "BREAKING NEWS",   vocal: true,  separateStories: true },
+    11: { theme: "COURT DOCS",      vocal: true,  separateStories: false },
+    15: { theme: "BEEF WIRE ALERT", vocal: false, separateStories: true },
+    19: { theme: "PRIME TIME WIRE", vocal: true,  separateStories: true }
+  };
+  const slotCfg = ROTATION_SLOTS[hour];
+  const slotKey = `${dateKey}@${hour}:45`;
+  if (slotCfg && minute === 45 && store.dailySchedule.lastShortSlot !== slotKey) {
+    store.dailySchedule.lastShortSlot = slotKey;
     store.dailySchedule.lastRunDate = dateKey;
-    writeStore(store);
-
-    publishStoryToFacebook({ force: false }).catch(err => {
-      console.error("[Daily 7:45 AM FB Story Error]", err.message);
-    });
-    setTimeout(() => {
-      publishStoryToInstagram({ force: false }).catch(err => {
-        console.error("[Daily 7:45 AM IG Story Error]", err.message);
-      });
-    }, 5000);
-  }
-
-  // 9:00 AM, 1:00 PM, 5:00 PM, 9:00 PM ET — 4x Daily Public YouTube Shorts (9:00 AM ET is YouTube-ONLY; FB & IG excluded at 9 AM)
-  const YOUTUBE_SHORT_HOURS = [9, 13, 17, 21];
-  const shortSlotKey = `${dateKey}@${hour}:00`;
-  if (YOUTUBE_SHORT_HOURS.includes(hour) && minute === 0 && store.dailySchedule.lastShortSlot !== shortSlotKey) {
-    store.dailySchedule.lastShortSlot = shortSlotKey;
     store.dailySchedule.lastShortRunDate = dateKey;
     writeStore(store);
 
-    publishDailyVoicedShort({ slotHour: hour, youtubeOnly: hour === 9 }).catch(err => {
-      console.error(`[Scheduled ${hour}:00 YouTube Short Error]`, err.message);
+    // Push FB + IG Stories (different story from YT Short when separateStories is true)
+    publishStoryToFacebook({ force: false }).catch(err => {
+      console.error(`[Scheduled ${hour}:45 FB Story Error]`, err.message);
+    });
+    setTimeout(() => {
+      publishStoryToInstagram({ force: false }).catch(err => {
+        console.error(`[Scheduled ${hour}:45 IG Story Error]`, err.message);
+      });
+    }, 5000);
+
+    // Push Public YouTube Short (with vocals on vocal slots; youtubeOnly when FB/IG already got separate stories)
+    publishDailyVoicedShort({
+      slotHour: hour,
+      theme: slotCfg.theme,
+      vocal: slotCfg.vocal,
+      youtubeOnly: slotCfg.separateStories
+    }).catch(err => {
+      console.error(`[Scheduled ${hour}:45 YouTube Short Error]`, err.message);
     });
   }
 
