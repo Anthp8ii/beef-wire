@@ -8984,8 +8984,13 @@ app.post("/api/youtube/publish-podcast", async (req, res) => {
     const privacyStatus = String(b.privacyStatus || "unlisted");
     const introSec = Number(b.introSec || 10);
     const outroSec = Number(b.outroSec || 14);
+    const speaker1 = String(b.speaker1 || "Trey");
+    const voice1 = String(b.voice1 || "Charon");
+    const speaker2 = String(b.speaker2 || "Milan");
+    const voice2 = String(b.voice2 || "Kore");
+    const enableWaveform = b.waveform !== false;
 
-    // 1. Generate each 2-speaker Gemini segment (Charon & Fenrir)
+    // 1. Generate each 2-speaker Gemini segment
     const wavBuffers = [];
     for (const segText of segments) {
       if (!String(segText || "").trim()) continue;
@@ -8999,8 +9004,8 @@ app.post("/api/youtube/publish-podcast", async (req, res) => {
             speechConfig: {
               multiSpeakerVoiceConfig: {
                 speakerVoiceConfigs: [
-                  { speaker: "Charon", voiceConfig: { prebuiltVoiceConfig: { voiceName: "Charon" } } },
-                  { speaker: "Fenrir", voiceConfig: { prebuiltVoiceConfig: { voiceName: "Fenrir" } } }
+                  { speaker: speaker1, voiceConfig: { prebuiltVoiceConfig: { voiceName: voice1 } } },
+                  { speaker: speaker2, voiceConfig: { prebuiltVoiceConfig: { voiceName: voice2 } } }
                 ]
               }
             }
@@ -9046,13 +9051,28 @@ app.post("/api/youtube/publish-podcast", async (req, res) => {
       "-c:a", "aac", "-ac", "2", "-ar", "44100", "-b:a", "160k", mixedAudPath
     ], { timeout: 120000 });
 
-    execFileSync("ffmpeg", [
-      "-y", "-loop", "1", "-framerate", "2", "-i", imagePath, "-i", mixedAudPath,
-      "-c:v", "libx264", "-preset", "ultrafast", "-tune", "stillimage", "-r", "2",
-      "-c:a", "copy", "-pix_fmt", "yuv420p",
-      "-vf", "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2",
-      "-shortest", "-movflags", "+faststart", mp4Path
-    ], { timeout: 180000 });
+    if (enableWaveform) {
+      // BEEFWIRE PODCAST WAVEFORM v1: Live pulsing gold/crimson audio waveform synced to audio
+      execFileSync("ffmpeg", [
+        "-y", "-loop", "1", "-framerate", "12", "-i", imagePath, "-i", mixedAudPath,
+        "-filter_complex",
+        "[0:v]scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2[bg];" +
+        "[1:a]showwaves=s=960x100:mode=cline:rate=12:colors=0xF5B942|0xE53935,format=rgba[wave];" +
+        "[bg][wave]overlay=(W-w)/2:H-h-72:shortest=1[vout]",
+        "-map", "[vout]", "-map", "1:a",
+        "-c:v", "libx264", "-preset", "ultrafast", "-r", "12",
+        "-c:a", "copy", "-pix_fmt", "yuv420p",
+        "-shortest", "-movflags", "+faststart", mp4Path
+      ], { timeout: 240000 });
+    } else {
+      execFileSync("ffmpeg", [
+        "-y", "-loop", "1", "-framerate", "2", "-i", imagePath, "-i", mixedAudPath,
+        "-c:v", "libx264", "-preset", "ultrafast", "-tune", "stillimage", "-r", "2",
+        "-c:a", "copy", "-pix_fmt", "yuv420p",
+        "-vf", "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2",
+        "-shortest", "-movflags", "+faststart", mp4Path
+      ], { timeout: 180000 });
+    }
 
     // 3. Upload to YouTube
     const accessToken = await getYouTubeAccessToken();
