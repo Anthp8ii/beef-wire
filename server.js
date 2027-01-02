@@ -8246,7 +8246,7 @@ app.get("/api/radio/dj-break", async (req, res) => {
       label = "🎙️ LIVE BEEF UPDATE • BEEF WIRE FM";
       const t = String(beefStory.title || "").replace(/^BREAKING:\s*/i, "").trim();
       const s = String(beefStory.snippet || "").replace(/https?:\/\/\S+/gi, "").trim().slice(0, 180);
-      script = `Yo, quick rap beef update on BEEF WIRE FM! ${t}. ${s} Check the full timeline on beefwire dot live, now let's get right back to the music!`;
+      script = `Quick rap beef update on BEEF WIRE FM! ${t}. ${s} Check the full timeline on beefwire dot live, now let's get right back to the music!`;
     } else {
       label = "🎙️ COURT DOCKET & HIP-HOP RUNDOWN • ATLANTA";
       const lines = topTwo.map(it => String(it.title || "").replace(/^BREAKING:\s*/i, "").trim()).join(". Also hitting the wire: ");
@@ -8471,7 +8471,15 @@ async function publishDailyVoicedShort(opts = {}) {
   const articleUrl = `https://beefwire.live/?story=${encodeURIComponent(story.id)}`;
 
   // 1. Generate natural Gemini voiceover script + WAV audio
-  const script = `Yo, breaking news on BEEF WIRE Live out of Atlanta! ${cleanTitle}. ${snippet.slice(0, 220)} Check the full breakdown at beefwire dot live and lock into 24/7 radio at beefwire dot live slash radio!`;
+  const shortOpeners = [
+    "Breaking right now on BEEF WIRE Live:",
+    "Just in out of Atlanta:",
+    "Major update hitting the hip-hop wire:",
+    "BEEF WIRE Live with a developing story:",
+    "Here is what everyone in hip-hop is talking about right now:"
+  ];
+  const opener = shortOpeners[Math.floor(Math.random() * shortOpeners.length)];
+  const script = `${opener} ${cleanTitle}. ${snippet.slice(0, 220)} Check the full breakdown at beefwire dot live and lock into 24/7 radio at beefwire dot live slash radio!`;
   const ttsRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -8652,7 +8660,7 @@ async function publishDailyHorizontalVideo({ slotHour = 13 } = {}) {
   let bgImage = "";
   if (isRecap && picked.length >= 2) {
     const segText = picked.map((st, idx) => `Story ${idx + 1}: ${clean(st.title)}. ${clean(st.snippet).slice(0, 260)}`).join(" ");
-    script = `Yo, welcome to the BEEF WIRE Visual Radio Show Prime-Time Recap, broadcasting live out of Atlanta! Here are the biggest hip-hop news, courtroom, and beef stories dominating the wire right now. ${segText} Drop your thoughts in the comments, subscribe to BEEF WIRE Live, read every full court docket at beefwire dot live, and lock into 24/7 Atlanta Hip-Hop FM at beefwire dot live slash radio!`;
+    script = `Welcome to the BEEF WIRE Visual Radio Show Prime-Time Recap, broadcasting live out of Atlanta! Here are the biggest hip-hop news, courtroom, and beef stories dominating the wire right now. ${segText} Drop your thoughts in the comments, subscribe to BEEF WIRE Live, read every full court docket at beefwire dot live, and lock into 24/7 Atlanta Hip-Hop FM at beefwire dot live slash radio!`;
     ytTitle = `BEEF WIRE Visual Radio Recap: ${leadTitle.slice(0, 62)} & More 🎙️🔥`;
     bgImage = path.join(__dirname, "public", "images", "bw_radio_show_ep1_16x9.jpg");
   } else {
@@ -8862,7 +8870,7 @@ async function publishWeeklyTop5Recap() {
     `Fenrir: Real talk, that is huge for the culture and the courtrooms. Fans need to watch how this plays out next week on beefwire dot live.`
   ).join("\n");
 
-  const script = `Charon: Yo, welcome to the BEEF WIRE Sunday Top 5 Weekly Recap! I'm Charon, joined by my co-host Fenrir, breaking down the five biggest hip-hop news, beef, and court stories of the week.\nFenrir: Let's get straight into it — no fluff, just facts.\n${debateLines}\nCharon: That wraps our Top 5 of the Week! Drop your thoughts in the comments, subscribe, and lock into 24/7 Atlanta Hip-Hop FM at beefwire dot live slash radio!\nFenrir: See y'all next Sunday — peace!`;
+  const script = `Charon: Welcome to the BEEF WIRE Sunday Top 5 Weekly Recap! I'm Charon, joined by my co-host Fenrir, breaking down the five biggest hip-hop news, beef, and court stories of the week.\nFenrir: Let's get straight into it — no fluff, just facts.\n${debateLines}\nCharon: That wraps our Top 5 of the Week! Drop your thoughts in the comments, subscribe, and lock into 24/7 Atlanta Hip-Hop FM at beefwire dot live slash radio!\nFenrir: See y'all next Sunday — peace!`;
 
   const ttsRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`, {
     method: "POST",
