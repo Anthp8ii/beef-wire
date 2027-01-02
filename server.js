@@ -8977,6 +8977,215 @@ app.get("/api/youtube/viral-check", async (req, res) => {
   }
 });
 
+// ==================== HUMAN-PACED SMART COMMENT AUTO-REPLY ENGINE (YT + FB + IG) ====================
+const OFF_TOPIC_REMARKS = [
+  "Wait hold up… what does that have to do with this story? 😂👀",
+  "Did you click the wrong post or are we missing something here? 🤔😂",
+  "Okay pause — how did we get from this headline to that? 😭💀",
+  "Bro walked into the wrong room with that comment 😂🔥",
+  "Hold on, explain the connection because you lost the whole studio on that one 🤣🎙️",
+  "Not sure how that ties into this docket, but I respect the confidence 😂👀",
+  "Wait a second… are we even reading the same story right now? 😭😂",
+  "Plot twist nobody saw coming — what does that have to do with this post? 🤔🤣"
+];
+
+function pickRandomOffTopicRemark(recentReplies = []) {
+  const fresh = OFF_TOPIC_REMARKS.filter(r => !recentReplies.includes(r));
+  const pool = fresh.length ? fresh : OFF_TOPIC_REMARKS;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+async function generateSmartCommentReply(platform, postContext, userComment, recentReplies = []) {
+  const cleanComment = String(userComment || "").trim();
+  if (!cleanComment || /https?:\/\/|wa\.me|t\.me|whatsapp|crypto|forex|dm me for/i.test(cleanComment)) {
+    return null; // Skip spam/bot links
+  }
+  const recentBlock = recentReplies.slice(-6).map((r, i) => `${i + 1}. "${r}"`).join("\n");
+  const prompt = [
+    `You are the social media host for BEEF WIRE Live (Atlanta hip-hop news, rap beef timelines, court docs & 24/7 radio).`,
+    `Platform: ${platform}`,
+    `Post/Video Topic: "${String(postContext || "Hip-Hop News").slice(0, 160)}"`,
+    `User Comment: "${cleanComment.slice(0, 260)}"`,
+    recentBlock ? `Recent replies you ALREADY sent (DO NOT repeat these openers, phrasing, or vibes):\n${recentBlock}` : "",
+    `Rules:`,
+    `1. First decide if the user's comment is RELEVANT to the post/video topic or RANDOM/UNRELATED.`,
+    `2. If RANDOM/UNRELATED, output ONLY the exact token: OFF_TOPIC`,
+    `3. If RELEVANT, write ONE short, natural, human reply (1-2 sentences max, under 180 chars) directly addressing what THEY said. Match their energy, ask a sharp follow-up or react naturally. Never sound like a bot, never say "As an AI", never start with "Yo", and don't force a link unless they asked where to read/listen.`
+  ].filter(Boolean).join("\n");
+
+  const ai = await callGeminiText(prompt);
+  if (!ai) return null;
+  const trimmed = String(ai).replace(/^["']|["']$/g, "").trim();
+  if (!trimmed || /^OFF_TOPIC\b/i.test(trimmed)) {
+    return pickRandomOffTopicRemark(recentReplies);
+  }
+  return trimmed.slice(0, 240);
+}
+
+const pendingAutoReplies = new Map(); // commentId -> { platform, replyText, dueAt }
+
+function scheduleHumanPacedReply(commentId, platform, replyText, sendFn) {
+  if (!commentId || pendingAutoReplies.has(commentId)) return null;
+  // Randomized human delay: 8 to 50 minutes
+  const delayMin = 8 + Math.floor(Math.random() * 43);
+  const dueAt = Date.now() + delayMin * 60 * 1000;
+  pendingAutoReplies.set(commentId, { platform, replyText, dueAt, delayMin });
+
+  setTimeout(async () => {
+    try {
+      await sendFn(replyText);
+      const st = readStore();
+      if (!st.autoReplies) st.autoReplies = { repliedIds: [], recentReplies: [] };
+      if (!st.autoReplies.repliedIds.includes(commentId)) st.autoReplies.repliedIds.push(commentId);
+      st.autoReplies.repliedIds = st.autoReplies.repliedIds.slice(-400);
+      st.autoReplies.recentReplies.push(replyText);
+      st.autoReplies.recentReplies = st.autoReplies.recentReplies.slice(-15);
+      writeStore(st);
+    } catch (err) {
+      console.error(`[Auto-Reply ${platform} Send Error]`, err.message);
+    } finally {
+      pendingAutoReplies.delete(commentId);
+    }
+  }, delayMin * 60 * 1000);
+
+  return { commentId, platform, delayMin, dueAt: new Date(dueAt).toISOString() };
+}
+
+async function pollAndQueueSmartCommentReplies() {
+  const store = readStore();
+  if (!store.autoReplies) store.autoReplies = { repliedIds: [], recentReplies: [] };
+  const repliedIds = new Set(store.autoReplies.repliedIds || []);
+  const recentReplies = store.autoReplies.recentReplies || [];
+  const queued = [];
+
+  // 1. YOUTUBE (@beefwirelive)
+  if ((process.env.YOUTUBE_REFRESH_TOKEN || "").trim()) {
+    try {
+      const ytToken = await getYouTubeAccessToken();
+      const chRes = await fetch("https://www.googleapis.com/youtube/v3/channels?part=id&mine=true", {
+        headers: { "Authorization": `Bearer ${ytToken}` }
+      });
+      const chJson = await chRes.json();
+      const myChannelId = chJson?.items?.[0]?.id || "";
+
+      const sRes = await fetch("https://www.googleapis.com/youtube/v3/search?part=snippet&forMine=true&type=video&order=date&maxResults=6", {
+        headers: { "Authorization": `Bearer ${ytToken}` }
+      });
+      const sJson = await sRes.json();
+      for (const v of (sJson?.items || [])) {
+        const vidId = v?.id?.videoId;
+        const vidTitle = v?.snippet?.title || "BEEF WIRE Video";
+        if (!vidId) continue;
+        const cRes = await fetch(`https://www.googleapis.com/youtube/v3/commentThreads?part=snippet&videoId=${encodeURIComponent(vidId)}&maxResults=8&order=time`, {
+          headers: { "Authorization": `Bearer ${ytToken}` }
+        });
+        const cJson = await cRes.json();
+        for (const th of (cJson?.items || [])) {
+          if (queued.length >= 6) break;
+          const top = th?.snippet?.topLevelComment;
+          const cid = th?.id;
+          const authorCh = top?.snippet?.authorChannelId?.value || "";
+          const text = top?.snippet?.textOriginal || "";
+          if (!cid || repliedIds.has(cid) || pendingAutoReplies.has(cid) || (myChannelId && authorCh === myChannelId)) continue;
+          const reply = await generateSmartCommentReply("YouTube", vidTitle, text, recentReplies);
+          if (!reply) continue;
+          const q = scheduleHumanPacedReply(cid, "YouTube", reply, async (msg) => {
+            const freshToken = await getYouTubeAccessToken();
+            await fetch("https://www.googleapis.com/youtube/v3/comments?part=snippet", {
+              method: "POST",
+              headers: { "Authorization": `Bearer ${freshToken}`, "Content-Type": "application/json" },
+              body: JSON.stringify({ snippet: { parentId: cid, textOriginal: msg } })
+            });
+          });
+          if (q) queued.push(q);
+        }
+      }
+    } catch (e) {
+      console.error("[Auto-Reply YouTube Poll Error]", e.message);
+    }
+  }
+
+  // 2. FACEBOOK & INSTAGRAM (Meta Graph API v21.0)
+  const pageId = (process.env.FB_PAGE_ID || "").trim();
+  const rawToken = (process.env.FB_PAGE_ACCESS_TOKEN || "").trim();
+  if (pageId && rawToken) {
+    try {
+      const pageToken = await resolvePageAccessToken(pageId, rawToken);
+      const fbPostsRes = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(pageId)}/posts?fields=id,message,comments.limit(6){id,message,from}&limit=5&access_token=${encodeURIComponent(pageToken)}`);
+      const fbPosts = await fbPostsRes.json();
+      for (const post of (fbPosts?.data || [])) {
+        const postTopic = (post.message || "BEEF WIRE Post").slice(0, 140);
+        for (const c of (post?.comments?.data || [])) {
+          if (queued.length >= 6) break;
+          if (!c?.id || repliedIds.has(c.id) || pendingAutoReplies.has(c.id) || String(c?.from?.id || "") === pageId) continue;
+          const reply = await generateSmartCommentReply("Facebook", postTopic, c.message || "", recentReplies);
+          if (!reply) continue;
+          const q = scheduleHumanPacedReply(c.id, "Facebook", reply, async (msg) => {
+            await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(c.id)}/comments`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ message: msg, access_token: pageToken })
+            });
+          });
+          if (q) queued.push(q);
+        }
+      }
+
+      const igUserId = await getLinkedInstagramUserId(pageId, rawToken);
+      if (igUserId) {
+        const igMediaRes = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(igUserId)}/media?fields=id,caption,comments.limit(6){id,text,username}&limit=5&access_token=${encodeURIComponent(rawToken)}`);
+        const igMedia = await igMediaRes.json();
+        for (const m of (igMedia?.data || [])) {
+          const topic = (m.caption || "BEEF WIRE Instagram Post").slice(0, 140);
+          for (const c of (m?.comments?.data || [])) {
+            if (queued.length >= 6) break;
+            if (!c?.id || repliedIds.has(c.id) || pendingAutoReplies.has(c.id) || String(c?.username || "").toLowerCase() === "beefwire") continue;
+            const reply = await generateSmartCommentReply("Instagram", topic, c.text || "", recentReplies);
+            if (!reply) continue;
+            const q = scheduleHumanPacedReply(c.id, "Instagram", reply, async (msg) => {
+              await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(c.id)}/replies`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ message: msg, access_token: rawToken })
+              });
+            });
+            if (q) queued.push(q);
+          }
+        }
+      }
+    } catch (e) {
+      console.error("[Auto-Reply Meta Poll Error]", e.message);
+    }
+  }
+
+  return { ok: true, newlyQueued: queued.length, queued, totalPending: pendingAutoReplies.size };
+}
+
+// Poll every 10 minutes for new comments across YouTube, Facebook & Instagram
+setInterval(() => {
+  pollAndQueueSmartCommentReplies().catch(err => console.error("[Auto-Reply Interval Error]", err.message));
+}, 10 * 60 * 1000);
+
+app.get("/api/social/auto-replies/status", (req, res) => {
+  const store = readStore();
+  res.json({
+    ok: true,
+    pendingCount: pendingAutoReplies.size,
+    pending: Array.from(pendingAutoReplies.entries()).map(([id, v]) => ({ id, ...v })),
+    totalReplied: (store.autoReplies?.repliedIds || []).length,
+    recentReplies: (store.autoReplies?.recentReplies || []).slice(-6)
+  });
+});
+
+app.post("/api/social/auto-replies/run", async (req, res) => {
+  try {
+    const result = await pollAndQueueSmartCommentReplies();
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
 // ==================== FIREBASE FIRESTORE PERMANENT CLOUD DB SYNC ====================
 async function hydrateStoreFromFirestore() {
   const projectId = (process.env.FIREBASE_PROJECT_ID || "").trim();
