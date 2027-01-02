@@ -9250,15 +9250,17 @@ app.post("/api/social/publish-soundtrack-video", async (req, res) => {
     const out = { ok: true, videoUrl, facebookVideo: null, instagramReel: null, instagramStory: null };
 
     // 1. Facebook Video
-    try {
-      const fbRes = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(pageId)}/videos`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ file_url: videoUrl, description: caption, access_token: pageToken })
-      });
-      const fbJson = await fbRes.json();
-      out.facebookVideo = { ok: fbRes.ok, id: fbJson.id || null, error: fbJson.error || null };
-    } catch (e) { out.facebookVideo = { ok: false, error: e.message }; }
+    if (!b.skipFacebook) {
+      try {
+        const fbRes = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(pageId)}/videos`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ file_url: videoUrl, description: caption, access_token: pageToken })
+        });
+        const fbJson = await fbRes.json();
+        out.facebookVideo = { ok: fbRes.ok, id: fbJson.id || null, error: fbJson.error || null };
+      } catch (e) { out.facebookVideo = { ok: false, error: e.message }; }
+    }
 
     // 2. Instagram Reel + Instagram Story (with full audio!)
     const igUserId = await getLinkedInstagramUserId(pageId, rawToken);
@@ -9275,7 +9277,12 @@ app.post("/api/social/publish-soundtrack-video", async (req, res) => {
           });
           const cj = await cr.json();
           if (cr.ok && cj.id) {
-            await new Promise(r => setTimeout(r, 15000));
+            for (let attempt = 0; attempt < 9; attempt++) {
+              await new Promise(r => setTimeout(r, 5000));
+              const sr = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(cj.id)}?fields=status_code&access_token=${encodeURIComponent(rawToken)}`);
+              const sj = await sr.json();
+              if (sj?.status_code === "FINISHED" || sj?.status_code === "ERROR") break;
+            }
             const pr = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(igUserId)}/media_publish`, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
