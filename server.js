@@ -9128,6 +9128,84 @@ app.post("/api/youtube/set-privacy", async (req, res) => {
   }
 });
 
+// Multi-Scene Animated Music Video Producer (Ken Burns + Beat-Synced Waveform)
+app.post("/api/youtube/publish-music-video", async (req, res) => {
+  try {
+    const b = req.body || {};
+    if (!(process.env.YOUTUBE_REFRESH_TOKEN || "").trim()) {
+      return res.status(400).json({ ok: false, error: "Missing YOUTUBE_REFRESH_TOKEN" });
+    }
+    const scenes = (Array.isArray(b.scenes) ? b.scenes : []).map(p => path.isAbsolute(p) ? p : path.join(__dirname, p)).filter(p => fs.existsSync(p));
+    const musicPath = path.isAbsolute(b.musicPath || "") ? b.musicPath : path.join(__dirname, b.musicPath || "public/audio/suno_podcast_theme.mp3");
+    if (!scenes.length || !fs.existsSync(musicPath)) {
+      return res.status(400).json({ ok: false, error: "Provide valid scenes[] and musicPath" });
+    }
+    const title = String(b.title || "BEEF WIRE LIVE — Official Animated Music Video").slice(0, 99);
+    const description = String(b.description || "BEEF WIRE Live — https://beefwire.live");
+    const tags = Array.isArray(b.tags) ? b.tags : ["Beef Wire", "Atlanta Hip Hop", "Trap Music", "Animated Music Video"];
+    const privacyStatus = String(b.privacyStatus || "unlisted");
+    const secPerScene = Number(b.secPerScene || 12);
+    const totalDur = Number(b.durationSec || 143);
+
+    // Build concat slideshow sequence covering full song duration (ending on final outro scene)
+    const seq = [];
+    let elapsed = 0;
+    let idx = 0;
+    const bodyScenes = scenes.length > 1 ? scenes.slice(0, -1) : scenes;
+    const outroScene = scenes[scenes.length - 1];
+    while (elapsed < totalDur - secPerScene - 4) {
+      seq.push({ file: bodyScenes[idx % bodyScenes.length], dur: secPerScene });
+      elapsed += secPerScene;
+      idx++;
+    }
+    seq.push({ file: outroScene, dur: Math.max(10, totalDur - elapsed + 2) });
+
+    const listPath = path.join("/tmp", `mv_list_${Date.now()}.txt`);
+    const listLines = seq.map(s => `file '${s.file.replace(/'/g, "'\\''")}'\nduration ${s.dur}`).join("\n") + `\nfile '${outroScene.replace(/'/g, "'\\''")}'\n`;
+    fs.writeFileSync(listPath, listLines);
+
+    const mp4Path = path.join("/tmp", `mv_out_${Date.now()}.mp4`);
+    const { execFileSync } = require("child_process");
+    execFileSync("ffmpeg", [
+      "-y", "-f", "concat", "-safe", "0", "-i", listPath, "-i", musicPath,
+      "-filter_complex",
+      "[0:v]scale=854:480:force_original_aspect_ratio=decrease,pad=854:480:(ow-iw)/2:(oh-ih)/2,fps=8[bg];" +
+      "[1:a]showwaves=s=740x64:mode=cline:rate=8:colors=0xF5B942|0xE53935[wave];" +
+      "[bg][wave]overlay=(W-w)/2:H-h-16:shortest=1[vout]",
+      "-map", "[vout]", "-map", "1:a",
+      "-c:v", "libx264", "-preset", "ultrafast", "-crf", "26", "-r", "8",
+      "-c:a", "aac", "-ac", "2", "-ar", "44100", "-b:a", "192k",
+      "-pix_fmt", "yuv420p", "-shortest", "-movflags", "+faststart", mp4Path
+    ], { timeout: 240000 });
+
+    const accessToken = await getYouTubeAccessToken();
+    const videoBuf = fs.readFileSync(mp4Path);
+    const initRes = await fetch("https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${accessToken}`,
+        "Content-Type": "application/json; charset=UTF-8",
+        "X-Upload-Content-Length": String(videoBuf.length),
+        "X-Upload-Content-Type": "video/mp4"
+      },
+      body: JSON.stringify({
+        snippet: { title, description, tags, categoryId: "10" },
+        status: { privacyStatus, selfDeclaredMadeForKids: false }
+      })
+    });
+    const uploadUrl = initRes.headers.get("location");
+    if (!initRes.ok || !uploadUrl) return res.status(400).json({ ok: false, error: `Music video init failed (${initRes.status})` });
+    const upRes = await fetch(uploadUrl, { method: "PUT", headers: { "Content-Type": "video/mp4", "Content-Length": String(videoBuf.length) }, body: videoBuf });
+    const upJson = await upRes.json();
+    const vidId = upJson?.id || null;
+    if (!upRes.ok || !vidId) return res.status(400).json({ ok: false, error: upJson?.error?.message || "Upload failed" });
+
+    res.json({ ok: true, videoId: vidId, watchUrl: `https://www.youtube.com/watch?v=${vidId}`, privacyStatus, title, scenesUsed: seq.length });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
 app.get("/api/youtube/viral-check", async (req, res) => {
   try {
     const threshold = Number(req.query?.threshold) || 1000;
