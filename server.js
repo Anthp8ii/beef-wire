@@ -4913,8 +4913,8 @@ setInterval(async () => {
     });
   }
 
-  // 1:30 PM ET (Deep-Dive) & 8:30 PM ET (Visual Radio Show Recap) — 2x Daily 16:9 Horizontal YouTube Videos
-  const HORIZONTAL_YT_HOURS = [13, 20];
+  // 8:30 AM, 11:30 AM, 3:30 PM, 8:30 PM ET — 4x Daily 16:9 Horizontal YouTube Videos (Morning, Late-Morning, Afternoon & Prime-Time)
+  const HORIZONTAL_YT_HOURS = [8, 11, 15, 20];
   const longSlotKey = `${dateKey}@${hour}:30`;
   if (HORIZONTAL_YT_HOURS.includes(hour) && minute === 30 && store.dailySchedule.lastLongSlot !== longSlotKey) {
     store.dailySchedule.lastLongSlot = longSlotKey;
