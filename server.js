@@ -8967,6 +8967,147 @@ app.post("/api/youtube/publish-weekly-recap", async (req, res) => {
   }
 });
 
+// 2-Host Podcast Producer (Intro Music Fade -> Charon & Fenrir Multi-Speaker Podcast -> Outro Music Fade)
+app.post("/api/youtube/publish-podcast", async (req, res) => {
+  try {
+    const b = req.body || {};
+    const apiKey = (process.env.GEMINI_API_KEY || "").trim();
+    if (!apiKey || !(process.env.YOUTUBE_REFRESH_TOKEN || "").trim()) {
+      return res.status(400).json({ ok: false, error: "Missing GEMINI_API_KEY or YOUTUBE_REFRESH_TOKEN" });
+    }
+    const segments = Array.isArray(b.segments) ? b.segments : [String(b.script || "")];
+    const imagePath = path.isAbsolute(b.imagePath || "") ? b.imagePath : path.join(__dirname, b.imagePath || "public/images/bw_podcast_otfjam_durk_16x9.jpg");
+    const musicPath = path.isAbsolute(b.musicPath || "") ? b.musicPath : path.join(__dirname, b.musicPath || "public/audio/suno_podcast_theme.mp3");
+    const title = String(b.title || "BEEF WIRE Podcast Special Report").slice(0, 99);
+    const description = String(b.description || "BEEF WIRE Live Podcast — https://beefwire.live");
+    const tags = Array.isArray(b.tags) ? b.tags : ["Beef Wire", "Hip Hop Podcast", "Hip Hop News"];
+    const privacyStatus = String(b.privacyStatus || "unlisted");
+    const introSec = Number(b.introSec || 10);
+    const outroSec = Number(b.outroSec || 14);
+
+    // 1. Generate each 2-speaker Gemini segment (Charon & Fenrir)
+    const wavBuffers = [];
+    for (const segText of segments) {
+      if (!String(segText || "").trim()) continue;
+      const ttsRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: `Perform this natural, engaging two-host Atlanta hip-hop podcast conversation with authentic pacing and emotion:\n${segText}` }] }],
+          generationConfig: {
+            responseModalities: ["AUDIO"],
+            speechConfig: {
+              multiSpeakerVoiceConfig: {
+                speakerVoiceConfigs: [
+                  { speaker: "Charon", voiceConfig: { prebuiltVoiceConfig: { voiceName: "Charon" } } },
+                  { speaker: "Fenrir", voiceConfig: { prebuiltVoiceConfig: { voiceName: "Fenrir" } } }
+                ]
+              }
+            }
+          }
+        })
+      });
+      const ttsJson = await ttsRes.json();
+      const inlineAudio = ttsJson?.candidates?.[0]?.content?.parts?.find(p => p.inlineData?.data)?.inlineData;
+      if (!ttsRes.ok || !inlineAudio?.data) {
+        return res.status(400).json({ ok: false, error: ttsJson?.error?.message || "Gemini 2-host TTS failed" });
+      }
+      wavBuffers.push(Buffer.from(inlineAudio.data, "base64"));
+    }
+    if (!wavBuffers.length) return res.status(400).json({ ok: false, error: "No podcast segments generated" });
+
+    // Concatenate raw PCM (24kHz 16-bit mono) with 0.6s pause between segments
+    const pauseBuf = Buffer.alloc(Math.floor(24000 * 2 * 0.6));
+    const combinedPcm = Buffer.concat(wavBuffers.flatMap((buf, idx) => idx === 0 ? [buf] : [pauseBuf, buf]));
+    const voiceDur = combinedPcm.length / (24000 * 2);
+    const voiceWavPath = path.join("/tmp", `podcast_voice_${Date.now()}.wav`);
+    fs.writeFileSync(voiceWavPath, pcmToWavBuffer(combinedPcm, 24000, 1, 16));
+
+    // 2. Mix Intro Music (full -> smooth fade down as hosts start) + 2-Host Vocals + Outro Music (smooth fade up to finish)
+    const mixedAudPath = path.join("/tmp", `podcast_mix_${Date.now()}.m4a`);
+    const mp4Path = path.join("/tmp", `podcast_vid_${Date.now()}.mp4`);
+    const { execFileSync } = require("child_process");
+
+    const voiceStartMs = Math.max(0, (introSec - 2) * 1000);
+    const outroStartSec = Math.max(0, (introSec - 2) + voiceDur - 2);
+    const outroStartMs = Math.floor(outroStartSec * 1000);
+    const totalDur = outroStartSec + outroSec;
+
+    execFileSync("ffmpeg", [
+      "-y",
+      "-i", musicPath,
+      "-i", voiceWavPath,
+      "-filter_complex",
+      `[0:a]atrim=0:${introSec + 2},asetpts=PTS-STARTPTS,afade=t=out:st=${Math.max(1, introSec - 3)}:d=5[intro];` +
+      `[1:a]adelay=${voiceStartMs}|${voiceStartMs},volume=1.15[voice];` +
+      `[0:a]atrim=0:${outroSec},asetpts=PTS-STARTPTS,afade=t=in:st=0:d=3,afade=t=out:st=${Math.max(1, outroSec - 3)}:d=3,adelay=${outroStartMs}|${outroStartMs}[outro];` +
+      `[intro][voice][outro]amix=inputs=3:duration=longest:normalize=0[aout]`,
+      "-map", "[aout]", "-t", String(totalDur.toFixed(1)),
+      "-c:a", "aac", "-ac", "2", "-ar", "44100", "-b:a", "160k", mixedAudPath
+    ], { timeout: 120000 });
+
+    execFileSync("ffmpeg", [
+      "-y", "-loop", "1", "-framerate", "2", "-i", imagePath, "-i", mixedAudPath,
+      "-c:v", "libx264", "-preset", "ultrafast", "-tune", "stillimage", "-r", "2",
+      "-c:a", "copy", "-pix_fmt", "yuv420p",
+      "-vf", "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2",
+      "-shortest", "-movflags", "+faststart", mp4Path
+    ], { timeout: 180000 });
+
+    // 3. Upload to YouTube
+    const accessToken = await getYouTubeAccessToken();
+    const videoBuf = fs.readFileSync(mp4Path);
+    const initRes = await fetch("https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${accessToken}`,
+        "Content-Type": "application/json; charset=UTF-8",
+        "X-Upload-Content-Length": String(videoBuf.length),
+        "X-Upload-Content-Type": "video/mp4"
+      },
+      body: JSON.stringify({
+        snippet: { title, description, tags, categoryId: "10" },
+        status: { privacyStatus, selfDeclaredMadeForKids: false }
+      })
+    });
+    const uploadUrl = initRes.headers.get("location");
+    if (!initRes.ok || !uploadUrl) return res.status(400).json({ ok: false, error: `YouTube podcast init failed (${initRes.status})` });
+    const upRes = await fetch(uploadUrl, { method: "PUT", headers: { "Content-Type": "video/mp4", "Content-Length": String(videoBuf.length) }, body: videoBuf });
+    const upJson = await upRes.json();
+    const vidId = upJson?.id || null;
+    if (!upRes.ok || !vidId) return res.status(400).json({ ok: false, error: upJson?.error?.message || "Upload failed" });
+
+    res.json({
+      ok: true,
+      videoId: vidId,
+      watchUrl: `https://www.youtube.com/watch?v=${vidId}`,
+      durationSec: Math.round(totalDur),
+      privacyStatus,
+      title
+    });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.post("/api/youtube/set-privacy", async (req, res) => {
+  try {
+    const videoId = String(req.body?.videoId || "").trim();
+    const privacyStatus = String(req.body?.privacyStatus || "public").trim();
+    if (!videoId) return res.status(400).json({ ok: false, error: "videoId required" });
+    const accessToken = await getYouTubeAccessToken();
+    const r = await fetch("https://www.googleapis.com/youtube/v3/videos?part=status", {
+      method: "PUT",
+      headers: { "Authorization": `Bearer ${accessToken}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ id: videoId, status: { privacyStatus, selfDeclaredMadeForKids: false } })
+    });
+    const j = await r.json();
+    res.status(r.ok ? 200 : 400).json({ ok: r.ok, videoId, privacyStatus, result: j });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
 app.get("/api/youtube/viral-check", async (req, res) => {
   try {
     const threshold = Number(req.query?.threshold) || 1000;
