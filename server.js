@@ -8327,11 +8327,15 @@ app.post("/api/youtube/publish-short", async (req, res) => {
         const audRes = await fetch(b.audioUrl);
         fs.writeFileSync(tmpAud, Buffer.from(await audRes.arrayBuffer()));
       }
+      const isHorizontal = String(b.format || "").toLowerCase() === "horizontal" || String(b.format || "").toLowerCase() === "16:9";
+      const vfScale = isHorizontal
+        ? "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2"
+        : "scale=720:1280:force_original_aspect_ratio=decrease,pad=720:1280:(ow-iw)/2:(oh-ih)/2";
       execFileSync("ffmpeg", [
         "-y", "-loop", "1", "-framerate", "2", "-i", tmpImg, "-i", tmpAud,
         "-c:v", "libx264", "-preset", "ultrafast", "-tune", "stillimage", "-r", "2",
         "-c:a", "aac", "-ac", "2", "-ar", "44100", "-b:a", "128k",
-        "-pix_fmt", "yuv420p", "-vf", "scale=720:1280:force_original_aspect_ratio=decrease,pad=720:1280:(ow-iw)/2:(oh-ih)/2",
+        "-pix_fmt", "yuv420p", "-vf", vfScale,
         "-shortest", "-movflags", "+faststart", mp4Path
       ], { timeout: 120000 });
     }
