@@ -4912,6 +4912,18 @@ setInterval(async () => {
       console.error("[Daily 8:45 AM IG Feed Error]", err.message);
     });
   }
+
+  // 1:30 PM ET (Deep-Dive) & 8:30 PM ET (Visual Radio Show Recap) — 2x Daily 16:9 Horizontal YouTube Videos
+  const HORIZONTAL_YT_HOURS = [13, 20];
+  const longSlotKey = `${dateKey}@${hour}:30`;
+  if (HORIZONTAL_YT_HOURS.includes(hour) && minute === 30 && store.dailySchedule.lastLongSlot !== longSlotKey) {
+    store.dailySchedule.lastLongSlot = longSlotKey;
+    writeStore(store);
+
+    publishDailyHorizontalVideo({ slotHour: hour }).catch(err => {
+      console.error(`[Scheduled ${hour}:30 Horizontal YouTube Error]`, err.message);
+    });
+  }
 }, 60 * 1000);
 
 // ==================== DYNAMIC OPEN GRAPH / SEO METADATA & SITEMAP ====================
@@ -8552,6 +8564,147 @@ async function publishDailyVoicedShort(opts = {}) {
 app.post("/api/youtube/publish-daily-short", async (req, res) => {
   try {
     const result = await publishDailyVoicedShort();
+    res.status(result.ok ? 200 : 400).json(result);
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+function buildDynamicYouTubeTags(text = "", extra = []) {
+  const s = String(text || "").toLowerCase();
+  const tags = new Set(["Hip Hop News", "Rap News", "Beef Wire", "Atlanta Hip Hop", ...extra]);
+  if (/\b(court|indict|arrest|trial|bond|jail|prison|lawsuit|feds|rico|charge|judge)\b/.test(s)) {
+    tags.add("Court Docs");
+    tags.add("Breaking News");
+  }
+  if (/\b(beef|diss|feud|brawl|fight|shots|calls out|responds)\b/.test(s)) {
+    tags.add("Rap Beef");
+    tags.add("Hip Hop Drama");
+  }
+  if (/\b(album|single|drop|release|tour|concert|perform)\b/.test(s)) {
+    tags.add("New Music");
+    tags.add("Trap Music");
+  }
+  const geo = [
+    ["atlanta", "Atlanta"], ["georgia", "Georgia"], ["memphis", "Memphis"],
+    ["chicago", "Chicago"], ["florida", "Florida"], ["miami", "Miami"],
+    ["los angeles", "Los Angeles"], ["new york", "New York"]
+  ];
+  for (const [k, label] of geo) if (s.includes(k)) tags.add(label);
+  return Array.from(tags).slice(0, 14);
+}
+
+async function publishDailyHorizontalVideo({ slotHour = 13 } = {}) {
+  const apiKey = (process.env.GEMINI_API_KEY || "").trim();
+  if (!apiKey || !(process.env.YOUTUBE_REFRESH_TOKEN || "").trim()) return { ok: false, skipped: true };
+
+  const store = readStore();
+  if (!store.dailySchedule) store.dailySchedule = {};
+  const postedLongIds = Array.isArray(store.dailySchedule.postedLongIds) ? store.dailySchedule.postedLongIds : [];
+
+  const feed = await fetchLiveFeeds(false);
+  const items = (feed.items || []).filter(i => i && i.id && i.title);
+  const fresh = items.filter(i => !postedLongIds.includes(i.id));
+  const pool = fresh.length ? fresh : items;
+  if (!pool.length) return { ok: false, skipped: true, reason: "No live stories" };
+
+  const isRecap = slotHour >= 18; // 8:30 PM ET = 3-story Visual Radio Show Recap; 1:30 PM ET = Deep-Dive
+  const picked = isRecap ? pool.slice(0, 3) : [pool[0]];
+  for (const p of picked) {
+    if (!postedLongIds.includes(p.id)) postedLongIds.push(p.id);
+  }
+  while (postedLongIds.length > 100) postedLongIds.shift();
+  store.dailySchedule.postedLongIds = postedLongIds;
+  writeStore(store);
+
+  const clean = s => String(s || "").replace(/^BREAKING:\s*/i, "").replace(/https?:\/\/\S+/gi, "").trim();
+  const lead = picked[0];
+  const leadTitle = clean(lead.title);
+
+  let script = "";
+  let ytTitle = "";
+  let bgImage = "";
+  if (isRecap && picked.length >= 2) {
+    const segText = picked.map((st, idx) => `Story ${idx + 1}: ${clean(st.title)}. ${clean(st.snippet).slice(0, 260)}`).join(" ");
+    script = `Yo, welcome to the BEEF WIRE Visual Radio Show Prime-Time Recap, broadcasting live out of Atlanta! Here are the biggest hip-hop news, courtroom, and beef stories dominating the wire right now. ${segText} Drop your thoughts in the comments, subscribe to BEEF WIRE Live, read every full court docket at beefwire dot live, and lock into 24/7 Atlanta Hip-Hop FM at beefwire dot live slash radio!`;
+    ytTitle = `BEEF WIRE Visual Radio Recap: ${leadTitle.slice(0, 62)} & More 🎙️🔥`;
+    bgImage = path.join(__dirname, "public", "images", "bw_radio_show_ep1_16x9.jpg");
+  } else {
+    script = `Welcome to BEEF WIRE Live Deep Dive, coming to you straight out of Atlanta! Today we are breaking down a major story shaking up hip-hop: ${leadTitle}. ${clean(lead.snippet).slice(0, 420)} BEEF WIRE is tracking every verified update, reaction, and timeline shift as this develops. What is your take on this? Drop a comment below, subscribe to BEEF WIRE Live, read the full story at beefwire dot live, and tune into 24/7 Atlanta hip-hop radio at beefwire dot live slash radio!`;
+    ytTitle = `DEEP DIVE: ${leadTitle.slice(0, 82)} ⚖️🔥`;
+    bgImage = path.join(__dirname, "public", "images", "bw_glorilla_deepdive_16x9.jpg");
+  }
+  if (!fs.existsSync(bgImage)) bgImage = path.join(__dirname, "public", "images", "beefwire_cover.jpg");
+
+  const ttsRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: `Speak in a warm, natural, energetic Atlanta hip-hop radio host voice: ${script}` }] }],
+      generationConfig: {
+        responseModalities: ["AUDIO"],
+        speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Charon" } } }
+      }
+    })
+  });
+  const ttsJson = await ttsRes.json();
+  const inlineAudio = ttsJson?.candidates?.[0]?.content?.parts?.find(p => p.inlineData?.data)?.inlineData;
+  if (!ttsRes.ok || !inlineAudio?.data) return { ok: false, error: "Gemini TTS failed for horizontal video" };
+
+  const wavBuf = pcmToWavBuffer(Buffer.from(inlineAudio.data, "base64"), 24000, 1, 16);
+  const tmpAud = path.join("/tmp", `daily_long_${Date.now()}.wav`);
+  const mp4Path = path.join("/tmp", `daily_long_${Date.now()}.mp4`);
+  fs.writeFileSync(tmpAud, wavBuf);
+
+  const { execFileSync } = require("child_process");
+  execFileSync("ffmpeg", [
+    "-y", "-loop", "1", "-framerate", "2", "-i", bgImage, "-i", tmpAud,
+    "-c:v", "libx264", "-preset", "ultrafast", "-tune", "stillimage", "-r", "2",
+    "-c:a", "aac", "-ac", "2", "-ar", "44100", "-b:a", "128k",
+    "-pix_fmt", "yuv420p", "-vf", "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2",
+    "-shortest", "-movflags", "+faststart", mp4Path
+  ], { timeout: 120000 });
+
+  const tags = buildDynamicYouTubeTags(picked.map(p => `${p.title} ${p.snippet}`).join(" "), ["Visual Radio", "Deep Dive"]);
+  const hashtags = tags.slice(0, 8).map(t => "#" + t.replace(/[^a-zA-Z0-9]/g, "")).join(" ");
+  const ytDesc = `${picked.map(p => `• ${clean(p.title)}`).join("\n")}\n\n📰 Full stories & court dockets: https://beefwire.live\n🎧 24/7 Atlanta Hip-Hop FM: https://beefwire.live/radio\n\n${hashtags}`;
+
+  const accessToken = await getYouTubeAccessToken();
+  const videoBuf = fs.readFileSync(mp4Path);
+  const initRes = await fetch("https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status", {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${accessToken}`,
+      "Content-Type": "application/json; charset=UTF-8",
+      "X-Upload-Content-Length": String(videoBuf.length),
+      "X-Upload-Content-Type": "video/mp4"
+    },
+    body: JSON.stringify({
+      snippet: { title: ytTitle.slice(0, 99), description: ytDesc, tags, categoryId: "10" },
+      status: { privacyStatus: "public", selfDeclaredMadeForKids: false }
+    })
+  });
+  const uploadUrl = initRes.headers.get("location");
+  if (!initRes.ok || !uploadUrl) return { ok: false, error: `YouTube horizontal init failed (${initRes.status})` };
+  const upRes = await fetch(uploadUrl, {
+    method: "PUT",
+    headers: { "Content-Type": "video/mp4", "Content-Length": String(videoBuf.length) },
+    body: videoBuf
+  });
+  const upJson = await upRes.json();
+  return {
+    ok: Boolean(upRes.ok && upJson?.id),
+    videoId: upJson?.id || null,
+    watchUrl: upJson?.id ? `https://www.youtube.com/watch?v=${upJson.id}` : null,
+    title: ytTitle,
+    tags
+  };
+}
+
+app.post("/api/youtube/publish-horizontal-daily", async (req, res) => {
+  try {
+    const slotHour = Number(req.body?.slotHour) || 13;
+    const result = await publishDailyHorizontalVideo({ slotHour });
     res.status(result.ok ? 200 : 400).json(result);
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
