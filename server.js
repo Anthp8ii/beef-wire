@@ -9052,18 +9052,18 @@ app.post("/api/youtube/publish-podcast", async (req, res) => {
     ], { timeout: 120000 });
 
     if (enableWaveform) {
-      // BEEFWIRE PODCAST WAVEFORM v1: Fast live pulsing gold/crimson audio waveform synced to audio
+      // BEEFWIRE PODCAST WAVEFORM v1: Ultra-fast live pulsing gold/crimson audio waveform synced to audio
       execFileSync("ffmpeg", [
-        "-y", "-loop", "1", "-framerate", "8", "-i", imagePath, "-i", mixedAudPath,
+        "-y", "-loop", "1", "-framerate", "6", "-t", String(totalDur.toFixed(1)), "-i", imagePath, "-i", mixedAudPath,
         "-filter_complex",
-        "[0:v]scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2[bg];" +
-        "[1:a]showwaves=s=640x72:mode=cline:rate=8:colors=0xF5B942|0xE53935,scale=960:96,format=rgba[wave];" +
-        "[bg][wave]overlay=(W-w)/2:H-h-68:shortest=1[vout]",
+        "[0:v]scale=854:480:force_original_aspect_ratio=decrease,pad=854:480:(ow-iw)/2:(oh-ih)/2[bg];" +
+        "[1:a]showwaves=s=640x60:mode=cline:rate=6:colors=0xF5B942|0xE53935[wave];" +
+        "[bg][wave]overlay=(W-w)/2:H-h-46:shortest=1[vout]",
         "-map", "[vout]", "-map", "1:a",
-        "-c:v", "libx264", "-preset", "ultrafast", "-crf", "30", "-r", "8",
+        "-c:v", "libx264", "-preset", "ultrafast", "-crf", "28", "-r", "6",
         "-c:a", "copy", "-pix_fmt", "yuv420p",
-        "-shortest", "-movflags", "+faststart", mp4Path
-      ], { timeout: 240000 });
+        "-t", String(totalDur.toFixed(1)), "-movflags", "+faststart", mp4Path
+      ], { timeout: 180000 });
     } else {
       execFileSync("ffmpeg", [
         "-y", "-loop", "1", "-framerate", "2", "-i", imagePath, "-i", mixedAudPath,
