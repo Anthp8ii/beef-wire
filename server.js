@@ -8471,14 +8471,14 @@ async function publishDailyVoicedShort(opts = {}) {
   const articleUrl = `https://beefwire.live/?story=${encodeURIComponent(story.id)}`;
 
   // 1. Generate natural Gemini voiceover script + WAV audio
-  const shortOpeners = [
-    "Breaking right now on BEEF WIRE Live:",
-    "Just in out of Atlanta:",
-    "Major update hitting the hip-hop wire:",
-    "BEEF WIRE Live with a developing story:",
-    "Here is what everyone in hip-hop is talking about right now:"
+  const BEEFWIRE_SLOGANS = [
+    "This is BEEF WIRE Live — no cap, just court docs and culture.",
+    "You're locked into BEEF WIRE Live — where the streets meet the courtroom.",
+    "BEEF WIRE Live — if it's real, it's on the wire.",
+    "Straight out of Atlanta, this is BEEF WIRE Live — all facts, no filler.",
+    "Plugged into the wire — BEEF WIRE Live, tracking every beef and every docket."
   ];
-  const opener = shortOpeners[Math.floor(Math.random() * shortOpeners.length)];
+  const opener = BEEFWIRE_SLOGANS[Math.floor(Math.random() * BEEFWIRE_SLOGANS.length)];
   const script = `${opener} ${cleanTitle}. ${snippet.slice(0, 220)} Check the full breakdown at beefwire dot live and lock into 24/7 radio at beefwire dot live slash radio!`;
   const ttsRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`, {
     method: "POST",
@@ -8658,13 +8658,21 @@ async function publishDailyHorizontalVideo({ slotHour = 13 } = {}) {
   let script = "";
   let ytTitle = "";
   let bgImage = "";
+  const BEEFWIRE_SLOGANS = [
+    "This is BEEF WIRE Live — no cap, just court docs and culture.",
+    "You're locked into BEEF WIRE Live — where the streets meet the courtroom.",
+    "BEEF WIRE Live — if it's real, it's on the wire.",
+    "Straight out of Atlanta, this is BEEF WIRE Live — all facts, no filler.",
+    "Plugged into the wire — BEEF WIRE Live, tracking every beef and every docket."
+  ];
+  const slogan = BEEFWIRE_SLOGANS[Math.floor(Math.random() * BEEFWIRE_SLOGANS.length)];
   if (isRecap && picked.length >= 2) {
     const segText = picked.map((st, idx) => `Story ${idx + 1}: ${clean(st.title)}. ${clean(st.snippet).slice(0, 260)}`).join(" ");
-    script = `Welcome to the BEEF WIRE Visual Radio Show Prime-Time Recap, broadcasting live out of Atlanta! Here are the biggest hip-hop news, courtroom, and beef stories dominating the wire right now. ${segText} Drop your thoughts in the comments, subscribe to BEEF WIRE Live, read every full court docket at beefwire dot live, and lock into 24/7 Atlanta Hip-Hop FM at beefwire dot live slash radio!`;
+    script = `${slogan} Welcome to the BEEF WIRE Visual Radio Show Prime-Time Recap! Here are the biggest hip-hop news, courtroom, and beef stories dominating the wire right now. ${segText} Drop your thoughts in the comments, subscribe to BEEF WIRE Live, read every full court docket at beefwire dot live, and lock into 24/7 Atlanta Hip-Hop FM at beefwire dot live slash radio!`;
     ytTitle = `BEEF WIRE Visual Radio Recap: ${leadTitle.slice(0, 62)} & More 🎙️🔥`;
     bgImage = path.join(__dirname, "public", "images", "bw_radio_show_ep1_16x9.jpg");
   } else {
-    script = `Welcome to BEEF WIRE Live Deep Dive, coming to you straight out of Atlanta! Today we are breaking down a major story shaking up hip-hop: ${leadTitle}. ${clean(lead.snippet).slice(0, 420)} BEEF WIRE is tracking every verified update, reaction, and timeline shift as this develops. What is your take on this? Drop a comment below, subscribe to BEEF WIRE Live, read the full story at beefwire dot live, and tune into 24/7 Atlanta hip-hop radio at beefwire dot live slash radio!`;
+    script = `${slogan} Today we are breaking down a major story shaking up hip-hop: ${leadTitle}. ${clean(lead.snippet).slice(0, 420)} BEEF WIRE is tracking every verified update, reaction, and timeline shift as this develops. What is your take on this? Drop a comment below, subscribe to BEEF WIRE Live, read the full story at beefwire dot live, and tune into 24/7 Atlanta hip-hop radio at beefwire dot live slash radio!`;
     ytTitle = `DEEP DIVE: ${leadTitle.slice(0, 82)} ⚖️🔥`;
     bgImage = path.join(__dirname, "public", "images", "bw_glorilla_deepdive_16x9.jpg");
   }
