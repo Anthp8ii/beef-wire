@@ -9206,6 +9206,96 @@ app.post("/api/youtube/publish-music-video", async (req, res) => {
   }
 });
 
+// 45s Vertical 9:16 Soundtrack Video w/ Sound -> IG Story + IG Reels + Facebook Video
+app.post("/api/social/publish-soundtrack-video", async (req, res) => {
+  try {
+    const b = req.body || {};
+    const pageId = (process.env.FB_PAGE_ID || "").trim();
+    const rawToken = (process.env.FB_PAGE_ACCESS_TOKEN || "").trim();
+    if (!pageId || !rawToken) return res.status(400).json({ ok: false, error: "Missing Meta credentials" });
+
+    const scenes = (Array.isArray(b.scenes) ? b.scenes : []).map(p => path.isAbsolute(p) ? p : path.join(__dirname, p)).filter(p => fs.existsSync(p));
+    const musicPath = path.isAbsolute(b.musicPath || "") ? b.musicPath : path.join(__dirname, b.musicPath || "public/audio/suno_podcast_theme.mp3");
+    if (!scenes.length || !fs.existsSync(musicPath)) return res.status(400).json({ ok: false, error: "Provide valid scenes[] and musicPath" });
+
+    const durationSec = Math.min(58, Math.max(15, Number(b.durationSec || 45)));
+    const secPerScene = Math.max(4, Math.floor(durationSec / scenes.length));
+    const caption = String(b.caption || "🔥 Official Soundtrack by BEEF WIRE Live! https://beefwire.live/radio");
+
+    const listPath = path.join("/tmp", `soc_mv_${Date.now()}.txt`);
+    const listLines = scenes.map(f => `file '${f.replace(/'/g, "'\\''")}'\nduration ${secPerScene}`).join("\n") + `\nfile '${scenes[scenes.length - 1].replace(/'/g, "'\\''")}'\n`;
+    fs.writeFileSync(listPath, listLines);
+
+    const vidDir = path.join(__dirname, "public", "videos");
+    if (!fs.existsSync(vidDir)) fs.mkdirSync(vidDir, { recursive: true });
+    const outName = `soundtrack_clip_${Date.now()}.mp4`;
+    const mp4Path = path.join(vidDir, outName);
+
+    const { execFileSync } = require("child_process");
+    execFileSync("ffmpeg", [
+      "-y", "-f", "concat", "-safe", "0", "-i", listPath, "-i", musicPath,
+      "-filter_complex",
+      "[0:v]scale=720:1280:force_original_aspect_ratio=decrease,pad=720:1280:(ow-iw)/2:(oh-ih)/2:color=0x0b070e,fps=24[bg];" +
+      "[1:a]showwaves=s=660x90:mode=cline:rate=24:colors=0xF5B942|0xE53935[wave];" +
+      "[bg][wave]overlay=(W-w)/2:H-h-180:shortest=1[vout]",
+      "-map", "[vout]", "-map", "1:a", "-t", String(durationSec),
+      "-c:v", "libx264", "-preset", "ultrafast", "-crf", "26", "-r", "24",
+      "-c:a", "aac", "-ac", "2", "-ar", "44100", "-b:a", "128k",
+      "-pix_fmt", "yuv420p", "-movflags", "+faststart", mp4Path
+    ], { timeout: 180000 });
+
+    const base = (process.env.SITE_URL || "https://www.beefwire.live").replace(/\/+$/, "");
+    const videoUrl = `${base}/videos/${outName}`;
+    const pageToken = await resolvePageAccessToken(pageId, rawToken);
+    const out = { ok: true, videoUrl, facebookVideo: null, instagramReel: null, instagramStory: null };
+
+    // 1. Facebook Video
+    try {
+      const fbRes = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(pageId)}/videos`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ file_url: videoUrl, description: caption, access_token: pageToken })
+      });
+      const fbJson = await fbRes.json();
+      out.facebookVideo = { ok: fbRes.ok, id: fbJson.id || null, error: fbJson.error || null };
+    } catch (e) { out.facebookVideo = { ok: false, error: e.message }; }
+
+    // 2. Instagram Reel + Instagram Story (with full audio!)
+    const igUserId = await getLinkedInstagramUserId(pageId, rawToken);
+    if (igUserId) {
+      for (const [key, mediaType, extra] of [
+        ["instagramReel", "REELS", { caption }],
+        ["instagramStory", "STORIES", {}]
+      ]) {
+        try {
+          const cr = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(igUserId)}/media`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ media_type: mediaType, video_url: videoUrl, ...extra, access_token: rawToken })
+          });
+          const cj = await cr.json();
+          if (cr.ok && cj.id) {
+            await new Promise(r => setTimeout(r, 15000));
+            const pr = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(igUserId)}/media_publish`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ creation_id: cj.id, access_token: rawToken })
+            });
+            const pj = await pr.json();
+            out[key] = { ok: pr.ok, id: pj.id || null, error: pj.error || null };
+          } else {
+            out[key] = { ok: false, error: cj.error || cj };
+          }
+        } catch (e) { out[key] = { ok: false, error: e.message }; }
+      }
+    }
+
+    res.json(out);
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
 app.get("/api/youtube/viral-check", async (req, res) => {
   try {
     const threshold = Number(req.query?.threshold) || 1000;
