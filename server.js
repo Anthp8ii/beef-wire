@@ -4924,6 +4924,28 @@ setInterval(async () => {
       console.error(`[Scheduled ${hour}:30 Horizontal YouTube Error]`, err.message);
     });
   }
+
+  // Sunday 6:00 PM ET — Weekly Top 5 Visual Radio Show (2-Host Charon vs Fenrir Debate)
+  const etDay = new Date(new Date().toLocaleString("en-US", { timeZone: DAILY_POST_TZ })).getDay();
+  if (etDay === 0 && hour === 18 && minute === 0 && store.dailySchedule.lastWeeklyRecapDate !== dateKey) {
+    store.dailySchedule.lastWeeklyRecapDate = dateKey;
+    writeStore(store);
+
+    publishWeeklyTop5Recap().catch(err => {
+      console.error("[Sunday 6:00 PM Weekly Top 5 Recap Error]", err.message);
+    });
+  }
+
+  // Hourly (:15 past every hour) — YouTube Viral Spike Detector (>= 1,000 views -> Email Alert)
+  const viralSlotKey = `${dateKey}@${hour}:15`;
+  if (minute === 15 && store.dailySchedule.lastViralCheckSlot !== viralSlotKey) {
+    store.dailySchedule.lastViralCheckSlot = viralSlotKey;
+    writeStore(store);
+
+    checkYouTubeViralSpikes(1000).catch(err => {
+      console.error("[Hourly YouTube Viral Spike Check Error]", err.message);
+    });
+  }
 }, 60 * 1000);
 
 // ==================== DYNAMIC OPEN GRAPH / SEO METADATA & SITEMAP ====================
@@ -8514,6 +8536,10 @@ async function publishDailyVoicedShort(opts = {}) {
     });
     const upJson = await upRes.json();
     ytId = upJson?.id || null;
+    if (ytId) {
+      postYouTubeFirstComment(accessToken, ytId, cleanTitle, articleUrl).catch(() => {});
+      addVideoToSmartPlaylist(accessToken, ytId, ytTitle, false).catch(() => {});
+    }
   }
 
   // 3. Also reuse that exact voiced MP4 on Facebook Video/Reel + Instagram Story (if Meta credentials set)
@@ -8692,13 +8718,218 @@ async function publishDailyHorizontalVideo({ slotHour = 13 } = {}) {
     body: videoBuf
   });
   const upJson = await upRes.json();
+  const vidId = upJson?.id || null;
+  if (vidId) {
+    postYouTubeFirstComment(accessToken, vidId, leadTitle, `https://beefwire.live/?story=${encodeURIComponent(lead.id)}`).catch(() => {});
+    addVideoToSmartPlaylist(accessToken, vidId, ytTitle, true).catch(() => {});
+  }
   return {
-    ok: Boolean(upRes.ok && upJson?.id),
-    videoId: upJson?.id || null,
-    watchUrl: upJson?.id ? `https://www.youtube.com/watch?v=${upJson.id}` : null,
+    ok: Boolean(upRes.ok && vidId),
+    videoId: vidId,
+    watchUrl: vidId ? `https://www.youtube.com/watch?v=${vidId}` : null,
     title: ytTitle,
     tags
   };
+}
+
+// ==================== YOUTUBE GROWTH SUITE (#1-#5) ====================
+// #1 Auto First-Comment Debate + Links
+async function postYouTubeFirstComment(accessToken, videoId, storyTitle = "", articleUrl = "https://beefwire.live") {
+  if (!accessToken || !videoId) return null;
+  const cleanT = String(storyTitle || "this story").replace(/^BREAKING:\s*/i, "").trim().slice(0, 90);
+  const text = `🔥 What's your take on ${cleanT}? Drop your opinion below! 👇\n\n📰 Full court docket & breakdown: ${articleUrl}\n🎧 24/7 Atlanta Hip-Hop FM: https://beefwire.live/radio`;
+  const r = await fetch("https://www.googleapis.com/youtube/v3/commentThreads?part=snippet", {
+    method: "POST",
+    headers: { "Authorization": `Bearer ${accessToken}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      snippet: {
+        videoId,
+        topLevelComment: { snippet: { textOriginal: text } }
+      }
+    })
+  });
+  return r.ok ? await r.json() : null;
+}
+
+// #2 Auto-Binge Smart Playlists (Court Docs, Rap Beef, Visual Radio, Breaking Shorts)
+async function addVideoToSmartPlaylist(accessToken, videoId, title = "", isHorizontal = false) {
+  if (!accessToken || !videoId) return null;
+  const t = String(title || "").toLowerCase();
+  let playlistName = isHorizontal ? "BEEF WIRE Visual Radio Shows" : "Breaking Hip-Hop Shorts";
+  if (/\b(court|indict|arrest|trial|bond|jail|prison|lawsuit|feds|rico|felony)\b/.test(t)) {
+    playlistName = "Court Docs & Indictments";
+  } else if (/\b(beef|diss|feud|brawl|fight|4pf|calls out)\b/.test(t)) {
+    playlistName = "Rap Beef Timelines";
+  }
+
+  const store = readStore();
+  if (!store.dailySchedule) store.dailySchedule = {};
+  if (!store.dailySchedule.ytPlaylists) store.dailySchedule.ytPlaylists = {};
+  let playlistId = store.dailySchedule.ytPlaylists[playlistName];
+
+  if (!playlistId) {
+    // Check existing playlists first
+    const listRes = await fetch("https://www.googleapis.com/youtube/v3/playlists?part=snippet&mine=true&maxResults=25", {
+      headers: { "Authorization": `Bearer ${accessToken}` }
+    });
+    const listJson = await listRes.json();
+    const existing = (listJson?.items || []).find(p => String(p?.snippet?.title || "").toLowerCase() === playlistName.toLowerCase());
+    if (existing?.id) {
+      playlistId = existing.id;
+    } else {
+      const createRes = await fetch("https://www.googleapis.com/youtube/v3/playlists?part=snippet,status", {
+        method: "POST",
+        headers: { "Authorization": `Bearer ${accessToken}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          snippet: { title: playlistName, description: `${playlistName} — curated automatically by BEEF WIRE Live (https://beefwire.live)` },
+          status: { privacyStatus: "public" }
+        })
+      });
+      const created = await createRes.json();
+      playlistId = created?.id || null;
+    }
+    if (playlistId) {
+      store.dailySchedule.ytPlaylists[playlistName] = playlistId;
+      writeStore(store);
+    }
+  }
+  if (!playlistId) return null;
+
+  const addRes = await fetch("https://www.googleapis.com/youtube/v3/playlistItems?part=snippet", {
+    method: "POST",
+    headers: { "Authorization": `Bearer ${accessToken}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      snippet: { playlistId, resourceId: { kind: "youtube#video", videoId } }
+    })
+  });
+  return addRes.ok ? await addRes.json() : null;
+}
+
+// #4 Hourly Viral Spike Detector (>= 1,000 views -> Email Alert)
+async function checkYouTubeViralSpikes(threshold = 1000) {
+  if (!(process.env.YOUTUBE_REFRESH_TOKEN || "").trim()) return { ok: false, skipped: true };
+  const accessToken = await getYouTubeAccessToken();
+  const searchRes = await fetch("https://www.googleapis.com/youtube/v3/search?part=id&forMine=true&type=video&order=date&maxResults=15", {
+    headers: { "Authorization": `Bearer ${accessToken}` }
+  });
+  const searchJson = await searchRes.json();
+  const ids = (searchJson?.items || []).map(i => i?.id?.videoId).filter(Boolean);
+  if (!ids.length) return { ok: true, checked: 0, alerts: [] };
+
+  const statsRes = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics&id=${ids.join(",")}`, {
+    headers: { "Authorization": `Bearer ${accessToken}` }
+  });
+  const statsJson = await statsRes.json();
+  const store = readStore();
+  if (!store.dailySchedule) store.dailySchedule = {};
+  const alerted = Array.isArray(store.dailySchedule.viralAlertedIds) ? store.dailySchedule.viralAlertedIds : [];
+  const newAlerts = [];
+
+  for (const v of (statsJson?.items || [])) {
+    const views = Number(v?.statistics?.viewCount || 0);
+    if (views >= threshold && !alerted.includes(v.id)) {
+      alerted.push(v.id);
+      const title = v?.snippet?.title || v.id;
+      const url = `https://www.youtube.com/watch?v=${v.id}`;
+      newAlerts.push({ id: v.id, title, views, url });
+      if (typeof sendBeefWireEmail === "function") {
+        sendBeefWireEmail({
+          subject: `🔥 VIRAL SPIKE ALERT (${views.toLocaleString()} views): ${title.slice(0, 60)}`,
+          html: `<h2>🔥 BEEF WIRE Viral Spike Detected!</h2><p><strong>${title}</strong> just crossed <strong>${views.toLocaleString()} views</strong> on YouTube!</p><p>📺 Watch: <a href="${url}">${url}</a></p><p>💡 <strong>Recommended Next Move:</strong> Drop a <strong>Part 2 / Latest Update</strong> Short & 16:9 Deep-Dive on this exact artist while the algorithm is pushing it!</p>`
+        }).catch(() => {});
+      }
+    }
+  }
+  if (newAlerts.length) {
+    store.dailySchedule.viralAlertedIds = alerted.slice(-100);
+    writeStore(store);
+  }
+  return { ok: true, checked: ids.length, alerts: newAlerts };
+}
+
+// #5 Sunday 6:00 PM ET "Top 5 of the Week" Visual Radio Show (2-Host Charon vs Fenrir Debate)
+async function publishWeeklyTop5Recap() {
+  const apiKey = (process.env.GEMINI_API_KEY || "").trim();
+  if (!apiKey || !(process.env.YOUTUBE_REFRESH_TOKEN || "").trim()) return { ok: false, skipped: true };
+
+  const feed = await fetchLiveFeeds(false);
+  const top5 = (feed.items || []).filter(i => i && i.title).slice(0, 5);
+  if (!top5.length) return { ok: false, reason: "No stories" };
+  const clean = s => String(s || "").replace(/^BREAKING:\s*/i, "").replace(/https?:\/\/\S+/gi, "").trim();
+
+  const debateLines = top5.map((st, idx) =>
+    `Charon: Story number ${idx + 1} this week — ${clean(st.title)}. ${clean(st.snippet).slice(0, 180)}\n` +
+    `Fenrir: Real talk, that is huge for the culture and the courtrooms. Fans need to watch how this plays out next week on beefwire dot live.`
+  ).join("\n");
+
+  const script = `Charon: Yo, welcome to the BEEF WIRE Sunday Top 5 Weekly Recap! I'm Charon, joined by my co-host Fenrir, breaking down the five biggest hip-hop news, beef, and court stories of the week.\nFenrir: Let's get straight into it — no fluff, just facts.\n${debateLines}\nCharon: That wraps our Top 5 of the Week! Drop your thoughts in the comments, subscribe, and lock into 24/7 Atlanta Hip-Hop FM at beefwire dot live slash radio!\nFenrir: See y'all next Sunday — peace!`;
+
+  const ttsRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: `Perform this two-host Atlanta hip-hop radio debate naturally with high energy:\n${script}` }] }],
+      generationConfig: {
+        responseModalities: ["AUDIO"],
+        speechConfig: {
+          multiSpeakerVoiceConfig: {
+            speakerVoiceConfigs: [
+              { speaker: "Charon", voiceConfig: { prebuiltVoiceConfig: { voiceName: "Charon" } } },
+              { speaker: "Fenrir", voiceConfig: { prebuiltVoiceConfig: { voiceName: "Fenrir" } } }
+            ]
+          }
+        }
+      }
+    })
+  });
+  const ttsJson = await ttsRes.json();
+  const inlineAudio = ttsJson?.candidates?.[0]?.content?.parts?.find(p => p.inlineData?.data)?.inlineData;
+  if (!ttsRes.ok || !inlineAudio?.data) return { ok: false, error: "Gemini 2-host TTS failed" };
+
+  const wavBuf = pcmToWavBuffer(Buffer.from(inlineAudio.data, "base64"), 24000, 1, 16);
+  const tmpAud = path.join("/tmp", `weekly_top5_${Date.now()}.wav`);
+  const mp4Path = path.join("/tmp", `weekly_top5_${Date.now()}.mp4`);
+  fs.writeFileSync(tmpAud, wavBuf);
+
+  const bgImage = path.join(__dirname, "public", "images", "bw_radio_show_ep1_16x9.jpg");
+  const { execFileSync } = require("child_process");
+  execFileSync("ffmpeg", [
+    "-y", "-loop", "1", "-framerate", "2", "-i", bgImage, "-i", tmpAud,
+    "-c:v", "libx264", "-preset", "ultrafast", "-tune", "stillimage", "-r", "2",
+    "-c:a", "aac", "-ac", "2", "-ar", "44100", "-b:a", "128k",
+    "-pix_fmt", "yuv420p", "-vf", "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2",
+    "-shortest", "-movflags", "+faststart", mp4Path
+  ], { timeout: 180000 });
+
+  const ytTitle = `BEEF WIRE Sunday Top 5 Weekly Recap (2-Host Debate): ${clean(top5[0].title).slice(0, 42)} 🎙️🔥`;
+  const tags = buildDynamicYouTubeTags(top5.map(p => p.title).join(" "), ["Weekly Recap", "Top 5", "Visual Radio", "Debate"]);
+  const ytDesc = `BEEF WIRE Sunday Top 5 Weekly Recap — Charon & Fenrir debate the 5 biggest hip-hop stories of the week:\n\n${top5.map((p, i) => `${i + 1}. ${clean(p.title)}`).join("\n")}\n\n📰 Full Wire: https://beefwire.live\n🎧 24/7 Radio: https://beefwire.live/radio`;
+
+  const accessToken = await getYouTubeAccessToken();
+  const videoBuf = fs.readFileSync(mp4Path);
+  const initRes = await fetch("https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status", {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${accessToken}`,
+      "Content-Type": "application/json; charset=UTF-8",
+      "X-Upload-Content-Length": String(videoBuf.length),
+      "X-Upload-Content-Type": "video/mp4"
+    },
+    body: JSON.stringify({
+      snippet: { title: ytTitle.slice(0, 99), description: ytDesc, tags, categoryId: "10" },
+      status: { privacyStatus: "public", selfDeclaredMadeForKids: false }
+    })
+  });
+  const uploadUrl = initRes.headers.get("location");
+  if (!initRes.ok || !uploadUrl) return { ok: false, error: `Weekly recap init failed (${initRes.status})` };
+  const upRes = await fetch(uploadUrl, { method: "PUT", headers: { "Content-Type": "video/mp4", "Content-Length": String(videoBuf.length) }, body: videoBuf });
+  const upJson = await upRes.json();
+  const vidId = upJson?.id || null;
+  if (vidId) {
+    postYouTubeFirstComment(accessToken, vidId, "this week's Top 5 hip-hop stories", "https://beefwire.live").catch(() => {});
+    addVideoToSmartPlaylist(accessToken, vidId, "BEEF WIRE Visual Radio Shows", true).catch(() => {});
+  }
+  return { ok: Boolean(upRes.ok && vidId), videoId: vidId, watchUrl: vidId ? `https://www.youtube.com/watch?v=${vidId}` : null, title: ytTitle };
 }
 
 app.post("/api/youtube/publish-horizontal-daily", async (req, res) => {
@@ -8706,6 +8937,25 @@ app.post("/api/youtube/publish-horizontal-daily", async (req, res) => {
     const slotHour = Number(req.body?.slotHour) || 13;
     const result = await publishDailyHorizontalVideo({ slotHour });
     res.status(result.ok ? 200 : 400).json(result);
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.post("/api/youtube/publish-weekly-recap", async (req, res) => {
+  try {
+    const result = await publishWeeklyTop5Recap();
+    res.status(result.ok ? 200 : 400).json(result);
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.get("/api/youtube/viral-check", async (req, res) => {
+  try {
+    const threshold = Number(req.query?.threshold) || 1000;
+    const result = await checkYouTubeViralSpikes(threshold);
+    res.json(result);
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
   }
